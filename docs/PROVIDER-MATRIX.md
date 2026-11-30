@@ -248,6 +248,11 @@ before the plan allowance; that is not the net account charge. Remaining quota
 is unavailable. The [VS Code source gate](source-gates/COPILOT-VSCODE.md)
 defines the allowlist, format limits, and privacy boundary.
 
+Copilot cloud sandbox compute has its own billing meter. GitHub started
+billing for that compute on November 23, 2026. The TokenUsage cost estimate
+covers the AI credits recorded in local VS Code sessions.
+[GitHub billing announcement](https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/)
+
 Copilot CLI telemetry remains blocked: its exporter mixes metrics with other
 signals and identity. It requires a documented metrics-only export that filters
 content and identity before writing. TokenUsage never borrows editor

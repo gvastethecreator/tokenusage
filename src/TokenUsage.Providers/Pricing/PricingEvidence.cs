@@ -268,6 +268,12 @@ public static class PricingOfficialSources
         ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
+    public static PricingSourceEvidence GrokBuildFast { get; } = new(
+        "xai-grok-build-fast-pricing",
+        new Uri("https://docs.x.ai/developers/pricing"),
+        new DateOnly(2026, 11, 27),
+        PricingBillingScope.HostSpecific);
+
     public static PricingSourceEvidence Cursor { get; } = new(
         "cursor-model-pricing",
         new Uri("https://cursor.com/docs/models-and-pricing"),

@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-11-20",
+  "updatedOn": "2026-11-30",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "746efbba86b483855978e4e01ce2a85e2c9a5e89",
@@ -10,6 +10,227 @@
     "releaseCheckedOn": "2026-09-30"
   },
   "tasks": [
+    {
+      "id": "release-2026-11-30",
+      "title": "Recheck providers and publish 0.0.1 Preview 6",
+      "status": "in_progress",
+      "objective": "Recheck providers, prices, and dependencies, commit the pending pricing fix, repair the pricing automation, and publish the unsigned x64 portable preview.",
+      "model": "Opus, selected by the user for this maintenance and release",
+      "baseline": "Main and remote main point to 762b9b3. The November 21 through 29 entries and the November 27 Grok Build Fast fix were uncommitted. The last published release is v0.0.1-preview.5 at 746efbb.",
+      "evidence": ".scratch/maintenance-20261130",
+      "decisions": [
+        "Publish v0.0.1-preview.6 as an unsigned portable pre-release. No signing certificate is configured. The user approved publication after draft verification.",
+        "The automation/pricing-refresh branch held six unrelated September 9 feature commits. The weekly pricing refresh had failed since September 7. The user approved archiving its head as tag archive/pricing-refresh-20260909 and deleting the branch.",
+        "Stay on .NET 10 LTS. The local .NET 11 SDK builds the net10.0 targets; moving to .NET 11 needs its own scope.",
+        "Cursor shows '-' as the cache-write rate for Argon, Carbon, and Muse Wonder. The catalog reads it as $0 for Argon and Muse but as unpublished for Carbon, Hydrogen, and Neon. Left unchanged pending a policy decision."
+      ],
+      "validation": [
+        "All 16 GitHub release tags match November 29, including the seven GitHub Actions pins.",
+        "All 21 price URLs returned HTTP 200. The pricing dry run from this checkout matched all 22 source checks and reproduced docs/pricing-refresh.md exactly.",
+        "Google and Cursor still publish $4/$0.20/$20 for Gemini 4 Carbon, and Google for Argon, from December 1; the catalogs already apply them. Cursor's Argon page shows no transition. OpenAI still lists November 30 as the end of the GPT-5.6 Sol promotion without a successor rate, so Sol usage from December 1 stays unpriced.",
+        "The dependency check and audit passed for 13 projects with no stable direct updates or known vulnerabilities.",
+        "The November 27 x64 tests cover the unchanged product diff. CI on main and the release workflow rerun the complete x64 gate."
+      ],
+      "limitations": [
+        "Signed MSIX, clean-machine, upgrade lifecycle, ARM64, and live provider totals remain unverified."
+      ],
+      "nextAction": "Verify the preview.6 draft assets and digests, check the extracted ZIP, and publish it as a pre-release."
+    },
+    {
+      "id": "maintenance-2026-11-29",
+      "title": "Recheck provider releases and December rate transitions",
+      "status": "completed",
+      "objective": "Check provider contracts, prices, dependencies, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to 762b9b3. The November 27 pricing fix and prior maintenance entries remain pending. The registered build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261129",
+      "validation": [
+        "All 16 GitHub release tags match November 28, including the seven GitHub Actions pins. The reviewed public notes show no new usage contract change.",
+        "All 21 price URLs returned HTTP 200 and match November 28. Google still lists its December 1 rates for Gemini 4 Argon and Carbon. The GPT-5.6 Sol model page still states November 30 as the promotional deadline.",
+        "Matched the candidate CLI and provider DLL to the November 27 MSIX. Its pricing dry run passed 22 source checks and reproduced the tracked report.",
+        "The dependency check and audit passed for 13 projects. NuGet found no stable direct updates or known vulnerabilities.",
+        "Reviewed project references, bounded reads, shared refresh coordination, dashboard caching, and package layout. The November 27 x64 tests and package proof still apply. Today only the tracker changed."
+      ],
+      "limitations": [
+        "The code map snapshot predates the pending November 27 pricing edits. Live provider totals, ARM64 packaging, and resource use remain unverified."
+      ],
+      "nextAction": "Check published rates at the December 1 transitions."
+    },
+    {
+      "id": "maintenance-2026-11-28",
+      "title": "Check Hermes 0.23.5 and December pricing evidence",
+      "status": "completed",
+      "objective": "Review provider releases, prices, dependencies, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to 762b9b3. The November 27 pricing fix and earlier maintenance edits remain pending. The registered build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261128",
+      "validation": [
+        "Checked 16 GitHub release tags, using the official release pages for three API timeouts. Hermes was the only tag that moved. The seven GitHub Actions pins still match.",
+        "Hermes 0.23.5 retains the SQLite table definitions, backend, usage writer, and pricing helper from 0.23.4 in the reviewed source. https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.5",
+        "All 21 price URLs returned HTTP 200 and match November 27. Google still publishes the December 1 rates for Gemini 4 Argon and Carbon. OpenAI still lists November 30 as the end of the GPT-5.6 Sol promotion. The current catalog already handles these dates.",
+        "Matched the candidate CLI and provider DLL to the November 27 MSIX. Its pricing dry run passed 22 source checks and reproduced the tracked report. The installed CLI predates the pending pricing fix.",
+        "The dependency check and audit passed for 13 projects. NuGet found no stable direct updates or known vulnerabilities.",
+        "Reviewed project references, Hermes read bounds, shared refresh coordination, dashboard caching, and package layout. Reused the 1,245 passing x64 tests and package proof from November 27. Today only the tracker changed."
+      ],
+      "limitations": [
+        "The code map source snapshot predates the pending November 27 pricing edits. The reviewed module boundaries still apply.",
+        "Live provider totals, ARM64 packaging, and resource use remain unverified."
+      ],
+      "nextAction": "Confirm rates at the December 1 transitions. Recheck supported usage sources on the next stable provider releases."
+    },
+    {
+      "id": "maintenance-2026-11-27",
+      "title": "Apply the inclusive Grok Build Fast pricing threshold",
+      "status": "completed",
+      "objective": "Check provider releases, prices, dependencies, and application boundaries. Correct the Grok 4.7 Fast estimate at exactly 200,000 prompt tokens.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to 762b9b3. The November 21 through 26 entries and Copilot billing note remain pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261127",
+      "decisions": [
+        "xAI now states that the long-context tier starts at 200,000 prompt tokens. TokenUsage applies that boundary to Grok Build Fast and records host-specific evidence under grok-build-2026-11-27. Cursor keeps its own threshold. https://docs.x.ai/developers/pricing",
+        "Keep the earlier pricing evidence for stored estimates. Leave checkpoint and database versions intact. There is no bulk repricing or storage migration."
+      ],
+      "validation": [
+        "All 16 GitHub release tags match November 26, including the seven Actions pins. Both NuGet checks passed across 13 projects with no stable direct updates or known vulnerabilities.",
+        "Of the 21 prior price URLs, only the xAI page changed. Compared the Fast threshold and prices with the official row. The model page for GPT-5.6 Sol still lists November 30 as the end of the promotion.",
+        "The pricing tests cover 199,999, 200,000, and 200,001 prompt tokens. Session totals at the threshold remain unpriced if the individual request sizes are unknown.",
+        "The first CLI run detected the missing refresh manifest entry for the new evidence source. After adding that entry and its fixture, all five x64 test groups passed: 86 architecture, 292 Core, 100 CLI, 586 provider, and 181 Windows tests.",
+        "The rebuilt CLI dry run matched 22 source checks. The packaged CLI returned the new host-specific evidence in tokenusage.pricing-audit.v1 and reproduced the tracked report from fixtures.",
+        "Built artifacts/maintenance-20261127/TokenUsage.Package_0.0.1.0_x64.msix. Matched its two executable and provider DLL pairs to the package layout. Verified the x64 manifest, CLI alias, and self-contained runtime settings.",
+        "Used the existing impact map and reviewed refresh coordination, provider routing, dashboard cache, and package registration. The pricing change uses the existing module boundaries."
+      ],
+      "limitations": [
+        "The candidate is built locally. The registered app remains at 0.0.1.38. Live provider totals, opt-in Windows tests, ARM64, and resource use were not checked."
+      ],
+      "nextAction": "Confirm published rates for the December 1 transitions. Use the candidate package if a local replacement is explicitly requested."
+    },
+    {
+      "id": "maintenance-2026-11-26",
+      "title": "Review Goose 1.61.1 and Antigravity 2.35.0",
+      "status": "completed",
+      "objective": "Check provider releases, listed prices, dependencies, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to 762b9b3. The November 21 through 25 entries and the Copilot billing note remain pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261126",
+      "validation": [
+        "Checked 16 GitHub release tags. Goose was the only tag that moved. All seven GitHub Actions pins still match.",
+        "Goose 1.61.1 changes session import metadata and retains the imported counters and cost. Its sessions.db filename, session table, migrations, and regular usage writer match 1.61.0 in the reviewed source. https://github.com/aaif-goose/goose/releases/tag/v1.61.1",
+        "Antigravity App 2.35.0 keeps unlimited local conversation history by default and adds a conversation management API. The release notes describe no change to the generation counters consumed by TokenUsage. Local reads still have file, row, and payload limits. https://antigravity.google/docs/changelog?tab=hub",
+        "All 21 pricing sources returned HTTP 200. Twenty match November 25. The Google page changed only its Gemma 4 model card link. The installed CLI and provider DLL match the x64 CI package. Pricing refresh --dry-run passed on all 21 sources and reproduced the tracked report.",
+        "The dependency check and audit passed for 13 projects. The scripts reported no newer stable direct packages or known vulnerabilities.",
+        "Reviewed project references, bounded provider reads, shared refresh coordination, dashboard caching, and package registration. The code map is current. Reused the passing x64 CI for unchanged product files. Today only the tracker changed."
+      ],
+      "limitations": [
+        "Live provider totals and Antigravity scans over larger histories remain unverified. ARM64 packaging and resource use were not measured."
+      ],
+      "nextAction": "Confirm rates for the December 1 transitions. Check large Antigravity histories if a supported installation provides suitable evidence."
+    },
+    {
+      "id": "maintenance-2026-11-25",
+      "title": "Check Claude Code, Goose, and VS Code releases",
+      "status": "completed",
+      "objective": "Check provider contracts, official prices, dependencies, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main both point to 762b9b3. The November 21 through 24 tracker entries and Copilot billing documentation remain pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261125",
+      "validation": [
+        "Checked 16 release tags. Three provider tags moved. The seven GitHub Actions pins still match.",
+        "Claude Code 2.1.332 (https://github.com/anthropics/claude-code/releases/tag/v2.1.332) fixes stale limit messages and adds warnings about session save failures. The release notes describe no change to the project JSONL usage fields.",
+        "Goose 1.61.0 (https://github.com/aaif-goose/goose/releases/tag/v1.61.0) changes how compaction is identified. The sessions.db filename, session table, SQLite migrations, and cumulative usage writer match 1.60.2 in the reviewed source.",
+        "VS Code 1.148.0 (https://github.com/microsoft/vscode/releases/tag/1.148.0) preserves session storage and the serialized usage fields read by TokenUsage. It adds an optional latest-call output count. The existing reader prefers serialized turn totals when present.",
+        "All 21 pricing sources returned HTTP 200. Nineteen match November 24. The reviewed Standard token rates still match the catalog on the changed OpenAI and Anthropic pages. Marketplace consumption units do not establish a charge for a local event. The GPT-5.6 Sol model page still gives November 30 as the promotional deadline (https://developers.openai.com/api/docs/models/gpt-5.6-sol).",
+        "The installed CLI and provider DLL hashes match the previously verified x64 package. Pricing refresh --dry-run passed for all 21 sources and reproduced the tracked report. Both NuGet scripts passed across 13 projects without stable direct updates or known vulnerabilities.",
+        "Reviewed project references, shared refresh coordination, provider projections, dashboard caching, and package registration. The code map is current. Reused the passing x64 CI for unchanged product files. Today only this tracker changed."
+      ],
+      "limitations": [
+        "The provider checks used tagged sources or release notes. Live totals, ARM64 packaging, and resource use remain unverified."
+      ],
+      "nextAction": "Confirm the official rates for the December 1 transitions and recheck supported ingestion paths at the next stable releases."
+    },
+    {
+      "id": "maintenance-2026-11-24",
+      "title": "Review four provider releases and Copilot cloud billing",
+      "status": "completed",
+      "objective": "Check provider contracts, pricing, dependencies, and the main application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and origin/main both point to 762b9b3. The November 21 through 23 tracker entries remain pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261124",
+      "validation": [
+        "Checked 16 release tags. The seven GitHub Actions pins still match. Four provider tags moved.",
+        "Codex 0.172.0 adds Bedrock Runtime setup (https://github.com/openai/codex/releases/tag/rust-v0.172.0). The account read, rate-limit read, and token-usage notification schemas match 0.171.0. TokenUsage does not call the changed login method.",
+        "Claude Code 2.1.331 adds token attributes to telemetry spans (https://github.com/anthropics/claude-code/releases/tag/v2.1.331). The release notes describe no change to the project JSONL usage fields. Anthropic schedules direct API retirement of Opus 4.5 for January 22, 2027 (https://platform.claude.com/docs/en/about-claude/model-deprecations). Historical prices still apply to historical usage.",
+        "Hermes 0.23.4 preserves its SQLite table definitions and usage writer (https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.4). Its new Gemini 4 Neon Standard rates match the catalog. Gemini CLI 0.71.1 is outside the TokenUsage provider catalog (https://github.com/google-gemini/gemini-cli/releases/tag/v0.71.1).",
+        "All 21 price sources returned HTTP 200. Nineteen match November 23. The changed Google and xAI pages retain the reviewed Gemini 4 and Grok 4.7 rates. The installed CLI and provider DLL match the x64 CI package. Pricing refresh --dry-run matched the markers on all 21 sources and reproduced the tracked report.",
+        "The provider matrix now explains that GitHub bills Copilot cloud sandbox compute separately from the AI credits read from local editor sessions.",
+        "Both NuGet scripts passed for 13 projects with no stable direct updates or known vulnerabilities. Reviewed project references, the shared refresh gate, provider boundaries, dashboard caching, and package layout. The code map is current. Reused the x64 CI result for the unchanged product files."
+      ],
+      "limitations": [
+        "Live provider totals, Codex on Bedrock Runtime, ARM64 packaging, and resource use remain unverified."
+      ],
+      "nextAction": "Confirm rates for the December 1 transitions. Recheck the supported usage sources at the next stable releases."
+    },
+    {
+      "id": "maintenance-2026-11-23",
+      "title": "Check ZCode 4.0.0 and Xum 0.32.5",
+      "status": "completed",
+      "objective": "Check provider releases, listed prices, dependencies, and the main application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and origin/main both point to 762b9b3. The November 21 and 22 tracker entries remain pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261123",
+      "validation": [
+        "Checked 16 release tags, including the seven GitHub Actions pins. ZCode and Xum published new stable tags.",
+        "ZCode v4.0.0 (https://github.com/zai-org/ZCode/releases/tag/v4.0.0) keeps the default database path, model_usage table definition, and usage writer from v3.18.2. Its added migration indexes dwf_run.",
+        "Xum v0.32.5 (https://github.com/coder/xum/releases/tag/v0.32.5) adds Gemini 4 Neon and Codex tier choices. Its session usage writer, aggregation, and tier pricing helpers match v0.32.4. TokenUsage still uses the aggregate cost reported by Xum.",
+        "All 21 official price sources returned HTTP 200 and match November 22. The CLI files matched the installed build. Pricing refresh --dry-run matched all 21 markers and reproduced the tracked report.",
+        "NuGet found no newer stable direct packages and no known vulnerabilities across 13 projects.",
+        "Reviewed project references, the new releases against the readers, shared refresh coordination, dashboard cache, and package assembly. The code map is current for product files. The existing passing x64 CI at 762b9b3 still applies. Only the tracker changed."
+      ],
+      "limitations": [
+        "The provider review uses tagged sources. Live totals on the new releases, ZCode custom database locations, ARM64 packaging, and resource use were not verified."
+      ],
+      "nextAction": "Recheck the provider contracts on the next stable releases and confirm prices for the December 1 transitions."
+    },
+    {
+      "id": "maintenance-2026-11-22",
+      "title": "Recheck provider and pricing evidence",
+      "status": "completed",
+      "objective": "Check current provider contracts, prices, and dependencies for changes that affect TokenUsage.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main at 762b9b3 with the November 21 tracker entry pending. The registered development build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261122",
+      "validation": [
+        "All 16 reviewed GitHub release tags match November 21, including the seven Actions pins. Public provider notes reviewed today gave no new numeric contract change.",
+        "All 21 price source responses match November 21. The CLI payload matches the installed build. Its pricing dry-run matched all markers and reproduced the tracked report.",
+        "OpenAI still gives November 30 for the GPT-5.6 Sol direct API promotion. Cursor still publishes its current model rates without a verified successor or cutoff in the dedicated model page.",
+        "NuGet found no stable direct package updates or known vulnerabilities across 13 projects.",
+        "Checked the module references, scan bounds, refresh coordination, dashboard cache, and package prerequisites. The current code map and the passing x64 CI for 762b9b3 still apply. Product files did not change."
+      ],
+      "limitations": [
+        "Codex 0.171.0 disables experimental local rollout compression by default. TokenUsage reads plain JSONL. Compressed archives are outside its local detail coverage.",
+        "Live account totals, ARM64 packaging, and resource use were not measured in this pass."
+      ],
+      "nextAction": "Recheck confirmed prices for the December 1 transitions."
+    },
+    {
+      "id": "maintenance-2026-11-21",
+      "title": "Recheck provider releases, prices, and dependencies",
+      "status": "completed",
+      "objective": "Review today's published changes against the installed Windows build and current readers.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Clean main at 762b9b3 and matching local development package 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261121",
+      "validation": [
+        "The installed Claude Code and latest published release both report 2.1.330. The release notes cover local-day /stats totals, session resume, and Enterprise sign-in. They do not describe a change to the numeric transcript fields TokenUsage reads. TokenUsage groups timestamped observations using its configured civil time zone. Other reviewed GitHub release tags match November 20.",
+        "Pricing dry-run matched 21 sources and reproduced the tracked report. Nineteen source responses match November 20. The updated GPT-6.2 model pages confirm the same Standard token rates and long-context threshold. They distinguish 30-minute and 12-hour cache writes. The catalog estimates the documented 30-minute Standard rate.",
+        "OpenAI's GPT-5.6 Sol model page retains November 30. Cursor still lists the same rate. Its visible pages do not confirm November 21 or give a successor rate. Kept the direct API cutoff and recorded the host evidence gap.",
+        "NuGet found no stable direct updates or known vulnerabilities across 13 projects. The seven GitHub Actions tags match the pins.",
+        "Reviewed module references, bounded scans, refresh coordination, dashboard cache invalidation, and package assembly. The code map is current and its analysis remains partial. Reused the passing x64 CI and installation evidence for 762b9b3 because product files did not change."
+      ],
+      "limitations": [
+        "Provider account totals, host billing dates, ARM64 packaging, and resource use were not measured in this pass."
+      ],
+      "nextAction": "Recheck published successor rates for GPT-5.6 Sol and the Gemini December 1 transitions."
+    },
     {
       "id": "maintenance-2026-11-20",
       "title": "Fix Codex estimates for unverified service tiers",

@@ -6,11 +6,12 @@ namespace TokenUsage.Providers.Grok;
 
 /// <summary>
 /// Local Grok and Composer cost estimates using official xAI API rates, plus
-/// Cursor-published rates for Composer and named Fast variants.
+/// host-specific rates for Composer and Fast variants.
 /// </summary>
 public static class GrokPricingCatalog
 {
     public const string Version = "xai-api-2026-09-22";
+    private const string GrokBuildFastVersion = "grok-build-2026-11-27";
     private const long LongContextThreshold = 200_000;
 
     private static readonly Dictionary<string, Rates> RatesByModel =
@@ -55,32 +56,25 @@ public static class GrokPricingCatalog
             return CostObservation.Unavailable();
         }
 
+        bool isGrokBuildFast = rates.PriceMatch == "grok-4.7-fast";
         long promptTokens = checked(tokens.Input + tokens.CacheRead + tokens.CacheWrite);
-        bool longContext = rates.HasLongContext && promptTokens >= LongContextThreshold
-            || rates.PriceMatch == "grok-4.7-fast" && promptTokens > LongContextThreshold;
+        bool longContext = (rates.HasLongContext || isGrokBuildFast) && promptTokens >= LongContextThreshold;
         if (!applyLongContextSurcharge && longContext)
         {
             // Session totals do not reveal any individual request's context length.
             return CostObservation.Unavailable();
         }
         decimal multiplier = 1m;
-        if (applyLongContextSurcharge
-            && rates.PriceMatch == "grok-4.7-fast"
-            && promptTokens > LongContextThreshold)
+        if (longContext)
         {
-            multiplier = 1.5m;
-        }
-        else if (applyLongContextSurcharge
-            && rates.HasLongContext
-            && promptTokens >= LongContextThreshold)
-        {
-            multiplier = 2m;
+            multiplier = isGrokBuildFast ? 1.5m : 2m;
         }
 
+        string catalogVersion = rates.HostSpecific ? CursorPricingCatalog.Version : Version;
         return CostObservation.CatalogEstimated(
             LinearTokenPrice.Estimate(tokens, rates.Input, rates.CacheRead, rates.Output,
                 inputMultiplier: multiplier, outputMultiplier: multiplier),
-            rates.HostSpecific ? CursorPricingCatalog.Version : Version,
+            isGrokBuildFast ? GrokBuildFastVersion : catalogVersion,
             rates.PriceMatch);
     }
 
@@ -151,6 +145,8 @@ public static class GrokPricingCatalog
                 rate.CatalogVersion,
                 rate.PriceMatch,
                 rate.Source))
+            .Append(PricingEvidence.Ongoing(
+                GrokBuildFastVersion, "grok-4.7-fast", PricingOfficialSources.GrokBuildFast))
             .ToArray();
         PricingCatalogAudit.ValidateCoverage(
             Version,
