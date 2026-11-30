@@ -2,18 +2,18 @@
   "updatedOn": "2026-11-30",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "746efbba86b483855978e4e01ce2a85e2c9a5e89",
-    "publishedRelease": "v0.0.1-preview.5",
+    "publicHead": "7a49674e5f42e7d85d915fe92dd76852cf1e540f",
+    "publishedRelease": "v0.0.1-preview.6",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "Preserved pending product work and the Ponytail refactor. The October 7 health update remains uncommitted.",
+    "workingTree": "Clean after the Preview 6 release and its tracker update.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
-    "releaseCheckedOn": "2026-09-30"
+    "releaseCheckedOn": "2026-11-30"
   },
   "tasks": [
     {
       "id": "release-2026-11-30",
       "title": "Recheck providers and publish 0.0.1 Preview 6",
-      "status": "in_progress",
+      "status": "completed",
       "objective": "Recheck providers, prices, and dependencies, commit the pending pricing fix, repair the pricing automation, and publish the unsigned x64 portable preview.",
       "model": "Opus, selected by the user for this maintenance and release",
       "baseline": "Main and remote main point to 762b9b3. The November 21 through 29 entries and the November 27 Grok Build Fast fix were uncommitted. The last published release is v0.0.1-preview.5 at 746efbb.",
@@ -29,12 +29,17 @@
         "All 21 price URLs returned HTTP 200. The pricing dry run from this checkout matched all 22 source checks and reproduced docs/pricing-refresh.md exactly.",
         "Google and Cursor still publish $4/$0.20/$20 for Gemini 4 Carbon, and Google for Argon, from December 1; the catalogs already apply them. Cursor's Argon page shows no transition. OpenAI still lists November 30 as the end of the GPT-5.6 Sol promotion without a successor rate, so Sol usage from December 1 stays unpriced.",
         "The dependency check and audit passed for 13 projects with no stable direct updates or known vulnerabilities.",
-        "The November 27 x64 tests cover the unchanged product diff. CI on main and the release workflow rerun the complete x64 gate."
+        "CI passed at 7a49674: 86 architecture, 292 Core, 100 CLI, 586 provider, and 181 Windows tests, plus the packaged x64 build.",
+        "After the branch deletion, a manual Pricing refresh run passed. It found no projection change and opened no pull request.",
+        "The release workflow built the v0.0.1-preview.6 draft from 7a49674. The three downloaded assets match the GitHub sizes and SHA-256 digests and SHA256SUMS.txt. The manifest records channel unsigned-preview and commit 7a49674.",
+        "Outside the checkout, the extracted ZIP has the expected root, .dotnet (10.0.15), cli, TokenUsage.portable, and owned-file list, and no Data folder. App and CLI report 0.0.1.0. The CLI pricing audit lists xai-grok-build-fast-pricing.",
+        "The portable app started without package identity and created Data beside the executable. The portable CLI report read the same data (tokenusage.report.v1). The test process, its notification registration, and the extracted copy were removed afterward.",
+        "Published v0.0.1-preview.6 as a pre-release on 2026-11-30, not marked Latest. https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.6"
       ],
       "limitations": [
-        "Signed MSIX, clean-machine, upgrade lifecycle, ARM64, and live provider totals remain unverified."
+        "Signed MSIX, clean-machine, Preview 5 upgrade lifecycle, ARM64, and live provider totals remain unverified. The stale preview.1 to preview.4 drafts remain unpublished."
       ],
-      "nextAction": "Verify the preview.6 draft assets and digests, check the extracted ZIP, and publish it as a pre-release."
+      "nextAction": "Check whether OpenAI publishes the GPT-5.6 Sol rate after November 30. Decide how to read Cursor's '-' cache-write rates."
     },
     {
       "id": "maintenance-2026-11-29",
