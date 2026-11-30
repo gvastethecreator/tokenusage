@@ -261,7 +261,8 @@ public sealed class KnownModelPricingCatalogTests
     }
 
     [Theory]
-    [InlineData(200_000, 0.8)]
+    [InlineData(199_999, 0.799996)]
+    [InlineData(200_000, 1.2)]
     [InlineData(200_001, 1.200006)]
     public void GrokFourSevenFastUsesItsPublishedLongContextTier(long promptTokens, decimal expectedUsd)
     {
@@ -270,6 +271,10 @@ public sealed class KnownModelPricingCatalogTests
             new TokenBreakdown(promptTokens, 0, 0, 0, 0));
 
         Assert.Equal(expectedUsd, cost.EstimatedCostUsd);
+        Assert.Contains(PricingEvidenceCatalog.AllRates, rate =>
+            rate.CatalogVersion == cost.CatalogVersion
+            && rate.ExactPriceMatch == cost.ExactPriceMatch
+            && rate.Source == PricingOfficialSources.GrokBuildFast);
     }
 
     [Theory]
@@ -423,7 +428,7 @@ public sealed class KnownModelPricingCatalogTests
     [InlineData("gpt-6.1-sol", 272_000, 0.544)]
     [InlineData("gemini-2.5-pro", 200_000, 0.25)]
     [InlineData("grok-4.5", 199_999, 0.399998)]
-    [InlineData("grok-4.7-fast", 200_000, 0.8)]
+    [InlineData("grok-4.7-fast", 199_999, 0.799996)]
     public void SessionTotalsDoNotInventAPerRequestContextTier(string model, long lastCertainInput, decimal expectedUsd)
     {
         var date = new DateTimeOffset(2026, 11, 7, 0, 0, 0, TimeSpan.Zero);

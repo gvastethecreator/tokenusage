@@ -142,7 +142,11 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.Xai,
             "xai-model-pricing.html",
-            ["grok-4.6", "grok-4.7", "$2.00", "$0.50", "$6.00", "Grok 4.7 Fast", "$1.50", "$18.00"]),
+            ["grok-4.6", "grok-4.7", "$2.00", "$0.50", "$6.00"]),
+        Define(
+            PricingOfficialSources.GrokBuildFast,
+            "xai-grok-build-fast-pricing.html",
+            ["Grok 4.7 Fast", "reaches 200k tokens", "$4.00", "$1.00", "$12.00", "$6.00", "$1.50", "$18.00"]),
         Define(
             PricingOfficialSources.Zai,
             "zai-model-pricing.html",

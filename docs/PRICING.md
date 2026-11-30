@@ -169,8 +169,10 @@ reported.
 
 Grok 4.7 uses the [official xAI rates](https://docs.x.ai/developers/pricing):
 $2 input, $0.50 cached input, and $6 output, doubling at 200,000 prompt tokens.
-Grok Build Fast costs $4, $1, and $12 up to 200,000 prompt tokens, then
-$6, $1.50, and $18. [Cursor's Grok 4.7](https://cursor.com/docs/models/grok-4-7)
+Grok Build Fast costs $4, $1, and $12 below 200,000 prompt tokens and
+$6, $1.50, and $18 from 200,000. The November 27 review confirmed the inclusive
+threshold and recorded it in `grok-build-2026-11-27`.
+[Cursor's Grok 4.7](https://cursor.com/docs/models/grok-4-7)
 uses its own threshold: above 256,000 input tokens, Standard doubles and
 Fast costs $6, $1.50, and $18. Cached input counts toward the input window;
 output does not.

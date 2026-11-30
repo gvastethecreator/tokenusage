@@ -25,7 +25,8 @@ Generated from bounded projections of allowlisted official pricing pages. No fet
 | openai-model-pricing | directProviderApi | markers matched (5/5) | `0443429a6589` |
 | openai-sol-6-2-pricing | directProviderApi | markers matched (7/7) | `842ffb12f444` |
 | openai-terra-pricing | directProviderApi | markers matched (7/7) | `e48952f60330` |
-| xai-model-pricing | directProviderApi | markers matched (8/8) | `c04c4aa828e1` |
+| xai-grok-build-fast-pricing | hostSpecific | markers matched (8/8) | `edcb4f0068be` |
+| xai-model-pricing | directProviderApi | markers matched (5/5) | `fab1e84d087a` |
 | zai-model-pricing | directProviderApi | markers matched (6/6) | `a07e92c75a18` |
 
 ## Catalog candidates

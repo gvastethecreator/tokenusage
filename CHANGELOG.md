@@ -2,10 +2,13 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
-## Unreleased
+## 0.0.1 Preview 6 — Unsigned portable
+
+A smaller catalog of the 12 tools with a local reader, a rebuilt report, and current pricing for Windows x64. It remains an unsigned portable preview.
 
 ### Fixed
 
+- Apply Grok Build Fast's higher rates from exactly 200,000 prompt tokens, as xAI now publishes; Cursor keeps its own 256,000-token threshold.
 - Keep normal empty Hermes and Goose sessions from blocking usage imports.
 - Detect current Mux/Xum roots and preserve OpenCode message dates and model identities when replacing session aggregates.
 - Correct Hermes and Grok reasoning counts, retain Goose cache usage, and include Hermes model routes and auxiliary usage without adding session totals twice.
@@ -18,12 +21,6 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Correct Sonnet 5.5 cache-read estimates to $0.10 per million tokens.
 - Refresh Anthropic from official Markdown and Kimi from its official HTML price tables within the existing download limit.
 - Stop packaged builds when Visual Studio MSBuild is missing, instead of reporting success from a skipped build.
-
-- Build the portable resource index independently of the MSIX index so WinUI's theme resources are included at startup.
-
-- Keep Codex's 5-hour reading when its keyed limits contain more information than the legacy summary. Refresh Claude's local quota reading every 30 seconds, including percentage changes with the same observation timestamp.
-- Keep sample dashboards separate from previously collected usage.
-- Close reports safely when Windows detaches the window's theme resources.
 - Count Claude usage in reset-cycle totals. Claude records always held each message's time but marked it unknown; the schema 13 upgrade marks stored records, and new ones arrive marked. No logs are read again.
 - Place reset cycles on the provider's schedule, so a reset that happened while TokenUsage was closed no longer stretches the next cycle backwards.
 - Stop `tokenusage claude statusline` and provider hooks from waiting forever when their host is killed and leaves the input pipe open; they now read at most 2 seconds of input. Orphaned status line processes had piled up for hours.
@@ -43,7 +40,7 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 - Options has an Advanced tab for screenshots, Claude history recovery, and the dashboard layout.
 - The report is rebuilt around three questions: will each quota last to its reset, why usage changed from the previous period, and how many tokens each quota point covered in recent resets. It keeps 7, 30, and 90-day periods, a daily chart by agent, and a detail table by agent, model, or day.
-- Update Microsoft.Data.Sqlite to 10.0.13 and Microsoft.NET.Test.Sdk to 18.11.0.
+- Update the Windows App SDK to 2.7.0, referencing only its WinUI and Runtime packages, Microsoft.Data.Sqlite to 11.0.0, and Microsoft.NET.Test.Sdk to 18.12.0.
 - Keep unchanged usage refreshes from rewriting events, rebuilding daily totals, and invalidating reports.
 - Store Codex and Claude checkpoints incrementally in SQLite. Existing JSON checkpoints are imported once and preserved unchanged; source cursors let a recreated or restored usage database replay retained observations safely.
 - Share one private .NET runtime between the portable app and CLI. The ZIP still includes the runtime and does not require a separate .NET installation.
@@ -51,10 +48,28 @@ User-facing changes for TokenUsage. Release notes include installation details a
 ### Added
 
 - Price Gemini 4 Argon from Google and Cursor, including Google's published December 1 transition, and Muse Wonder from Cursor.
+- Separate Claude quotas for claude-swap profiles, next to code-swap profiles for Codex, in Settings → Providers → Accounts. TokenUsage reads the usage claude-swap already cached and sends no request of its own.
+
+## 0.0.1 Preview 5 — Unsigned portable
+
+### Fixed
+
+- Build the portable resource index independently of the MSIX index so WinUI's theme resources are included at startup.
+- Keep Codex's 5-hour reading when its keyed limits contain more information than the legacy summary. Refresh Claude's local quota reading every 30 seconds, including percentage changes with the same observation timestamp.
+- Keep sample dashboards separate from previously collected usage.
+- Close reports safely when Windows detaches the window's theme resources.
+
+### Changed
+
+- Put usage limits in the fourth report summary cell with compact provider labels and bars.
+- Leave collapsed sections out of shared report images; expanded sections remain included.
+
+### Added
+
 - Claude Code subscription limits (5-hour and weekly, plus a gateway spend limit). They come from the documented status line reading and are opt-in in Settings. They appear in the Claude card, the global limits strip, the tray, provider status, `tokenusage limits`, and report reset cycles. Any existing Claude Code status line keeps running.
 - A Claude Code `Stop` hook that refreshes TokenUsage after each task, managed like the Grok, Cursor, and ZCode hooks.
-- `tokenusage claude <install-statusline|uninstall-statusline|statusline>`.
-- Separate Claude quotas for claude-swap profiles, next to code-swap profiles for Codex, in Settings → Providers → Accounts. TokenUsage reads the usage claude-swap already cached and sends no request of its own.
+- `tokenusage claude <install-hook|uninstall-hook|install-statusline|uninstall-statusline|status|statusline>`.
+- Vercel AI Gateway and OpenRouter key connections, opt-in. Changing or removing a key clears that provider's cached reading.
 - GitHub Copilot usage from VS Code chat sessions (also Insiders and VSCodium). Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before the plan allowance. Only numeric fields are read; messages and paths are not.
 
 ### Removed
