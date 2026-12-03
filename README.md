@@ -53,7 +53,7 @@ Choose 7, 30, or 90 days to compare with the preceding period. **All history** s
 - **Summary** — tokens, approximate spend at API list prices, daily average, and how many quotas run out before their reset at the current pace.
 - **Cumulative tokens** — a continuous total of recorded tokens, with a dashed line for the preceding period when available.
 - **Will it last to the reset?** — used quota across each daily or longer window, with earlier cycles in gray and a dashed projection that stops where the quota runs out.
-- **Token history** — stacked by agent, or one line per model with colors based on the model provider. Longer histories are grouped into date ranges.
+- **Token history** — stacked by agent, or lines colored by model provider. The model view starts with the six most-used models and lets you focus on any recorded model. Longer histories are grouped into date ranges.
 - **Why did it change?** — previous and current totals, the net difference, and which agent and model combinations used more or fewer tokens.
 - **Recent resets** — used quota, cycle tokens, and tokens per 1% for the last four cycles of each quota.
 - **Detail** — tokens, change, spend, share, and active days by agent, model, or day.

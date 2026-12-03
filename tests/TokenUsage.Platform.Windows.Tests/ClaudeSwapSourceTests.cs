@@ -34,11 +34,14 @@ public sealed class ClaudeSwapSourceTests
         ClaudeSwapAccount[] accounts = ClaudeSwapSource.Parse(Inventory(
             Account(1, usage: Usage, active: true),
             Account(2, "second@example.test", "relogin_required"),
-            Account(3, "third@example.test", "unavailable", lastGood: Usage)), Keys).ToArray();
+            Account(3, "third@example.test", "no_credentials", lastGood: Usage)), Keys).ToArray();
 
         Assert.Equal(ProviderAccountStatus.Available, accounts[0].Status);
         Assert.Equal(ProviderAccountStatus.LoginRequired, accounts[1].Status);
         Assert.Null(accounts[1].LimitsJson);
+        Assert.False(accounts[1].HasSavedQuota);
+        Assert.Equal(ProviderAccountStatus.LoginRequired, accounts[2].Status);
+        Assert.True(accounts[2].HasSavedQuota);
         Assert.Equal(new DateTimeOffset(2026, 10, 29, 20, 0, 0, TimeSpan.Zero), accounts[2].ObservedAtUtc);
 
         // The slot number is a label; the email and organization are the identity.

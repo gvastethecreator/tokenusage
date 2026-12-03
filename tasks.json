@@ -11,6 +11,28 @@
   },
   "tasks": [
     {
+      "id": "readable-usage-and-swap-routing-2026-12-03",
+      "title": "Make usage easier to read and route managed quotas",
+      "status": "completed",
+      "objective": "Remove the extra Grok quota card, focus model charts, and read Claude and Codex quotas from their active managers with the standard profile as a fallback.",
+      "evidence": ".scratch/report-and-swap-followup-20261203",
+      "decisions": [
+        "Grok Build uses the shared quota row in the same section as the other providers. The prepaid balance remains a separate value.",
+        "The model chart opens with the six largest token totals and offers each recorded model individually. The token heading applies to all three compact totals.",
+        "The dashboard uses saved selections or a usable active cswap or xswap profile. If neither is usable, the standard profile supplies its own quota. Cached Claude readings preserve the source timestamp and account identity.",
+        "Reviewed T3 Code at 51c35570b29dc28611585d55b14e71a880f09f0d. Its separate Tokens, Cost, and Limits views and per-period tooltips are useful references. Its Claude SDK quota method is experimental."
+      ],
+      "validation": [
+        "Architecture, Core, CLI, Windows, and provider checks passed, for 1,252 tests in total. The x64 MSIX built.",
+        "The production account resolver read two saved windows from the active cswap profile and fetched one live xswap window. An unavailable xswap registry routed to the standard Codex profile without an account key.",
+        "The real retained database gave matching chart and report totals for 7 days, 30 days, and All history. Both the provider and model series accounted for the same tokens.",
+        "Replaced the local package with x64 version 0.0.1.41. The package identity stayed the same, all 459 payload files matched, and seven SQLite integrity checks passed. All pre-replacement event keys, token counts, and prices matched after launch."
+      ],
+      "limits": [
+        "The previous desktop verification was stopped with Escape. The final chart and quota layout passed the Windows build and data checks, and their rendered appearance was not inspected in 0.0.1.41."
+      ]
+    },
+    {
       "id": "report-ui-and-local-replacement-2026-12-03",
       "title": "Finish the report and replace the local build",
       "status": "completed",

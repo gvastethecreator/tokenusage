@@ -1,9 +1,9 @@
 # Code map: tokenusage
 
-Generated: 2026-12-03T22:58:42Z | Commit: `dcca6a01be07` | Schema: 2
-Generation: `63d4e74dd4ff2d9a6135a1bf82a2aeb61ee2c4f50610d1398f60a69f4037b301`
+Generated: 2026-12-03T23:32:11Z | Commit: `3ae0c3f1b80e` | Schema: 2
+Generation: `d45d0bd657ce85b8ae13c3bc71ec133120638a0abfc790aae78104cb1a071a60`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 480 | Edges: 3054 | Flows: 0
+Nodes: 480 | Edges: 3059 | Flows: 0
 
 ## Coverage
 
@@ -88,7 +88,7 @@ Nodes: 480 | Edges: 3054 | Flows: 0
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- Showing 50 of 3054 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3059 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -111,7 +111,7 @@ Nodes: 480 | Edges: 3054 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +0 / -0; edges: +3 / -0.
+- Nodes: +0 / -0; edges: +6 / -1.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

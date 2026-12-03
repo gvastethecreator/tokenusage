@@ -52,6 +52,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial IReadOnlyList<ReportPace> Paces { get; private set; } = [];
     [ObservableProperty] public partial ReportDaily? Daily { get; private set; }
     [ObservableProperty] public partial bool ShowModelLines { get; set; }
+    [ObservableProperty] public partial int ModelFocus { get; set; }
     [ObservableProperty] public partial IReadOnlyList<ReportStep> Steps { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportReset> Resets { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportRow> Rows { get; private set; } = [];
@@ -134,6 +135,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             Kpis = kpis;
             Paces = paces;
             Daily = daily;
+            ModelFocus = 0;
             Steps = steps;
             Resets = resets;
             Rows = rows;

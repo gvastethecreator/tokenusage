@@ -14,6 +14,8 @@ namespace TokenUsage.Runtime.Windows.Claude;
 /// </summary>
 public sealed class ClaudeUsageRuntime : IProviderRuntime
 {
+    private const string MissingSignInMessage =
+        "The default Claude Code profile is signed out. Open that profile and sign in, or check claude-swap in Options > Accounts.";
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
     private static readonly Uri Endpoint = new("https://api.anthropic.com/api/oauth/usage");
     private static readonly HttpClient SharedClient = new(new SocketsHttpHandler
@@ -81,7 +83,7 @@ public sealed class ClaudeUsageRuntime : IProviderRuntime
             CancellationToken readToken = timeout.Token;
             var file = new FileInfo(credentialsPath);
             if (!file.Exists)
-                return Failure(context, "Open Claude Code and sign in to read its limits.");
+                return Failure(context, MissingSignInMessage);
             if (file.Length > 64 * 1024)
                 return Failure(context, "The Claude Code sign-in could not be read.");
 
@@ -93,7 +95,7 @@ public sealed class ClaudeUsageRuntime : IProviderRuntime
                 || !oauth.TryGetProperty("accessToken", out JsonElement token)
                 || token.ValueKind != JsonValueKind.String
                 || string.IsNullOrWhiteSpace(token.GetString()))
-                return Failure(context, "The Claude Code sign-in is unavailable. Open Claude Code and sign in to read its limits.");
+                return Failure(context, MissingSignInMessage);
             if (!oauth.TryGetProperty("expiresAt", out JsonElement expires)
                 || expires.ValueKind != JsonValueKind.Number
                 || !expires.TryGetInt64(out long expiry))

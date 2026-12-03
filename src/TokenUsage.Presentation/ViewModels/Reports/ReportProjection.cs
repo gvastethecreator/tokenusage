@@ -37,7 +37,10 @@ public sealed record ReportDaily(IReadOnlyList<ReportSeries> Series, IReadOnlyLi
 {
     public bool HasComparison { get; init; } = true;
     public IReadOnlyList<ReportSeries> Models { get; init; } = [];
+    public IReadOnlyList<int> LeadingModels { get; init; } = [];
 }
+
+public sealed record ReportModelSelection(ReportDaily Daily, IReadOnlyList<int> Models);
 
 public sealed record ReportStep(string Label, string Detail, long Tokens, bool IsTotal);
 
@@ -181,7 +184,14 @@ public static class ReportProjection
                 ModelTokens = modelTokens[index],
             };
         }
-        return new ReportDaily(series, days) { HasComparison = previous is not null, Models = modelSeries };
+        int[] leadingModels = Enumerable.Range(0, models.Length)
+            .OrderByDescending(index => models[index].Metrics.Tokens.Total).Take(6).ToArray();
+        return new ReportDaily(series, days)
+        {
+            HasComparison = previous is not null,
+            Models = modelSeries,
+            LeadingModels = leadingModels,
+        };
     }
 
     private static string ModelColor(string provider, int variant)

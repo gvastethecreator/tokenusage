@@ -20,6 +20,7 @@ internal abstract class SwapAccount
     public bool IsActive { get; init; }
     public ProviderAccountStatus Status { get; init; }
     public required string Fingerprint { get; init; }
+    public virtual bool HasSavedQuota => false;
 }
 
 /// <summary>Reads one switcher's inventory and turns one of its profiles into a quota reading.</summary>
@@ -29,8 +30,9 @@ internal interface ISwapAccountSource
 
     string DisplayName { get; }
 
-    /// <summary>The CLI composition keeps the provider's single global reading instead.</summary>
-    bool KeepsGlobalReadingForActiveAccountOnly { get; }
+    bool IsInstalled { get; }
+    bool UsesStandardCliReading => false;
+    Task<bool> IsAllowedAsync(CancellationToken token) => Task.FromResult(true);
 
     Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token);
 
@@ -49,9 +51,10 @@ internal sealed class SwapAccountService
     private readonly TimeProvider _clock;
     private readonly AlertSettingsStore _alertSettings;
     private readonly ProviderOperationGate _gate = new();
-    private readonly Dictionary<string, IProviderRuntime> _runtimes = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string AccountKey, bool RequireSelection), IProviderRuntime> _runtimes = [];
     private readonly Func<bool, IOpaqueKeyDeriver> _getKeys;
     private ProviderAccountInfo[] _accounts = [];
+    private ProviderAccountInfo[] _quotaAccounts = [];
 
     public SwapAccountService(string localState, TimeProvider clock, ISwapAccountSource source)
     {
@@ -66,6 +69,7 @@ internal sealed class SwapAccountService
     public bool WasActivated => _selection.WasActivated;
     public bool DiscoveryUnavailable { get; private set; }
     public IReadOnlyList<ProviderAccountInfo> Accounts => _accounts;
+    public IReadOnlyList<ProviderAccountInfo> QuotaAccounts => _quotaAccounts;
 
     public async Task<IReadOnlyList<ProviderAccountInfo>> DiscoverAsync(CancellationToken cancellationToken = default)
     {
@@ -75,7 +79,8 @@ internal sealed class SwapAccountService
             IReadOnlyList<SwapAccount> discovered = await ReadInventoryAsync(cancellationToken).ConfigureAwait(false);
             _accounts = discovered.Select(account => new ProviderAccountInfo(account.InstanceKey,
                 account.Number, account.Alias, account.IsActive,
-                selected.Any(item => item.AccountKey == account.InstanceKey.AccountKey), account.Status))
+                selected.Any(item => item.AccountKey == account.InstanceKey.AccountKey), account.Status)
+                { HasSavedQuota = account.HasSavedQuota })
                 .Concat(selected.Where(item => discovered.All(account => account.InstanceKey.AccountKey != item.AccountKey))
                     .Select(Missing)).OrderBy(item => item.Number).ToArray();
             DiscoveryUnavailable = false;
@@ -96,7 +101,7 @@ internal sealed class SwapAccountService
         ProviderAccountSelection[] selection = accountKeys.Select(key =>
         {
             ProviderAccountInfo? account = discovered.FirstOrDefault(item => item.InstanceKey.AccountKey == key);
-            if (account is null || (account.Status != ProviderAccountStatus.Available
+            if (account is null || (!account.CanReadQuota
                 && previous.All(item => item.AccountKey != key)))
                 throw new IOException("The account selection contains an unavailable or changed account.");
             return new ProviderAccountSelection(key, account.Number, account.Alias);
@@ -108,18 +113,32 @@ internal sealed class SwapAccountService
     public async Task<IReadOnlyList<ProviderRefreshRegistration>> ResolveAsync(
         IReadOnlyList<ProviderRefreshRegistration> registrations, CancellationToken token, bool activeAccountOnly = false)
     {
-        if (!WasActivated || (activeAccountOnly && _source.KeepsGlobalReadingForActiveAccountOnly)) return registrations;
+        _quotaAccounts = [];
+        if (activeAccountOnly && (!WasActivated || _source.UsesStandardCliReading)) return registrations;
+        try
+        {
+            if (!_source.IsInstalled || !await _source.IsAllowedAsync(token).ConfigureAwait(false)) return registrations;
+            await DiscoverAsync(token).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (IsSourceFailure(exception))
+        {
+            DiscoveryUnavailable = true;
+            return registrations;
+        }
+        bool requireSelection = WasActivated && !activeAccountOnly;
+        _quotaAccounts = _accounts.Where(item => item.CanReadQuota && (requireSelection ? item.IsSelected : item.IsActive)).ToArray();
+        if (_quotaAccounts.Length == 0) return registrations;
+
         var resolved = registrations.Where(item => item.InstanceKey.ProviderId != Provider).ToList();
-        try { await DiscoverAsync(token).ConfigureAwait(false); }
-        catch (Exception exception) when (IsSourceFailure(exception)) { DiscoveryUnavailable = true; }
-        foreach (ProviderAccountInfo account in _accounts.Where(item => activeAccountOnly ? item.IsActive : item.IsSelected))
+        foreach (ProviderAccountInfo account in _quotaAccounts)
         {
             string key = account.InstanceKey.AccountKey!;
             string directory = _selection.AccountDirectory(key);
-            if (!_runtimes.TryGetValue(key, out IProviderRuntime? runtime))
+            var runtimeKey = (key, requireSelection);
+            if (!_runtimes.TryGetValue(runtimeKey, out IProviderRuntime? runtime))
             {
-                runtime = new ResilientProviderRuntime(new AccountRuntime(this, account.InstanceKey, !activeAccountOnly));
-                _runtimes.Add(key, runtime);
+                runtime = new ResilientProviderRuntime(new AccountRuntime(this, account.InstanceKey, requireSelection));
+                _runtimes.Add(runtimeKey, runtime);
             }
             var history = new QuotaResetHistoryStore(Path.Combine(directory, QuotaResetHistoryStore.DefaultFileName),
                 _clock, account.InstanceKey);
@@ -137,10 +156,9 @@ internal sealed class SwapAccountService
         return resolved;
     }
 
-    public IReadOnlyList<ProviderAccountHistory> SelectedHistories() => WasActivated
-        ? _accounts.Where(item => item.IsSelected).Select(item => new ProviderAccountHistory(item, Path.Combine(
-            _selection.AccountDirectory(item.InstanceKey.AccountKey!), QuotaResetHistoryStore.DefaultFileName))).ToArray()
-        : [];
+    public IReadOnlyList<ProviderAccountHistory> SelectedHistories() => _quotaAccounts
+        .Select(item => new ProviderAccountHistory(item, Path.Combine(
+            _selection.AccountDirectory(item.InstanceKey.AccountKey!), QuotaResetHistoryStore.DefaultFileName))).ToArray();
 
     private Task<IReadOnlyList<SwapAccount>> ReadInventoryAsync(CancellationToken token) =>
         _source.ReadAsync(_getKeys(WasActivated), token);
@@ -165,7 +183,9 @@ internal sealed class SwapAccountService
                     .Any(item => item.AccountKey == identity.AccountKey)) return Failure(context);
                 IReadOnlyList<SwapAccount> before = await service.ReadInventoryAsync(cancellationToken).ConfigureAwait(false);
                 SwapAccount? account = before.SingleOrDefault(item => item.InstanceKey == identity);
-                if (account is null || account.Status != ProviderAccountStatus.Available) return Failure(context);
+                if (account is null || (!requireSelection && !account.IsActive)
+                    || (account.Status != ProviderAccountStatus.Available && !account.HasSavedQuota))
+                    return Failure(context);
                 ProviderOutcome outcome = await service._source.RefreshAsync(account, service.ReadInventoryAsync,
                     context, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
@@ -192,9 +212,10 @@ public sealed class ProviderAccountServices : IProviderAccountService
     public bool WasActivated => _services.Any(service => service.WasActivated);
 
     public bool IsActivated(string providerId) =>
-        _services.Any(service => service.WasActivated && service.Provider.Value == providerId);
+        _services.Any(service => service.QuotaAccounts.Count > 0 && service.Provider.Value == providerId);
 
     public IReadOnlyList<ProviderAccountInfo> Accounts => _services.SelectMany(service => service.Accounts).ToArray();
+    public IReadOnlyList<ProviderAccountInfo> QuotaAccounts => _services.SelectMany(service => service.QuotaAccounts).ToArray();
 
     public bool DiscoveryUnavailable => _services.All(service => service.DiscoveryUnavailable);
 

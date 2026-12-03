@@ -12,6 +12,8 @@ internal sealed class ClaudeSwapAccount : SwapAccount
     /// <summary>The account's limits in the shape the Claude account usage endpoint returns.</summary>
     public string? LimitsJson { get; init; }
     public DateTimeOffset? ObservedAtUtc { get; init; }
+    public override bool HasSavedQuota => Status == ProviderAccountStatus.LoginRequired
+        && LimitsJson is not null && ObservedAtUtc is not null;
     public override string ToString() => $"Claude account {Number}";
 }
 
@@ -21,19 +23,37 @@ internal sealed class ClaudeSwapAccount : SwapAccount
 /// endpoint for these accounts. Every profile shares <c>~/.claude/projects</c> through a
 /// junction, so local tokens stay counted once by the regular Claude reader.
 /// </summary>
-internal sealed class ClaudeSwapSource : ISwapAccountSource
+internal sealed class ClaudeSwapSource(ClaudeLimitsConsentStore? consent = null) : ISwapAccountSource
 {
     public ProviderId Provider { get; } = new("claude");
 
     public string DisplayName => "Claude";
 
-    public bool KeepsGlobalReadingForActiveAccountOnly => true;
+    public bool IsInstalled => FindExecutable() is not null;
+    public bool UsesStandardCliReading => true;
+
+    public async Task<bool> IsAllowedAsync(CancellationToken token)
+    {
+        if (consent is null) return false;
+        try
+        {
+            return await consent.ReadOrMigrateAsync(
+                new ClaudeSettingsInstaller().GetStatusLineStatus() == ClaudeIntegrationStatus.Installed, token)
+                .ConfigureAwait(false) == ClaudeLimitsConsentStatus.Enabled;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or InvalidDataException or JsonException or TimeoutException)
+        {
+            return false;
+        }
+    }
+
+    private static string? FindExecutable() => SwapCli.FindExecutable("cswap.exe", Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "cswap.exe"));
 
     public async Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token)
     {
-        string executable = SwapCli.FindExecutable("cswap.exe", Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "cswap.exe"))
-            ?? throw new IOException("claude-swap is not installed.");
+        string executable = FindExecutable() ?? throw new IOException("claude-swap is not installed.");
         return Parse(await SwapCli.ListJsonAsync(executable, "claude-swap", token).ConfigureAwait(false), keys);
     }
 
@@ -41,7 +61,8 @@ internal sealed class ClaudeSwapSource : ISwapAccountSource
         Func<CancellationToken, Task<IReadOnlyList<SwapAccount>>> reread, RefreshContext context, CancellationToken token)
     {
         var profile = (ClaudeSwapAccount)account;
-        if (profile.LimitsJson is null || profile.ObservedAtUtc is not DateTimeOffset observed)
+        if (profile.LimitsJson is null || profile.ObservedAtUtc is not DateTimeOffset observed
+            || observed > context.Clock.GetUtcNow())
             return Task.FromResult<ProviderOutcome>(new ProviderOutcome.TransientFailure(new ProviderError(
                 ProviderErrorCode.TransientSourceFailure, "claude-swap has no usage reading for this account."), context.LastGood));
         using JsonDocument limits = JsonDocument.Parse(profile.LimitsJson);
@@ -112,7 +133,9 @@ internal sealed class ClaudeSwapSource : ISwapAccountSource
         var limits = new JsonArray();
         void Add(JsonElement window, string kind, JsonObject? scope)
         {
-            var limit = new JsonObject { ["kind"] = kind, ["percent"] = window.GetProperty("pct").GetDecimal() };
+            if (!window.TryGetProperty("pct", out JsonElement percent) || percent.ValueKind != JsonValueKind.Number
+                || !percent.TryGetDecimal(out decimal used) || used < 0m) return;
+            var limit = new JsonObject { ["kind"] = kind, ["percent"] = used };
             if (window.TryGetProperty("resetsAt", out JsonElement reset) && reset.ValueKind == JsonValueKind.String)
                 limit["resets_at"] = reset.GetString();
             if (scope is not null) limit["scope"] = scope;
