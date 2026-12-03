@@ -213,6 +213,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial IReadOnlyList<QuotaWindow> GlobalZcodeLimits { get; private set; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGrokQuota))]
+    [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
+    public partial GrokQuotaCard? GrokQuota { get; private set; }
+
+    [ObservableProperty]
     public partial UsageHeatmapModel SelectedProviderHeatmap { get; private set; } = UsageHeatmapModel.Empty;
 
     [ObservableProperty]
@@ -311,7 +316,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     public bool SelectedProviderHasLimits => SelectedProviderLimits.Count > 0 || SelectedAccountQuotas.Count > 0;
 
-    public bool HasGlobalProviderLimits => HasAccountQuotas || HasGlobalCodexLimits || HasGlobalClaudeLimits || HasGlobalZcodeLimits;
+    public bool HasGlobalProviderLimits => HasAccountQuotas || HasGlobalCodexLimits || HasGlobalClaudeLimits
+        || HasGlobalZcodeLimits || HasGrokQuota;
+
+    public bool HasGrokQuota => GrokQuota is not null;
 
     public bool HasGlobalCodexLimits => GlobalCodexLimits.Count > 0;
 
@@ -707,6 +715,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         OnPropertyChanged(nameof(UsesCodexAccounts));
         _lastCodexOutcome = session.LastCodexOutcome;
         _lastClaudeSnapshot = session.LastClaudeSnapshot;
+        GrokQuota = GrokQuotaCard.Create(session.LastGrokSnapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay);
         _claudeWindowUsedTokens = session.ClaudeWindowUsedTokens;
         _publishedObservedAtUtc = session.PublishedObservedAtUtc;
         _retryAtUtc = session.RetryAtUtc;
@@ -723,7 +732,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             RebuildCompactProjection();
         }
 
-        if (session.LastCodexSnapshot is null
+        if (!HasGrokQuota && session.LastCodexSnapshot is null
             && session.AccountQuotas.Count == 0
             && session.LastClaudeSnapshot is null
             && session.HasLocalUsage
@@ -781,7 +790,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         IReadOnlyList<SpendSlice> spendSlices = _hasLocalUsage && _rawLocalUsage is not null
             ? _rawLocalUsage.SpendBreakdown.AgentSlices
             : [];
-        if (providers.Count == 0 && spendSlices.Count == 0 && AccountQuotas.Count == 0)
+        if (providers.Count == 0 && spendSlices.Count == 0 && AccountQuotas.Count == 0 && !HasGrokQuota)
         {
             return false;
         }
@@ -863,7 +872,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             DataState,
             LocalUsage.ProviderStatuses,
             _lastClaudeSnapshot,
-            _liveSession.LastClaudeOutcome);
+            _liveSession.LastClaudeOutcome,
+            GrokQuota);
 
     private void RebuildSamplePreview() => InOnePass(() =>
     {
@@ -899,6 +909,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     private void OnSampleModeChanged(object? sender, EventArgs e)
     {
+        GrokQuota = null;
         OnPropertyChanged(nameof(IsSampleModeEnabled));
         OnPropertyChanged(nameof(IsSampleContext));
         OnPropertyChanged(nameof(IsLiveLoading));
@@ -935,6 +946,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         if (previous.QuotaDisplay != settings.QuotaDisplay)
         {
             AccountQuotas = StyleAccounts(AccountQuotas);
+            if (GrokQuota is not null)
+            {
+                GrokQuota = GrokQuotaCard.Create(_liveSession.LastGrokSnapshot, _liveSession.Clock, _getString, settings.QuotaDisplay);
+            }
             RebuildCompactProjection();
         }
         bool dashboardProjectionChanged = previous.UsageDisplay != settings.UsageDisplay

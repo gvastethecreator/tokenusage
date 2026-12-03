@@ -195,7 +195,7 @@ public static class PricingOfficialSources
     private static readonly DateOnly ReviewDate = new(2026, 10, 19);
     private static readonly DateOnly CurrentReviewDate = new(2026, 11, 7);
     private static readonly DateOnly NovemberMaintenanceReviewDate = new(2026, 11, 9);
-    private static readonly DateOnly CarbonReviewDate = new(2026, 11, 12);
+    private static readonly DateOnly GeminiHostReviewDate = new(2026, 12, 3);
     private static readonly DateOnly HydrogenReviewDate = new(2026, 11, 13);
     private static readonly DateOnly NeonReviewDate = new(2026, 11, 19);
 
@@ -217,7 +217,7 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence OpenAiFlagship { get; } = new(
         "openai-flagship-pricing",
         new Uri("https://developers.openai.com/api/docs/pricing"),
-        CurrentReviewDate,
+        new DateOnly(2026, 12, 1),
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiAstraSixTwo { get; } = new(
@@ -259,66 +259,66 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence Google { get; } = new(
         "google-gemini-api-pricing",
         new Uri("https://aistudio.google.com/docs/pricing"),
-        NeonReviewDate,
+        new DateOnly(2026, 12, 2),
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence Xai { get; } = new(
         "xai-model-pricing",
-        new Uri("https://docs.x.ai/developers/pricing"),
+        new Uri("https://docs.grok.com/developers/pricing"),
         ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence GrokBuildFast { get; } = new(
         "xai-grok-build-fast-pricing",
-        new Uri("https://docs.x.ai/developers/pricing"),
+        new Uri("https://docs.grok.com/developers/pricing"),
         new DateOnly(2026, 11, 27),
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence Cursor { get; } = new(
         "cursor-model-pricing",
-        new Uri("https://cursor.com/docs/models-and-pricing"),
+        new Uri("https://docs.grok.com/build/agents-window/models-and-pricing"),
         NeonReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorGemini { get; } = new(
         "cursor-gemini-3-8-pricing",
-        new Uri("https://cursor.com/docs/models/gemini-3-8-flash"),
+        new Uri("https://docs.grok.com/build/agents-window/models/gemini-3-8-flash"),
         ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorGrok { get; } = new(
         "cursor-grok-4-7-pricing",
-        new Uri("https://cursor.com/docs/models/grok-4-7"),
+        new Uri("https://docs.grok.com/build/agents-window/models/grok-4-7"),
         ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorArgon { get; } = new(
         "cursor-gemini-4-argon-pricing",
-        new Uri("https://cursor.com/docs/models/gemini-4-argon"),
-        ReviewDate,
+        new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-argon"),
+        GeminiHostReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorCarbon { get; } = new(
         "cursor-gemini-4-carbon-pricing",
-        new Uri("https://cursor.com/docs/models/gemini-4-carbon"),
-        CarbonReviewDate,
+        new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-carbon"),
+        GeminiHostReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorHydrogen { get; } = new(
         "cursor-gemini-4-hydrogen-pricing",
-        new Uri("https://cursor.com/docs/models/gemini-4-hydrogen"),
+        new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-hydrogen"),
         HydrogenReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorWonder { get; } = new(
         "cursor-muse-wonder-pricing",
-        new Uri("https://cursor.com/docs/models/muse-wonder"),
+        new Uri("https://docs.grok.com/build/agents-window/models/muse-wonder"),
         ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorMuse { get; } = new(
         "cursor-muse-spark-pricing",
-        new Uri("https://cursor.com/docs/models/muse-spark-1-3"),
+        new Uri("https://docs.grok.com/build/agents-window/models/muse-spark-1-3"),
         ReviewDate,
         PricingBillingScope.HostSpecific);
 

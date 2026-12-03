@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
+using TokenUsage.App.Controls;
 using TokenUsage.App.Services;
+using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Reports;
 using TokenUsage.Core.Appearance;
 
@@ -26,7 +28,7 @@ public sealed partial class ReportPage : Page
 
     public void SetCaptionInset(double width) => ReportCaptionInset.Width = new GridLength(width);
 
-    public void ApplyAppearance(AppearanceSettings settings)
+    public void ApplyAppearance(AppearanceSettings settings, bool transparencyActive)
     {
         ArgumentNullException.ThrowIfNull(settings);
         RequestedTheme = settings.Theme switch
@@ -35,6 +37,10 @@ public sealed partial class ReportPage : Page
             AppThemeMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
+        if (transparencyActive)
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        else
+            ClearValue(BackgroundProperty);
     }
 
     public static Brush ToneBrush(ReportTone tone) => (Brush)Application.Current.Resources[tone switch
@@ -45,6 +51,62 @@ public sealed partial class ReportPage : Page
     }];
 
     public static Visibility Show(string? value) => string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
+
+    public static Brush ChangeBrush(long tokens) => ToneBrush(tokens > 0 ? ReportTone.Up : ReportTone.Neutral);
+
+    public static string FormatTokenChange(long tokens) => tokens switch
+    {
+        > 0 => "+" + UsageValueFormatter.CompactTokens(tokens),
+        < 0 => "−" + UsageValueFormatter.CompactTokens(-(double)tokens),
+        _ => UsageValueFormatter.CompactTokens(0),
+    };
+
+    private string OverviewLegend(ReportDaily? daily) =>
+        daily?.HasComparison == true ? _resources.GetString("ReportComparisonLegend") : "";
+
+    private string TokenHistoryTitle(ReportDaily? daily) => _resources.GetString(
+        daily?.Days.Any(day => day.EndDate > day.Date) == true ? "ReportBucketedTokensTitle" : "ReportDailyTokensTitle");
+
+    private string TokenHistoryLegend(ReportDaily? daily, bool showModels) => _resources.GetString(showModels
+        ? "ReportModelHistoryLegend"
+        : daily?.HasComparison == true ? "ReportDailyComparisonLegend" : "ReportDailyAgentsLegend");
+
+    public static ReportDaily? AgentChartData(ReportDaily? daily, bool showModels) => showModels ? null : daily;
+    public static ReportDaily? ModelChartData(ReportDaily? daily, bool showModels) => showModels ? daily : null;
+
+    public static IReadOnlyList<ReportSeries>? HistoryLegend(ReportDaily? daily, bool showModels) =>
+        showModels ? daily?.Models : daily?.Series;
+
+    public static Visibility AgentChartVisibility(bool showModels) => showModels ? Visibility.Collapsed : Visibility.Visible;
+
+    private string ChangeSummary(IReadOnlyList<ReportStep> steps)
+    {
+        if (steps.Count < 2) return "";
+        ReportStep previous = steps[0], current = steps[^1];
+        return string.Format(CultureInfo.CurrentCulture, _resources.GetString("ReportChangeSummaryFormat"),
+            previous.Label, UsageValueFormatter.CompactTokens(previous.Tokens),
+            current.Label, UsageValueFormatter.CompactTokens(current.Tokens),
+            FormatTokenChange(current.Tokens - previous.Tokens));
+    }
+
+    public static ReportStep[] ChangeMovers(IReadOnlyList<ReportStep> steps) => steps.Where(step => !step.IsTotal).ToArray();
+
+    public static Visibility ShowMovers(IReadOnlyList<ReportStep> steps) =>
+        steps.Any(step => !step.IsTotal) ? Visibility.Visible : Visibility.Collapsed;
+
+    public static Visibility ShowNoMovers(IReadOnlyList<ReportStep> steps) =>
+        steps.Any(step => !step.IsTotal) ? Visibility.Collapsed : Visibility.Visible;
+
+    private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 680;
+        Grid.SetRow(ReportActions, narrow ? 1 : 0);
+        Grid.SetColumn(ReportActions, narrow ? 0 : 1);
+        Grid.SetColumnSpan(ReportActions, narrow ? 3 : 1);
+        Grid.SetColumnSpan(ReportDragRegion, narrow ? 2 : 1);
+        ReportActions.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        ReportActions.Margin = narrow ? new Thickness(0, 8, 16, 0) : new Thickness(0, 0, 16, 0);
+    }
 
     private void OnPeriodChecked(object sender, RoutedEventArgs e)
     {
@@ -64,8 +126,17 @@ public sealed partial class ReportPage : Page
         ReportActions.Opacity = 0;
         ReportCaptureBrand.Opacity = 1;
         ShareStatus.Visibility = Visibility.Collapsed;
+        MotionSettings.IsCapturing = true;
         try
         {
+            OverviewChart.FinishReveal();
+            DailyChart.FinishReveal();
+            ModelsChart.FinishReveal();
+            for (int index = 0; index < ViewModel.Paces.Count; index++)
+            {
+                if (PaceRepeater.TryGetElement(index) is StackPanel panel)
+                    panel.Children.OfType<PaceChart>().FirstOrDefault()?.FinishReveal();
+            }
             ShareCaptureResult result = await ShareCaptureService.CaptureScrollableAsync(
                 ReportHeaderRoot, ReportScrollViewer, ReportCaptureRoot, "report",
                 ActualTheme == ElementTheme.Light ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
@@ -79,6 +150,7 @@ public sealed partial class ReportPage : Page
         }
         finally
         {
+            MotionSettings.IsCapturing = false;
             ReportActions.Opacity = actionsOpacity;
             ReportCaptureBrand.Opacity = captureBrandOpacity;
             ShareStatus.Visibility = Visibility.Visible;

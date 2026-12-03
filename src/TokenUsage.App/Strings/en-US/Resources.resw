@@ -227,7 +227,7 @@
   <data name="LocalUsageModelAccessibleFormat" xml:space="preserve"><value>{0}: {1}; {2}; {3}</value></data>
   <data name="LocalUsageAgentAntigravity" xml:space="preserve"><value>Antigravity</value></data>
   <data name="LocalUsageAgentClaude" xml:space="preserve"><value>Claude</value></data>
-  <data name="LocalUsageAgentCursor" xml:space="preserve"><value>Cursor</value></data>
+  <data name="LocalUsageAgentCursor" xml:space="preserve"><value>Grok Build (ex Cursor)</value></data>
   <data name="LocalUsageAgentCopilot" xml:space="preserve"><value>GitHub Copilot</value></data>
   <data name="LocalUsageAgentGrok" xml:space="preserve"><value>Grok Build</value></data>
   <data name="LocalUsageAgentOpenCode" xml:space="preserve"><value>OpenCode</value></data>
@@ -390,7 +390,16 @@
   <data name="NextProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next provider</value></data>
   <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Codex: daily totals are official; model mix and cost are estimated. Cost can differ from your plan charge.</value></data>
   <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>GitHub Copilot: VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge.</value></data>
-  <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Cursor: uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
+  <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Grok Build (ex Cursor) uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
+  <data name="GrokQuotaHeading" xml:space="preserve"><value>Grok Build</value></data>
+  <data name="GrokQuotaWeekly" xml:space="preserve"><value>Shared weekly quota</value></data>
+  <data name="GrokQuotaMonthly" xml:space="preserve"><value>Monthly quota</value></data>
+  <data name="GrokQuotaResetFormat" xml:space="preserve"><value>Next reset {0}</value></data>
+  <data name="GrokQuotaElapsedResetFormat" xml:space="preserve"><value>Previous reset {0}</value></data>
+  <data name="GrokQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
+  <data name="GrokQuotaObservedStaleFormat" xml:space="preserve"><value>Last reading {0} · stale</value></data>
+  <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
+  <data name="GrokQuotaPrepaidLabel.Text" xml:space="preserve"><value>Prepaid credit</value></data>
   <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Grok Build: usage is read from local logs. Official quota is unavailable.</value></data>
   <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>OpenCode: usage is observed in local logs; cost is estimated from catalog prices.</value></data>
   <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Antigravity: usage is observed in local logs; cost is estimated from catalog prices.</value></data>
@@ -563,9 +572,12 @@
   <data name="ReportPeriod7.Content" xml:space="preserve"><value>7 days</value></data>
   <data name="ReportPeriod30.Content" xml:space="preserve"><value>30 days</value></data>
   <data name="ReportPeriod90.Content" xml:space="preserve"><value>90 days</value></data>
+  <data name="ReportPeriodAll.Content" xml:space="preserve"><value>All history</value></data>
   <data name="ReportShareButton.AutomationProperties.Name" xml:space="preserve"><value>Save report image</value></data>
   <data name="ReportShareButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Save report image</value></data>
   <data name="ReportSubtitleFormat" xml:space="preserve"><value>{0} · compared with {1}</value></data>
+  <data name="ReportHistorySubtitleFormat" xml:space="preserve"><value>Recorded history · {0}</value></data>
+  <data name="ReportLoading.AutomationProperties.Name" xml:space="preserve"><value>Loading the report</value></data>
   <data name="ReportKpiTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="ReportVsPreviousFormat" xml:space="preserve"><value>{0} vs previous period</value></data>
   <data name="ReportKpiCost" xml:space="preserve"><value>Approximate spend</value></data>
@@ -577,15 +589,25 @@
   <data name="ReportRiskNone" xml:space="preserve"><value>Every quota lasts to its reset at the current pace</value></data>
   <data name="ReportRiskSome" xml:space="preserve"><value>Run out before reset at the current pace</value></data>
   <data name="ReportPaceTitle.Text" xml:space="preserve"><value>Will it last to the reset?</value></data>
-  <data name="ReportPaceLegend.Text" xml:space="preserve"><value>Gray: earlier cycles · dashed: projection at the current pace</value></data>
+  <data name="ReportPaceLegend.Text" xml:space="preserve"><value>Solid: current cycle · gray: earlier cycles · dashed: projection</value></data>
   <data name="ReportResetsInFormat" xml:space="preserve"><value>resets in {0}</value></data>
   <data name="ReportExhaustedFormat" xml:space="preserve"><value>Exhausted · {0}</value></data>
   <data name="ReportRunsOutFormat" xml:space="preserve"><value>Runs out in about {0} · {1}</value></data>
   <data name="ReportOnPaceFormat" xml:space="preserve"><value>About {0}% used at reset · {1}</value></data>
-  <data name="ReportDailyTitle.Text" xml:space="preserve"><value>Tokens per day</value></data>
-  <data name="ReportDailyLegend.Text" xml:space="preserve"><value>Bars: this period by agent · dashed: same day of the previous period</value></data>
+  <data name="ReportOverviewTitle.Text" xml:space="preserve"><value>Cumulative tokens</value></data>
+  <data name="ReportComparisonLegend" xml:space="preserve"><value>Solid: current period · dashed: previous period aligned by day</value></data>
+  <data name="ReportDailyTokensTitle" xml:space="preserve"><value>Tokens per day</value></data>
+  <data name="ReportBucketedTokensTitle" xml:space="preserve"><value>Tokens by date group</value></data>
+  <data name="ReportDailyComparisonLegend" xml:space="preserve"><value>Bars: tokens by agent · dashed: previous period aligned by day</value></data>
+  <data name="ReportDailyAgentsLegend" xml:space="preserve"><value>Bars: tokens by agent</value></data>
+  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>One line per model, shaded by provider</value></data>
+  <data name="ReportModelLines.OnContent" xml:space="preserve"><value>Model lines</value></data>
+  <data name="ReportModelLines.OffContent" xml:space="preserve"><value>Model lines</value></data>
+  <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Show model lines</value></data>
   <data name="ReportWhyTitle.Text" xml:space="preserve"><value>Why did it change?</value></data>
-  <data name="ReportWhyNote.Text" xml:space="preserve"><value>Token change from the previous period by agent and model.</value></data>
+  <data name="ReportWhyNote.Text" xml:space="preserve"><value>Largest token changes by agent and model</value></data>
+  <data name="ReportChangeSummaryFormat" xml:space="preserve"><value>{0}: {1} · {2}: {3} · Net change: {4} tokens</value></data>
+  <data name="ReportChangeNoMovers.Text" xml:space="preserve"><value>No change by agent or model.</value></data>
   <data name="ReportPreviousPeriod" xml:space="preserve"><value>Previous</value></data>
   <data name="ReportThisPeriod" xml:space="preserve"><value>Current</value></data>
   <data name="ReportOther" xml:space="preserve"><value>Other</value></data>

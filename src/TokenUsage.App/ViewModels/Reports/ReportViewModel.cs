@@ -24,6 +24,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _clock;
     private UsageReport? _current;
     private UsageReport? _previous;
+    private int? _displayedPeriodDays;
     private int _loadVersion;
     private readonly SemaphoreSlim _readGate = new(1, 1);
     private CancellationTokenSource? _loadCancellation;
@@ -38,23 +39,27 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         _clock = clock ?? TimeProvider.System;
     }
 
-    public IReadOnlyList<int> PeriodOptions { get; } = Array.AsReadOnly<int>([7, 30, 90]);
+    public IReadOnlyList<int> PeriodOptions { get; } = Array.AsReadOnly<int>([7, 30, 90, ReportPeriod.AllHistoryDays]);
 
     [ObservableProperty] public partial int PeriodDays { get; set; } = 30;
     [ObservableProperty] public partial ReportGrouping Grouping { get; set; } = ReportGrouping.Agent;
     [ObservableProperty] public partial string Subtitle { get; private set; } = "";
-    [ObservableProperty] public partial bool IsLoading { get; private set; }
+    [ObservableProperty] public partial bool IsLoading { get; private set; } = true;
+    [ObservableProperty] public partial bool IsContentReady { get; private set; }
     [ObservableProperty] public partial string? ErrorText { get; private set; }
     [ObservableProperty] public partial string? NoUsageText { get; private set; }
     [ObservableProperty] public partial IReadOnlyList<ReportKpi> Kpis { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportPace> Paces { get; private set; } = [];
     [ObservableProperty] public partial ReportDaily? Daily { get; private set; }
+    [ObservableProperty] public partial bool ShowModelLines { get; set; }
     [ObservableProperty] public partial IReadOnlyList<ReportStep> Steps { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportReset> Resets { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportRow> Rows { get; private set; } = [];
 
     public bool HasPaces => Paces.Count > 0;
     public bool HasResets => Resets.Count > 0;
+    public bool HasSteps => Steps.Count > 0;
+    [ObservableProperty] public partial bool HasComparison { get; private set; } = true;
     public bool HasError => ErrorText is not null;
     public bool HasNoUsage => NoUsageText is not null;
 
@@ -62,6 +67,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     partial void OnGroupingChanged(ReportGrouping value) => UpdateRows();
     partial void OnPacesChanged(IReadOnlyList<ReportPace> value) => OnPropertyChanged(nameof(HasPaces));
     partial void OnResetsChanged(IReadOnlyList<ReportReset> value) => OnPropertyChanged(nameof(HasResets));
+    partial void OnStepsChanged(IReadOnlyList<ReportStep> value) => OnPropertyChanged(nameof(HasSteps));
     partial void OnErrorTextChanged(string? value) => OnPropertyChanged(nameof(HasError));
     partial void OnNoUsageTextChanged(string? value) => OnPropertyChanged(nameof(HasNoUsage));
 
@@ -73,7 +79,16 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         using var cancellation = new CancellationTokenSource();
         _loadCancellation = cancellation;
         CancellationToken token = cancellation.Token;
-        IsLoading = true;
+        int requestedDays = PeriodDays;
+        bool keepCurrentContent = IsContentReady && _displayedPeriodDays == requestedDays;
+        if (!keepCurrentContent)
+        {
+            IsContentReady = false;
+            Subtitle = "";
+            NoUsageText = null;
+            ErrorText = null;
+        }
+        IsLoading = !keepCurrentContent;
         try
         {
             // Cancel superseded work, and keep at most one store read in progress even if a
@@ -82,36 +97,49 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             IReadOnlyList<ReportQuotaInput> quotas;
             DateTimeOffset now = _clock.GetUtcNow();
             DateOnly today = DateOnly.FromDateTime(now.ToLocalTime().DateTime);
-            ReportPeriod period = ReportPeriod.LastDays(today, PeriodDays);
+            ReportPeriod period = ReportPeriod.LastDays(today, requestedDays);
             await _readGate.WaitAsync(token);
             try
             {
                 usage = await ReportUsageReader.ReadAsync(_databasePath, period, token);
-                quotas = await ReadQuotasAsync(
-                    usage.IsRecorded ? new UsageReportQuery(_databasePath) : null, now, token);
+                quotas = await ReadQuotasAsync(usage.IsRecorded, now, token);
             }
             finally
             {
                 _readGate.Release();
             }
-            (UsageReport current, UsageReport previous) = (usage.Current, usage.Previous);
+            (UsageReport current, UsageReport? previous) = (usage.Current, usage.Previous);
             if (version != _loadVersion || token.IsCancellationRequested) return;
 
-            NoUsageText = usage.IsRecorded ? null : _text("ReportNoUsageYet");
-            _current = current;
-            _previous = previous;
+            if (period.IsAllHistory) period = period with { From = usage.FirstRecordedDate ?? today };
             ReportPace[] paces = quotas.Select(quota => ReportProjection.Pace(quota, now, _text))
                 .OfType<ReportPace>().ToArray();
-            Subtitle = string.Format(CultureInfo.CurrentCulture, _text("ReportSubtitleFormat"),
-                Range(period), Range(period.Previous));
-            Kpis = ReportProjection.Kpis(current, previous, period, today,
+            string subtitle = period.Previous is { } comparison
+                ? string.Format(CultureInfo.CurrentCulture, _text("ReportSubtitleFormat"), Range(period), Range(comparison))
+                : string.Format(CultureInfo.CurrentCulture, _text("ReportHistorySubtitleFormat"), Range(period));
+            IReadOnlyList<ReportKpi> kpis = ReportProjection.Kpis(current, previous, period, today,
                 paces.Count(pace => pace.Tone is ReportTone.Warning or ReportTone.Critical), paces.Length, _text);
+            ReportDaily daily = ReportProjection.Daily(current, previous, period);
+            IReadOnlyList<ReportStep> steps = previous is null ? [] : ReportProjection.Waterfall(current, previous, _text);
+            ReportReset[] resets = quotas.SelectMany(quota => ReportProjection.Resets(quota, Cycles, now, _text)).ToArray();
+            IReadOnlyList<ReportRow> rows = ReportProjection.Rows(current, previous, Grouping, _text);
+            bool hasContent = usage.IsRecorded || paces.Length > 0;
+            string? noUsage = usage.IsRecorded ? null : _text("ReportNoUsageYet");
+
+            _current = current;
+            _previous = previous;
+            _displayedPeriodDays = requestedDays;
+            Subtitle = subtitle;
+            HasComparison = previous is not null;
+            Kpis = kpis;
             Paces = paces;
-            Daily = ReportProjection.Daily(current, previous, period);
-            Steps = ReportProjection.Waterfall(current, previous, _text);
-            Resets = quotas.SelectMany(quota => ReportProjection.Resets(quota, Cycles, now, _text)).ToArray();
-            UpdateRows();
+            Daily = daily;
+            Steps = steps;
+            Resets = resets;
+            Rows = rows;
+            NoUsageText = noUsage;
             ErrorText = null;
+            IsContentReady = hasContent;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -141,14 +169,16 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
 
     private void UpdateRows()
     {
-        if (_current is not null && _previous is not null)
+        if (_current is not null)
             Rows = ReportProjection.Rows(_current, _previous, Grouping, _text);
     }
 
-    private async Task<IReadOnlyList<ReportQuotaInput>> ReadQuotasAsync(UsageReportQuery? query, DateTimeOffset now,
+    private async Task<IReadOnlyList<ReportQuotaInput>> ReadQuotasAsync(bool hasDatabase, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         var inputs = new List<ReportQuotaInput>();
+        UsageRepository? repository = null;
+        var windowTokens = new Dictionary<(string ProviderId, DateTimeOffset From, DateTimeOffset To), long>();
         foreach (ReportQuotaSource source in _getQuotaSources())
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -169,25 +199,25 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
                     bool scoped = metric.Key.Contains(".scoped.", StringComparison.Ordinal);
                     if (scoped && current.UsedPercent < 1m) continue;
                     var observations = new Dictionary<DateTimeOffset, IReadOnlyList<QuotaObservation>>();
+                    Dictionary<DateTimeOffset, long>? tokens = source.TokensAttributable && hasDatabase ? [] : null;
                     foreach (QuotaResetCycle cycle in cycles.TakeLast(Cycles))
                     {
                         (DateTimeOffset from, DateTimeOffset to) = ReportProjection.Window(cycle, now);
                         if (to <= from) continue;
-                        observations[cycle.FromUtc] = (await store.Journal.ReadAsync(providerId, metric.Key, from, to, cancellationToken))
-                            .Observations;
-                    }
-                    Dictionary<DateTimeOffset, long>? tokens = null;
-                    if (source.TokensAttributable && query is not null)
-                    {
-                        tokens = [];
-                        foreach (QuotaResetCycle cycle in cycles.TakeLast(Cycles))
+                        observations[cycle.FromUtc] = (await store.Journal.ReadAsync(providerId, metric.Key, from, to,
+                            cancellationToken)).Observations;
+                        if (tokens is null) continue;
+                        var key = (providerId, from, to);
+                        if (!windowTokens.TryGetValue(key, out long total))
                         {
-                            (DateTimeOffset from, DateTimeOffset to) = ReportProjection.Window(cycle, now);
-                            if (to <= from) continue;
-                            tokens[cycle.FromUtc] = (await Task.Run(() => query.ReadExactAsync(from, to,
-                                new AgentId(providerId), cancellationToken: cancellationToken), cancellationToken))
-                                .Totals.Tokens.Total;
+                            repository ??= await Task.Run(() => UsageRepository.OpenReadOnlyAsync(_databasePath, cancellationToken),
+                                cancellationToken);
+                            UsageRepository usage = repository;
+                            total = await Task.Run(() => usage.SumTokensAsync(from, to, new AgentId(providerId),
+                                cancellationToken), cancellationToken);
+                            windowTokens.Add(key, total);
                         }
+                        tokens.Add(cycle.FromUtc, total);
                     }
                     inputs.Add(new ReportQuotaInput(Title(source.Prefix, providerId, current, scoped), providerId,
                         cycles, observations, tokens));
@@ -206,6 +236,9 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         return name + " · " + window;
     }
 
-    private static string Range(ReportPeriod period) =>
-        period.From.ToString("d MMM", CultureInfo.CurrentCulture) + " – " + period.To.ToString("d MMM", CultureInfo.CurrentCulture);
+    private static string Range(ReportPeriod period)
+    {
+        string format = period.IsAllHistory ? "d MMM yyyy" : "d MMM";
+        return period.From.ToString(format, CultureInfo.CurrentCulture) + " – " + period.To.ToString(format, CultureInfo.CurrentCulture);
+    }
 }

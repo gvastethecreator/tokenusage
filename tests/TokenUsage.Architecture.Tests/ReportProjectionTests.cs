@@ -95,7 +95,55 @@ public sealed class ReportProjectionTests
 
         Assert.False(usage.IsRecorded);
         Assert.Equal(0, usage.Current.Totals.Tokens.Total);
-        Assert.Equal(0, usage.Previous.Totals.Tokens.Total);
+        Assert.Equal(0, Assert.IsType<UsageReport>(usage.Previous).Totals.Tokens.Total);
         Assert.False(File.Exists(database));
+    }
+
+    [Fact]
+    public async Task HistoryKeepsAllRecordedTotalsAndGapsWithBoundedChartBuckets()
+    {
+        string folder = Directory.CreateTempSubdirectory("tokenusage-report").FullName;
+        try
+        {
+            string database = Path.Combine(folder, "usage.v1.db");
+            UsageRepository repository = await UsageRepository.OpenAsync(database);
+            await repository.IngestAsync([Event('a', Now.AddDays(-365), 100), Event('b', Now.AddDays(-8), 50),
+                Event('c', Now.AddDays(-1), 0), Event('d', Now, 11), Event('e', Now.AddDays(1), 1_000),
+                Event('f', Now, 6, model: "gpt-6.2-astra"), Event('0', Now, 3, "claude", "claude-opus-4.7")]);
+            DateOnly today = DateOnly.FromDateTime(Now.UtcDateTime);
+            ReportPeriod history = ReportPeriod.LastDays(today, ReportPeriod.AllHistoryDays);
+            ReportUsage all = await ReportUsageReader.ReadAsync(database, history);
+            DateOnly first = Assert.IsType<DateOnly>(all.FirstRecordedDate);
+            ReportDaily daily = ReportProjection.Daily(all.Current, all.Previous, history with { From = first });
+
+            Assert.Equal(today.AddDays(-365), first);
+            Assert.Equal(170, all.Current.Totals.Tokens.Total);
+            Assert.Null(all.Previous);
+            Assert.False(daily.HasComparison);
+            Assert.InRange(daily.Days.Count, 1, 90);
+            Assert.Equal(170, daily.Days.Sum(day => day.Total));
+            Assert.Equal(170, daily.Days.Sum(day => day.ModelTokens.Sum()));
+            Assert.Equal(3, daily.Models.Select(model => model.ColorHex).Distinct().Count());
+            Assert.Contains(daily.Days, day => !day.HasUsage);
+            Assert.All(daily.Days, day => Assert.False(day.HasPreviousUsage));
+
+            ReportPeriod recent = ReportPeriod.LastDays(today, 7);
+            ReportUsage compared = await ReportUsageReader.ReadAsync(database, recent);
+            ReportDaily recentDaily = ReportProjection.Daily(compared.Current, compared.Previous, recent);
+            Assert.Equal(20, compared.Current.Totals.Tokens.Total);
+            Assert.Equal(50, Assert.IsType<UsageReport>(compared.Previous).Totals.Tokens.Total);
+            Assert.True(recentDaily.Days[^2].HasUsage);
+            Assert.Equal(0, recentDaily.Days[^2].Total);
+            Assert.False(recentDaily.Days[^3].HasUsage);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
+        static UsageEvent Event(char key, DateTimeOffset date, long tokens, string agent = "codex", string model = "gpt-6.2-sol") =>
+            new(new UsageEventKey(new string(key, 64)), new AgentId(agent), new ModelProviderId(agent == "codex" ? "openai" : "anthropic"),
+                new ModelId(model), date, "UTC", new TokenBreakdown(tokens, 0, 0, 0, 0),
+                CostObservation.ProviderReported(0m), "fixture/1", CoverageKind.Complete, UsageTimePrecision.Timestamp);
     }
 }

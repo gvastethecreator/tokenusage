@@ -31,6 +31,28 @@ public sealed class CompactDashboardProjectorTests
     }
 
     [Fact]
+    public void WeeklyActivityIncludesTodayAndSixPriorDaysAcrossProviders()
+    {
+        var today = new DateOnly(2026, 8, 13);
+        DailyUsageRollup[] outsideWeek =
+        [
+            Rollup("codex", today.AddDays(-7), tokens: 400),
+            Rollup("codex", today.AddDays(1), tokens: 800),
+        ];
+        IReadOnlyList<DashboardActivitySummary> Activity(params DailyUsageRollup[] rollups) =>
+            CompactDashboardProjector.Create(today, [.. outsideWeek, .. rollups], ["codex"], false, null,
+                EmptyLocalUsage(), null, key => key, _ => [], includeVisualizations: false).GlobalActivity;
+
+        Assert.Collection(
+            Activity(Rollup("codex", today, tokens: 100), Rollup("grok", today.AddDays(-6), tokens: 200)),
+            item => Assert.Equal(new("CompactActivityToday", "100", "CompactActivityTokens"), item),
+            item => Assert.Equal(new("LocalUsagePeriod7Days", "300", "CompactActivityTokens"), item),
+            item => Assert.Equal(new("CompactActivity30Days", "700", "CompactActivityTokens"), item));
+        Assert.Equal("CodexUsageMissing", Activity()[1].Value);
+        Assert.Equal("0", Activity(Rollup("codex", today, tokens: 0))[1].Value);
+    }
+
+    [Fact]
     public void ReportedEstimatedUnpricedAndMissingStayDistinct()
     {
         var today = new DateOnly(2026, 8, 13);

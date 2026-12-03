@@ -47,6 +47,7 @@ public sealed partial class MainWindow : Window, IDisposable
     private readonly bool _traySummaryPinnedForTest;
     private bool _disposed;
     private bool _lastHighContrast;
+    private bool _lastAdvancedEffects;
     private Windows.UI.Color _lastSystemBackground;
     private Windows.UI.Color _lastSystemForeground;
 
@@ -457,7 +458,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _appliedAppearance = settings;
         bool transparencyActive = settings.IncreaseTransparency
             && !_accessibilitySettings.HighContrast
-            && _uiSettings.AdvancedEffectsEnabled;
+            && _uiSettings.AdvancedEffectsEnabled
+            && Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController.IsSupported();
 
         if (transparencyActive != _isTransparencyActive)
         {
@@ -642,6 +644,7 @@ public sealed partial class MainWindow : Window, IDisposable
             RootPage.ViewModel.Dashboard.PropertyChanged += OnDashboardChangedForReport;
         }
         _reportWindow.Activate();
+        _systemVisualSettingsTimer.Start();
     }
 
     // The report reads quota windows from the panel's published snapshot; a newer snapshot
@@ -682,6 +685,8 @@ public sealed partial class MainWindow : Window, IDisposable
             _reportWindow.Closed -= OnUsageReportWindowClosed;
             _reportWindow = null;
         }
+        if (!_isFlyoutVisible && _traySummaryWindow?.IsVisible is not true)
+            _systemVisualSettingsTimer.Stop();
     }
 
     private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
@@ -730,9 +735,11 @@ public sealed partial class MainWindow : Window, IDisposable
         object args)
     {
         bool highContrast = _accessibilitySettings.HighContrast;
+        bool advancedEffects = _uiSettings.AdvancedEffectsEnabled;
         Windows.UI.Color background = _uiSettings.GetColorValue(UIColorType.Background);
         Windows.UI.Color foreground = _uiSettings.GetColorValue(UIColorType.Foreground);
         if (highContrast == _lastHighContrast
+            && advancedEffects == _lastAdvancedEffects
             && background == _lastSystemBackground
             && foreground == _lastSystemForeground)
         {
@@ -740,6 +747,7 @@ public sealed partial class MainWindow : Window, IDisposable
         }
 
         _lastHighContrast = highContrast;
+        _lastAdvancedEffects = advancedEffects;
         _lastSystemBackground = background;
         _lastSystemForeground = foreground;
         ApplyAppearance();
@@ -751,6 +759,7 @@ public sealed partial class MainWindow : Window, IDisposable
     private void CaptureSystemVisualSettings()
     {
         _lastHighContrast = _accessibilitySettings.HighContrast;
+        _lastAdvancedEffects = _uiSettings.AdvancedEffectsEnabled;
         _lastSystemBackground = _uiSettings.GetColorValue(UIColorType.Background);
         _lastSystemForeground = _uiSettings.GetColorValue(UIColorType.Foreground);
     }
@@ -767,7 +776,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _isFlyoutVisible = false;
         RootPage.ViewModel.SetPanelVisible(false);
         _activationGuardTimer.Stop();
-        _systemVisualSettingsTimer.Stop();
+        if (_reportWindow is null && _traySummaryWindow?.IsVisible is not true)
+            _systemVisualSettingsTimer.Stop();
         _suppressDeactivateHide = false;
     }
 

@@ -11,9 +11,13 @@ public enum ReportTone { Neutral, Up, Down, Warning, Critical }
 /// <summary>Inclusive civil-day range. The comparison period is the same length, right before it.</summary>
 public sealed record ReportPeriod(DateOnly From, DateOnly To)
 {
+    public const int AllHistoryDays = 0;
+    public bool IsAllHistory { get; init; }
     public int Days => To.DayNumber - From.DayNumber + 1;
-    public ReportPeriod Previous => new(From.AddDays(-Days), From.AddDays(-1));
-    public static ReportPeriod LastDays(DateOnly today, int days) => new(today.AddDays(-(days - 1)), today);
+    public ReportPeriod? Previous => IsAllHistory ? null : new(From.AddDays(-Days), From.AddDays(-1));
+    public static ReportPeriod LastDays(DateOnly today, int days) => days == AllHistoryDays
+        ? new(DateOnly.MinValue, today) { IsAllHistory = true }
+        : new(today.AddDays(-(days - 1)), today);
 }
 
 public sealed record ReportKpi(string Label, string Value, string Detail, ReportTone Tone);
@@ -22,10 +26,18 @@ public sealed record ReportSeries(string AgentId, string Name, string ColorHex);
 
 public sealed record ReportDay(DateOnly Date, IReadOnlyList<long> Tokens, long PreviousTotal)
 {
+    public DateOnly? EndDate { get; init; }
+    public bool HasUsage { get; init; } = true;
+    public bool HasPreviousUsage { get; init; } = true;
+    public IReadOnlyList<long> ModelTokens { get; init; } = [];
     public long Total => Tokens.Sum();
 }
 
-public sealed record ReportDaily(IReadOnlyList<ReportSeries> Series, IReadOnlyList<ReportDay> Days);
+public sealed record ReportDaily(IReadOnlyList<ReportSeries> Series, IReadOnlyList<ReportDay> Days)
+{
+    public bool HasComparison { get; init; } = true;
+    public IReadOnlyList<ReportSeries> Models { get; init; } = [];
+}
 
 public sealed record ReportStep(string Label, string Detail, long Tokens, bool IsTotal);
 
@@ -40,7 +52,11 @@ public readonly record struct ReportPoint(double Elapsed, double Used);
 public sealed record ReportCurve(IReadOnlyList<ReportPoint> Points);
 
 public sealed record ReportPace(string Title, string ProviderId, string Used, string Verdict, ReportTone Tone,
-    ReportCurve Current, IReadOnlyList<ReportCurve> Previous, double? ProjectedAtReset);
+    ReportCurve Current, IReadOnlyList<ReportCurve> Previous, double? ProjectedAtReset)
+{
+    public DateTimeOffset? Start { get; init; }
+    public DateTimeOffset? End { get; init; }
+}
 
 public sealed record ReportReset(string Quota, string Cycle, string EndUsed, string Tokens, string TokensPerPercent,
     string Change, ReportTone ChangeTone);
@@ -58,18 +74,18 @@ public static class ReportProjection
 {
     public const int WaterfallMovers = 5;
 
-    public static IReadOnlyList<ReportKpi> Kpis(UsageReport current, UsageReport previous, ReportPeriod period,
+    public static IReadOnlyList<ReportKpi> Kpis(UsageReport current, UsageReport? previous, ReportPeriod period,
         DateOnly today, int quotasAtRisk, int quotas, Func<string, string> text)
     {
-        long tokens = current.Totals.Tokens.Total, previousTokens = previous.Totals.Tokens.Total;
-        decimal cost = current.Totals.TotalCostUsd, previousCost = previous.Totals.TotalCostUsd;
+        long tokens = current.Totals.Tokens.Total, previousTokens = previous?.Totals.Tokens.Total ?? 0;
+        decimal cost = current.Totals.TotalCostUsd, previousCost = previous?.Totals.TotalCostUsd ?? 0;
         long todayTokens = current.Days.FirstOrDefault(day => day.Date == today)?.Metrics.Tokens.Total ?? 0;
         return
         [
             new(text("ReportKpiTokens"), UsageValueFormatter.CompactTokens(tokens),
-                Format(text("ReportVsPreviousFormat"), Change(tokens, previousTokens)), Tone(tokens, previousTokens)),
+                previous is null ? "" : Format(text("ReportVsPreviousFormat"), Change(tokens, previousTokens)), Tone(tokens, previousTokens)),
             new(text("ReportKpiCost"), UsageValueFormatter.Usd(cost, text),
-                Format(text("ReportCostDetailFormat"), Change(cost, previousCost)), Tone(cost, previousCost)),
+                previous is null ? "" : Format(text("ReportCostDetailFormat"), Change(cost, previousCost)), Tone(cost, previousCost)),
             new(text("ReportKpiDaily"), UsageValueFormatter.CompactTokens(tokens / (double)period.Days),
                 Format(text("ReportTodayFormat"), UsageValueFormatter.CompactTokens(todayTokens)), ReportTone.Neutral),
             new(text("ReportKpiRisk"), Format(text("ReportRiskValueFormat"), quotasAtRisk, quotas),
@@ -78,23 +94,108 @@ public static class ReportProjection
         ];
     }
 
-    public static ReportDaily Daily(UsageReport current, UsageReport previous, ReportPeriod period)
+    public static ReportDaily Daily(UsageReport current, UsageReport? previous, ReportPeriod period)
     {
         ReportSeries[] series = current.Agents.OrderByDescending(agent => agent.Metrics.Tokens.Total)
             .Select(agent => new ReportSeries(agent.AgentId.Value, AgentName(agent.AgentId.Value),
                 ProviderColorPreference.Resolve(agent.AgentId.Value, customColorHex: null)))
             .ToArray();
-        var days = new List<ReportDay>(period.Days);
-        for (int index = 0; index < period.Days; index++)
+        var models = current.Models.OrderBy(model => model.AgentId.Value, StringComparer.Ordinal)
+            .ThenBy(model => model.ModelId.Value, StringComparer.Ordinal)
+            .ThenBy(model => model.ModelProviderId?.Value, StringComparer.Ordinal).ToArray();
+        var modelIndex = models.Select((model, index) => ((model.AgentId, model.ModelProviderId, model.ModelId), index))
+            .ToDictionary(item => item.Item1, item => item.index);
+        var providerVariants = new Dictionary<string, int>(StringComparer.Ordinal);
+        ReportSeries[] modelSeries = models.Select(model =>
         {
-            DateOnly date = period.From.AddDays(index), previousDate = period.Previous.From.AddDays(index);
-            long[] tokens = series.Select(item => current.AgentDays
-                .Where(day => day.Date == date && day.AgentId.Value == item.AgentId)
-                .Sum(day => day.Metrics.Tokens.Total)).ToArray();
-            long previousTotal = previous.Days.Where(day => day.Date == previousDate).Sum(day => day.Metrics.Tokens.Total);
-            days.Add(new ReportDay(date, tokens, previousTotal));
+            string agent = model.AgentId.Value;
+            string provider = model.ModelProviderId?.Value switch
+            {
+                "openai" => "codex",
+                "anthropic" => "claude",
+                "xai" => "grok",
+                "google" => "antigravity",
+                string id => id,
+                _ => agent,
+            };
+            int variant = providerVariants.GetValueOrDefault(provider);
+            providerVariants[provider] = variant + 1;
+            return new ReportSeries(agent, $"{AgentName(agent)} · {model.ModelId.Value}",
+                ModelColor(provider, variant));
+        }).ToArray();
+        int bucketSize = (period.Days + 89) / 90;
+        int bucketCount = (period.Days + bucketSize - 1) / bucketSize;
+        var seriesIndex = series.Select((item, index) => (item.AgentId, index))
+            .ToDictionary(item => item.AgentId, item => item.index);
+        var tokens = new long[bucketCount][];
+        var modelTokens = new long[bucketCount][];
+        var present = new bool[bucketCount];
+        for (int index = 0; index < bucketCount; index++)
+        {
+            tokens[index] = new long[series.Length];
+            modelTokens[index] = new long[models.Length];
         }
-        return new ReportDaily(series, days);
+
+        foreach (UsageAgentDayReport day in current.AgentDays)
+        {
+            int offset = day.Date.DayNumber - period.From.DayNumber;
+            if (offset < 0 || offset >= period.Days || !seriesIndex.TryGetValue(day.AgentId.Value, out int column)) continue;
+            int index = offset / bucketSize;
+            tokens[index][column] = checked(tokens[index][column] + day.Metrics.Tokens.Total);
+            present[index] = true;
+        }
+
+        foreach (UsageModelDayReport day in current.ModelDays)
+        {
+            int offset = day.Date.DayNumber - period.From.DayNumber;
+            if (offset < 0 || offset >= period.Days) continue;
+            int column = modelIndex[(day.AgentId, day.ModelProviderId, day.ModelId)];
+            int index = offset / bucketSize;
+            modelTokens[index][column] = checked(modelTokens[index][column] + day.Metrics.Tokens.Total);
+        }
+
+        var previousTokens = new long[bucketCount];
+        var previousPresent = new bool[bucketCount];
+        if (previous is not null && period.Previous is { } compare)
+        {
+            foreach (UsageDayReport day in previous.Days)
+            {
+                int offset = day.Date.DayNumber - compare.From.DayNumber;
+                if (offset < 0 || offset >= period.Days) continue;
+                int index = offset / bucketSize;
+                previousTokens[index] = checked(previousTokens[index] + day.Metrics.Tokens.Total);
+                previousPresent[index] = true;
+            }
+        }
+
+        var days = new ReportDay[bucketCount];
+        for (int index = 0; index < bucketCount; index++)
+        {
+            int offset = index * bucketSize;
+            DateOnly date = period.From.AddDays(offset);
+            days[index] = new ReportDay(date, tokens[index], previousTokens[index])
+            {
+                EndDate = bucketSize > 1 ? period.From.AddDays(Math.Min(period.Days, offset + bucketSize) - 1) : null,
+                HasUsage = present[index],
+                HasPreviousUsage = previousPresent[index],
+                ModelTokens = modelTokens[index],
+            };
+        }
+        return new ReportDaily(series, days) { HasComparison = previous is not null, Models = modelSeries };
+    }
+
+    private static string ModelColor(string provider, int variant)
+    {
+        string color = ProviderColorPreference.Resolve(provider, customColorHex: null);
+        // Alternate tints and shades while keeping the provider hue.
+        double amount = variant == 0 ? 0 : 0.48 * (1 - 1d / (1 + (variant + 1) / 2d));
+        int target = variant % 2 == 0 ? 0 : 255;
+        int Mix(int offset)
+        {
+            int channel = int.Parse(color.AsSpan(offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            return (int)Math.Round(channel + (target - channel) * amount);
+        }
+        return $"#{Mix(1):X2}{Mix(3):X2}{Mix(5):X2}";
     }
 
     /// <summary>Previous total, the largest changes by agent and model, the rest, then the current total.</summary>
@@ -119,13 +220,13 @@ public static class ReportProjection
         return steps;
     }
 
-    public static IReadOnlyList<ReportRow> Rows(UsageReport current, UsageReport previous, ReportGrouping grouping,
+    public static IReadOnlyList<ReportRow> Rows(UsageReport current, UsageReport? previous, ReportGrouping grouping,
         Func<string, string> text)
     {
         long total = Math.Max(1, current.Totals.Tokens.Total);
         ReportRow Row(string name, string? providerId, UsageReportMetrics metrics, long previousTokens, int activeDays) =>
             new(name, providerId, UsageValueFormatter.CompactTokens(metrics.Tokens.Total),
-                previousTokens == 0 ? text("ReportNew") : Change(metrics.Tokens.Total, previousTokens),
+                previous is null ? "" : previousTokens == 0 ? text("ReportNew") : Change(metrics.Tokens.Total, previousTokens),
                 Tone(metrics.Tokens.Total, previousTokens), UsageValueFormatter.Usd(metrics.TotalCostUsd, text),
                 UsageValueFormatter.PercentText(metrics.Tokens.Total * 100m / total),
                 activeDays.ToString(CultureInfo.CurrentCulture));
@@ -133,14 +234,15 @@ public static class ReportProjection
         {
             ReportGrouping.Agent => current.Agents.OrderByDescending(agent => agent.Metrics.Tokens.Total).Select(agent => Row(
                 AgentName(agent.AgentId.Value), agent.AgentId.Value, agent.Metrics,
-                previous.Agents.Where(item => item.AgentId == agent.AgentId).Sum(item => item.Metrics.Tokens.Total),
+                previous?.Agents.Where(item => item.AgentId == agent.AgentId).Sum(item => item.Metrics.Tokens.Total) ?? 0,
                 current.AgentDays.Count(day => day.AgentId == agent.AgentId && day.Metrics.Tokens.Total > 0))).ToArray(),
             ReportGrouping.Model => current.Models.OrderByDescending(model => model.Metrics.Tokens.Total).Select(model => Row(
                 model.ModelId.Value, model.AgentId.Value, model.Metrics,
-                previous.Models.Where(item => item.AgentId == model.AgentId && item.ModelId == model.ModelId).Sum(item => item.Metrics.Tokens.Total),
+                previous?.Models.Where(item => item.AgentId == model.AgentId && item.ModelId == model.ModelId).Sum(item => item.Metrics.Tokens.Total) ?? 0,
                 current.ModelDays.Count(day => day.AgentId == model.AgentId && day.ModelId == model.ModelId && day.Metrics.Tokens.Total > 0))).ToArray(),
             _ => current.Days.OrderByDescending(day => day.Date).Select(day => Row(
-                day.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture), null, day.Metrics, 0, 1) with { Delta = "", DeltaTone = ReportTone.Neutral }).ToArray(),
+                day.Date.ToString(previous is null ? "ddd d MMM yyyy" : "ddd d MMM", CultureInfo.CurrentCulture),
+                null, day.Metrics, 0, 1) with { Delta = "", DeltaTone = ReportTone.Neutral }).ToArray(),
         };
     }
 
@@ -176,7 +278,11 @@ public static class ReportProjection
             .Take(3).Select(Curve).ToArray();
         ReportCurve currentCurve = new(Curve(current).Points.Append(new ReportPoint(fraction, used)).ToArray());
         return new ReportPace(quota.Title, quota.ProviderId, UsageValueFormatter.PercentText(current.UsedPercent),
-            verdict, tone, currentCurve, previous, projected);
+            verdict, tone, currentCurve, previous, projected)
+        {
+            Start = start,
+            End = current.ExpectedResetAtUtc ?? start + duration,
+        };
     }
 
     /// <summary>Recent cycles with tokens per quota point when local tokens belong to this quota alone.</summary>

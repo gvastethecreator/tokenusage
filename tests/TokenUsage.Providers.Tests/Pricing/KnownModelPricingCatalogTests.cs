@@ -549,21 +549,26 @@ public sealed class KnownModelPricingCatalogTests
     }
 
     [Theory]
-    [InlineData("2026-11-21T12:00:00Z", "0.6")]
-    [InlineData("2026-11-22T00:00:00Z", "0.6")]
-    [InlineData("2026-11-30T23:59:59Z", "0.6")]
-    [InlineData("2026-12-01T00:00:00Z", null)]
-    public void GptFiveSixSolRequiresVerifiedRatesAfterThePromoCutoff(
+    [InlineData("gpt-5.6-sol", "2026-11-21T12:00:00Z", 100_000, 0.712)]
+    [InlineData("gpt-5.6-sol", "2026-11-22T00:00:00Z", 100_000, 0.712)]
+    [InlineData("gpt-5.6-sol", "2026-11-30T23:59:59Z", 100_000, 0.712)]
+    [InlineData("gpt-5.6", "2026-12-01T00:00:00Z", 100_000, 0.94)]
+    [InlineData("gpt-5.6-sol", "2026-12-01T00:00:00Z", 222_000, 1.55)]
+    [InlineData("gpt-5.6-sol", "2026-12-01T00:00:00Z", 222_001, 2.95001)]
+    public void GptFiveSixSolSwitchesToTheListRateAfterThePromoCutoff(
+        string model,
         string occurredAt,
-        string? expectedUsd)
+        long input,
+        decimal expectedUsd)
     {
         CostObservation cost = KnownModelPricingCatalog.Resolve(
-            "gpt-5.6-sol",
+            model,
             DateTimeOffset.Parse(occurredAt, CultureInfo.InvariantCulture),
-            new TokenBreakdown(100_000, 10_000, 0, 0, 0));
+            new TokenBreakdown(input, 10_000, 0, 30_000, 20_000));
 
-        Assert.Equal(expectedUsd is not null ? CostKind.CatalogEstimated : CostKind.Unavailable, cost.Kind);
-        Assert.Equal(expectedUsd is null ? (decimal?)null : decimal.Parse(expectedUsd, CultureInfo.InvariantCulture), cost.EstimatedCostUsd);
+        Assert.Equal(CostKind.CatalogEstimated, cost.Kind);
+        Assert.Equal("gpt-5.6-sol", cost.ExactPriceMatch);
+        Assert.Equal(expectedUsd, cost.EstimatedCostUsd);
     }
 
     [Theory]
@@ -618,6 +623,8 @@ public sealed class KnownModelPricingCatalogTests
     }
 
     [Theory]
+    [InlineData("gemini-4-argon", "2026-11-30T23:59:59Z", 2.61)]
+    [InlineData("gemini-4-argon", "2026-12-01T00:00:00Z", 5.22)]
     [InlineData("gemini-4-carbon", "2026-11-30T23:59:59Z", 2.61)]
     [InlineData("gemini-4-carbon", "2026-12-01T00:00:00Z", 5.22)]
     [InlineData("gemini-4-hydrogen", "2026-11-13T00:00:00Z", 1.9575)]

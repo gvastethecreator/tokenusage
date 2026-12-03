@@ -29,6 +29,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     private IReadOnlyList<ProviderStatusRow> _localProviders = [];
     private ProviderSnapshot? _claudeQuota;
     private ProviderOutcome? _claudeOutcome;
+    private GrokQuotaCard? _grokQuota;
     
 
     public ProviderStatusSurfaceViewModel(
@@ -75,11 +76,13 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
         SampleDataState dataState,
         IReadOnlyList<ProviderStatusRow> localProviders,
         ProviderSnapshot? claudeQuota = null,
-        ProviderOutcome? claudeOutcome = null)
+        ProviderOutcome? claudeOutcome = null,
+        GrokQuotaCard? grokQuota = null)
     {
         ArgumentNullException.ThrowIfNull(localProviders);
         _claudeQuota = claudeQuota;
         _claudeOutcome = claudeOutcome;
+        _grokQuota = grokQuota;
         _codexOutcome = codexOutcome;
         _hasPublishedDashboard = hasPublishedDashboard;
         _dataState = dataState;
@@ -112,9 +115,17 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                 row.ProviderId,
                 "codex",
                 StringComparison.Ordinal))
-            .Select(row => string.Equals(row.ProviderId, "claude", StringComparison.Ordinal)
-                ? WithClaudeQuota(row)
-                : row));
+            .Select(row => row.ProviderId switch
+            {
+                "claude" => WithClaudeQuota(row),
+                "grok" when _grokQuota is { } reading => row with
+                {
+                    Capabilities = row.Capabilities.Select(capability => capability.AutomationId == "ProviderStatus.grok.Quota"
+                        ? capability with { Value = reading.Observed }
+                        : capability).ToArray(),
+                },
+                _ => row,
+            }));
         Providers = providers;
         PrimaryProviders = PrimaryProviderIds
             .Select(id => providers.FirstOrDefault(provider => string.Equals(

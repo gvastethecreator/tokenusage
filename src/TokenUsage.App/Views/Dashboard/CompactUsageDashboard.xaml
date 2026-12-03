@@ -186,7 +186,7 @@
             <StackPanel Spacing="5">
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                    <UniformGridLayout MaximumRowsOrColumns="2" MinItemWidth="100" ItemsStretch="Fill" MinColumnSpacing="8" Orientation="Horizontal" />
+                    <UniformGridLayout MaximumRowsOrColumns="3" MinItemWidth="92" ItemsStretch="Fill" MinColumnSpacing="8" Orientation="Horizontal" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="dashboard:DashboardActivitySummary">
@@ -432,6 +432,30 @@
                             <UniformGridLayout ItemsStretch="Fill" MaximumRowsOrColumns="2" MinItemWidth="200" MinColumnSpacing="14" MinRowSpacing="8" Orientation="Horizontal" />
                         </ItemsRepeater.Layout>
                     </ItemsRepeater>
+                </StackPanel>
+                <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.HasGrokQuota, Mode=OneWay}">
+                    <Border Style="{StaticResource CompactCardStyle}" Padding="10"
+                            AutomationProperties.AutomationId="GrokQuotaCard">
+                        <StackPanel Spacing="5">
+                            <ContentControl Content="{x:Bind ViewModel.GrokQuota.Window, Mode=OneWay}"
+                                            ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
+                                            HorizontalContentAlignment="Stretch" />
+                            <TextBlock Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Grid Padding="10,5" ColumnSpacing="12"
+                          Visibility="{x:Bind ViewModel.GrokQuota.HasPrepaid, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="GrokQuotaPrepaidLabel" TextWrapping="Wrap"
+                                   Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.GrokQuota.Prepaid, Mode=OneWay}"
+                                   Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Grid>
                 </StackPanel>
             </StackPanel>
 

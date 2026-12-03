@@ -75,9 +75,9 @@ public static class ProviderModuleCatalog
         [
             new("claude", "Claude", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["claude-code"]),
             new("codex", "Codex", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend]),
-            new("cursor", "Cursor", LocalSpend),
+            new("cursor", "Grok Build (ex Cursor)", LocalSpend),
             new("antigravity", "Antigravity", LocalSpend, isQuotaBlocked: true),
-            new("grok", "Grok Build", LocalSpend, ["grok-build"], isQuotaBlocked: true),
+            new("grok", "Grok Build", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["grok-build"]),
             new("opencode", "OpenCode", LocalSpend),
             new("copilot", "GitHub Copilot", [ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]),
             new("amp", "Amp", LocalSpend),

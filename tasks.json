@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-03",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "7a49674e5f42e7d85d915fe92dd76852cf1e540f",
@@ -10,6 +10,193 @@
     "releaseCheckedOn": "2026-11-30"
   },
   "tasks": [
+    {
+      "id": "report-ui-and-local-replacement-2026-12-03",
+      "title": "Finish the report and replace the local build",
+      "status": "completed",
+      "objective": "Stabilize report loading, add colored model lines and chart motion, fix acrylic, and use the shared quota display for Grok Build.",
+      "evidence": ".scratch/report-local-replacement-20261203/final",
+      "decisions": [
+        "Prepare the full report before revealing it. Keep the current report visible during background updates to the same period.",
+        "Use native acrylic when Windows allows it. Keep report charts and text readable over the backdrop.",
+        "Use the same quota tile and appearance setting for Grok Build as for Codex. Keep the reading date and prepaid balance separate from the gauge. Show no gauge when the last quota period has expired."
+      ],
+      "validation": [
+        "All 1,252 x64 Release tests passed and the MSIX built. All 459 staged payload files matched.",
+        "Registered the local x64 version 0.0.1.40 with the existing package identity. All seven SQLite integrity checks passed and pre-replacement event keys, tokens, and prices matched after startup.",
+        "Opened the installed report with retained usage. Verified that content stayed hidden during a period change and used the full date range after loading. Rendered the model lines and the Grok ring with prepaid credit outside the quota tile.",
+        "Regenerated the four code map files."
+      ],
+      "limits": [
+        "The user stopped desktop verification after those checks. The animation in progress and the enabled acrylic backdrop were not observed in the final build."
+      ]
+    },
+    {
+      "id": "report-history-and-grok-acp-2026-12-03",
+      "title": "Show weekly usage and improve the usage report",
+      "status": "completed",
+      "objective": "Show 7 days in the compact view, improve report load and readability, add all retained history, and test whether Grok Build 2.x exposes quota through ACP.",
+      "evidence": ".scratch/report-and-grok-20261203",
+      "decisions": [
+        "Grok Build 2.0.9 initialized ACP protocol 1 on Windows. Both billing methods returned -32601 with an isolated profile and with the existing local profile. Update still rereads the local log.",
+        "Show the earliest retained date through today in All history and hide prior-period comparisons there. Keep all tokens in the totals and limit chart detail to 90 date buckets.",
+        "Use two columns for four quota panels. Show cumulative use, label the chart axes, and explain the net change with signed values by agent and model."
+      ],
+      "validation": [
+        "All 1,252 x64 Release tests passed. After the final layout and date label changes, all 88 architecture tests passed again and the MSIX built.",
+        "Verified the Windows x64 Grok CLI hash and Authenticode signature. The ACP probe invoked no inference and made no configuration changes.",
+        "On 12,000 synthetic SQLite events, the median time for four quota token queries dropped from 230.7 ms to 50.3 ms across five warm measurement pairs. Both paths returned 1,500,000 tokens. This timing covers the queries only.",
+        "Rendered the isolated Windows build in dark mode with 939 synthetic events and four quota histories. Checked the 350 px compact row, 1266 px report, summary, quota layout, signed comparison, and All history selector.",
+        "Regenerated and validated all four code map files. The architecture review found no new dependency cycles."
+      ],
+      "limits": [
+        "ACP billing is unavailable on the tested 2.0.9 command path. This run did not measure report opening time, scan live report data, verify narrow report rendering or ARM64, or replace the installed app."
+      ]
+    },
+    {
+      "id": "grok-build-local-quota-2026-12-03",
+      "title": "Show the last Grok Build quota reading",
+      "status": "completed",
+      "objective": "Read the local Grok Build quota and show remaining percentage, reset, and reading time in one card. Display prepaid credit separately.",
+      "evidence": ".scratch/grok-quota-feature-20261203",
+      "decisions": [
+        "Read the latest valid billing record from the last 1 MiB of the CLI log. Cache numeric metrics per local profile. Use the original reading time. An expired period has no available percentage.",
+        "Keep the source experimental and suppress its alerts. The log does not identify the account. Refresh rereads the log. The documented /usage command is interactive. https://docs.grok.com/build/overview"
+      ],
+      "validation": [
+        "All five x64 Release test projects passed, for 1,250 tests in total. The MSIX built and the package layout matched the inspected payloads.",
+        "The packaged CLI returned one Grok quota and its prepaid balance from the real Windows log written by CLI 1.0.70. In an isolated fixture, a second refresh changed the remaining percentage from 73 to 69 and advanced the reading time.",
+        "The isolated WinUI build rendered the quota at 350 DIPs with 73 percent available, the next reset, the last reading, and a separate USD 12.34 prepaid line. The user stopped computer use before the button click. The CLI proved the refresh instead.",
+        "Updated all four code map files. The new reader and card created no dependency cycles."
+      ],
+      "limitations": [
+        "Grok Build Terminal 2.x and account switching remain unverified. The installed TokenUsage build is 0.0.1.38."
+      ]
+    },
+    {
+      "id": "maintenance-2026-12-03",
+      "title": "Apply the current Grok Build rate for Gemini 4 Argon",
+      "status": "completed",
+      "objective": "Review provider releases, prices, dependencies, and resource use while preserving the pending changes and usage history.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main is at dcca6a0. Prior pricing, provider name, and BuildTools changes are pending. The installed build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261203",
+      "decisions": [
+        "The updated Grok Build Argon and Carbon pages list $4 input, $0.20 cache reads, and $20 output per million tokens. Use December 1 at 00:00 UTC for Argon based on the page update date and the Google API transition. Keep the earlier Argon rates and the existing Carbon cutoff. https://docs.grok.com/build/agents-window/models-and-pricing",
+        "Argon's dash does not publish a cache-write rate. Leave observations with positive cache writes unpriced. Update both source checks and fixtures to match the current published rows.",
+        "Grok Build now documents GPT-6.2 Astra and Sol. The current estimates already match the published Standard tiers. A host Fast estimate needs a captured speed setting."
+      ],
+      "validation": [
+        "Checked 16 tracked GitHub releases. Claude Code 2.1.335 adds an Interrupt hook and adjusts how screen readers announce usage. TokenUsage reads transcript counters and uses the Stop hook. VS Code 1.149.0 keeps the same chat log, mutation log, and credit writer files as 1.148.0. Both reviewed versions were present as Windows executables.",
+        "Grok Build Terminal 2.0.7 changes headless startup and flag handling. Its notes describe no new persisted usage format. https://grok.com/product/build/changelog",
+        "The x64 Release gate passed 1,249 tests and built the MSIX. Existing tests now check Argon before and at the cutoff, numeric cost, host evidence, and positive cache writes. The packaged CLI passed the pricing audit and all 22 live source checks. The fixture dry run reproduced the tracked report.",
+        "All 13 NuGet projects passed the dependency and vulnerability checks. No newer stable direct package or known vulnerability was reported.",
+        "Reviewed project references, shared refresh coordination, snapshot reconciliation, dashboard caching, and package layout. All four code map files are current and show no new module connections or cycles. The MSIX contains both self-contained executables and the CLI alias. It is 336 bytes smaller than the December 2 candidate."
+      ],
+      "limitations": [
+        "The normal snapshot refresh can update estimates for re-read observations. This maintenance run did not refresh the real database or migrate stored usage.",
+        "The x64 MSIX is a local candidate. ARM64, installed UI, live Grok Build 2.x counters, CPU, and memory remain unverified."
+      ],
+      "nextAction": "Verify the January rates and inspect numeric fields from a completed Grok Build 2.x session when one is available."
+    },
+    {
+      "id": "maintenance-2026-12-02",
+      "title": "Update Windows BuildTools and fix the Google price source check",
+      "status": "completed",
+      "objective": "Check provider releases, prices, dependencies, and resource use while keeping the pending December 1 changes.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main is at dcca6a0. The December 1 pricing and Grok Build display changes are pending. The installed build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261202",
+      "decisions": [
+        "Update the app's Windows SDK BuildTools from 10.0.28000.2957 to 10.0.28000.3231. MakeAppx and MakePri come from the restored package. https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools/10.0.28000.3231",
+        "Google removed the expired dates from its Argon and Carbon price rows. Update the source check, fixture, and review date. The dated catalog rates already match. Verify the January 1 Standard rates for Gemini 3.6 and 3.8 Flash. https://aistudio.google.com/docs/pricing",
+        "Google routes direct Developer API requests for Gemini 3.7 Flash to 3.8 Flash. On December 1 it also began routing 2.5 Pro to 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite. The local readers do not establish that every event recorded under an older model ID used the direct API. Keep the rates for recorded model IDs. https://aistudio.google.com/docs/deprecations"
+      ],
+      "validation": [
+        "Checked 16 tracked GitHub releases and the public Preview 6 tag. Codex 0.173.0, Claude Code 2.1.334, Hermes 0.23.6, and Gemini CLI 0.72.0 changed. Codex native USD is app-server telemetry. Claude's new keys configure price overrides. Neither is an input to the current local reader. Hermes still uses the tracked SQLite counters.",
+        "Grok Build Terminal 2.0.6 adds a JSON stream for headless invocations. Antigravity 2.37.0 changes the usage panel display. The release notes do not define new passive persisted counters. https://grok.com/product/build/changelog https://antigravity.google/docs/changelog",
+        "The rebuilt packaged CLI passed all 22 live pricing source checks and the pricing audit. It regenerated the tracked report from fixtures. Google was the only changed live projection. The current Google rows match the December 1 Argon and Carbon rates, and the OpenAI Standard rows match GPT-5.6 Sol.",
+        "The final dependency check and NuGet audit passed across all 13 projects. No newer stable direct packages or known vulnerabilities remain in the scan.",
+        "The x64 Release gate passed 1,247 tests and built the MSIX. Both executables and their provider DLLs match the package archive. Verified the CLI alias, the resource index, and both self-contained runtime configurations. The package is 110,172,791 bytes, up 139 bytes from the previous x64 candidate.",
+        "Reviewed the project references, shared refresh gate, numeric checkpoints, dashboard caching, and package layout. All four code map files are current. The map shows no new module connections or cycles."
+      ],
+      "limitations": [
+        "The x64 MSIX is a local candidate. ARM64, installed UI, and live usage on the newer Grok Build versions remain unverified. No CPU or memory comparison ran."
+      ],
+      "nextAction": "Recheck the January rates and verify persisted Grok Build 2.x usage when a completed session is available."
+    },
+    {
+      "id": "grok-build-desktop-2026-12-01",
+      "title": "Rename Cursor in TokenUsage and check Grok Build usage sources",
+      "status": "completed",
+      "objective": "Show Grok Build (ex Cursor) in TokenUsage and check whether the renamed desktop app exposes usage that TokenUsage can read.",
+      "model": "GPT-6.2 Sol, selected by the user for this change",
+      "baseline": "Main is at dcca6a0 with the December 1 pricing changes pending. The registered TokenUsage build is 0.0.1.38.",
+      "evidence": ".scratch/grok-build-rebrand-20261201",
+      "decisions": [
+        "Use Grok Build (ex Cursor) in the provider catalog and desktop resources. Keep the cursor storage and CLI ID and the existing hook paths. The terminal keeps its own grok ID.",
+        "The Enterprise Admin API reports team tokens and billed amounts. If added, an opt-in integration would report those amounts separately from local estimates. The SDK reports usage for runs that it starts. https://docs.grok.com/build/agents-window/account/teams/admin-api#get-usage-events-data"
+      ],
+      "validation": [
+        "The Windows desktop app identified itself as Grok Build 3.32.24. Its existing state.vscdb had composer metadata and no bubbleId rows. A read-only call to the desktop reader returned NoData.",
+        "The existing terminal reader returned 18 distinct historical session snapshots from CLI 1.0.70. None of them had usage in the two days before this check.",
+        "The x64 Release check passed all 1,247 tests and built the MSIX. The provider presentation test checks both display names and their IDs.",
+        "Refreshed all four code map files. The map is current and shows no new module connections or cycles."
+      ],
+      "limitations": [
+        "The reviewed personal usage documentation gives no passive API for desktop totals. The desktop check found no compatible rows. It does not establish how a new session records usage.",
+        "Terminal 2.0 and Enterprise responses remain unverified. The local MSIX awaits installation.",
+        "The portable test build opened the compact panel with isolated data. It showed the empty state, and the desktop interrupted navigation to providers. The label has no visual confirmation."
+      ],
+      "nextAction": "Check the numeric fields of a completed desktop session and a Terminal 2.0 session before changing either reader."
+    },
+    {
+      "id": "maintenance-2026-12-01",
+      "title": "Apply GPT-5.6 Sol list rates and update pricing source URLs",
+      "status": "completed",
+      "objective": "Review provider releases, dependencies, the December rate transitions, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to dcca6a0. The November 30 maintenance entry is pending. The registered build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261201",
+      "decisions": [
+        "OpenAI confirmed $5 input, $0.50 cache read, $6.25 for 30-minute cache writes, and $30 output per million tokens. Apply them from the existing December 1 00:00 UTC cutoff. Retain the earlier promotion and use the published long-context rates above 272,000 prompt tokens. https://developers.openai.com/api/docs/pricing",
+        "The Cursor and xAI pricing pages redirect to docs.grok.com. Use the confirmed official destination URLs directly. Keep redirect following disabled in the pricing reader and preserve provider IDs and storage. https://grok.com/news/cursor-is-now-grok-build"
+      ],
+      "validation": [
+        "Checked 16 GitHub release tags. Claude Code 2.1.333 was the only change. The release notes describe mod session fields and a Gateway limit error code. The current reader uses assistant usage rows and does not read that Gateway error. https://github.com/anthropics/claude-code/releases/tag/v2.1.333",
+        "Reviewed 21 official price URLs and the changed rows. The scheduled Gemini 4 rates still match the catalog. Anthropic removed the retired Opus 4.8 Fast row and marked Sonnet 4.5 retired on the Claude API. Historical prices remain available.",
+        "The old live pricing dry run failed on ten redirected sources and outdated Sol markers. The rebuilt CLI passed all 22 checks and reproduced the tracked report. The packaged CLI also passed the pricing audit and reproduced the report from fixtures.",
+        "The NuGet dependency check and audit passed for all 13 projects. Neither scan found stable direct updates or known vulnerabilities.",
+        "The x64 Release gate passed 1,247 tests and built the MSIX. Verified both executables and their provider DLLs against the archive, the CLI alias, and the self-contained runtime settings. The pricing tests cover both sides of the cutoff, the model alias, cache writes, and long context. The reader test checks repeat reads with and without checkpoints.",
+        "Reviewed the module references, refresh coordination, bounded provider reads, dashboard caching, and package layout. Refreshed all four code map artifacts and verified freshness. The map found no changed boundaries or new cycles and still has partial static coverage."
+      ],
+      "limitations": [
+        "The freshly verified x64 package is a local candidate. The registered build stays at 0.0.1.38. Live logs from the renamed Grok Build desktop and terminal versions, ARM64 packaging, and resource use remain unverified.",
+        "Cursor's dash in cache-write rows remains unresolved. Sol estimates use Standard API rates and 30-minute cache writes."
+      ],
+      "nextAction": "Check usage discovery on the renamed Grok Build products when verified local evidence is available."
+    },
+    {
+      "id": "maintenance-2026-11-30",
+      "title": "Recheck provider contracts after Preview 6",
+      "status": "completed",
+      "objective": "Review current provider releases, official rates, dependency health, and application boundaries.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and remote main point to dcca6a0. Preview 6 is published from 7a49674. The registered Windows build is 0.0.1.38.",
+      "evidence": ".scratch/maintenance-20261130-heartbeat",
+      "validation": [
+        "All 16 tracked GitHub tags match November 29, including seven GitHub Actions pins. Confirmed Preview 6 is a published prerelease with three assets.",
+        "All 21 price URLs returned HTTP 200. The Anthropic page changed its wording about Fast mode availability. The table for Fable 5.2 and Mythos 5.2 still matches the catalog. https://platform.claude.com/docs/en/about-claude/pricing",
+        "Anthropic lists November 30 for the Claude API retirement of Sonnet 4.5 and removal of Opus 4.8 Fast. Keep the rates for recorded history. OpenAI still lists November 30 for the GPT-5.6 Sol promotion, with no published successor. The Gemini 4 Argon and Carbon transitions remain in the catalog.",
+        "The verified November 27 candidate CLI matched all 22 pricing checks and reproduced the tracked report. The current checkout uses the same pricing logic and matches Preview 6 product code.",
+        "The dependency check and audit passed for all 13 projects without newer stable direct packages or known vulnerabilities.",
+        "Reviewed project references, provider read bounds, shared refresh coordination, dashboard caching, and runtime packaging. Reused Preview 6 x64 CI evidence for unchanged production code. Today only this tracker changed."
+      ],
+      "limitations": [
+        "The code map snapshot predates the published pricing changes. The meaning of the dash in Cursor's cache-write rows remains unresolved. Live provider totals, ARM64, and resource use remain unverified."
+      ],
+      "nextAction": "Verify the December 1 rates when they take effect. Keep GPT-5.6 Sol estimates unavailable after the current promotional window until a successor price is published."
+    },
     {
       "id": "release-2026-11-30",
       "title": "Recheck providers and publish 0.0.1 Preview 6",

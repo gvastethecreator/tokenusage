@@ -350,7 +350,8 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<ProviderCard> Providers,
     string CompactTotalSpendAmount = "",
     long TodayTokens = 0,
-    long PeriodTokens = 0)
+    long PeriodTokens = 0,
+    long? WeeklyTokens = null)
 {
     public bool HasSpend => SpendSlices.Count > 0;
 

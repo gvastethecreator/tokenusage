@@ -49,7 +49,7 @@ public sealed class WindowsProviderCatalogTests
     public void CatalogRecordsWhichProvidersKeepTheirQuotaOutOfReach()
     {
         Assert.Equal(
-            ["antigravity", "grok"],
+            ["antigravity"],
             ProviderModuleCatalog.Entries
                 .Where(entry => entry.IsQuotaBlocked)
                 .Select(entry => entry.Id.Value)
@@ -85,7 +85,7 @@ public sealed class WindowsProviderCatalogTests
             options: new WindowsProviderCompositionOptions(TimeZoneId: "UTC"));
 
         Assert.Equal(
-            ["claude", "codex"],
+            ["claude", "codex", "grok"],
             composition.RefreshHost.Registrations.Select(
                 registration => registration.Provider.Descriptor.Id.Value));
         Assert.Equal(

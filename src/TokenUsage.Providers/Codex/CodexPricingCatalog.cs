@@ -9,10 +9,9 @@ public static class CodexPricingCatalog
     public const string Version = "openai-api-2026-11-17";
     private const long LongContextThreshold = 272_000;
 
-    // The official page guarantees this promotion through November 30, but
-    // publishes no successor rate. Later observations require new evidence.
-    private static readonly DateTimeOffset SolReviewDueUtc =
+    private static readonly DateTimeOffset SolListEffectiveFromUtc =
         new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly Rates SolListRates = new("gpt-5.6-sol", 5m, 0.5m, 30m, 6.25m, true);
 
     private static readonly Dictionary<string, Rates> RatesByModel =
         new(StringComparer.Ordinal)
@@ -66,8 +65,14 @@ public static class CodexPricingCatalog
             return CostObservation.Unavailable();
         }
 
+        DateTimeOffset occurredAt = occurredAtUtc ?? DateTimeOffset.UtcNow;
+        if (rates.PriceMatch == "gpt-5.6-sol" && occurredAt >= SolListEffectiveFromUtc)
+        {
+            rates = SolListRates;
+        }
+
         if (!EvidenceEntries.Any(item => item.ExactPriceMatch == rates.PriceMatch
-                && item.IsEffectiveAt(occurredAtUtc ?? DateTimeOffset.UtcNow)))
+                && item.IsEffectiveAt(occurredAt)))
         {
             return CostObservation.Unavailable();
         }
@@ -157,7 +162,12 @@ public static class CodexPricingCatalog
                     Version,
                     priceMatch,
                     PricingOfficialSources.OpenAi,
-                    SolReviewDueUtc));
+                    SolListEffectiveFromUtc));
+                evidence.Add(PricingEvidence.FollowOn(
+                    Version,
+                    priceMatch,
+                    PricingOfficialSources.OpenAiFlagship,
+                    SolListEffectiveFromUtc));
             }
             else
             {

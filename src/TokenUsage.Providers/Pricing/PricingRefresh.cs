@@ -72,12 +72,11 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.CursorArgon,
             "cursor-gemini-4-argon-pricing.html",
-            ["Gemini 4 Argon", "$<!-- -->2", "$<!-- -->0.1", "$<!-- -->10"]),
+            ["Gemini 4 Argon", "$<!-- -->4</span>", "$<!-- -->0.2</span>", "$<!-- -->20</span>"]),
         Define(
             PricingOfficialSources.CursorCarbon,
             "cursor-gemini-4-carbon-pricing.html",
-            ["Gemini 4 Carbon", "$<!-- -->2", "$<!-- -->0.1", "$<!-- -->10",
-             "November 30, 2026", "December 1, 2026", "$4 input", "$0.20 cache read", "$20 output"]),
+            ["Gemini 4 Carbon", "$<!-- -->4</span>", "$<!-- -->0.2</span>", "$<!-- -->20</span>"]),
         Define(
             PricingOfficialSources.CursorHydrogen,
             "cursor-gemini-4-hydrogen-pricing.html",
@@ -97,8 +96,9 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.Google,
             "google-gemini-api-pricing.html",
-            ["Gemini 3.8 Flash", "$0.75", "$0.075", "$3.75", "December 31, 2026",
-             "Gemini 4 Argon", "Gemini 4 Carbon", "$2.00", "$0.10", "$10.00", "November 30, 2026", "December 1, 2026", "$4.00", "$0.20", "$20.00",
+            ["Gemini 3.6 Flash", "Gemini 3.8 Flash", "$0.75", "$0.075", "$3.75", "December 31, 2026",
+             "$1.50 starting January 1, 2027", "$0.15 starting January 1, 2027", "$7.50 starting January 1, 2027",
+             "Gemini 4 Argon", "Gemini 4 Carbon", "$4.00", "$0.20", "$20.00",
              "Gemini 4 Hydrogen", "$1.50", "$7.50", "Implicit caching only (explicit caching is not supported)",
              "Gemini 4 Neon", "$3.00", "$0.15", "$15.00"]),
         Define(
@@ -110,7 +110,7 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.OpenAi,
             "openai-model-pricing.html",
-            ["GPT-5.6 Sol", "$4.00", "$0.40", "$20.00", "November 30, 2026"]),
+            ["GPT-5.6 Sol", "$5.00", "$0.50", "$6.25", "$30.00", "272K"]),
         Define(
             PricingOfficialSources.OpenAiTerra,
             "openai-terra-pricing.html",

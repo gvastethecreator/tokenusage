@@ -12,7 +12,7 @@ public static class CursorPricingCatalog
 {
     public const string Version = "cursor-models-2026-11-19";
     private const long GrokFourSevenLongContextThreshold = 256_000;
-    private static readonly DateTimeOffset CarbonListEffectiveFromUtc =
+    private static readonly DateTimeOffset GeminiFourListEffectiveFromUtc =
         new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
 
     private static readonly Dictionary<string, Rates> FirstPartyRatesByModel =
@@ -21,7 +21,7 @@ public static class CursorPricingCatalog
             ["composer-2.5"] = new(0.5m, 0.2m, 2.5m),
             ["composer-2.5-fast"] = new(3m, 0.5m, 15m),
             ["gemini-3.8-flash"] = new(0.75m, 0.075m, 3.75m),
-            ["gemini-4-argon"] = new(2m, 0.1m, 10m, CacheWrite: 0m),
+            ["gemini-4-argon"] = new(2m, 0.1m, 10m),
             ["gemini-4-carbon"] = new(2m, 0.1m, 10m),
             ["gemini-4-hydrogen"] = new(1.5m, 0.075m, 7.5m),
             ["gemini-4-neon"] = new(3m, 0.15m, 15m),
@@ -58,12 +58,14 @@ public static class CursorPricingCatalog
         }
 
         // Cursor leaves these cache-write rates unpublished.
-        if (tokens.CacheWrite > 0 && normalized is ("gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
+        if (tokens.CacheWrite > 0
+            && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
         {
             return CostObservation.Unavailable();
         }
 
-        if (normalized == "gemini-4-carbon" && occurredAtUtc >= CarbonListEffectiveFromUtc)
+        if (normalized is ("gemini-4-argon" or "gemini-4-carbon")
+            && occurredAtUtc >= GeminiFourListEffectiveFromUtc)
         {
             rates = new(4m, 0.2m, 20m);
         }
@@ -96,12 +98,15 @@ public static class CursorPricingCatalog
         var evidence = new List<PricingRateEvidence>();
         foreach (string priceMatch in priceMatches)
         {
-            if (priceMatch == "gemini-4-carbon")
+            if (priceMatch is "gemini-4-argon" or "gemini-4-carbon")
             {
+                PricingSourceEvidence source = priceMatch == "gemini-4-argon"
+                    ? PricingOfficialSources.CursorArgon
+                    : PricingOfficialSources.CursorCarbon;
                 evidence.Add(PricingEvidence.Promotion(
-                    Version, priceMatch, PricingOfficialSources.CursorCarbon, CarbonListEffectiveFromUtc));
+                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc));
                 evidence.Add(PricingEvidence.FollowOn(
-                    Version, priceMatch, PricingOfficialSources.CursorCarbon, CarbonListEffectiveFromUtc));
+                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc));
             }
             else
             {
@@ -111,7 +116,6 @@ public static class CursorPricingCatalog
                     priceMatch switch
                     {
                         "gemini-3.8-flash" => PricingOfficialSources.CursorGemini,
-                        "gemini-4-argon" => PricingOfficialSources.CursorArgon,
                         "gemini-4-hydrogen" => PricingOfficialSources.CursorHydrogen,
                         "grok-4.7" or "grok-4.7-fast" => PricingOfficialSources.CursorGrok,
                         "muse-spark-1.3" => PricingOfficialSources.CursorMuse,

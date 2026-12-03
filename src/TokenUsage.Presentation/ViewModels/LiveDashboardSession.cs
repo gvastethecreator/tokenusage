@@ -71,6 +71,9 @@ public sealed class LiveDashboardSession : IDisposable
     /// </summary>
     public ProviderSnapshot? LastClaudeSnapshot { get; private set; }
 
+    public ProviderSnapshot? LastGrokSnapshot => _host.Current.Snapshots.FirstOrDefault(snapshot =>
+        snapshot.ProviderId.Value == "grok");
+
     public ProviderOutcome? LastClaudeOutcome { get; private set; }
 
     /// <summary>
@@ -341,6 +344,10 @@ public sealed class LiveDashboardSession : IDisposable
 
             case CacheFirstEvent.ProviderCompleted provider when provider.ProviderId.Value == "claude":
                 await RefreshClaudeQuotaAsync().ConfigureAwait(true);
+                PublishChanged(version);
+                break;
+
+            case CacheFirstEvent.ProviderCompleted provider when provider.ProviderId.Value == "grok":
                 PublishChanged(version);
                 break;
 
