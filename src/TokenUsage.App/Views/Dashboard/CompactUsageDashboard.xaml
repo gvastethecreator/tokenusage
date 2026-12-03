@@ -184,6 +184,9 @@
                     <RectangleGeometry x:Name="ActivitySummaryTransitionClip" />
                 </Grid.Clip>
             <StackPanel Spacing="5">
+                <TextBlock x:Uid="CompactRecordedTokens"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                     <UniformGridLayout MaximumRowsOrColumns="3" MinItemWidth="92" ItemsStretch="Fill" MinColumnSpacing="8" Orientation="Horizontal" />
@@ -193,7 +196,6 @@
                             <StackPanel Padding="6,4" HorizontalAlignment="Center" Spacing="2">
                                 <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind Label}" />
                                 <TextBlock HorizontalAlignment="Center" FontFamily="Consolas" FontSize="20" FontWeight="SemiBold" Text="{x:Bind Value}" />
-                                <TextBlock HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind Detail}" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
@@ -433,19 +435,15 @@
                         </ItemsRepeater.Layout>
                     </ItemsRepeater>
                 </StackPanel>
-                <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.HasGrokQuota, Mode=OneWay}">
-                    <Border Style="{StaticResource CompactCardStyle}" Padding="10"
-                            AutomationProperties.AutomationId="GrokQuotaCard">
-                        <StackPanel Spacing="5">
-                            <ContentControl Content="{x:Bind ViewModel.GrokQuota.Window, Mode=OneWay}"
-                                            ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
-                                            HorizontalContentAlignment="Stretch" />
-                            <TextBlock Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                    </Border>
-                    <Grid Padding="10,5" ColumnSpacing="12"
+                <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasGrokQuota, Mode=OneWay}">
+                    <ContentControl Content="{x:Bind ViewModel.GrokQuota.Window, Mode=OneWay}"
+                                    ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
+                                    AutomationProperties.AutomationId="GrokQuotaCard"
+                                    HorizontalContentAlignment="Stretch" />
+                    <TextBlock Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Grid ColumnSpacing="12"
                           Visibility="{x:Bind ViewModel.GrokQuota.HasPrepaid, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

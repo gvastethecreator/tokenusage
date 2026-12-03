@@ -337,7 +337,8 @@ public static class WindowsProviderCatalog
 
         var accounts = new ProviderAccountServices(
             new SwapAccountService(dataDirectory, clock, new CodexSwapSource(clock)),
-            new SwapAccountService(dataDirectory, clock, new ClaudeSwapSource()));
+            new SwapAccountService(dataDirectory, clock,
+                new ClaudeSwapSource(new ClaudeLimitsConsentStore(ClaudeLimitsConsentStore.DefaultPath(dataDirectory)))));
         var refreshHost = new ProviderRefreshHost(registrations, clock)
         {
             ResolveRegistrationsAsync = (items, token) => accounts.ResolveAsync(items, options.CodexActiveAccountOnly, token),

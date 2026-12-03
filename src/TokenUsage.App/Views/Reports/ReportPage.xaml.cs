@@ -72,10 +72,21 @@ public sealed partial class ReportPage : Page
         : daily?.HasComparison == true ? "ReportDailyComparisonLegend" : "ReportDailyAgentsLegend");
 
     public static ReportDaily? AgentChartData(ReportDaily? daily, bool showModels) => showModels ? null : daily;
-    public static ReportDaily? ModelChartData(ReportDaily? daily, bool showModels) => showModels ? daily : null;
+    public static ReportModelSelection? ModelChartData(ReportDaily? daily, bool showModels, int modelFocus)
+    {
+        if (!showModels || daily is null) return null;
+        return new ReportModelSelection(daily, SelectedModels(daily, modelFocus));
+    }
 
-    public static IReadOnlyList<ReportSeries>? HistoryLegend(ReportDaily? daily, bool showModels) =>
-        showModels ? daily?.Models : daily?.Series;
+    public static IReadOnlyList<ReportSeries>? HistoryLegend(ReportDaily? daily, bool showModels, int modelFocus) =>
+        showModels && daily is not null ? SelectedModels(daily, modelFocus).Select(index => daily.Models[index]).ToArray()
+            : daily?.Series;
+
+    private static IReadOnlyList<int> SelectedModels(ReportDaily daily, int choice) =>
+        choice > 0 && choice <= daily.Models.Count ? (int[])[choice - 1] : daily.LeadingModels;
+
+    private string[] ModelChoices(ReportDaily? daily) =>
+        [_resources.GetString("ReportLeadingModels"), .. (daily?.Models.Select(model => model.Name) ?? Enumerable.Empty<string>())];
 
     public static Visibility AgentChartVisibility(bool showModels) => showModels ? Visibility.Collapsed : Visibility.Visible;
 

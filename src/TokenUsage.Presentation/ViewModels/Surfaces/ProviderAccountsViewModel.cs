@@ -15,10 +15,11 @@ public sealed partial class ProviderAccountChoice : ObservableObject
             ?? string.Format(CultureInfo.CurrentCulture, text("CodexAccountProfileFormat"), account.Number));
         if (account.IsActive) Label += " · " + text("CodexAccountActive");
         IsSelected = account.IsSelected;
-        CanSelect = account.Status == ProviderAccountStatus.Available || account.IsSelected;
+        CanSelect = account.CanReadQuota || account.IsSelected;
         Status = text(account.Status switch
         {
             ProviderAccountStatus.Available => "CodexAccountAvailable",
+            ProviderAccountStatus.LoginRequired when account.HasSavedQuota => "ClaudeAccountSavedQuota",
             ProviderAccountStatus.LoginRequired => "CodexAccountLoginRequired",
             ProviderAccountStatus.IdentityChanged => "CodexAccountIdentityChanged",
             _ => "CodexAccountUnavailable",

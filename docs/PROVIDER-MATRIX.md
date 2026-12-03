@@ -110,7 +110,9 @@ stay unpriced. API-rate estimates are not subscription invoices. See
 
 Settings → Providers → Accounts can show quotas for selected code-swap
 profiles. Use **Find accounts**, select the profiles, then **Save selection**.
-New profiles remain unselected. Each account shows its available windows, plan,
+With no saved selection, TokenUsage reads the active xswap profile when it can
+verify it. If no managed profile is usable, it reads the standard Codex profile.
+Each account shows its available windows, plan,
 reset times, active state, and reading status. Percentages are never added across
 accounts. Failed updates retain the last reading and its observation time.
 
@@ -205,11 +207,13 @@ profiles. Discovery runs `cswap list --json` (schema 1) from `PATH` or
 `%USERPROFILE%\.local\bin`. TokenUsage reads the usage that claude-swap already
 cached for each profile. It sends no request of its own and does not open profile
 credentials. Missing usage falls back to claude-swap's last good reading and its
-observation time. Identity is the email plus organization ID; a changed identity
-blocks that reading. Expired or missing logins ask the user to sign in again
-through claude-swap. Profiles share `~/.claude/projects`, so local tokens and
-costs stay on the single Claude entry. While Claude accounts are selected, the
-dashboard shows the account rows instead of the global Claude quota.
+observation time. Identity is the email plus organization ID. A changed identity
+blocks that reading. A saved reading remains labeled as such if claude-swap
+cannot refresh it, and a window with a passed reset stays hidden in that state.
+With no saved selection, the active managed profile is used when its quota is
+readable and Claude limits are enabled. With no usable managed profile, the
+standard Claude Code sign-in is used. Profiles share `~/.claude/projects`, so
+local tokens and costs stay on the single Claude entry.
 
 ## Grok Build (ex Cursor)
 

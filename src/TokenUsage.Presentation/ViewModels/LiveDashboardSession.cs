@@ -103,7 +103,7 @@ public sealed class LiveDashboardSession : IDisposable
 
     private void UpdateAccountQuotas(AppSessionState state)
     {
-        if (_accounts?.WasActivated != true || _getString is null) { AccountQuotas = []; return; }
+        if (_accounts is null || _getString is null) { AccountQuotas = []; return; }
         if (UsesCodexAccounts)
         {
             LastCodexSnapshot = null;
@@ -111,8 +111,7 @@ public sealed class LiveDashboardSession : IDisposable
             CodexWindowUsedTokens = new Dictionary<string, long>();
         }
 
-        AccountQuota[] next = _accounts!.Accounts
-            .Where(account => account.IsSelected && _accounts.IsActivated(account.InstanceKey.ProviderId.Value)).Select(account =>
+        AccountQuota[] next = _accounts.QuotaAccounts.Select(account =>
         {
             ProviderSnapshot? snapshot = state.Snapshots.FirstOrDefault(item => item.InstanceKey == account.InstanceKey);
             state.Outcomes.TryGetValue(account.InstanceKey.Value, out ProviderOutcome? outcome);
@@ -458,7 +457,7 @@ public sealed class LiveDashboardSession : IDisposable
         bool outcomeChanged = outcome is not null && !ReferenceEquals(outcome, LastCodexOutcome);
         if (!snapshotChanged && !outcomeChanged)
         {
-            if (_accounts?.WasActivated == true)
+            if (_accounts?.QuotaAccounts.Count > 0 || _accounts?.WasActivated == true)
             {
                 PublishChanged(version);
             }

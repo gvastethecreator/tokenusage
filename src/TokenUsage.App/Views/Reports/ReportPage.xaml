@@ -172,15 +172,19 @@
                             <ToggleSwitch Grid.Column="2" x:Uid="ReportModelLines" AutomationProperties.AutomationId="ReportModelLines"
                                           IsOn="{x:Bind ViewModel.ShowModelLines, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center" />
                         </Grid>
+                        <ComboBox x:Uid="ReportModelFocus" AutomationProperties.AutomationId="ReportModelFocus"
+                                  ItemsSource="{x:Bind ModelChoices(ViewModel.Daily), Mode=OneWay}"
+                                  SelectedIndex="{x:Bind ViewModel.ModelFocus, Mode=TwoWay}"
+                                  Visibility="{x:Bind ViewModel.ShowModelLines, Mode=OneWay}" HorizontalAlignment="Left" />
                         <controls:DailyTokensChart x:Name="DailyChart" Height="230"
                                                    Data="{x:Bind views:ReportPage.AgentChartData(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}"
                                                    Visibility="{x:Bind views:ReportPage.AgentChartVisibility(ViewModel.ShowModelLines), Mode=OneWay}"
                                                    AutomationProperties.AutomationId="ReportDailyChart" />
                         <controls:ModelTokensChart x:Name="ModelsChart" Height="230"
-                                                   Data="{x:Bind views:ReportPage.ModelChartData(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}"
+                                                   Data="{x:Bind views:ReportPage.ModelChartData(ViewModel.Daily, ViewModel.ShowModelLines, ViewModel.ModelFocus), Mode=OneWay}"
                                                    Visibility="{x:Bind ViewModel.ShowModelLines, Mode=OneWay}"
                                                    AutomationProperties.AutomationId="ReportModelsChart" />
-                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.HistoryLegend(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}">
+                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.HistoryLegend(ViewModel.Daily, ViewModel.ShowModelLines, ViewModel.ModelFocus), Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout MinItemWidth="185" MinColumnSpacing="12" MinRowSpacing="4" ItemsStretch="Fill" />
                             </ItemsRepeater.Layout>

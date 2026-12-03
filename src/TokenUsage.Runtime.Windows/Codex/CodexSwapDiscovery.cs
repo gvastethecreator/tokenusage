@@ -21,11 +21,12 @@ internal sealed class CodexSwapDiscovery(IOpaqueKeyDeriver keys)
         string? registry = Environment.GetEnvironmentVariable("XSWAP_HOME");
         if (registry is not null && (!Path.IsPathFullyQualified(registry) || !Directory.Exists(registry)))
             throw new IOException("The configured code-swap directory is unavailable.");
-        string executable = SwapCli.FindExecutable("xswap.exe", Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "codex-swap", "xswap.exe"))
-            ?? throw new IOException("code-swap is not installed.");
+        string executable = FindExecutable() ?? throw new IOException("code-swap is not installed.");
         return Parse(await SwapCli.ListJsonAsync(executable, "code-swap", token).ConfigureAwait(false), keys);
     }
+
+    internal static string? FindExecutable() => SwapCli.FindExecutable("xswap.exe", Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "codex-swap", "xswap.exe"));
 
     internal static IReadOnlyList<CodexSwapAccount> Parse(byte[] json, IOpaqueKeyDeriver keys)
     {

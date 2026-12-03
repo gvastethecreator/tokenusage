@@ -47,6 +47,7 @@
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
   <data name="CompactActivity30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactActivityTokens" xml:space="preserve"><value>tokens</value></data>
+  <data name="CompactRecordedTokens.Text" xml:space="preserve"><value>Recorded tokens</value></data>
   <data name="CompactPeriod30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactGlobalFooterFormat" xml:space="preserve"><value>Global · {0} · {1} providers</value></data>
   <data name="CompactGlobalCostBreakdownFormat" xml:space="preserve"><value>{0} reported · {1} estimated at API list</value></data>
@@ -520,6 +521,7 @@
   <data name="CodexAccountBankedResetsFormat" xml:space="preserve"><value>{0:N0} banked resets</value></data>
   <data name="CodexAccountActive" xml:space="preserve"><value>Active</value></data>
   <data name="CodexAccountLoginRequired" xml:space="preserve"><value>Sign in again with code-swap or claude-swap to update this account.</value></data>
+  <data name="ClaudeAccountSavedQuota" xml:space="preserve"><value>Last quota saved by claude-swap. It could not refresh this reading.</value></data>
   <data name="CodexAccountIdentityChanged" xml:space="preserve"><value>Identity changed. Reading was not accepted.</value></data>
   <data name="CodexAccountUnavailable" xml:space="preserve"><value>Account unavailable. Last reading retained.</value></data>
   <data name="CodexAccountUpdateFailed" xml:space="preserve"><value>Update failed. Last reading retained.</value></data>
@@ -600,7 +602,9 @@
   <data name="ReportBucketedTokensTitle" xml:space="preserve"><value>Tokens by date group</value></data>
   <data name="ReportDailyComparisonLegend" xml:space="preserve"><value>Bars: tokens by agent · dashed: previous period aligned by day</value></data>
   <data name="ReportDailyAgentsLegend" xml:space="preserve"><value>Bars: tokens by agent</value></data>
-  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>One line per model, shaded by provider</value></data>
+  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>Recorded tokens · colors by provider</value></data>
+  <data name="ReportLeadingModels" xml:space="preserve"><value>Top 6 models by tokens</value></data>
+  <data name="ReportModelFocus.AutomationProperties.Name" xml:space="preserve"><value>Model to display</value></data>
   <data name="ReportModelLines.OnContent" xml:space="preserve"><value>Model lines</value></data>
   <data name="ReportModelLines.OffContent" xml:space="preserve"><value>Model lines</value></data>
   <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Show model lines</value></data>

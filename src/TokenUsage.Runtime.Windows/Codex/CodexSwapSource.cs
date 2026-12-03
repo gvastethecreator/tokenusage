@@ -16,7 +16,7 @@ internal sealed class CodexSwapSource(TimeProvider clock) : ISwapAccountSource
 
     public string DisplayName => "Codex";
 
-    public bool KeepsGlobalReadingForActiveAccountOnly => false;
+    public bool IsInstalled => CodexSwapDiscovery.FindExecutable() is not null;
 
     public async Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token) =>
         await new CodexSwapDiscovery(keys).ReadAsync(token).ConfigureAwait(false);

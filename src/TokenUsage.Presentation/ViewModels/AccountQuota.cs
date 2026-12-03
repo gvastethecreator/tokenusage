@@ -34,6 +34,7 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
         bool needsAttention = account.Status != ProviderAccountStatus.Available || failed || snapshot is null || stale;
         string status = text(account.Status switch
         {
+            ProviderAccountStatus.LoginRequired when isClaude && snapshot is not null => "ClaudeAccountSavedQuota",
             ProviderAccountStatus.LoginRequired => "CodexAccountLoginRequired",
             ProviderAccountStatus.IdentityChanged => "CodexAccountIdentityChanged",
             ProviderAccountStatus.Unavailable => "CodexAccountUnavailable",
@@ -50,6 +51,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
         string bankedText = banked is null ? "" : banked == 1m ? text("CodexAccountBankedResetOne")
             : string.Format(CultureInfo.CurrentCulture, text("CodexAccountBankedResetsFormat"), banked);
         QuotaWindow[] windows = card is null ? [] : card.Windows.Concat(card.SecondaryWindowItems)
+            .Where(window => !isClaude || account.Status == ProviderAccountStatus.Available
+                || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
             .Select((window, index) => window with { AutomationName = $"{providerName} · {title}. {window.AutomationName}. {(index == 0 ? bankedText : "")}",
                 ProviderId = providerId, ProfileLabel = title, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();

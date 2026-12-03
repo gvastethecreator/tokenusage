@@ -258,7 +258,8 @@ public abstract class TokenHistoryChart : ReportChart
 
     protected override void Draw(double width, double height)
     {
-        if (Data is not ReportDaily { Days.Count: > 0 } daily) return;
+        ReportModelSelection? selection = Data as ReportModelSelection;
+        if ((selection?.Daily ?? Data as ReportDaily) is not { Days.Count: > 0 } daily) return;
 
         var current = new double[daily.Days.Count];
         var previous = new double[daily.Days.Count];
@@ -273,10 +274,12 @@ public abstract class TokenHistoryChart : ReportChart
         }
 
         bool compare = daily.HasComparison && !ByModel;
-        double peak = ByModel
-            ? daily.Days.SelectMany(day => day.ModelTokens).DefaultIfEmpty().Max()
+        double peak = selection is not null
+            ? daily.Days.SelectMany(day => selection.Models.Select(index => day.ModelTokens[index])).DefaultIfEmpty().Max()
             : Math.Max(current.Max(), compare ? previous.Max() : 0);
-        double step = Math.Max(1, Math.Ceiling(peak / 3));
+        double roughStep = Math.Max(1, peak / 4);
+        double magnitude = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
+        double step = Math.Ceiling(roughStep / magnitude) * magnitude;
         int gridSteps = (int)Math.Ceiling(peak / step);
         string[] values = Enumerable.Range(0, gridSteps + 1).Select(index => UsageValueFormatter.CompactTokens(index * step)).ToArray();
         string dateFormat = daily.Days[0].Date.Year == (daily.Days[^1].EndDate ?? daily.Days[^1].Date).Year
@@ -314,13 +317,12 @@ public abstract class TokenHistoryChart : ReportChart
         }
 
         BeginPlot();
-        if (ByModel)
+        if (selection is not null)
         {
-            for (int model = 0; model < daily.Models.Count; model++)
+            foreach (int model in selection.Models)
             {
-                int series = model;
-                double[] totals = daily.Days.Select(day => (double)day.ModelTokens[series]).ToArray();
-                DrawLine(totals, index => daily.Days[index].HasUsage, Hex(daily.Models[series].ColorHex), 1.8);
+                double[] totals = daily.Days.Select(day => (double)day.ModelTokens[model]).ToArray();
+                DrawLine(totals, index => daily.Days[index].HasUsage, Hex(daily.Models[model].ColorHex), 2.2);
             }
         }
         else if (Cumulative)
