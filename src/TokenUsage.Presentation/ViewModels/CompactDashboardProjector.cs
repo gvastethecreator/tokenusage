@@ -146,8 +146,13 @@ public static class CompactDashboardProjector
             spendSlices,
             heatmap,
             isSampleMode && windowed.Length == 0 && activeSample is not null
-                ? CreateActivitySummaries(activeSample.TodayTokens, activeSample.PeriodTokens, getString)
-                : CreateActivitySummaries(SumSince(windowed, today, 1), SumSince(windowed, today, 30), getString),
+                ? CreateActivitySummaries(
+                    activeSample.TodayTokens, activeSample.WeeklyTokens, activeSample.PeriodTokens, getString)
+                : CreateActivitySummaries(
+                    SumSince(windowed, today, 1) ?? 0,
+                    SumSince(windowed, today, 7),
+                    totalTokens,
+                    getString),
             GetLimitsOnce("codex"),
             GetLimitsOnce("claude"),
             GetLimitsOnce("zcode"),
@@ -335,12 +340,24 @@ public static class CompactDashboardProjector
         }).ToArray();
     }
 
-    private static long SumSince(IReadOnlyList<DailyUsageRollup> rollups, DateOnly today, int days) => rollups
-        .Where(item => item.Date >= today.AddDays(-(days - 1)) && item.Date <= today)
-        .Sum(item => item.Tokens.Total);
+    private static long? SumSince(IReadOnlyList<DailyUsageRollup> rollups, DateOnly today, int days)
+    {
+        DateOnly from = today.AddDays(1 - days);
+        long? total = null;
+        foreach (DailyUsageRollup rollup in rollups)
+        {
+            if (rollup.Date >= from && rollup.Date <= today)
+            {
+                total = checked((total ?? 0) + rollup.Tokens.Total);
+            }
+        }
+
+        return total;
+    }
 
     private static IReadOnlyList<DashboardActivitySummary> CreateActivitySummaries(
         long todayTokens,
+        long? weeklyTokens,
         long periodTokens,
         Func<string, string> getString) =>
         [
@@ -348,6 +365,12 @@ public static class CompactDashboardProjector
                 getString("CompactActivityToday"),
                 UsageValueFormatter.CompactTokens(todayTokens),
                 getString("CompactActivityTokens")),
+            new(
+                getString("LocalUsagePeriod7Days"),
+                weeklyTokens is long observedTokens
+                    ? UsageValueFormatter.CompactTokens(observedTokens)
+                    : getString("CodexUsageMissing"),
+                weeklyTokens.HasValue ? getString("CompactActivityTokens") : string.Empty),
             new(
                 getString("CompactActivity30Days"),
                 UsageValueFormatter.CompactTokens(periodTokens),

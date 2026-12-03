@@ -153,10 +153,17 @@ public sealed class PricingEvidenceCatalogTests
             cost,
             occurredAt,
             PricingEvidenceCatalog.AllRates));
+        DateTimeOffset cutoff = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
         Assert.False(PricingCatalogAudit.CanReproduce(
             cost,
-            new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
+            cutoff,
             PricingEvidenceCatalog.AllRates.Where(item => item.IsPromotional).ToArray()));
+        PricingRateEvidence followOn = Assert.Single(PricingEvidenceCatalog.AllRates,
+            item => item.CatalogVersion == cost.CatalogVersion
+                    && item.ExactPriceMatch == cost.ExactPriceMatch
+                    && item.IsEffectiveAt(cutoff));
+        Assert.Equal(PricingOfficialSources.OpenAiFlagship, followOn.Source);
+        Assert.False(followOn.IsPromotional);
     }
 
     [Theory]

@@ -46,7 +46,7 @@
             x:Name="FlyoutChrome"
             SizeChanged="OnFlyoutChromeSizeChanged"
             Padding="14"
-            Background="{ThemeResource TokenUsageShellBrush}"
+            Background="Transparent"
             BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
             BorderThickness="2"
             CornerRadius="12">
@@ -170,7 +170,7 @@
                 <Grid
                     x:Name="CompactCaptureRoot"
                     MinHeight="112"
-                    Background="{ThemeResource TokenUsageShellBrush}">
+                    Background="Transparent">
                     <Border
                         MinHeight="112"
                         Padding="16"

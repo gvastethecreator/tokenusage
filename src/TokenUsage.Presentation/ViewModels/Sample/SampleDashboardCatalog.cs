@@ -187,7 +187,8 @@ public static class SampleDashboardCatalog
             Format(text, "SampleUsdCompactFormat", total),
             // About $0.80 per million tokens, with today a busier than average day.
             TodayTokens: (long)(total * 1_250_000 / 30 * 1.4),
-            PeriodTokens: (long)(total * 1_250_000));
+            PeriodTokens: (long)(total * 1_250_000),
+            WeeklyTokens: (long)(total * 1_250_000 / 30 * 7.4));
     }
 
     private static SpendSlice Spend(

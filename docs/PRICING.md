@@ -1,9 +1,27 @@
 # Pricing evidence and refresh
 
+The 2026-12-03 review confirmed that Grok Build lists Gemini 4 Argon and
+Carbon at $4 input, $0.20 cache reads, and $20 output per million tokens.
+The Argon page was updated on December 1, the date of Google's list-rate
+transition. TokenUsage uses that date as the Argon cutoff and keeps the
+earlier rate for observations before it. Carbon already uses that cutoff.
+Both model pages show a dash for cache writes. An observation with positive
+cache writes cannot receive an estimate from these rows.
+[Argon pricing](https://docs.grok.com/build/agents-window/models/gemini-4-argon)
+· [Carbon pricing](https://docs.grok.com/build/agents-window/models/gemini-4-carbon)
+
+The 2026-12-02 review confirmed the current Gemini 4 Argon and Carbon
+Standard API rates at $4 input, $0.20 cache reads, and $20 output per million
+tokens. The source now shows those rates without the expired introduction
+dates. The catalog keeps the December 1 cutoff and earlier rates. Google
+still lists the January 1 increase for Gemini 3.6 and 3.8 Flash at $1.50 input,
+$0.15 cache reads, and $7.50 output per million tokens.
+[Google API pricing](https://aistudio.google.com/docs/pricing)
+
 The 2026-11-19 review added Gemini 4 Neon at $3 input, $0.15 cache reads,
 and $15 output per million tokens. The
 [Google API](https://aistudio.google.com/docs/pricing#gemini-4-neon) Standard tier
-and [Cursor](https://cursor.com/docs/models-and-pricing#model-pricing) publish
+and [Cursor](https://docs.grok.com/build/agents-window/models-and-pricing) publish
 the same rates. The catalogs keep separate source evidence and use November 18
 UTC, the [Google launch date](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/),
 as the first pricing day. Records before that day or with explicit cache-write
@@ -12,7 +30,7 @@ grounding, and subscription charges fall outside this estimate.
 
 The 2026-11-13 review added Gemini 4 Hydrogen for the
 [Google API](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen) and
-[Cursor](https://cursor.com/docs/models/gemini-4-hydrogen): $1.50 input, $0.075
+[Cursor](https://docs.grok.com/build/agents-window/models/gemini-4-hydrogen): $1.50 input, $0.075
 cache reads, and $7.50 output per million tokens. Neither page specifies a
 dated promotion. The `google-api-2026-11-13` and `cursor-models-2026-11-13`
 catalogs retain separate direct and host evidence. Positive explicit
@@ -22,7 +40,7 @@ promotion cutoffs are unchanged.
 
 The 2026-11-12 review added Gemini 4 Carbon for the
 [Google API](https://aistudio.google.com/docs/pricing#gemini-4-carbon) and
-[Cursor](https://cursor.com/docs/models/gemini-4-carbon). Both publish $2 input,
+[Cursor](https://docs.grok.com/build/agents-window/models/gemini-4-carbon). Both publish $2 input,
 $0.10 cache reads, and $10 output per million tokens through November 30,
 followed by $4/$0.20/$20 from December 1, 2026. The
 `google-api-2026-11-12` and `cursor-models-2026-11-12` catalogs keep separate
@@ -167,12 +185,12 @@ output does not. The shared catalog also resolves provider-prefixed IDs.
 Session totals without per-request counters stay unpriced unless a cost was
 reported.
 
-Grok 4.7 uses the [official xAI rates](https://docs.x.ai/developers/pricing):
+Grok 4.7 uses the [official xAI rates](https://docs.grok.com/developers/pricing):
 $2 input, $0.50 cached input, and $6 output, doubling at 200,000 prompt tokens.
 Grok Build Fast costs $4, $1, and $12 below 200,000 prompt tokens and
 $6, $1.50, and $18 from 200,000. The November 27 review confirmed the inclusive
 threshold and recorded it in `grok-build-2026-11-27`.
-[Cursor's Grok 4.7](https://cursor.com/docs/models/grok-4-7)
+[Cursor's Grok 4.7](https://docs.grok.com/build/agents-window/models/grok-4-7)
 uses its own threshold: above 256,000 input tokens, Standard doubles and
 Fast costs $6, $1.50, and $18. Cached input counts toward the input window;
 output does not.
@@ -180,18 +198,19 @@ GLM-5.3-FlashX uses the
 [official Z.ai rates](https://docs.z.ai/guides/overview/pricing): $0.37 input,
 $0.075 cached input, and $1.25 output.
 
-The 2026-10-02 review added [Muse Spark 1.3 in Cursor](https://cursor.com/docs/models/muse-spark-1-3):
+The 2026-10-02 review added [Muse Spark 1.3 in Cursor](https://docs.grok.com/build/agents-window/models/muse-spark-1-3):
 $1.25 input, $0.15 cached input, and $4.25 output per million tokens, with
 no cache-write charge or long-context multiplier. This host-specific entry
 belongs to the Cursor catalog; it does not establish a direct Meta API rate.
 
 The 2026-10-19 review updates Gemini 3.8 Flash in Cursor to $3.75 output per
 million tokens, with $0.75 input and $0.075 cache reads. It also adds
-[Gemini 4 Argon in Cursor](https://cursor.com/docs/models/gemini-4-argon) at
+[Gemini 4 Argon in Cursor](https://docs.grok.com/build/agents-window/models/gemini-4-argon) at
 $2 input, $0.10 cache reads, and $10 output, and
-[Muse Wonder](https://cursor.com/docs/models/muse-wonder) (`muse-wonder-1.0`)
-at $4 input, $0.20 cache reads, and $20 output. Neither new Cursor entry
-charges cache writes. Muse Wonder has no long-context multiplier. These
+[Muse Wonder](https://docs.grok.com/build/agents-window/models/muse-wonder) (`muse-wonder-1.0`)
+at $4 input, $0.20 cache reads, and $20 output. The Argon page does not
+specify a cache-write rate. Muse Wonder has no cache-write charge or
+long-context multiplier. These
 host-specific rates belong to `cursor-models-2026-10-19`.
 
 [Google's direct Gemini 4 Argon rates](https://aistudio.google.com/docs/pricing)
@@ -211,17 +230,19 @@ not retain that duration, so K3-series events with cache writes stay unpriced
 unless the source reports a cost. Other Kimi rates are unchanged. The catalog
 version is `moonshot-api-2026-11-07`.
 
-[GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol) guarantees
-its current promotional rates through November 30, 2026. No successor
-rate is published. Events from December 1 stay unpriced until a rate is
-verified. The audit flags this evidence deadline; it does not infer a price rise.
+[GPT-5.6 Sol Standard API pricing](https://developers.openai.com/api/docs/pricing)
+is $5 input, $0.50 cache read, $6.25 for 30-minute cache writes, and $30 output
+per million tokens after the promotion. TokenUsage applies these rates from
+December 1, 2026 at 00:00 UTC, the existing catalog cutoff. It retains the
+promotional rates for earlier events. For prompts over 272,000 tokens, the
+new estimates use $10 input, $1 cache read, $12.50 for 30-minute cache writes,
+and $45 output per million tokens.
 
 The November 13 review found a different date in the Markdown metadata of
-[Cursor's model list](https://cursor.com/docs/models-and-pricing): November 21
+[the Cursor model list](https://docs.grok.com/build/agents-window/models-and-pricing): November 21
 for the Sol promotion. Its visible HTML and dedicated model page do not confirm
-that date. TokenUsage's current Sol estimate uses direct OpenAI evidence; it
-does not establish Cursor's promotional terms. The discrepancy remains open,
-without a guessed successor rate or a change to the direct API cutoff.
+that date. Sol estimates use OpenAI's direct API rates. Cursor's promotional
+terms remain unverified.
 
 Astra remains a model within each agent's usage. Its addition does not create
 another provider or subscription quota. Codex uses the tier in the turn context

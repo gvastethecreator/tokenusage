@@ -91,9 +91,9 @@ display. These checks used published source and release notes.
 |---|---|---|---|
 | Codex | Official local `app-server` and bounded session logs | Reported or estimated; account-day totals remain separate | Official account limits for a suitable ChatGPT account |
 | Claude | Claude Code project logs | Reported or estimated; excludes sessions that were not saved | Opt-in account usage; private endpoint used by Claude Code |
-| Cursor | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
+| Grok Build (ex Cursor) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
 | GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Unavailable |
-| Grok Build | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Blocked without an approved interface |
+| Grok Build (terminal) | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental local quota and separate prepaid balance |
 | OpenCode | Read-only `opencode.db` and legacy JSON storage | Reported cost when present, estimated otherwise | No common source across providers and plans |
 | ZCode | Read-only `model_usage` table | Per-request counters and estimated API cost | Blocked without an approved interface |
 | Antigravity | Read-only generation metadata in local databases | Experimental, partial tokens and estimated cost | Blocked under the current source policy |
@@ -211,7 +211,12 @@ through claude-swap. Profiles share `~/.claude/projects`, so local tokens and
 costs stay on the single Claude entry. While Claude accounts are selected, the
 dashboard shows the account rows instead of the global Claude quota.
 
-## Cursor
+## Grok Build (ex Cursor)
+
+Cursor became the Grok Build desktop app on November 30, 2026. TokenUsage
+uses `cursor` for the desktop and `grok` for the terminal in storage and the
+CLI. Both identities keep their existing history.
+[Grok Build announcement](https://grok.com/news/cursor-is-now-grok-build)
 
 The reader opens `state.vscdb` read-only and selects a fixed scalar projection
 from `cursorDiskKV`: `composerData:` and `bubbleId:` metadata only. It does not
@@ -219,18 +224,32 @@ return full JSON values, prompts, responses, paths, commands, transcript,
 credentials, or unhashed IDs. Other tables, search databases, AI Code Tracking,
 private dashboard routes, RPCs, cookies, and credential stores are excluded.
 
+On December 1, a read-only check of the Windows x64 desktop app, version
+`3.32.24`, found the database at the existing Cursor path. The current reader
+returned `NoData`. The database had composer metadata and no `bubbleId:` rows
+in the checked file. The search database indexes conversations and has no
+dedicated usage columns. Desktop usage on the new version remains unverified.
+
 Per-turn counters take precedence over conversation context estimates. The
 fallback `estimatedTokens` value describes current context, not cumulative
 billed usage. Auto and unknown models remain unpriced. Host-specific rates are
 used only when the pricing catalog identifies them. Local coverage excludes
-Tab, cloud agents, account quota, and billing. Teams and Enterprise billing
-still require a separate future Admin API connection.
+Tab, cloud agents, account quota, and billing.
+
+The [Enterprise Admin API](https://docs.grok.com/build/agents-window/account/teams/admin-api#get-usage-events-data)
+can provide hourly team usage, model tokens, and charged cents. It requires
+an Enterprise admin key. A future opt-in reader would keep these billed
+totals separate from the local session estimates. The [Grok Build SDK](https://docs.grok.com/build/agents-window/sdk/typescript)
+can report token usage for its own runs. Local billed usage is being rolled
+out by account. [Team analytics CSV exports](https://docs.grok.com/build/agents-window/account/teams/analytics)
+cover dashboard charts. The [personal dashboard](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits)
+shows plan usage and resets. None of these sources is connected in TokenUsage.
 
 Optional session links require consent. Their opaque identities distinguish
 the same composer fragment in different databases. Parent and workspace
 inference remain blocked; a session link does not turn a context estimate into
 a request. Already-scanned rows require explicit backfill to gain links.
-Revoking Cursor links keeps Codex links and numeric totals.
+Revoking desktop links keeps Codex links and numeric totals.
 
 ## GitHub Copilot
 
@@ -260,10 +279,48 @@ or GitHub CLI authentication, `hosts.yml`, or private Copilot endpoints.
 
 ## Other local sources
 
-**Grok Build** reads `GROK_HOME/logs/unified.jsonl` first and session
+**Grok Build (terminal)** reads `GROK_HOME/logs/unified.jsonl` first and session
 `updates.jsonl` snapshots when needed. A summary is optional if the snapshot
 already provides model and time. Reported cost takes precedence over estimates.
 Build logs and xAI API credits are not Grok Bot usage or quota.
+The December 1 Windows check recovered 18 historical snapshots from the
+installed CLI `1.0.70`. The [Terminal UI 2.0](https://docs.grok.com/build/whats-new)
+can resume earlier sessions. Compatibility with new 2.0 usage records
+requires a separate Windows check.
+The [2.0.6 release](https://grok.com/product/build/changelog) adds
+`--output-format stream-json` for headless runs. It streams events from the
+invocation, including workflow output. The local reader uses a bounded
+numeric projection from persisted files.
+
+**Grok account quota.** A bounded Windows check on December 3,
+2026 found three billing snapshots from CLI `1.0.70` in
+`GROK_HOME/logs/unified.jsonl`. Each
+had `ctx.config.creditUsagePercent`, `currentPeriod.type` and `end`, and
+`prepaidBalance`. The latest had a valid weekly window. The observed rows
+had no account identifier in the fields checked. The public CLI source writes
+this record after a successful billing fetch. The write is an internal log
+format, and the review did not verify it under Terminal 2.x.
+[CLI source](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/extensions/billing.rs#L147-L181)
+
+TokenUsage reads up to the last 1 MiB of that log. It uses the latest complete
+valid billing row and preserves its observation time. The global panel shows
+one Grok Build quota, the reset, and the last reading. Prepaid credit appears
+separately when reported. Older values are marked stale and the panel hides
+the previous period's percentage after the reset. Cached readings are scoped
+to the local CLI profile, and this experimental source does not send alerts.
+The quota uses the same ring, bar, or numeric display setting as Codex.
+Refresh reads the file again. It does not run the CLI, read credentials, or
+generate a new billing fetch. Grok Build's interactive `/usage` can produce
+a new reading. The official dashboard shows the current pool, reset, and
+prepaid credit.
+[Terminal UI](https://docs.grok.com/build/overview)
+[Usage and limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits)
+
+On December 3, 2026, the signed Windows x64 CLI `2.0.9` initialized ACP
+protocol 1 over `grok agent --no-leader stdio`. Both `_x.ai/billing` and
+`x.ai/billing` returned JSON-RPC `-32601` with an isolated profile and with
+the existing local profile. TokenUsage keeps the file reader for Refresh.
+[CLI reference](https://docs.grok.com/build/cli/reference)
 
 **OpenCode** uses `%USERPROFILE%\.local\share\opencode`, accepts SQLite and
 legacy JSON, and excludes `auth.json`. It deduplicates across formats without

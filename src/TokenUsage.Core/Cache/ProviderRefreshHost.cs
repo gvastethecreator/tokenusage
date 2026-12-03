@@ -16,7 +16,8 @@ public sealed class ProviderRefreshRegistration
         ProviderOperationGate? operationGate = null,
         AlertHost? alertHost = null,
         Func<ProviderSnapshot, CancellationToken, Task>? beforeSnapshotSaveAsync = null,
-        ProviderAccountInfo? account = null)
+        ProviderAccountInfo? account = null,
+        bool emitAlerts = true)
     {
         Provider = provider ?? throw new ArgumentNullException(nameof(provider));
         Store = store ?? throw new ArgumentNullException(nameof(store));
@@ -25,6 +26,7 @@ public sealed class ProviderRefreshRegistration
         AlertHost = alertHost;
         BeforeSnapshotSaveAsync = beforeSnapshotSaveAsync;
         Account = account;
+        EmitAlerts = emitAlerts;
     }
 
     public IProviderRuntime Provider { get; }
@@ -38,6 +40,7 @@ public sealed class ProviderRefreshRegistration
     public AlertHost? AlertHost { get; }
     public Func<ProviderSnapshot, CancellationToken, Task>? BeforeSnapshotSaveAsync { get; }
     public ProviderAccountInfo? Account { get; }
+    public bool EmitAlerts { get; }
 }
 
 public sealed class ProviderRefreshHost

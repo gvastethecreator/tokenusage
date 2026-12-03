@@ -339,7 +339,7 @@ public sealed class LocalUsageCoordinatorTests
             ]);
 
         ProviderStatusRow grok = Assert.Single(card.ProviderStatuses, row => row.ProviderId == "grok");
-        Assert.Equal("ProviderStatusBlocked", Capability(grok, "ProviderStatus.grok.Quota"));
+        Assert.Equal("ProviderStatusUnavailable", Capability(grok, "ProviderStatus.grok.Quota"));
         Assert.Equal("ProviderStatusComplete", Capability(grok, "ProviderStatus.grok.Usage"));
         Assert.Equal("ProviderStatusReported", Capability(grok, "ProviderStatus.grok.Spend"));
         Assert.Equal("100%", Capability(grok, "ProviderStatus.grok.Coverage"));

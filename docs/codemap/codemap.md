@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-11-20T20:44:26Z | Commit: `738336cb2f0f` | Schema: 2
-Generation: `b25f6cf39af0e1a04185363bd227bca9e518bc8f718dbac2143ae888d289d072`
+Generated: 2026-12-03T22:58:42Z | Commit: `dcca6a01be07` | Schema: 2
+Generation: `63d4e74dd4ff2d9a6135a1bf82a2aeb61ee2c4f50610d1398f60a69f4037b301`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 478 | Edges: 2986 | Flows: 0
+Nodes: 480 | Edges: 3054 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 439 analyzed of 471 included files.
+- Analysis: **partial**; 441 analyzed of 473 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1281.
+- Unresolved references and analysis limits: 1323.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -17,7 +17,7 @@ Nodes: 478 | Edges: 2986 | Flows: 0
 - `BuildAndRun.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `external:csharp:CommunityToolkit` | external | External | callers: src/TokenUsage.App/ViewModels/FlyoutViewModel.cs, src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs, src/TokenUsage.App/ViewModels/Surfaces/UpdateOptionsViewModel.cs, src/TokenUsage.Presentation/ViewModels/Surfaces/AppearanceSurfaceViewModel.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:Microsoft` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs, src/TokenUsage.App/Controls/ProviderColorPalette.cs, src/TokenUsage.App/Controls/ProviderColorSwatch.xaml.cs | callees: none | tests: 10 | entry: none
-- `external:csharp:System` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/ReportShareBar.cs, src/TokenUsage.App/Controls/ThemeSwitchTransition.cs, src/TokenUsage.App/Controls/UsageHeatmap.xaml.cs | callees: none | tests: 60 | entry: none
+- `external:csharp:System` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/ReportCharts.cs, src/TokenUsage.App/Controls/ReportShareBar.cs, src/TokenUsage.App/Controls/ThemeSwitchTransition.cs | callees: none | tests: 60 | entry: none
 - `external:csharp:TokenUsage` | external | External | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:WinRT` | external | External | callers: src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/Services/ShareCaptureService.cs, src/TokenUsage.App/TraySummaryWindow.xaml.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:Windows` | external | External | callers: src/TokenUsage.App/Controls/MotionSettings.cs, src/TokenUsage.App/Controls/ProviderColorPalette.cs, src/TokenUsage.App/Controls/ProviderColorSwatch.xaml.cs, src/TokenUsage.App/Controls/ReportCaptureStackLayout.cs | callees: none | tests: 0 | entry: none
@@ -34,7 +34,7 @@ Nodes: 478 | Edges: 2986 | Flows: 0
 - `src/TokenUsage.App/Composition/AppComposition.cs` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs` | module | Repository | callers: none | callees: external:csharp:Microsoft, src/TokenUsage.Presentation/ViewModels/AccountQuota.cs | tests: 0 | entry: none
-- Showing 20 of 478 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 480 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -71,7 +71,10 @@ Nodes: 478 | Edges: 2986 | Flows: 0
 - `src/TokenUsage.App/Controls/ReportCaptureStackLayout.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCaptureStackLayout.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Microsoft` | imports (type only)
+- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:System` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Windows` | imports (type only)
+- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
+- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/Reports/ReportProjection.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | calls
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | imports (type only)
@@ -85,10 +88,7 @@ Nodes: 478 | Edges: 2986 | Flows: 0
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/ProviderColorPalette.cs` | calls
-- `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/ProviderColorPalette.cs` | imports (type only)
-- Showing 50 of 2986 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3054 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -111,7 +111,7 @@ Nodes: 478 | Edges: 2986 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +0 / -0; edges: +0 / -0.
+- Nodes: +0 / -0; edges: +3 / -0.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

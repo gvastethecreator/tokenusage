@@ -47,7 +47,7 @@ public sealed class GrokUsageEventSource :
         string userHome = homeDirectory
             ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string? configured = grokHomeOverride ?? Environment.GetEnvironmentVariable("GROK_HOME");
-        _grokHome = ResolveHome(configured, userHome);
+        _grokHome = GrokQuotaRuntime.ResolveHome(configured, userHome);
         _groupingTimeZoneId = groupingTimeZoneId;
         _budget = new LocalScanBudget(maximumFiles, maximumFileBytes, maximumLineCharacters);
         _clock = clock ?? TimeProvider.System;
@@ -1026,9 +1026,6 @@ public sealed class GrokUsageEventSource :
             }
         }
     }
-
-    private static string ResolveHome(string? configured, string userHome) =>
-        ToolHomePath.Resolve(configured, userHome, Path.Combine(userHome, ".grok"));
 
     private static string? GetUnifiedModel(string message, JsonElement context) => message switch
     {

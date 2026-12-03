@@ -110,6 +110,8 @@ public sealed class CacheFirstRefresh
             _ => null,
         };
 
+        if (ReferenceEquals(newLastGood, cachedSnapshot)) newLastGood = null;
+
         if (newLastGood is not null
             && !string.Equals(
                 newLastGood.ProviderId.Value,

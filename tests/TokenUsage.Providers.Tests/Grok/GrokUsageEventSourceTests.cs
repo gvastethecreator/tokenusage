@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
 using TokenUsage.Providers.Grok;
@@ -7,6 +8,45 @@ namespace TokenUsage.Providers.Tests.Grok;
 
 public sealed class GrokUsageEventSourceTests
 {
+    [Fact]
+    public async Task BillingLogShowsTheLatestValidReadingAndSeparatesPrepaidCredit()
+    {
+        using var corpus = new GrokCorpus();
+        corpus.WriteUnified(
+            """{"ts":"2026-07-22T11:57:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":24,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"},"prepaidBalance":{"val":1234}}}}""",
+            """{"ts":"2026-07-22T11:58:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":-1,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"}}}}""",
+            """{"ts":"2026-07-22T11:56:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":22,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"},"prepaidBalance":{}}}}""");
+
+        var runtime = new GrokQuotaRuntime(corpus.Root, "UTC");
+        ProviderOutcome result = await runtime.RefreshAsync(new RefreshContext(GrokCorpus.FixtureClock), CancellationToken.None);
+        ProviderSnapshot snapshot = Assert.IsType<ProviderOutcome.Success>(result).Snapshot;
+        ProgressMetricSnapshot quota = Assert.Single(snapshot.Metrics.OfType<ProgressMetricSnapshot>());
+        Assert.Equal(76m, quota.RemainingPercent);
+        Assert.Equal(new DateTimeOffset(2026, 7, 25, 9, 0, 0, TimeSpan.Zero), quota.ResetsAtUtc);
+        Assert.Equal(new DateTimeOffset(2026, 7, 22, 11, 57, 0, TimeSpan.Zero), snapshot.SourceObservedAtUtc);
+        Assert.Equal(12.34m, Assert.Single(snapshot.Metrics.OfType<ScalarMetricSnapshot>()).Value);
+
+        string Translate(string key) => key switch
+        {
+            "AppearanceRemainingPercentFormat" => "{0:0.#}",
+            "LocalUsageUsdFormat" => "{0}",
+            _ => key,
+        };
+        GrokQuotaCard card = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(snapshot, GrokCorpus.FixtureClock, Translate));
+        Assert.Equal("76", card.Window.CompactRemainingText);
+        Assert.True(card.Window.ShowRing);
+        Assert.True(GrokQuotaCard.Create(snapshot, GrokCorpus.FixtureClock, Translate,
+            TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars)?.Window.ShowBar);
+        Assert.True(card.HasPrepaid);
+        Assert.False(card.IsStale);
+
+        var afterReset = new FixedTimeProvider(quota.ResetsAtUtc!.Value);
+        GrokQuotaCard expired = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(snapshot, afterReset, Translate));
+        Assert.True(expired.IsStale);
+        Assert.Equal("GrokQuotaWaitingForReading", expired.Window.RemainingText);
+        Assert.False(expired.Window.ShowRing || expired.Window.ShowBar);
+    }
+
     [Fact]
     public void RootDetectionDoesNotReadFiles()
     {

@@ -454,7 +454,7 @@ public sealed class AppSessionHost : IAsyncDisposable
         lock (_sync)
         {
             facts = _refreshHost.Registrations
-                .Where(registration => registration.InstanceKey.AccountKey is null)
+                .Where(registration => registration.EmitAlerts && registration.InstanceKey.AccountKey is null)
                 .Select(registration => CreateAlertFacts(registration.InstanceKey))
                 .Where(candidate => candidate is not null)
                 .Cast<ProviderAlertFacts>()
@@ -467,7 +467,7 @@ public sealed class AppSessionHost : IAsyncDisposable
                 cancellationToken)
             .ConfigureAwait(false)).ToList();
         foreach (ProviderRefreshRegistration registration in _refreshHost.Registrations
-            .Where(item => item.AlertHost is not null))
+            .Where(item => item.EmitAlerts && item.AlertHost is not null))
         {
             ProviderAlertFacts? accountFacts;
             lock (_sync) accountFacts = CreateAlertFacts(registration.InstanceKey);

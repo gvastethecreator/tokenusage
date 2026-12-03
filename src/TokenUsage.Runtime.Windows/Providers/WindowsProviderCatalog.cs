@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using TokenUsage.Core.Cache;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
@@ -205,11 +207,12 @@ public static class WindowsProviderCatalog
                 localUsageFactory: timeZoneId => new CodexUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("grok"),
-                cacheDirectoryName: null,
+                cacheDirectoryName: "grok",
                 localUsageAgentId: "grok",
                 detectionCheckId: null,
                 dataCheckId: "local-usage-grok",
                 compose: context => new ProviderBinding(
+                    RefreshRegistration: CreateGrokQuotaRegistration(context),
                     LocalUsageSource: new GrokUsageEventSource(
                         context.TimeZoneId,
                         checkpointPath: Path.Combine(
@@ -288,6 +291,17 @@ public static class WindowsProviderCatalog
         Array.AsReadOnly(IntegratedCatalog
             .OrderBy(entry => entry.Module.Id.Value, StringComparer.Ordinal)
             .ToArray());
+
+    private static ProviderRefreshRegistration CreateGrokQuotaRegistration(CompositionContext context)
+    {
+        string home = GrokQuotaRuntime.ResolveHome(Environment.GetEnvironmentVariable("GROK_HOME"),
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        string normalized = OperatingSystem.IsWindows() ? home.ToUpperInvariant() : home;
+        string profile = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)))[..24];
+        string snapshot = Path.Combine(context.CacheDirectory("grok"), profile, SnapshotStore.DefaultFileName);
+        return new ProviderRefreshRegistration(new GrokQuotaRuntime(home, context.TimeZoneId),
+            new SnapshotStore(snapshot, context.Clock), emitAlerts: false);
+    }
 
     public static WindowsProviderComposition CreateComposition(
         string dataDirectory,

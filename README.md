@@ -40,26 +40,27 @@ No TokenUsage account is required. Provider data stays local unless you enable a
 
 ### The tray view
 
-Today's and the last 30 days' tokens, spend by tool, and each quota with its reset.
+Tokens for today, the last 7 days, and the last 30 days, plus spend by tool and each quota with its reset.
 
 <img src="docs/assets/screenshots/tray-overview.webp" alt="Tray view with today's and 30-day tokens, spend by tool, and Codex and Claude quota windows" width="360" />
 
 ### The report
 
-Choose 7, 30, or 90 days. Each period is compared with the one before it.
+Choose 7, 30, or 90 days to compare with the preceding period. **All history** starts on the earliest day still in the local database and includes today.
 
 <img src="docs/assets/screenshots/report-overview.webp" alt="Report summary, weekly Claude and Codex quota pace with a projection to the reset, and tokens per day by agent" width="100%" />
 
 - **Summary** — tokens, approximate spend at API list prices, daily average, and how many quotas run out before their reset at the current pace.
+- **Cumulative tokens** — a continuous total of recorded tokens, with a dashed line for the preceding period when available.
 - **Will it last to the reset?** — used quota across each daily or longer window, with earlier cycles in gray and a dashed projection that stops where the quota runs out.
-- **Tokens per day** — stacked by agent, with the previous period as a dashed line.
-- **Why did it change?** — a waterfall from the previous total to the current one through the agents and models that changed most.
+- **Token history** — stacked by agent, or one line per model with colors based on the model provider. Longer histories are grouped into date ranges.
+- **Why did it change?** — previous and current totals, the net difference, and which agent and model combinations used more or fewer tokens.
 - **Recent resets** — used quota, cycle tokens, and tokens per 1% for the last four cycles of each quota.
 - **Detail** — tokens, change, spend, share, and active days by agent, model, or day.
 
 <img src="docs/assets/screenshots/report-changes.webp" alt="Waterfall from the previous period's tokens to the current total by agent and model, and recent weekly resets with tokens per 1%" width="100%" />
 
-The share button saves the whole report as one image. In Options > Appearance, choose rings, bars, or numbers only for compact limits. Rare options live in Options > Advanced.
+The share button saves the whole report as one image. Charts animate when Windows has animations enabled. In Options > Appearance, turn on **Increase transparency** for an acrylic background in the tray panel and report, or choose rings, bars, or numbers only for compact limits. Rare options live in Options > Advanced.
 
 These captures use synthetic sample data and contain no account data. The banner mascot is an illustration generated with imagegen.
 
@@ -71,8 +72,8 @@ TokenUsage reads twelve tools. Each one has a bounded local reader.
 |---|---|---|---|
 | Codex | Yes | Reported or estimated | Yes, through the official local `app-server` |
 | Claude Code | Yes | Reported or estimated | Yes, opt-in account usage (5-hour, weekly all models, and named model limits) |
-| Cursor | Yes, partial | Estimated when the model matches | Not available through the current contract |
-| Grok Build | Yes | Reported or estimated | Not available through an approved interface |
+| Grok Build (ex Cursor) | Partial, when the desktop stores compatible counters | Estimated when the model matches | Not available through the current contract |
+| Grok Build | Yes | Reported or estimated | Experimental, from the CLI's last local quota reading |
 | ZCode | Yes, counters per request | Estimated when the model matches | Not available through an approved interface |
 | OpenCode | Yes | Reported or estimated | No common quota source |
 | Antigravity | Yes, experimental | Estimated | Blocked by policy |

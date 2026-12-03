@@ -155,3 +155,10 @@ The first hosted x64 package build with WinUI 2.7.0 reported
 [`CsWinRT1032`](https://github.com/microsoft/CsWinRT/blob/master/src/Authoring/WinRT.SourceGenerator/AnalyzerReleases.Shipped.md)
 for collection expressions with interface targets. The affected app call
 sites now construct concrete collections. The report keeps its read-only periods.
+
+## December 2 maintenance
+
+Update Windows SDK BuildTools to
+[`10.0.28000.3231`](https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools/10.0.28000.3231).
+The package builder resolves MakeAppx and MakePri from the app's restored
+BuildTools package.

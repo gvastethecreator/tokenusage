@@ -57,6 +57,8 @@ public sealed class ProviderPresentationTests
         Assert.Equal("Códex traducido", ProviderDisplayName.Resolve("codex", Translate));
         Assert.Equal("Claude", ProviderDisplayName.Resolve("claude", Translate));
         Assert.Equal("Amp", ProviderDisplayName.Resolve("amp", Translate));
+        Assert.Equal("Grok Build (ex Cursor)", ProviderDisplayName.Resolve("cursor", Translate));
+        Assert.Equal("Grok Build", ProviderDisplayName.Resolve("grok", Translate));
         Assert.Equal("brand-new", ProviderDisplayName.Resolve("brand-new", Translate));
         Assert.Equal(string.Empty, ProviderDisplayName.Resolve("  ", Translate));
         Assert.Equal(

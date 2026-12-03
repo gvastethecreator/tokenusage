@@ -104,7 +104,7 @@ public sealed class LocalLimitsCliAccessTests
 
         IReadOnlyList<ProviderSnapshot> snapshots = await LocalLimitsCliAccess.ReadAsync(
             dataRoot,
-            providerId: "grok",
+            providerId: "cursor",
             forceRefresh: true,
             TimeProvider.System,
             CancellationToken.None);
