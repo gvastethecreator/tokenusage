@@ -1,6 +1,7 @@
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
+using Microsoft.Windows.ApplicationModel.Resources;
 using TokenUsage.Core.Alerts;
 
 namespace TokenUsage.App.Services;
@@ -64,6 +65,37 @@ public sealed class WindowsAlertNotificationService : IAlertNotificationSink, ID
 
         _manager.Show(builder.BuildNotification());
         return Task.CompletedTask;
+    }
+
+    internal bool TryShowCapture(ShareCaptureResult capture)
+    {
+        if (!_registered || _disposed) return false;
+        try
+        {
+            if (_manager.Setting != AppNotificationSetting.Enabled) return false;
+
+            _manager.Show(BuildCaptureNotification(capture));
+            return true;
+        }
+        catch (Exception exception) when (exception is UnauthorizedAccessException
+            or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            return false;
+        }
+    }
+
+    private static AppNotification BuildCaptureNotification(ShareCaptureResult capture)
+    {
+        var text = new ResourceLoader();
+        return new AppNotificationBuilder()
+            .AddText(text.GetString("ShareCaptureNotificationTitle"))
+            .AddText(text.GetString(capture.CopiedToClipboard
+                ? "ShareCaptureNotificationCopied" : "ShareCaptureNotificationFileOnly"))
+            .AddText(Path.GetFileName(capture.FilePath))
+            .SetInlineImage(new Uri(capture.FilePath, UriKind.Absolute), AppNotificationImageCrop.Default,
+                text.GetString("ShareCaptureNotificationPreview"))
+            .MuteAudio()
+            .BuildNotification();
     }
 
     public bool TryActivate(AppActivationArguments activationArguments)

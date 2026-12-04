@@ -113,10 +113,12 @@ provider status list. Detection runs on every refresh, so installing a client
 later does not require resetting TokenUsage. Dashboard totals include retained
 usage even when source detection fails. If a provider root disappears while its
 history is retained, both cached reads and refreshes report partial coverage,
-even when the other providers are available. A failed refresh keeps the last displayed
-data and adds a failure notice. The dashboard shows 30 days, and the report offers
-7, 30, and 90 days. Use `tokenusage report --from <date> --to <date>` for another
-retained date range.
+even when the other providers are available. A failed refresh keeps the last
+displayed data and adds a failure notice. The dashboard shows today, 7 days,
+and 30 days. The report offers 7, 30, and 90 days, plus **All history** from
+the first retained day. Changing the period keeps the current values visible
+until the new values are ready. Use `tokenusage report --from <date> --to <date>`
+for another retained date range.
 
 ## Detail retention
 

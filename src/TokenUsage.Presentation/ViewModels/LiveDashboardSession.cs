@@ -111,11 +111,15 @@ public sealed class LiveDashboardSession : IDisposable
             CodexWindowUsedTokens = new Dictionary<string, long>();
         }
 
-        AccountQuota[] next = _accounts.QuotaAccounts.Select(account =>
+        var accounts = _accounts.QuotaAccounts;
+        var profileCounts = accounts.GroupBy(account => account.InstanceKey.ProviderId)
+            .ToDictionary(group => group.Key, group => group.Count());
+        AccountQuota[] next = accounts.Select(account =>
         {
             ProviderSnapshot? snapshot = state.Snapshots.FirstOrDefault(item => item.InstanceKey == account.InstanceKey);
             state.Outcomes.TryGetValue(account.InstanceKey.Value, out ProviderOutcome? outcome);
-            return AccountQuota.Create(account, snapshot, outcome, Clock, _getString);
+            return AccountQuota.Create(account, snapshot, outcome, Clock, _getString,
+                profileCounts[account.InstanceKey.ProviderId] > 1);
         }).ToArray();
         if (next.Length != AccountQuotas.Count
             || next.Where((account, index) => !account.HasSameContent(AccountQuotas[index])).Any())

@@ -25,6 +25,9 @@ public partial class App : Application
     internal static void ConfigureAlertNotifications(IAlertNotificationSink notifications) =>
         _alertNotifications = notifications ?? throw new ArgumentNullException(nameof(notifications));
 
+    internal static bool TryShowCaptureNotification(ShareCaptureResult capture) =>
+        _alertNotifications is WindowsAlertNotificationService notifications && notifications.TryShowCapture(capture);
+
     public App()
     {
         AppLanguageRuntime.Initialize();

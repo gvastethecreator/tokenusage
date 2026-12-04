@@ -7,6 +7,7 @@ using TokenUsage.Providers.Catalog;
 namespace TokenUsage.App.ViewModels.Reports;
 
 public enum ReportTone { Neutral, Up, Down, Warning, Critical }
+public enum ReportSection { Tokens, Cost, Limits }
 
 /// <summary>Inclusive civil-day range. The comparison period is the same length, right before it.</summary>
 public sealed record ReportPeriod(DateOnly From, DateOnly To)
@@ -20,17 +21,18 @@ public sealed record ReportPeriod(DateOnly From, DateOnly To)
         : new(today.AddDays(-(days - 1)), today);
 }
 
-public sealed record ReportKpi(string Label, string Value, string Detail, ReportTone Tone);
+public sealed record ReportKpi(string Label, string Value, string Detail, ReportTone Tone, ReportSection Section = ReportSection.Tokens);
 
 public sealed record ReportSeries(string AgentId, string Name, string ColorHex);
 
-public sealed record ReportDay(DateOnly Date, IReadOnlyList<long> Tokens, long PreviousTotal)
+public sealed record ReportDay(DateOnly Date, IReadOnlyList<long?> Tokens, long PreviousTotal)
 {
     public DateOnly? EndDate { get; init; }
     public bool HasUsage { get; init; } = true;
     public bool HasPreviousUsage { get; init; } = true;
-    public IReadOnlyList<long> ModelTokens { get; init; } = [];
-    public long Total => Tokens.Sum();
+    public IReadOnlyList<long?> ModelTokens { get; init; } = [];
+    public IReadOnlyList<decimal?> Costs { get; init; } = [];
+    public long Total => Tokens.Sum() ?? 0;
 }
 
 public sealed record ReportDaily(IReadOnlyList<ReportSeries> Series, IReadOnlyList<ReportDay> Days)
@@ -38,6 +40,7 @@ public sealed record ReportDaily(IReadOnlyList<ReportSeries> Series, IReadOnlyLi
     public bool HasComparison { get; init; } = true;
     public IReadOnlyList<ReportSeries> Models { get; init; } = [];
     public IReadOnlyList<int> LeadingModels { get; init; } = [];
+    public bool HasCost => Days.Any(day => day.Costs.Any(cost => cost.HasValue));
 }
 
 public sealed record ReportModelSelection(ReportDaily Daily, IReadOnlyList<int> Models);
@@ -45,7 +48,7 @@ public sealed record ReportModelSelection(ReportDaily Daily, IReadOnlyList<int> 
 public sealed record ReportStep(string Label, string Detail, long Tokens, bool IsTotal);
 
 public sealed record ReportRow(string Name, string? ProviderId, string Tokens, string Delta, ReportTone DeltaTone,
-    string Cost, string Share, string ActiveDays);
+    string Share, string ActiveDays);
 
 public enum ReportGrouping { Agent, Model, Day }
 
@@ -88,12 +91,12 @@ public static class ReportProjection
             new(text("ReportKpiTokens"), UsageValueFormatter.CompactTokens(tokens),
                 previous is null ? "" : Format(text("ReportVsPreviousFormat"), Change(tokens, previousTokens)), Tone(tokens, previousTokens)),
             new(text("ReportKpiCost"), UsageValueFormatter.Usd(cost, text),
-                previous is null ? "" : Format(text("ReportCostDetailFormat"), Change(cost, previousCost)), Tone(cost, previousCost)),
+                previous is null ? "" : Format(text("ReportCostDetailFormat"), Change(cost, previousCost)), Tone(cost, previousCost), ReportSection.Cost),
             new(text("ReportKpiDaily"), UsageValueFormatter.CompactTokens(tokens / (double)period.Days),
                 Format(text("ReportTodayFormat"), UsageValueFormatter.CompactTokens(todayTokens)), ReportTone.Neutral),
             new(text("ReportKpiRisk"), Format(text("ReportRiskValueFormat"), quotasAtRisk, quotas),
                 text(quotasAtRisk == 0 ? "ReportRiskNone" : "ReportRiskSome"),
-                quotasAtRisk == 0 ? ReportTone.Neutral : ReportTone.Warning),
+                quotasAtRisk == 0 ? ReportTone.Neutral : ReportTone.Warning, ReportSection.Limits),
         ];
     }
 
@@ -130,13 +133,15 @@ public static class ReportProjection
         int bucketCount = (period.Days + bucketSize - 1) / bucketSize;
         var seriesIndex = series.Select((item, index) => (item.AgentId, index))
             .ToDictionary(item => item.AgentId, item => item.index);
-        var tokens = new long[bucketCount][];
-        var modelTokens = new long[bucketCount][];
+        var tokens = new long?[bucketCount][];
+        var modelTokens = new long?[bucketCount][];
+        var costs = new decimal?[bucketCount][];
         var present = new bool[bucketCount];
         for (int index = 0; index < bucketCount; index++)
         {
-            tokens[index] = new long[series.Length];
-            modelTokens[index] = new long[models.Length];
+            tokens[index] = new long?[series.Length];
+            modelTokens[index] = new long?[models.Length];
+            costs[index] = new decimal?[series.Length];
         }
 
         foreach (UsageAgentDayReport day in current.AgentDays)
@@ -144,7 +149,9 @@ public static class ReportProjection
             int offset = day.Date.DayNumber - period.From.DayNumber;
             if (offset < 0 || offset >= period.Days || !seriesIndex.TryGetValue(day.AgentId.Value, out int column)) continue;
             int index = offset / bucketSize;
-            tokens[index][column] = checked(tokens[index][column] + day.Metrics.Tokens.Total);
+            tokens[index][column] = checked((tokens[index][column] ?? 0) + day.Metrics.Tokens.Total);
+            if (day.Metrics.ReportedCostUsd is not null || day.Metrics.EstimatedCostUsd is not null)
+                costs[index][column] = (costs[index][column] ?? 0m) + day.Metrics.TotalCostUsd;
             present[index] = true;
         }
 
@@ -154,7 +161,7 @@ public static class ReportProjection
             if (offset < 0 || offset >= period.Days) continue;
             int column = modelIndex[(day.AgentId, day.ModelProviderId, day.ModelId)];
             int index = offset / bucketSize;
-            modelTokens[index][column] = checked(modelTokens[index][column] + day.Metrics.Tokens.Total);
+            modelTokens[index][column] = checked((modelTokens[index][column] ?? 0) + day.Metrics.Tokens.Total);
         }
 
         var previousTokens = new long[bucketCount];
@@ -182,6 +189,7 @@ public static class ReportProjection
                 HasUsage = present[index],
                 HasPreviousUsage = previousPresent[index],
                 ModelTokens = modelTokens[index],
+                Costs = costs[index],
             };
         }
         int[] leadingModels = Enumerable.Range(0, models.Length)
@@ -237,7 +245,7 @@ public static class ReportProjection
         ReportRow Row(string name, string? providerId, UsageReportMetrics metrics, long previousTokens, int activeDays) =>
             new(name, providerId, UsageValueFormatter.CompactTokens(metrics.Tokens.Total),
                 previous is null ? "" : previousTokens == 0 ? text("ReportNew") : Change(metrics.Tokens.Total, previousTokens),
-                Tone(metrics.Tokens.Total, previousTokens), UsageValueFormatter.Usd(metrics.TotalCostUsd, text),
+                Tone(metrics.Tokens.Total, previousTokens),
                 UsageValueFormatter.PercentText(metrics.Tokens.Total * 100m / total),
                 activeDays.ToString(CultureInfo.CurrentCulture));
         return grouping switch

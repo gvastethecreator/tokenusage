@@ -769,7 +769,7 @@ public sealed class ArchitectureRulesTests
             repoRoot, "src", "TokenUsage.App", "Views", "Reports", "ReportPage.xaml.cs"));
         Assert.Contains("ReportActions.Opacity = 0", reportPageCode, StringComparison.Ordinal);
         Assert.Contains("ReportCaptureBrand.Opacity = 1", reportPageCode, StringComparison.Ordinal);
-        Assert.Contains("ShareCaptureService.CaptureScrollableAsync", reportPageCode, StringComparison.Ordinal);
+        Assert.Contains("new FrameworkElement[] { ReportHeaderRoot, ReportCaptureRoot }", reportPageCode, StringComparison.Ordinal);
         Assert.Contains("ReportActions.Opacity = actionsOpacity", reportPageCode, StringComparison.Ordinal);
         Assert.Contains("ReportCaptureBrand.Opacity = captureBrandOpacity", reportPageCode, StringComparison.Ordinal);
 
@@ -780,8 +780,7 @@ public sealed class ArchitectureRulesTests
             "Services",
             "ShareCaptureService.cs"));
         Assert.Contains("DismissTransientOverlays(captureRoot)", shareCaptureCode, StringComparison.Ordinal);
-        Assert.Contains("CaptureScrollableAsync", shareCaptureCode, StringComparison.Ordinal);
-        Assert.Contains("CropVertical", shareCaptureCode, StringComparison.Ordinal);
+        Assert.DoesNotContain("scrollViewer.ChangeView", shareCaptureCode, StringComparison.Ordinal);
 
         string advancedOptionsCode = File.ReadAllText(Path.Combine(
             repoRoot,

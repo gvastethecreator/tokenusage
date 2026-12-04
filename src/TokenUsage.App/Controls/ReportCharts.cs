@@ -1,13 +1,15 @@
 using System.Globalization;
-using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Microsoft.Windows.ApplicationModel.Resources;
 using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Reports;
 using Windows.Foundation;
+using Windows.System;
 using Windows.UI;
 
 namespace TokenUsage.App.Controls;
@@ -16,23 +18,14 @@ namespace TokenUsage.App.Controls;
 public abstract class ReportChart : Canvas
 {
     private readonly TextBlock _labelMeasure = new() { FontSize = 12 };
-    private readonly Canvas _plot = new() { IsHitTestVisible = false };
-    private bool _drawingPlot;
-    private bool _animateNextDraw;
-
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
-        nameof(Data), typeof(object), typeof(ReportChart), new PropertyMetadata(null, (d, _) =>
-        {
-            var chart = (ReportChart)d;
-            chart._animateNextDraw = chart.Data is not null;
-            chart.Redraw();
-        }));
+        nameof(Data), typeof(object), typeof(ReportChart),
+        new PropertyMetadata(null, (chart, _) => ((ReportChart)chart).Redraw()));
 
     protected ReportChart()
     {
         SizeChanged += (_, _) => Redraw();
         ActualThemeChanged += (_, _) => Redraw();
-        Unloaded += (_, _) => FinishReveal();
     }
 
     public object? Data
@@ -41,7 +34,7 @@ public abstract class ReportChart : Canvas
         set => SetValue(DataProperty, value);
     }
 
-    private bool Dark => ActualTheme == ElementTheme.Dark;
+    protected bool Dark => ActualTheme == ElementTheme.Dark;
     protected Color Text => Dark ? Color.FromArgb(255, 242, 242, 242) : Color.FromArgb(255, 17, 17, 17);
     protected Color Muted => Dark ? Color.FromArgb(255, 156, 156, 156) : Color.FromArgb(255, 107, 107, 107);
     protected Color Faint => Dark ? Color.FromArgb(255, 115, 115, 115) : Color.FromArgb(255, 137, 137, 137);
@@ -58,43 +51,15 @@ public abstract class ReportChart : Canvas
 
     private void Redraw()
     {
-        FinishReveal();
-        _plot.Children.Clear();
-        _drawingPlot = false;
         Children.Clear();
-        if (Data is null || ActualWidth <= 20 || ActualHeight <= 20) return;
-        _plot.Width = ActualWidth;
-        _plot.Height = ActualHeight;
-        Draw(ActualWidth, ActualHeight);
-        if (_animateNextDraw && _plot.Children.Count > 0 && MotionSettings.AreAnimationsEnabled() && !MotionSettings.IsCapturing)
-        {
-            Visual visual = ElementCompositionPreview.GetElementVisual(_plot);
-            InsetClip clip = visual.Compositor.CreateInsetClip();
-            visual.Clip = clip;
-            ScalarKeyFrameAnimation reveal = visual.Compositor.CreateScalarKeyFrameAnimation();
-            reveal.Duration = MotionSettings.ReportChartGrowDuration;
-            reveal.InsertKeyFrame(0, (float)ActualWidth);
-            reveal.InsertKeyFrame(1, 0, visual.Compositor.CreateCubicBezierEasingFunction(new(0.1f, 0.7f), new(0.25f, 1)));
-            clip.StartAnimation(nameof(InsetClip.RightInset), reveal);
-        }
-        _animateNextDraw = false;
+        if (Data is not null && ActualWidth > 20 && ActualHeight > 20)
+            Draw(ActualWidth, ActualHeight);
     }
-
-    internal void FinishReveal() =>
-        ElementCompositionPreview.GetElementVisual(_plot).Clip = null;
 
     protected abstract void Draw(double width, double height);
 
-    protected void BeginPlot()
-    {
-        _drawingPlot = true;
-        Children.Add(_plot);
-    }
-
-    private void AddShape(Shape shape) => (_drawingPlot ? _plot.Children : Children).Add(shape);
-
     protected void Line(double x1, double y1, double x2, double y2, Color color, double thickness = 1, bool dashed = false) =>
-        AddShape(new Line
+        Children.Add(new Line
         {
             X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = new SolidColorBrush(color), StrokeThickness = thickness,
             StrokeDashArray = dashed ? [4, 3] : null, IsHitTestVisible = false,
@@ -115,7 +80,7 @@ public abstract class ReportChart : Canvas
             StrokeDashArray = dashed ? [4, 3] : null, IsHitTestVisible = false,
         };
         foreach (Point point in points) line.Points.Add(point);
-        AddShape(line);
+        Children.Add(line);
     }
 
     protected void Box(double x, double y, double width, double height, Color color, double radius = 2)
@@ -127,7 +92,7 @@ public abstract class ReportChart : Canvas
         };
         SetLeft(box, x);
         SetTop(box, y);
-        AddShape(box);
+        Children.Add(box);
     }
 
     protected void Dot(double x, double y, Color color)
@@ -135,7 +100,7 @@ public abstract class ReportChart : Canvas
         var dot = new Ellipse { Width = 6, Height = 6, Fill = new SolidColorBrush(color), IsHitTestVisible = false };
         SetLeft(dot, x - 3);
         SetTop(dot, y - 3);
-        AddShape(dot);
+        Children.Add(dot);
     }
 
     protected (double Width, double Height) LabelSize(string text)
@@ -199,7 +164,6 @@ public sealed class PaceChart : ReportChart
                 Label(times[index], x, bottom + 6, TextAlignment.Center, timeWidths[index]);
         }
 
-        BeginPlot();
         foreach (ReportCurve curve in pace.Previous)
         foreach (ReportPoint[] run in Runs(curve.Points))
             Polyline(run.Select(point => new Point(X(point.Elapsed), Y(point.Used))).ToArray(), Faint, 1.5);
@@ -250,17 +214,34 @@ public sealed class ModelTokensChart : TokenHistoryChart
     protected override bool ByModel => true;
 }
 
-/// <summary>Shared token and date axes for usage history and its cumulative overview.</summary>
+public sealed class DailyCostChart : TokenHistoryChart
+{
+    protected override bool Cost => true;
+}
+
+/// <summary>Date buckets for recorded tokens and spend, with a cumulative token overview.</summary>
 public abstract class TokenHistoryChart : ReportChart
 {
+    private readonly ResourceLoader _resources = new();
+    private Border? _inspection;
+
+    internal void DismissInspection()
+    {
+        if (_inspection is not null) _inspection.Visibility = Visibility.Collapsed;
+    }
     protected virtual bool Cumulative => false;
     protected virtual bool ByModel => false;
+    protected virtual bool Cost => false;
 
     protected override void Draw(double width, double height)
     {
         ReportModelSelection? selection = Data as ReportModelSelection;
         if ((selection?.Daily ?? Data as ReportDaily) is not { Days.Count: > 0 } daily) return;
 
+        IReadOnlyList<int> columns = selection?.Models ?? Enumerable.Range(0, daily.Series.Count).ToArray();
+        IReadOnlyList<ReportSeries> series = selection is null ? daily.Series : daily.Models;
+        decimal? Value(ReportDay day, int column) => Cost ? day.Costs[column]
+            : selection is null ? day.Tokens[column] : day.ModelTokens[column];
         var current = new double[daily.Days.Count];
         var previous = new double[daily.Days.Count];
         double currentTotal = 0, previousTotal = 0;
@@ -269,19 +250,20 @@ public abstract class TokenHistoryChart : ReportChart
             ReportDay day = daily.Days[index];
             currentTotal += day.Total;
             previousTotal += day.PreviousTotal;
-            current[index] = Cumulative ? currentTotal : day.Total;
+            current[index] = Cumulative ? currentTotal
+                : (double)columns.Sum(column => Value(day, column) ?? 0);
             previous[index] = Cumulative ? previousTotal : day.PreviousTotal;
         }
 
-        bool compare = daily.HasComparison && !ByModel;
-        double peak = selection is not null
-            ? daily.Days.SelectMany(day => selection.Models.Select(index => day.ModelTokens[index])).DefaultIfEmpty().Max()
-            : Math.Max(current.Max(), compare ? previous.Max() : 0);
-        double roughStep = Math.Max(1, peak / 4);
+        bool compare = daily.HasComparison && !ByModel && !Cost;
+        double peak = Math.Max(current.Max(), compare ? previous.Max() : 0);
+        double roughStep = Math.Max(Cost ? 0.01 : 1, peak / 4);
         double magnitude = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
         double step = Math.Ceiling(roughStep / magnitude) * magnitude;
         int gridSteps = (int)Math.Ceiling(peak / step);
-        string[] values = Enumerable.Range(0, gridSteps + 1).Select(index => UsageValueFormatter.CompactTokens(index * step)).ToArray();
+        string[] values = Enumerable.Range(0, gridSteps + 1).Select(index => Cost
+            ? "$" + (index * step).ToString("0.##", CultureInfo.CurrentCulture)
+            : UsageValueFormatter.CompactTokens(index * step)).ToArray();
         string dateFormat = daily.Days[0].Date.Year == (daily.Days[^1].EndDate ?? daily.Days[^1].Date).Year
             ? "d MMM" : "d MMM yy";
         string[] dates = daily.Days.Select(day => (Cumulative ? day.EndDate ?? day.Date : day.Date)
@@ -316,37 +298,59 @@ public abstract class TokenHistoryChart : ReportChart
             Label(dates[index], x, bottom + 6, TextAlignment.Center, dateSizes[index].Width);
         }
 
-        BeginPlot();
-        if (selection is not null)
-        {
-            foreach (int model in selection.Models)
-            {
-                double[] totals = daily.Days.Select(day => (double)day.ModelTokens[model]).ToArray();
-                DrawLine(totals, index => daily.Days[index].HasUsage, Hex(daily.Models[model].ColorHex), 2.2);
-            }
-        }
-        else if (Cumulative)
+        if (Cumulative)
             DrawLine(current, _ => true, Text, 2.5);
         else
         {
-            Color[] colors = daily.Series.Select(series => Hex(series.ColorHex)).ToArray();
+            Color[] colors = series.Select(item => Hex(item.ColorHex)).ToArray();
             double bar = slot * 0.75;
             for (int index = 0; index < daily.Days.Count; index++)
             {
                 ReportDay day = daily.Days[index];
                 double baseline = 0;
-                for (int series = 0; series < day.Tokens.Count; series++)
+                foreach (int column in columns)
                 {
-                    long value = day.Tokens[series];
+                    double value = (double)(Value(day, column) ?? 0);
                     if (value <= 0) continue;
                     double next = baseline + value;
-                    Box(X(index) - bar / 2, Y(next), bar, Y(baseline) - Y(next), colors[series]);
+                    Box(X(index) - bar / 2, Y(next), bar, Y(baseline) - Y(next), colors[column], radius: 1);
                     baseline = next;
+                }
+                if (baseline == 0 && columns.Any(column => Value(day, column) == 0))
+                    Box(X(index) - bar / 2, bottom - 2, bar, 2, Muted, radius: 1);
+                if (compare && day.HasPreviousUsage)
+                {
+                    double tickY = Math.Min(bottom - 1, Y(previous[index]));
+                    Line(X(index) - bar / 2, tickY, X(index) + bar / 2, tickY, Text, 2);
                 }
             }
         }
-        if (compare)
-            DrawLine(previous, index => Cumulative || daily.Days[index].HasPreviousUsage, Muted, 1.7, dashed: true);
+        if (compare && Cumulative)
+            DrawLine(previous, _ => true, Muted, 1.7, dashed: true);
+
+        if (!Cumulative)
+            AddInspector(left, top, slot, bottom - top, daily.Days.Count, InspectBucket);
+
+        string InspectBucket(int index)
+        {
+            ReportDay day = daily.Days[index];
+            CultureInfo culture = CultureInfo.CurrentCulture;
+            string date = day.EndDate is { } end && end != day.Date ? $"{day.Date:d} – {end:d}" : day.Date.ToString("D", culture);
+            List<string> lines = [date];
+            string FormatValue(decimal value) => Cost ? "$" + value.ToString("#,0.00######", culture) + " USD" : value.ToString("N0", culture);
+            decimal?[] values = columns.Select(column => Value(day, column)).ToArray();
+            if (values.Any(value => value.HasValue))
+            {
+                lines.Add($"{_resources.GetString("ReportBucketTotal")}: {FormatValue(values.Sum() ?? 0)}");
+                foreach ((int column, decimal? value) in columns.Zip(values))
+                    if (value is decimal recorded) lines.Add($"{series[column].Name}: {FormatValue(recorded)}");
+            }
+            else
+                lines.Add(_resources.GetString(Cost && day.HasUsage ? "CompactCostUnavailable" : "CodexUsageMissing"));
+            if (compare && day.HasPreviousUsage)
+                lines.Add($"{_resources.GetString("ReportPreviousPeriod")}: {FormatValue(day.PreviousTotal)}");
+            return string.Join(Environment.NewLine, lines);
+        }
 
         void DrawLine(double[] totals, Func<int, bool> available, Color color, double thickness, bool dashed = false)
         {
@@ -363,5 +367,100 @@ public abstract class TokenHistoryChart : ReportChart
             }
             Polyline(points, color, thickness, dashed);
         }
+    }
+
+    private void AddInspector(double left, double top, double slot, double height, int count, Func<int, string> content)
+    {
+        var target = new ContentControl
+        {
+            IsTabStop = true,
+            UseSystemFocusVisuals = true,
+        };
+        var hitArea = new Border
+        {
+            Width = slot * count,
+            Height = height,
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            Child = target,
+        };
+        SetLeft(hitArea, left);
+        SetTop(hitArea, top);
+        Children.Add(hitArea);
+        var detail = new TextBlock
+        {
+            FontSize = 12,
+            Foreground = new SolidColorBrush(Text),
+            TextWrapping = TextWrapping.Wrap,
+        };
+        var tip = new Border
+        {
+            Background = new SolidColorBrush(Dark ? Color.FromArgb(255, 30, 30, 32) : Microsoft.UI.Colors.White),
+            BorderBrush = new SolidColorBrush(Faint),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(10, 7, 10, 7),
+            MaxWidth = Math.Min(380, ActualWidth - 8),
+            Child = detail,
+            IsHitTestVisible = false,
+            Visibility = Visibility.Collapsed,
+        };
+        AutomationProperties.SetAccessibilityView(tip, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        Children.Add(tip);
+        _inspection = tip;
+        int selected = -1;
+        bool keyboard = false;
+        AutomationProperties.SetName(target, _resources.GetString("ReportInspectChart"));
+        AutomationProperties.SetHelpText(target, _resources.GetString("ReportInspectChartHelp"));
+        void Inspect(int index)
+        {
+            if (selected == index && tip.Visibility == Visibility.Visible) return;
+            selected = index;
+            detail.Text = content(index);
+            AutomationProperties.SetName(target, detail.Text);
+            tip.Visibility = Visibility.Visible;
+            tip.Measure(new Size(tip.MaxWidth, double.PositiveInfinity));
+            double x = left + (index + 0.5) * slot;
+            double tipWidth = tip.DesiredSize.Width;
+            double preferred = x < ActualWidth / 2 ? x + slot / 2 + 6 : x - slot / 2 - tipWidth - 6;
+            SetLeft(tip, Math.Clamp(preferred, 4, Math.Max(4, ActualWidth - tipWidth - 4)));
+            SetTop(tip, top + 4);
+        }
+        void OnPointer(object sender, PointerRoutedEventArgs args)
+        {
+            keyboard = false;
+            int index = (int)(args.GetCurrentPoint(hitArea).Position.X / slot);
+            Inspect(Math.Clamp(index, 0, count - 1));
+        }
+        hitArea.AddHandler(PointerMovedEvent, new PointerEventHandler(OnPointer), handledEventsToo: true);
+        hitArea.AddHandler(PointerPressedEvent, new PointerEventHandler(OnPointer), handledEventsToo: true);
+        hitArea.PointerExited += (_, _) =>
+        {
+            if (!keyboard) tip.Visibility = Visibility.Collapsed;
+        };
+        target.GotFocus += (_, _) =>
+        {
+            if (target.FocusState == FocusState.Pointer) return;
+            keyboard = true;
+            Inspect(selected < 0 ? count - 1 : selected);
+        };
+        target.LostFocus += (_, _) =>
+        {
+            keyboard = false;
+            tip.Visibility = Visibility.Collapsed;
+        };
+        target.KeyDown += (_, args) =>
+        {
+            if (args.Key is VirtualKey.Left or VirtualKey.Right)
+            {
+                keyboard = true;
+                Inspect(Math.Clamp(selected + (args.Key == VirtualKey.Left ? -1 : 1), 0, count - 1));
+                args.Handled = true;
+            }
+            else if (args.Key == VirtualKey.Escape && tip.Visibility == Visibility.Visible)
+            {
+                tip.Visibility = Visibility.Collapsed;
+                args.Handled = true;
+            }
+        };
     }
 }

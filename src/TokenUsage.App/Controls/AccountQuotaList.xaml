@@ -35,12 +35,12 @@
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <TextBlock Text="{x:Bind ProfileLabel}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontSize="13" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontSize="13" FontWeight="Bold" />
                                             </Grid>
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                             </Grid>
                                         </StackPanel>
                                         <controls:QuotaMeter Grid.Row="1" Grid.ColumnSpan="2" Height="6" Margin="0,5,0,0" IsBar="True"
@@ -50,7 +50,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{x:Bind StatusDetail}" Visibility="{x:Bind NeedsAttention}" FontSize="12"
+                        <TextBlock Text="{x:Bind StatusDetail}" Visibility="{x:Bind ShowStatus}" FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                 </ContentControl>

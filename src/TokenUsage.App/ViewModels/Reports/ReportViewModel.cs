@@ -24,7 +24,8 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _clock;
     private UsageReport? _current;
     private UsageReport? _previous;
-    private int? _displayedPeriodDays;
+    private bool _capturing;
+    private bool _reloadAfterCapture;
     private int _loadVersion;
     private readonly SemaphoreSlim _readGate = new(1, 1);
     private CancellationTokenSource? _loadCancellation;
@@ -37,59 +38,98 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         _getQuotaSources = getQuotaSources;
         _text = text;
         _clock = clock ?? TimeProvider.System;
+        Kpis = (ReportKpi[])
+        [
+            EmptyKpi("ReportKpiTokens", ReportSection.Tokens),
+            EmptyKpi("ReportKpiDaily", ReportSection.Tokens),
+            EmptyKpi("ReportKpiCost", ReportSection.Cost),
+            EmptyKpi("ReportKpiRisk", ReportSection.Limits),
+        ];
     }
 
     public IReadOnlyList<int> PeriodOptions { get; } = Array.AsReadOnly<int>([7, 30, 90, ReportPeriod.AllHistoryDays]);
 
     [ObservableProperty] public partial int PeriodDays { get; set; } = 30;
+    [ObservableProperty] public partial ReportSection Section { get; set; }
     [ObservableProperty] public partial ReportGrouping Grouping { get; set; } = ReportGrouping.Agent;
     [ObservableProperty] public partial string Subtitle { get; private set; } = "";
-    [ObservableProperty] public partial bool IsLoading { get; private set; } = true;
-    [ObservableProperty] public partial bool IsContentReady { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCapture))]
+    public partial bool IsLoading { get; private set; } = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCapture))]
+    public partial bool IsContentReady { get; private set; }
     [ObservableProperty] public partial string? ErrorText { get; private set; }
     [ObservableProperty] public partial string? NoUsageText { get; private set; }
-    [ObservableProperty] public partial IReadOnlyList<ReportKpi> Kpis { get; private set; } = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisibleKpis))]
+    public partial IReadOnlyList<ReportKpi> Kpis { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportPace> Paces { get; private set; } = [];
     [ObservableProperty] public partial ReportDaily? Daily { get; private set; }
-    [ObservableProperty] public partial bool ShowModelLines { get; set; }
+    [ObservableProperty] public partial bool ShowModels { get; set; }
     [ObservableProperty] public partial int ModelFocus { get; set; }
     [ObservableProperty] public partial IReadOnlyList<ReportStep> Steps { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<ReportReset> Resets { get; private set; } = [];
-    [ObservableProperty] public partial IReadOnlyList<ReportRow> Rows { get; private set; } = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRows))]
+    public partial IReadOnlyList<ReportRow> Rows { get; private set; } = [];
 
     public bool HasPaces => Paces.Count > 0;
     public bool HasResets => Resets.Count > 0;
     public bool HasSteps => Steps.Count > 0;
+    public bool HasMovers => Steps.Any(step => !step.IsTotal);
+    public bool HasRows => Rows.Count > 0;
     [ObservableProperty] public partial bool HasComparison { get; private set; } = true;
     public bool HasError => ErrorText is not null;
-    public bool HasNoUsage => NoUsageText is not null;
+    public IReadOnlyList<ReportKpi> VisibleKpis => Kpis.Where(kpi => kpi.Section == Section).ToArray();
+    public bool CanCapture => IsContentReady && !IsLoading;
+    public event EventHandler? ContentReplaced;
+
+    private ReportKpi EmptyKpi(string key, ReportSection section) => new(_text(key), "—", "", ReportTone.Neutral, section);
+
+    public bool TryBeginCapture()
+    {
+        if (!CanCapture || _capturing) return false;
+        _capturing = true;
+        return true;
+    }
+
+    public void EndCapture()
+    {
+        _capturing = false;
+        if (!_reloadAfterCapture) return;
+        _reloadAfterCapture = false;
+        _ = LoadAsync();
+    }
 
     partial void OnPeriodDaysChanged(int value) => _ = LoadAsync();
+    partial void OnSectionChanged(ReportSection value) => OnPropertyChanged(nameof(VisibleKpis));
     partial void OnGroupingChanged(ReportGrouping value) => UpdateRows();
     partial void OnPacesChanged(IReadOnlyList<ReportPace> value) => OnPropertyChanged(nameof(HasPaces));
     partial void OnResetsChanged(IReadOnlyList<ReportReset> value) => OnPropertyChanged(nameof(HasResets));
-    partial void OnStepsChanged(IReadOnlyList<ReportStep> value) => OnPropertyChanged(nameof(HasSteps));
+    partial void OnStepsChanged(IReadOnlyList<ReportStep> value)
+    {
+        OnPropertyChanged(nameof(HasSteps));
+        OnPropertyChanged(nameof(HasMovers));
+    }
     partial void OnErrorTextChanged(string? value) => OnPropertyChanged(nameof(HasError));
-    partial void OnNoUsageTextChanged(string? value) => OnPropertyChanged(nameof(HasNoUsage));
 
     public async Task LoadAsync()
     {
         if (_disposed) return;
+        if (_capturing)
+        {
+            _reloadAfterCapture = true;
+            return;
+        }
         int version = ++_loadVersion;
         _loadCancellation?.Cancel();
         using var cancellation = new CancellationTokenSource();
         _loadCancellation = cancellation;
         CancellationToken token = cancellation.Token;
         int requestedDays = PeriodDays;
-        bool keepCurrentContent = IsContentReady && _displayedPeriodDays == requestedDays;
-        if (!keepCurrentContent)
-        {
-            IsContentReady = false;
-            Subtitle = "";
-            NoUsageText = null;
-            ErrorText = null;
-        }
-        IsLoading = !keepCurrentContent;
+        ErrorText = null;
+        IsLoading = true;
         try
         {
             // Cancel superseded work, and keep at most one store read in progress even if a
@@ -118,21 +158,26 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             string subtitle = period.Previous is { } comparison
                 ? string.Format(CultureInfo.CurrentCulture, _text("ReportSubtitleFormat"), Range(period), Range(comparison))
                 : string.Format(CultureInfo.CurrentCulture, _text("ReportHistorySubtitleFormat"), Range(period));
-            IReadOnlyList<ReportKpi> kpis = ReportProjection.Kpis(current, previous, period, today,
-                paces.Count(pace => pace.Tone is ReportTone.Warning or ReportTone.Critical), paces.Length, _text);
             ReportDaily daily = ReportProjection.Daily(current, previous, period);
+            ReportKpi[] kpis = ReportProjection.Kpis(current, previous, period, today,
+                    paces.Count(pace => pace.Tone is ReportTone.Warning or ReportTone.Critical), paces.Length, _text)
+                .Select(kpi => (kpi.Section switch
+                {
+                    ReportSection.Cost => daily.HasCost,
+                    ReportSection.Limits => paces.Length > 0,
+                    _ => usage.IsRecorded,
+                }) ? kpi : kpi with { Value = "—", Detail = "", Tone = ReportTone.Neutral })
+                .ToArray();
             IReadOnlyList<ReportStep> steps = previous is null ? [] : ReportProjection.Waterfall(current, previous, _text);
             ReportReset[] resets = quotas.SelectMany(quota => ReportProjection.Resets(quota, Cycles, now, _text)).ToArray();
             IReadOnlyList<ReportRow> rows = ReportProjection.Rows(current, previous, Grouping, _text);
-            bool hasContent = usage.IsRecorded || paces.Length > 0;
+            bool hasContent = usage.IsRecorded || paces.Length > 0 || resets.Length > 0;
             string? noUsage = usage.IsRecorded ? null : _text("ReportNoUsageYet");
 
             _current = current;
             _previous = previous;
-            _displayedPeriodDays = requestedDays;
             Subtitle = subtitle;
             HasComparison = previous is not null;
-            Kpis = kpis;
             Paces = paces;
             Daily = daily;
             ModelFocus = 0;
@@ -140,8 +185,10 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             Resets = resets;
             Rows = rows;
             NoUsageText = noUsage;
+            Kpis = kpis;
             ErrorText = null;
             IsContentReady = hasContent;
+            ContentReplaced?.Invoke(this, EventArgs.Empty);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -150,7 +197,6 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {
             if (version != _loadVersion) return;
-            NoUsageText = null;
             ErrorText = _text("ReportLoadFailed");
         }
         finally

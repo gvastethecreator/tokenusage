@@ -59,6 +59,7 @@ public sealed class CompactDashboardProjectorTests
         DailyUsageRollup[] rollups =
         [
             Rollup("codex", today, reported: 1.50m, tokens: 1_000, coverage: CoverageKind.Complete),
+            Rollup("codex", today.AddDays(-1), reported: 0m, tokens: 0, coverage: CoverageKind.Complete),
             Rollup("claude", today, estimated: 0.40m, tokens: 200, coverage: CoverageKind.Complete),
             Rollup(
                 "grok",
@@ -103,6 +104,7 @@ public sealed class CompactDashboardProjectorTests
         Assert.True(codex.HasCostData);
         Assert.False(codex.HasUnpricedData);
         Assert.Equal(1.50m, codex.CostUsd);
+        Assert.Equal(new long?[] { null, null, null, null, null, 0, 1_000 }, codex.WeekTokens);
         Assert.True(claude.HasCostData);
         Assert.Equal(0.40m, claude.CostUsd);
         Assert.True(grok.HasData);

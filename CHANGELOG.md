@@ -2,6 +2,17 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
+## 0.0.1 Preview 7 — Unsigned portable
+
+- Separate the report into Tokens, Cost, and Limits. Add all-history intervals, stacked bars, and exact values on hover or keyboard focus.
+- Keep report cards and existing values visible while changing the date range. Fade in the new data when Windows animations are enabled.
+- Show seven-day token bars beside each provider with known cost. Keep unpriced usage in the token report and distinguish zero from a day without a reading.
+- Use the shared remaining-quota display for Grok Build. Keep prepaid credit separate and omit default profile numbers when only one unnamed profile is shown.
+- Use active xswap and cswap profiles when no selection is saved. Use the standard account source when a managed profile cannot supply quota.
+- Save the entire selected report section to PNG and copy it to the clipboard. Show a Windows notification with a preview when enabled, and report clipboard failures accurately.
+
+Read the [Preview 7 release notes](docs/releases/0.0.1.md).
+
 ## 0.0.1 Preview 6 — Unsigned portable
 
 A smaller catalog of the 12 tools with a local reader, a rebuilt report, and current pricing for Windows x64. It remains an unsigned portable preview.
@@ -103,4 +114,4 @@ The first Windows x64 preview uses an unsigned portable ZIP. No MSIX installer i
 - Version, package identity, signature, asset size, and SHA-256 checks in the release pipeline.
 - Stable publication remains gated on signing and install verification. Unsigned portable previews are labeled as pre-releases and are excluded from automatic delivery. No unsigned MSIX is published.
 
-Read the [complete 0.0.1 release notes](docs/releases/0.0.1.md).
+Read the [Preview 6 release notes](docs/releases/0.0.1-preview.6.md).

@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-12-03T23:32:11Z | Commit: `3ae0c3f1b80e` | Schema: 2
-Generation: `d45d0bd657ce85b8ae13c3bc71ec133120638a0abfc790aae78104cb1a071a60`
+Generated: 2026-12-04T02:08:22Z | Commit: `791cf0d90ff5` | Schema: 2
+Generation: `79d606694e513cc69918cd5de771cd9a9223d8aa533ed6bcb31551d7cf7d3edd`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 480 | Edges: 3059 | Flows: 0
+Nodes: 481 | Edges: 3068 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 441 analyzed of 473 included files.
+- Analysis: **partial**; 442 analyzed of 474 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1323.
+- Unresolved references and analysis limits: 1350.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -30,11 +30,11 @@ Nodes: 480 | Edges: 3059 | Flows: 0
 - `scripts/store/Build-StoreUpload.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/store/Test-StoreReadiness.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/Program.cs, src/TokenUsage.App/Program.cs, src/TokenUsage.App/Views/Options/AdvancedOptionsView.xaml.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
+- `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/Program.cs, src/TokenUsage.App/Program.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
 - `src/TokenUsage.App/Composition/AppComposition.cs` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs` | module | Repository | callers: none | callees: external:csharp:Microsoft, src/TokenUsage.Presentation/ViewModels/AccountQuota.cs | tests: 0 | entry: none
-- Showing 20 of 480 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 481 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -73,8 +73,6 @@ Nodes: 480 | Edges: 3059 | Flows: 0
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:System` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Windows` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/Reports/ReportProjection.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | calls
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | imports (type only)
@@ -88,7 +86,9 @@ Nodes: 480 | Edges: 3059 | Flows: 0
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- Showing 50 of 3059 edges; JSON contains every edge and its evidence.
+- `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
+- `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` -> `src/TokenUsage.App/Controls/ProviderColorPalette.cs` | calls
+- Showing 50 of 3068 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -101,9 +101,9 @@ Nodes: 480 | Edges: 3059 | Flows: 0
 - `scripts/store/Build-StoreUpload.ps1:1`: unsupported-language (.ps1)
 - `scripts/store/Test-StoreReadiness.ps1:1`: unsupported-language (.ps1)
 - `src/TokenUsage.App/App.xaml:1`: unsupported-language (.xaml)
-- `src/TokenUsage.App/App.xaml.cs:31`: call-target-symbol-not-resolved (InitializeComponent)
+- `src/TokenUsage.App/App.xaml.cs:29`: call-target-symbol-not-resolved (notifications)
+- `src/TokenUsage.App/App.xaml.cs:34`: call-target-symbol-not-resolved (InitializeComponent)
 - `src/TokenUsage.App/Composition/AppComposition.cs:89`: syntax-error (,)
-- `src/TokenUsage.App/Controls/AccountQuotaList.xaml:1`: unsupported-language (.xaml)
 
 ## Flows
 
@@ -111,7 +111,7 @@ Nodes: 480 | Edges: 3059 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +0 / -0; edges: +6 / -1.
+- Nodes: +0 / -0; edges: +0 / -0.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

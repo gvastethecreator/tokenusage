@@ -11,6 +11,39 @@
   },
   "tasks": [
     {
+      "id": "compact-usage-hierarchy-and-report-sections-2026-12-03",
+      "title": "Simplify compact usage and separate the report views",
+      "status": "in_review",
+      "objective": "Make quota values, daily usage, and report comparisons easier to read.",
+      "evidence": ".scratch/compact-report-ui-20261203",
+      "decisions": [
+        "Hide the two compact summary captions, the quota notice when a reading is present, and the visible Grok Build reading date. Keep reading details available on demand.",
+        "Show the provider name for a single unnamed profile. Keep aliases and show profile numbers when a provider has multiple profiles.",
+        "Show seven days of recorded tokens as small bars in the compact list. Match the donut legend to the providers with a cost slice. Show activity intensity in blue with the provider dots intact.",
+        "Separate Tokens, Cost, and Limits using the pattern reviewed in T3 Code. Show interval totals as bars. Keep the cumulative token line and show exact interval details on demand.",
+        "Keep report cards and the previous values visible during a refresh. Fade in the replacement data when Windows animations are enabled.",
+        "Render the full selected report section without scrolling or stitching viewports. Send a native Windows notification with the saved image when enabled. Report a clipboard failure separately from saving the file.",
+        "Show only providers with known cost in the compact spending list. Keep recorded token usage available in the report. Show a short bar for a recorded zero and a faint guide for an unrecorded day.",
+        "Center each compact provider row vertically and put its seven-day bars to the right of the name. Put the report tabs before the date controls and wrap them when the window is narrow."
+      ],
+      "validation": [
+        "Passed 31 focused architecture and projection tests and 16 provider session tests.",
+        "Built and ran an isolated Release x64 Windows fixture. Visually checked the compact list, donut, activity map, and the three report sections in dark mode.",
+        "Checked the exact provider breakdown on a selected bar and opened the full retained fixture history in both Cost and model views.",
+        "Verified that the 30-day report stayed visible while the 7-day report loaded. Exported the 7-day fixture from the top and from a scrolled view. Both PNGs included the entire section and detail rows.",
+        "The final x64 Release build passed with no warnings. Eighteen focused tests passed for the capture and report changes. The isolated build reported Windows notifications enabled. Evidence is in .scratch/report-capture-loading-20261203.",
+        "Registered x64 version 0.0.1.42 under the existing package identity. Verified 459 staged payload files and eight SQLite databases. All 969,010 historical events and their token and price fields matched after launch.",
+        "The installed compact capture produced a Windows notification with the saved PNG as its preview. The system clipboard decoded to the same pixels as the PNG. The registered command-line tool also returned a valid usage report. Evidence is in .scratch/report-screenshot-replacement-20261203/install.",
+        "Built the updated x64 fixture and passed 18 focused tests. Observed recorded zeros, guides for missing days, ZCode excluded from the compact spending list, and the report tabs to the left of the date controls. Evidence is in .scratch/report-toolbar-zero-bars-20261203.",
+        "Registered version 0.0.1.43 under the existing package identity. Verified 459 payload files, eight SQLite databases, app startup, and a valid CLI report. All 969,259 historical events and their token and price fields matched after launch.",
+        "Rendered nine public screenshots from the updated WinUI views with synthetic data. These show the final compact alignment and all three report tabs. Evidence is in .scratch/preview7-release-20261203."
+      ],
+      "limits": [
+        "The installed compact capture has file, clipboard, and native notification evidence. The expanded notification preview and a capture of the installed report still need visual verification.",
+        "The updated report was rendered at the desktop width. Its layout at narrow widths still needs visual verification."
+      ]
+    },
+    {
       "id": "readable-usage-and-swap-routing-2026-12-03",
       "title": "Make usage easier to read and route managed quotas",
       "status": "completed",

@@ -155,6 +155,7 @@
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="#FFF5F5F5" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TokenUsageReportCardBrush" Color="#BFFFFFFF" />
+                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#4A83A7" />
                     <SolidColorBrush x:Key="TokenUsageStrokeBrush" Color="#0D000000" />
                     <SolidColorBrush x:Key="TokenUsageButtonBrush" Color="#FFE2E2E2" />
                     <SolidColorBrush x:Key="TokenUsageButtonForegroundBrush" Color="#FF111111" />
@@ -223,6 +224,7 @@
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="#FF050505" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="#FF0A0A0A" />
                     <SolidColorBrush x:Key="TokenUsageReportCardBrush" Color="#BF0A0A0A" />
+                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#457FA2" />
                     <SolidColorBrush x:Key="TokenUsageStrokeBrush" Color="#0DFFFFFF" />
                     <SolidColorBrush x:Key="TokenUsageButtonBrush" Color="#FF242424" />
                     <SolidColorBrush x:Key="TokenUsageButtonForegroundBrush" Color="#FFF2F2F2" />
@@ -290,6 +292,7 @@
                     <StaticResource x:Key="TokenUsageShellBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageCardBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageReportCardBrush" ResourceKey="SystemColorWindowColorBrush" />
+                    <StaticResource x:Key="TokenUsageHeatmapBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="TokenUsageStrokeBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="TokenUsageButtonBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageButtonForegroundBrush" ResourceKey="SystemColorWindowTextColorBrush" />

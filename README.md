@@ -25,7 +25,7 @@ A Windows tray app for keeping track of AI coding usage. See your tokens, known 
 No TokenUsage account is required. Provider data stays local unless you enable a documented opt-in connection.
 
 > [!IMPORTANT]
-> The current release is an **unsigned Windows x64 portable preview**. [Download preview 6](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.6). Provider coverage depends on the tool, account, and available data source.
+> The current release is an **unsigned Windows x64 portable preview**. [Download from Releases](https://github.com/gvastethecreator/tokenusage/releases). Provider coverage depends on the tool, account, and available data source.
 
 ## What you get
 
@@ -40,29 +40,27 @@ No TokenUsage account is required. Provider data stays local unless you enable a
 
 ### The tray view
 
-Tokens for today, the last 7 days, and the last 30 days, plus spend by tool and each quota with its reset.
+Tokens for today, the last 7 days, and the last 30 days. The spending list shows providers with a known cost and a seven-day token chart beside each name. Quota rows show the remaining percentage and reset. Grok Build also shows prepaid credit.
 
-<img src="docs/assets/screenshots/tray-overview.webp" alt="Tray view with today's and 30-day tokens, spend by tool, and Codex and Claude quota windows" width="360" />
+<img src="docs/assets/screenshots/tray-overview.webp" alt="Compact dashboard with three token totals, inline weekly bars, spend, and quota gauges" width="360" />
+
+The donut shows spending shares. The activity map shows recorded token activity across days, including usage with no known price.
 
 ### The report
 
-Choose 7, 30, or 90 days to compare with the preceding period. **All history** starts on the earliest day still in the local database and includes today.
+**Tokens** shows usage by provider or model, a cumulative chart, and the largest changes from the previous period. **Cost** shows reported and estimated spend in USD. **Limits** shows current quota pace and recent resets.
 
-<img src="docs/assets/screenshots/report-overview.webp" alt="Report summary, weekly Claude and Codex quota pace with a projection to the reset, and tokens per day by agent" width="100%" />
+<img src="docs/assets/screenshots/report-overview.webp" alt="Tokens report with stacked usage bars, a cumulative chart, and the Cost and Limits tabs" width="100%" />
 
-- **Summary** — tokens, approximate spend at API list prices, daily average, and how many quotas run out before their reset at the current pace.
-- **Cumulative tokens** — a continuous total of recorded tokens, with a dashed line for the preceding period when available.
-- **Will it last to the reset?** — used quota across each daily or longer window, with earlier cycles in gray and a dashed projection that stops where the quota runs out.
-- **Token history** — stacked by agent, or lines colored by model provider. The model view starts with the six most-used models and lets you focus on any recorded model. Longer histories are grouped into date ranges.
-- **Why did it change?** — previous and current totals, the net difference, and which agent and model combinations used more or fewer tokens.
-- **Recent resets** — used quota, cycle tokens, and tokens per 1% for the last four cycles of each quota.
-- **Detail** — tokens, change, spend, share, and active days by agent, model, or day.
+Choose 7, 30, or 90 days to compare with the preceding period. **All history** starts on the earliest day still in the local database. Point to a bar for the exact date or interval and a breakdown. Use Tab to focus the chart and the arrow keys to move between intervals.
 
-<img src="docs/assets/screenshots/report-changes.webp" alt="Waterfall from the previous period's tokens to the current total by agent and model, and recent weekly resets with tokens per 1%" width="100%" />
+<img src="docs/assets/screenshots/report-changes.webp" alt="Token change summary and ranked changes by provider and model, followed by the report detail table" width="100%" />
 
-The share button saves the whole report as one image. Charts animate when Windows has animations enabled. In Options > Appearance, turn on **Increase transparency** for an acrylic background in the tray panel and report, or choose rings, bars, or numbers only for compact limits. Rare options live in Options > Advanced.
+See the [Cost report](docs/assets/screenshots/report-cost.webp) and [Limits report](docs/assets/screenshots/report-limits.webp).
 
-These captures use synthetic sample data and contain no account data. The banner mascot is an illustration generated with imagegen.
+The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose acrylic or opaque backgrounds and rings, bars, or numbers for compact quota. Advanced options include the screenshot folder.
+
+The screenshots use synthetic data. The banner mascot is an illustration.
 
 ## Provider support
 
@@ -119,7 +117,7 @@ Building from source also requires the .NET 10 SDK, Visual Studio with MSBuild a
 
 ## Release downloads
 
-[Download v0.0.1-preview.6](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.6), extract the ZIP, and open `TokenUsage.App.exe`.
+[Download the x64 portable preview](https://github.com/gvastethecreator/tokenusage/releases), extract the ZIP, and open `TokenUsage.App.exe`.
 
 This preview is **unsigned and portable-only**. Windows may show a publisher or SmartScreen warning. It has no MSIX installer and is not delivered by automatic updates. See the [release notes](docs/releases/0.0.1.md) for fixes and limits.
 

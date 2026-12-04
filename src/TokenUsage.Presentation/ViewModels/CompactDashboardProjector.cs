@@ -74,7 +74,7 @@ public static class CompactDashboardProjector
             .ToArray();
         DashboardProviderSummary[] summaries = isSampleMode && windowed.Length == 0
             ? CreateFallbackProviderSummaries(activeSample, getString)
-            : CreateProviderSummaries(windowed, detectedProviderIds, getString);
+            : CreateProviderSummaries(windowed, detectedProviderIds, today, getString);
         string? nextSelectedId = summaries.Any(summary => string.Equals(
             summary.ProviderId,
             selectedProviderId,
@@ -236,6 +236,7 @@ public static class CompactDashboardProjector
     private static DashboardProviderSummary[] CreateProviderSummaries(
         IReadOnlyList<DailyUsageRollup> rollups,
         IReadOnlyList<string> providerIds,
+        DateOnly today,
         Func<string, string> getString)
     {
         var grouped = rollups
@@ -279,9 +280,20 @@ public static class CompactDashboardProjector
                 string tokensText = hasData
                     ? UsageValueFormatter.CompactTokens(tokens)
                     : getString("CodexUsageMissing");
-                string detailText = hasData
-                    ? string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share)
-                    : "—";
+                string detailText = !hasData ? "—"
+                    : share is > 0d and < 0.1d ? string.Format(CultureInfo.CurrentCulture, "<{0:0.0}%", 0.1)
+                    : string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share);
+                var week = new long?[7];
+                foreach (DailyUsageRollup item in items)
+                {
+                    int index = item.Date.DayNumber - today.DayNumber + 6;
+                    if (index >= 0 && index < week.Length)
+                        week[index] = (week[index] ?? 0) + item.Tokens.Total;
+                }
+                string? weekDetail = week.Any(value => value.HasValue)
+                    ? string.Join(Environment.NewLine, week.Select((value, index) =>
+                        $"{today.AddDays(index - 6):ddd d MMM}: {value?.ToString("N0", CultureInfo.CurrentCulture) ?? getString("CodexUsageMissing")}"))
+                    : null;
                 return new DashboardProviderSummary(
                     providerId,
                     name,
@@ -292,7 +304,7 @@ public static class CompactDashboardProjector
                     tokensText,
                     detailText,
                     hasData
-                        ? $"{name}: {costAccessibilityText}, {tokensText} tokens, {share:0.#}%"
+                        ? $"{name}: {costAccessibilityText}, {tokensText} tokens, {detailText}"
                             + (hasUnpricedData
                                 ? $". {getString("UsageReportCoverageUnpriced")}"
                                 : string.Empty)
@@ -302,7 +314,11 @@ public static class CompactDashboardProjector
                     hasData,
                     hasCostData,
                     isPartial,
-                    hasUnpricedData);
+                    hasUnpricedData)
+                {
+                    WeekTokens = weekDetail is null ? [] : week,
+                    WeekDetail = weekDetail,
+                };
             })
             .ToArray();
     }
