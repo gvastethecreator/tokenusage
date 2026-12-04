@@ -21,6 +21,8 @@ public sealed partial class ReportPage : Page
     {
         ViewModel = viewModel;
         InitializeComponent();
+        SizeChanged += (_, args) =>
+            CostChart.Height = Math.Clamp(args.NewSize.Height - 340, 230, 390);
         Loaded += async (_, _) => await ViewModel.LoadAsync();
         ViewModel.ContentReplaced += (_, _) => AnimateContent();
         ViewModel.PropertyChanged += (_, args) =>

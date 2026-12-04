@@ -9,12 +9,15 @@
 
     <UserControl.Resources>
         <converters:QuotaUsageLevelToBrushConverter x:Key="QuotaUsageLevelToBrushConverter" />
+        <Style x:Key="TraySummaryChrome" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource TokenUsageShellBrush}" />
+        </Style>
     </UserControl.Resources>
 
     <Border
         x:Name="SummaryRoot"
         AutomationProperties.AutomationId="TraySummary"
-        Background="{ThemeResource TokenUsageShellBrush}"
+        Style="{StaticResource TraySummaryChrome}"
         BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
         BorderThickness="2"
         CornerRadius="10"
@@ -68,9 +71,9 @@
                                     <TextBlock
                                         AutomationProperties.AccessibilityView="Raw"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        FontSize="9"
+                                        FontSize="11"
                                         IsTextScaleFactorEnabled="False"
-                                        MaxWidth="44"
+                                        MaxWidth="116"
                                         Text="{x:Bind ProviderName}"
                                         TextTrimming="CharacterEllipsis"
                                         Visibility="{x:Bind IsProviderNameVisible}" />

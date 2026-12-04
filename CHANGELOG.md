@@ -7,6 +7,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Separate the report into Tokens, Cost, and Limits. Add all-history intervals, stacked bars, and exact values on hover or keyboard focus.
 - Keep report cards and existing values visible while changing the date range. Fade in the new data when Windows animations are enabled.
 - Show seven-day token bars beside each provider with known cost. Keep unpriced usage in the token report and distinguish zero from a day without a reading.
+- The tray hover uses the app's transparency setting and fades in and out when Windows animations are enabled.
+- Report and settings cards let the acrylic backdrop show through. The tray hover uses the measured width of its contents, settings tabs fit into two rows in wider panels, and the Cost chart uses more of a tall report window.
 - Use the shared remaining-quota display for Grok Build. Keep prepaid credit separate and omit default profile numbers when only one unnamed profile is shown.
 - Use active xswap and cswap profiles when no selection is saved. Use the standard account source when a managed profile cannot supply quota.
 - Save the entire selected report section to PNG and copy it to the clipboard. Show a Windows notification with a preview when enabled, and report clipboard failures accurately.
