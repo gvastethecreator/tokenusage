@@ -747,8 +747,16 @@ public sealed class ArchitectureRulesTests
             "src",
             "TokenUsage.App",
             "App.xaml"));
-        Assert.Contains("ms-appx:///Assets/AppIconDark.png", appXaml, StringComparison.Ordinal);
-        Assert.Contains("ms-appx:///Assets/AppIconLight.png", appXaml, StringComparison.Ordinal);
+        XNamespace xamlKey = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XDocument appDocument = XDocument.Parse(appXaml);
+        foreach ((string theme, string file) in new[] { ("Light", "AppIconLight.png"), ("Dark", "AppIconDark.png") })
+        {
+            XElement dictionary = Assert.Single(appDocument.Descendants(), element =>
+                element.Name.LocalName == "ResourceDictionary" && (string?)element.Attribute(xamlKey + "Key") == theme);
+            XElement icon = Assert.Single(dictionary.Elements(), element =>
+                (string?)element.Attribute(xamlKey + "Key") == "TokenUsageAppIconSource");
+            Assert.Equal($"ms-appx:///Assets/{file}", (string?)icon.Attribute("UriSource"));
+        }
 
         string mainPageCode = File.ReadAllText(Path.Combine(
             repoRoot,

@@ -234,6 +234,7 @@
   <data name="LocalUsageAgentZcode" xml:space="preserve"><value>ZCode</value></data>
   <data name="LocalUsageUsdFormat" xml:space="preserve"><value>${0:N2} USD</value></data>
   <data name="LocalUsageUsdTinyFormat" xml:space="preserve"><value>{0} USD</value></data>
+  <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>Data sources</value></data>
   <data name="ProviderStatusRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh provider status</value></data>
   <data name="ProviderStatusQuota" xml:space="preserve"><value>Quota</value></data>
   <data name="ProviderStatusUsage" xml:space="preserve"><value>Local usage</value></data>

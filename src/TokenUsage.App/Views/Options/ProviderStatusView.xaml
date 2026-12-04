@@ -143,11 +143,22 @@
     <Border
         AutomationProperties.AutomationId="ProviderStatusSection"
         Style="{StaticResource OptionsCategoryCardStyle}">
-        <StackPanel Spacing="12">
-            <Grid>
+        <StackPanel Spacing="8">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Uid="ProviderStatusHeading"
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    TextTrimming="CharacterEllipsis"
+                    VerticalAlignment="Center" />
                 <Button
                     x:Name="ProviderStatusRefreshButton"
                     x:Uid="ProviderStatusRefreshButton"
+                    Grid.Column="1"
                     HorizontalAlignment="Right"
                     AutomationProperties.AutomationId="ProviderStatusRefreshButton"
                     Command="{x:Bind ViewModel.RefreshCommand}"

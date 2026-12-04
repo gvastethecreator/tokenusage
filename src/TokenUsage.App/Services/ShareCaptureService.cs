@@ -17,6 +17,7 @@ internal static class ShareCaptureService
 {
     private const string DestinationToken = "TokenUsage.ShareCaptureDestination";
     private const int MaximumRenderDimension = 8192;
+    private const double MinimumRenderScale = 2;
     private const int CapturePadding = 10;
     private static readonly SemaphoreSlim CaptureGate = new(1, 1);
 
@@ -91,6 +92,8 @@ internal static class ShareCaptureService
         {
             foreach (FrameworkElement captureRoot in captureRoots)
             {
+                // Capturing a report materializes its offscreen rows on the next layout.
+                captureRoot.UpdateLayout();
                 DismissTransientOverlays(captureRoot);
                 captureRoot.UpdateLayout();
                 if (captureRoot.ActualWidth <= 0 || captureRoot.ActualHeight <= 0)
@@ -99,24 +102,45 @@ internal static class ShareCaptureService
                 }
             }
 
-            double scale = CalculateScale(
-                captureRoots.Max(captureRoot => captureRoot.ActualWidth),
-                captureRoots.Sum(captureRoot => captureRoot.ActualHeight),
-                captureRoots[0].XamlRoot?.RasterizationScale ?? 1);
+            double width = captureRoots.Max(captureRoot => captureRoot.ActualWidth);
+            double height = captureRoots.Sum(captureRoot => captureRoot.ActualHeight);
+            double nativeScale = captureRoots[0].XamlRoot?.RasterizationScale ?? 1;
+            // Leave room for rounding individual surfaces before stacking them.
+            double pixelBudget = MaximumRenderDimension - (CapturePadding * 2) - captureRoots.Count;
+            double scale = Math.Min(Math.Max(MinimumRenderScale, nativeScale), pixelBudget / Math.Max(width, height));
 
-            var renderedSurfaces = new List<RenderedCaptureSurface>(captureRoots.Count);
-            foreach (FrameworkElement captureRoot in captureRoots)
+            var renderedSurfaces = new RenderedCaptureSurface[captureRoots.Count];
+            // WinUI may clamp the largest surface to the GPU texture limit. Render it first
+            // so smaller surfaces use the same effective pixel scale in the final image.
+            foreach (int index in Enumerable.Range(0, captureRoots.Count).OrderByDescending(index =>
+                Math.Max(captureRoots[index].ActualWidth, captureRoots[index].ActualHeight)))
             {
-                renderedSurfaces.Add(await RenderSurfaceAsync(
+                FrameworkElement captureRoot = captureRoots[index];
+                double rasterizationScale = captureRoot.XamlRoot?.RasterizationScale ?? 1;
+                RenderedCaptureSurface surface = await RenderSurfaceAsync(
                     captureRoot,
-                    scale,
-                    backgroundColor));
+                    scale / rasterizationScale,
+                    backgroundColor);
+                renderedSurfaces[index] = surface;
+                scale = Math.Min(scale, Math.Min(surface.Width / captureRoot.ActualWidth, surface.Height / captureRoot.ActualHeight));
+            }
+
+            CornerRadius? cornerRadius = null;
+            if (captureRoots is [Border shell])
+            {
+                RenderedCaptureSurface surface = renderedSurfaces[0];
+                double shellScale = Math.Min(surface.Width / width, surface.Height / height);
+                CornerRadius radius = shell.CornerRadius;
+                cornerRadius = new CornerRadius(
+                    radius.TopLeft * shellScale, radius.TopRight * shellScale,
+                    radius.BottomRight * shellScale, radius.BottomLeft * shellScale);
             }
 
             return await SaveCaptureAsync(
                 renderedSurfaces,
                 captureKind,
                 backgroundColor,
+                cornerRadius,
                 snapshotJson,
                 destinationPath: null,
                 cancellationToken);
@@ -126,10 +150,6 @@ internal static class ShareCaptureService
             CaptureGate.Release();
         }
     }
-
-    private static double CalculateScale(double width, double height, double dpiScale) => Math.Min(
-        dpiScale,
-        (MaximumRenderDimension - (CapturePadding * 2d)) / Math.Max(width, height));
 
     private static async Task<RenderedCaptureSurface> RenderSurfaceAsync(
         FrameworkElement captureRoot,
@@ -155,28 +175,30 @@ internal static class ShareCaptureService
     }
 
     private static async Task<ShareCaptureResult> SaveCaptureAsync(
-        IReadOnlyList<RenderedCaptureSurface> renderedSurfaces,
+        RenderedCaptureSurface[] renderedSurfaces,
         string captureKind,
         Windows.UI.Color backgroundColor,
+        CornerRadius? cornerRadius,
         string? snapshotJson,
         string? destinationPath,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        int renderedWidth = renderedSurfaces.Max(surface => surface.Width);
-        int renderedHeight = renderedSurfaces.Sum(surface => surface.Height);
-        byte[] combinedPixels = StackVertically(
-            renderedSurfaces,
-            renderedWidth,
-            renderedHeight,
-            backgroundColor);
-        byte[] paddedPixels = AddPadding(
-            combinedPixels,
-            renderedWidth,
-            renderedHeight,
-            backgroundColor);
-        int outputWidth = renderedWidth + (CapturePadding * 2);
-        int outputHeight = renderedHeight + (CapturePadding * 2);
+        int outputWidth;
+        int outputHeight;
+        byte[] outputPixels;
+        if (cornerRadius is { } radius)
+        {
+            RenderedCaptureSurface shell = renderedSurfaces[0];
+            (outputPixels, outputWidth, outputHeight) = shell;
+            ApplyRoundedCorners(shell, radius);
+        }
+        else
+        {
+            outputWidth = renderedSurfaces.Max(surface => surface.Width) + (CapturePadding * 2);
+            outputHeight = renderedSurfaces.Sum(surface => surface.Height) + (CapturePadding * 2);
+            outputPixels = StackWithPadding(renderedSurfaces, outputWidth, outputHeight, backgroundColor);
+        }
 
         StorageFolder destination = await ResolveDestinationFolderAsync(destinationPath);
         string timestamp = DateTimeOffset.Now.ToString(
@@ -197,7 +219,7 @@ internal static class ShareCaptureService
                 (uint)outputHeight,
                 96,
                 96,
-                paddedPixels);
+                outputPixels);
             await encoder.FlushAsync();
         }
 
@@ -230,8 +252,8 @@ internal static class ShareCaptureService
         return new ShareCaptureResult(file.Path, outputWidth, outputHeight, copiedToClipboard, snapshotPath);
     }
 
-    private static byte[] StackVertically(
-        IReadOnlyList<RenderedCaptureSurface> surfaces,
+    private static byte[] StackWithPadding(
+        RenderedCaptureSurface[] surfaces,
         int width,
         int height,
         Windows.UI.Color background)
@@ -239,7 +261,8 @@ internal static class ShareCaptureService
         byte[] output = new byte[checked(width * height * 4)];
         FillBackground(output, background);
         int outputStride = width * 4;
-        int top = 0;
+        int top = CapturePadding;
+        int left = CapturePadding * 4;
         foreach (RenderedCaptureSurface surface in surfaces)
         {
             int sourceStride = surface.Width * 4;
@@ -249,7 +272,7 @@ internal static class ShareCaptureService
                     surface.Pixels,
                     row * sourceStride,
                     output,
-                    (top + row) * outputStride,
+                    (top + row) * outputStride + left,
                     sourceStride);
             }
 
@@ -257,6 +280,37 @@ internal static class ShareCaptureService
         }
 
         return output;
+    }
+
+    private static void ApplyRoundedCorners(RenderedCaptureSurface shell, CornerRadius radius)
+    {
+        RoundCorner(radius.TopLeft, 0, 0, 1, 1);
+        RoundCorner(radius.TopRight, shell.Width - 1, 0, -1, 1);
+        RoundCorner(radius.BottomRight, shell.Width - 1, shell.Height - 1, -1, -1);
+        RoundCorner(radius.BottomLeft, 0, shell.Height - 1, 1, -1);
+
+        void RoundCorner(double requestedRadius, int edgeX, int edgeY, int stepX, int stepY)
+        {
+            double cornerRadius = Math.Min(requestedRadius, Math.Min(shell.Width, shell.Height) / 2d);
+            int extent = (int)Math.Ceiling(cornerRadius);
+            for (int y = 0; y < extent; y++)
+            {
+                for (int x = 0; x < extent; x++)
+                {
+                    double dx = Math.Max(0, cornerRadius - x - 0.5);
+                    double dy = Math.Max(0, cornerRadius - y - 0.5);
+                    double distance = Math.Sqrt(dx * dx + dy * dy);
+                    int alpha = (int)Math.Round(Math.Clamp(cornerRadius + 0.5 - distance, 0d, 1d) * 255);
+                    int index = ((edgeY + y * stepY) * shell.Width + edgeX + x * stepX) * 4;
+                    // The render is already flattened to the theme color. Keep its edge
+                    // colors premultiplied when restoring the rounded shell's transparency.
+                    shell.Pixels[index] = (byte)((shell.Pixels[index] * alpha + 127) / 255);
+                    shell.Pixels[index + 1] = (byte)((shell.Pixels[index + 1] * alpha + 127) / 255);
+                    shell.Pixels[index + 2] = (byte)((shell.Pixels[index + 2] * alpha + 127) / 255);
+                    shell.Pixels[index + 3] = (byte)alpha;
+                }
+            }
+        }
     }
 
     private static void FlattenTransparency(byte[] pixels, Windows.UI.Color background)
@@ -301,33 +355,6 @@ internal static class ShareCaptureService
             DismissTransientOverlays(
                 Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, index));
         }
-    }
-
-    private static byte[] AddPadding(
-        byte[] pixels,
-        int width,
-        int height,
-        Windows.UI.Color background)
-    {
-        int outputWidth = width + (CapturePadding * 2);
-        int outputHeight = height + (CapturePadding * 2);
-        byte[] output = new byte[checked(outputWidth * outputHeight * 4)];
-        FillBackground(output, background);
-
-        int sourceStride = width * 4;
-        int outputStride = outputWidth * 4;
-        int leftOffset = CapturePadding * 4;
-        for (int row = 0; row < height; row++)
-        {
-            System.Buffer.BlockCopy(
-                pixels,
-                row * sourceStride,
-                output,
-                ((row + CapturePadding) * outputStride) + leftOffset,
-                sourceStride);
-        }
-
-        return output;
     }
 
     private static void FillBackground(byte[] output, Windows.UI.Color background)

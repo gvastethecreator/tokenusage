@@ -169,7 +169,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial IReadOnlyList<DashboardProviderSummary> ProviderSummaries { get; private set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<DashboardProviderSummary> PricedProviders { get; private set; } = [];
+    public partial IReadOnlyList<DashboardProviderSummary> ObservedProviders { get; private set; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<DashboardProviderSummary> SpendProviders { get; private set; } = [];
@@ -302,9 +302,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     public string SelectedProviderName => SelectedProvider?.Name ?? string.Empty;
 
-    public string SelectedProviderCostText => SelectedProviderSummary?.CostText ?? "$0";
+    public string SelectedProviderCostText => SelectedProviderSummary is { HasData: true, HasCostData: false }
+        ? _getString("CompactCostUnavailable")
+        : SelectedProviderSummary?.CostText ?? _getString("CodexUsageMissing");
 
-    public string SelectedProviderTokensText => SelectedProviderSummary?.TokensText ?? "0";
+    public string SelectedProviderTokensText => SelectedProviderSummary?.TokensText ?? _getString("CodexUsageMissing");
 
     public bool SelectedProviderHasData => SelectedProviderSummary?.HasData ?? false;
 
@@ -1036,7 +1038,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             GetProviderLimits,
             includeVisualizations: materializeVisualizations);
         ProviderSummaries = projection.ProviderSummaries;
-        PricedProviders = projection.ProviderSummaries.Where(summary => summary.HasData && summary.HasCostData).ToArray();
+        ObservedProviders = projection.ProviderSummaries.Where(summary => summary.HasData).ToArray();
         SpendProviders = projection.ProviderSummaries.Where(summary => summary.CostUsd > 0).ToArray();
         ProviderOptions = projection.ProviderOptions;
         GlobalSpendSlices = projection.GlobalSpendSlices;

@@ -216,6 +216,9 @@ public sealed partial class ReportPage : Page
         _capturing = true;
         double actionsOpacity = ReportActions.Opacity, captureBrandOpacity = ReportCaptureBrand.Opacity;
         bool allowOverflow = ReportScrollViewer.CanContentRenderOutsideBounds;
+        double scrollOffset = ReportScrollViewer.VerticalOffset;
+        double headerWidth = ReportHeaderRoot.Width;
+        double bodyWidth = ReportCaptureRoot.Width;
         var repeaters = new[] { ReportChangeRows, ReportResetRows, ReportDetailRows };
         Layout[] layouts = repeaters.Select(repeater => repeater.Layout).ToArray();
         Brush? headerBackground = ReportHeaderRoot.Background;
@@ -234,9 +237,19 @@ public sealed partial class ReportPage : Page
             var captureBackground = new SolidColorBrush(background);
             ReportHeaderRoot.Background = captureBackground;
             ReportCaptureRoot.Background = captureBackground;
+            double captureWidth = ReportScrollViewer.ViewportWidth;
+            if (captureWidth > 0 && double.IsFinite(captureWidth))
+            {
+                ReportHeaderRoot.Width = captureWidth;
+                ReportCaptureRoot.Width = captureWidth;
+            }
             for (int index = 0; index < repeaters.Length; index++)
                 repeaters[index].Layout = new ReportCaptureStackLayout(Orientation.Vertical, 0);
             ReportScrollViewer.CanContentRenderOutsideBounds = true;
+            // Realize the KPI repeater, which may be outside the viewport when sharing starts.
+            _ = ReportScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
+            await Task.Yield();
+            ReportScrollViewer.UpdateLayout();
             foreach (UIElement child in ReportCaptureRoot.Children)
             {
                 UIElement target = child is Border { Child: not null } card ? card.Child : child;
@@ -263,6 +276,8 @@ public sealed partial class ReportPage : Page
             MotionSettings.IsCapturing = false;
             ReportHeaderRoot.Background = headerBackground;
             ReportCaptureRoot.Background = bodyBackground;
+            ReportHeaderRoot.Width = headerWidth;
+            ReportCaptureRoot.Width = bodyWidth;
             ReportScrollViewer.CanContentRenderOutsideBounds = allowOverflow;
             for (int index = 0; index < repeaters.Length; index++)
                 repeaters[index].Layout = layouts[index];
@@ -272,6 +287,8 @@ public sealed partial class ReportPage : Page
             ReportCaptureBrand.Opacity = captureBrandOpacity;
             ReportCaptureBrand.Visibility = Visibility.Collapsed;
             ShareStatus.IsOpen = showStatus;
+            ReportScrollViewer.UpdateLayout();
+            _ = ReportScrollViewer.ChangeView(null, scrollOffset, null, disableAnimation: true);
             _capturing = false;
             ViewModel.EndCapture();
         }

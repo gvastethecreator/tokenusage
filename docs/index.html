@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#f2eee6">
   <meta name="description" content="TokenUsage is a local-first Windows app for AI coding-tool quota, token use, spend, and reset cycles.">
   <title>TokenUsage — local AI usage, without the guesswork</title>
-  <link rel="icon" href="assets/app-icon-dark.webp">
+  <link rel="icon" href="assets/icon-light.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/icon-dark.png" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -15,8 +16,8 @@
   <header class="masthead">
     <a class="brand" href="#top" aria-label="TokenUsage home">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/app-icon-light.webp">
-        <img src="assets/app-icon-dark.webp" alt="" width="34" height="34" decoding="async">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/app-icon-dark.webp">
+        <img src="assets/app-icon-light.webp" alt="" width="34" height="34" decoding="async">
       </picture>
       <span>TokenUsage</span>
     </a>
@@ -35,8 +36,8 @@
         <h1>Every local signal.<br><em>One honest reading.</em></h1>
         <p class="hero-lead">See quota windows, observed tokens, spend, coverage, and reset cycles for your AI coding tools—without creating another account.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/gvastethecreator/tokenusage">View the source</a>
-          <a class="button" href="https://github.com/gvastethecreator/tokenusage#build-and-run">Build for Windows</a>
+          <a class="button primary" href="https://github.com/gvastethecreator/tokenusage/releases">Get the Windows preview</a>
+          <a class="button" href="https://tokenusage.gvaste.dev/">Visit the project site</a>
         </div>
       </div>
       <div class="signal-card" aria-label="TokenUsage product summary">
@@ -66,23 +67,35 @@
       <div class="section-heading">
         <p class="eyebrow">01 / Product tour</p>
         <h2>Quick enough for the tray.<br>Deep enough for a report.</h2>
-        <p>Real application captures from an x64 build. Dashboard values come from the built-in sample mode; provider status is a live reading.</p>
+        <p>Application captures from a Windows x64 build with synthetic usage and quota data.</p>
       </div>
       <div class="capture-grid">
-        <figure class="capture capture-tall">
-          <img src="assets/screenshots/dashboard-overview.webp" alt="Compact dashboard with today's and 30-day tokens, spend by provider, and Codex and Claude quota windows" width="600" height="720" decoding="async">
+        <figure class="capture">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/tray-overview.webp">
+            <img src="assets/screenshots/tray-overview-light.webp" alt="Compact dashboard with token totals, weekly bars, cost, and quota gauges" width="520" decoding="async">
+          </picture>
           <figcaption><b>A</b><span>Compact overview</span><small>Tokens, spend, quota</small></figcaption>
         </figure>
-        <figure class="capture capture-tall">
-          <img src="assets/screenshots/spend-distribution.webp" alt="Dashboard donut showing spend distribution by provider, with quota windows below" width="600" height="720" decoding="async">
+        <figure class="capture">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/spend-distribution.webp">
+            <img src="assets/screenshots/spend-distribution-light.webp" alt="Spend donut with token counts, cost, and share by provider" width="520" decoding="async">
+          </picture>
           <figcaption><b>B</b><span>Distribution</span><small>Provider share at a glance</small></figcaption>
         </figure>
         <figure class="capture">
-          <img src="assets/screenshots/appearance-settings.webp" alt="Appearance options for theme, density, usage display, reset times, global view, and compact limits" width="600" height="450" decoding="async">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/appearance-settings.webp">
+            <img src="assets/screenshots/appearance-settings-light.webp" alt="Appearance options for theme, density, usage display, reset times, global view, and compact limits" width="520" decoding="async">
+          </picture>
           <figcaption><b>C</b><span>Appearance</span><small>Theme, density, display</small></figcaption>
         </figure>
         <figure class="capture">
-          <img src="assets/screenshots/provider-coverage.webp" alt="Provider list with detected, partial, and pending status for each local reader" width="600" height="438" decoding="async">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/provider-coverage.webp">
+            <img src="assets/screenshots/provider-coverage-light.webp" alt="Data sources with provider status and a refresh button in the header" width="520" decoding="async">
+          </picture>
           <figcaption><b>D</b><span>Provider coverage</span><small>Detected, partial, pending</small></figcaption>
         </figure>
       </div>
