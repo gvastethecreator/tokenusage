@@ -124,9 +124,9 @@
                     RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind UsedPercent}" />
                 <StackPanel Grid.Column="1" Spacing="3">
                     <TextBlock Text="{x:Bind Title}" FontSize="12" FontWeight="SemiBold" />
-                    <TextBlock Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{x:Bind UsedPercentText}" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{x:Bind UsedPercentText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
                 <controls:QuotaMeter Grid.Row="1" Grid.ColumnSpan="3" Height="6" IsBar="True" Margin="0,5,0,0"
                     Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind UsedPercent}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind UsedAutomationName}" />
             </Grid>
@@ -152,12 +152,12 @@
                 <Grid Grid.Column="1" ColumnSpacing="8">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <TextBlock Text="{x:Bind ProfileLabel}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontSize="13" FontWeight="Bold" />
                 </Grid>
                 <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="10">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 </Grid>
                 <controls:QuotaMeter Grid.Row="2" Grid.ColumnSpan="2" Height="6" IsBar="True" Margin="0,3,0,0"
                     Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
@@ -184,9 +184,6 @@
                     <RectangleGeometry x:Name="ActivitySummaryTransitionClip" />
                 </Grid.Clip>
             <StackPanel Spacing="5">
-                <TextBlock x:Uid="CompactRecordedTokens"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                     <UniformGridLayout MaximumRowsOrColumns="3" MinItemWidth="92" ItemsStretch="Fill" MinColumnSpacing="8" Orientation="Horizontal" />
@@ -203,38 +200,22 @@
             </StackPanel>
             </Grid>
 
-            <StackPanel Spacing="3">
-                <TextBlock
-                    AutomationProperties.AutomationId="CompactGlobalCost"
-                    FontFamily="Consolas"
-                    FontSize="30"
-                    FontWeight="SemiBold"
-                    Text="{x:Bind ViewModel.GlobalCostText, Mode=OneWay}" />
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                    <TextBlock
-                        x:Uid="CompactGlobalSummaryLabel"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}" />
-                    <Button
-                        AutomationProperties.AutomationId="CompactCoverageHint"
-                        AutomationProperties.Name="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}"
-                        AutomationProperties.HelpText="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}"
-                        MinHeight="22"
-                        MinWidth="22"
-                        Padding="3"
-                        Style="{StaticResource SubtleButtonStyle}"
-                        Visibility="{x:Bind ViewModel.HasCoverageHint, Mode=OneWay}">
-                        <ToolTipService.ToolTip>
-                            <ToolTip
-                                MaxWidth="332"
-                                Content="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}"
-                                ContentTemplate="{StaticResource TokenUsageWrappedToolTipTemplate}"
-                                Placement="Bottom" />
-                        </ToolTipService.ToolTip>
-                        <FontIcon FontSize="12" Glyph="&#xE946;" IsTextScaleFactorEnabled="False" />
-                    </Button>
-                </StackPanel>
-            </StackPanel>
+            <TextBlock
+                AutomationProperties.AutomationId="CompactGlobalCost"
+                AutomationProperties.HelpText="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}"
+                FontFamily="Consolas"
+                FontSize="30"
+                FontWeight="SemiBold"
+                Text="{x:Bind ViewModel.GlobalCostText, Mode=OneWay}">
+                <ToolTipService.ToolTip>
+                    <ToolTip MaxWidth="332" AutomationProperties.AutomationId="CompactCoverageHint">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="CompactGlobalSummaryLabel" />
+                            <TextBlock Text="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ToolTip>
+                </ToolTipService.ToolTip>
+            </TextBlock>
 
             <Grid
                 x:Name="VisualizationTransitionHost"
@@ -247,7 +228,7 @@
             <ItemsRepeater
                 x:Name="ListVisualizationContent"
                 AutomationProperties.AutomationId="CompactProviderList"
-                ItemsSource="{x:Bind ViewModel.ProviderSummaries, Mode=OneWay}">
+                ItemsSource="{x:Bind ViewModel.PricedProviders, Mode=OneWay}">
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="dashboard:DashboardProviderSummary">
                         <Border BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,0,0,1">
@@ -256,23 +237,29 @@
                                 AutomationProperties.Name="{x:Bind AccessibleName}"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch"
-                                Padding="2,10"
+                                Padding="2,8"
                                 Style="{StaticResource SubtleButtonStyle}"
                                 Tag="{x:Bind ProviderId}"
                                 Click="OnProviderClick">
-                                <Grid ColumnSpacing="9">
+                                <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="24" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="112" />
-                                        <ColumnDefinition Width="55" />
-                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="96" />
+                                        <ColumnDefinition Width="46" />
+                                        <ColumnDefinition Width="12" />
                                     </Grid.ColumnDefinitions>
-                                    <controls:ProviderMarkImage Height="24" ProviderId="{x:Bind ProviderId}" Width="24" />
-                                    <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{x:Bind Name}" />
-                                    <TextBlock Grid.Column="2" FontFamily="Consolas" Text="{x:Bind CostText}" TextAlignment="Right" />
-                                    <TextBlock Grid.Column="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind DetailText}" TextAlignment="Right" />
-                                    <FontIcon Grid.Column="4" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Glyph="&#xE76C;" />
+                                    <controls:ProviderMarkImage Height="24" ProviderId="{x:Bind ProviderId}" Width="24" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{x:Bind Name}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <controls:WeeklyUsageBars Grid.Column="2" Data="{x:Bind}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" FontFamily="Consolas" Text="{x:Bind CostText}" TextAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind DetailText}"
+                                               TextAlignment="Right" VerticalAlignment="Center" />
+                                    <FontIcon Grid.Column="5" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Glyph="&#xE76C;"
+                                              VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
                         </Border>
@@ -300,7 +287,7 @@
                     Slices="{x:Bind ViewModel.GlobalSpendSlices, Mode=OneWay}"
                     Width="180" />
                 <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Providers">
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.ProviderSummaries, Mode=OneWay}">
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.SpendProviders, Mode=OneWay}">
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="dashboard:DashboardProviderSummary">
                             <Button
@@ -379,10 +366,10 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Height="4" Background="{ThemeResource TextFillColorPrimaryBrush}" CornerRadius="2" Opacity="0.475" />
-                        <Border Grid.Column="1" Height="4" Background="{ThemeResource TextFillColorPrimaryBrush}" CornerRadius="2" Opacity="0.65" />
-                        <Border Grid.Column="2" Height="4" Background="{ThemeResource TextFillColorPrimaryBrush}" CornerRadius="2" Opacity="0.825" />
-                        <Border Grid.Column="3" Height="4" Background="{ThemeResource TextFillColorPrimaryBrush}" CornerRadius="2" />
+                        <Border Height="4" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2" Opacity="0.32" />
+                        <Border Grid.Column="1" Height="4" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2" Opacity="0.48" />
+                        <Border Grid.Column="2" Height="4" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2" Opacity="0.64" />
+                        <Border Grid.Column="3" Height="4" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2" Opacity="0.80" />
                     </Grid>
                     <TextBlock x:Uid="CompactHeatmapLegendHigh" Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
@@ -409,7 +396,9 @@
                 <StackPanel Spacing="5" Visibility="{x:Bind ViewModel.HasGlobalClaudeLimits, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <controls:ProviderMarkImage ProviderId="claude" Width="24" Height="24" />
-                        <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsHeading, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsHeading, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"
+                                   ToolTipService.ToolTip="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}"
+                                   AutomationProperties.HelpText="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}" />
                     </StackPanel>
 
                     <ItemsRepeater
@@ -420,9 +409,6 @@
                             <StackLayout Orientation="Vertical" Spacing="4" />
                         </ItemsRepeater.Layout>
                     </ItemsRepeater>
-                    <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}"
-                               Visibility="{x:Bind ViewModel.HasClaudeLimitsNotice, Mode=OneWay}"
-                               FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
                 <StackPanel Spacing="5" Visibility="{x:Bind ViewModel.HasGlobalZcodeLimits, Mode=OneWay}">
 
@@ -440,9 +426,6 @@
                                     ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
                                     AutomationProperties.AutomationId="GrokQuotaCard"
                                     HorizontalContentAlignment="Stretch" />
-                    <TextBlock Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
-                               Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <Grid ColumnSpacing="12"
                           Visibility="{x:Bind ViewModel.GrokQuota.HasPrepaid, Mode=OneWay}">
                         <Grid.ColumnDefinitions>

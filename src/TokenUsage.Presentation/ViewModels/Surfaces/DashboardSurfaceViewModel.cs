@@ -169,6 +169,12 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial IReadOnlyList<DashboardProviderSummary> ProviderSummaries { get; private set; } = [];
 
     [ObservableProperty]
+    public partial IReadOnlyList<DashboardProviderSummary> PricedProviders { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DashboardProviderSummary> SpendProviders { get; private set; } = [];
+
+    [ObservableProperty]
     public partial IReadOnlyList<SpendSlice> GlobalSpendSlices { get; private set; } = [];
 
     [ObservableProperty]
@@ -240,7 +246,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial string GlobalTokensText { get; private set; } = "0";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCoverageHint))]
     [NotifyPropertyChangedFor(nameof(CoverageHintText))]
     public partial string? GlobalCostBreakdownText { get; private set; }
 
@@ -281,8 +286,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         DashboardVisualizationMode.Donut => "HeaderVisualizationToHeatmap",
         _ => "HeaderVisualizationToList",
     });
-
-    public bool HasCoverageHint => !string.IsNullOrWhiteSpace(CoverageHintText);
 
     // The reported/estimated split lives in the hint so the headline stays one number.
     public string CoverageHintText => string.Join(
@@ -1033,6 +1036,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             GetProviderLimits,
             includeVisualizations: materializeVisualizations);
         ProviderSummaries = projection.ProviderSummaries;
+        PricedProviders = projection.ProviderSummaries.Where(summary => summary.HasData && summary.HasCostData).ToArray();
+        SpendProviders = projection.ProviderSummaries.Where(summary => summary.CostUsd > 0).ToArray();
         ProviderOptions = projection.ProviderOptions;
         GlobalSpendSlices = projection.GlobalSpendSlices;
         GlobalCostText = projection.GlobalCostText;
@@ -1068,7 +1073,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
         _compactVisualizationsAreStale = !materializeVisualizations;
 
-        OnPropertyChanged(nameof(HasCoverageHint));
         OnPropertyChanged(nameof(CoverageHintText));
     }
 

@@ -9,6 +9,7 @@
     <Grid>
         <Grid IsHitTestVisible="False" Visibility="Collapsed">
             <Border x:Name="ActiveBrushProxy" Background="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Border x:Name="IntensityBrushProxy" Background="{ThemeResource TokenUsageHeatmapBrush}" />
             <Border x:Name="EmptyBrushProxy" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
             <Border x:Name="StrokeBrushProxy" Background="{ThemeResource TokenUsageStrokeBrush}" />
             <Border x:Name="SecondaryTextBrushProxy" Background="{ThemeResource TextFillColorSecondaryBrush}" />

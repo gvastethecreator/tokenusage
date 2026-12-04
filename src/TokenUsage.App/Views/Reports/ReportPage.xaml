@@ -56,55 +56,70 @@
                 <Grid ColumnSpacing="12" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock x:Uid="ReportTitle" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
-                               ToolTipService.ToolTip="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
+                    <TextBlock Grid.Column="1" Text="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
+                               ToolTipService.ToolTip="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
                                Style="{StaticResource ReportCardSubtitleStyle}" />
                 </Grid>
             </Grid>
-            <StackPanel x:Name="ReportActions" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,16,0">
-                <RadioButton x:Name="Period7" Tag="7" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
-                             AutomationProperties.AutomationId="ReportPeriod7" Checked="OnPeriodChecked" x:Uid="ReportPeriod7" />
-                <RadioButton x:Name="Period30" Tag="30" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}" IsChecked="True"
-                             AutomationProperties.AutomationId="ReportPeriod30" Checked="OnPeriodChecked" x:Uid="ReportPeriod30" />
-                <RadioButton x:Name="Period90" Tag="90" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
-                             AutomationProperties.AutomationId="ReportPeriod90" Checked="OnPeriodChecked" x:Uid="ReportPeriod90" />
-                <RadioButton Tag="0" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
-                             AutomationProperties.AutomationId="ReportPeriodAll" Checked="OnPeriodChecked" x:Uid="ReportPeriodAll" />
-                <Button x:Uid="ReportShareButton" AutomationProperties.AutomationId="ReportShareButton" Click="OnShareClick"
-                        IsEnabled="{x:Bind ViewModel.IsContentReady, Mode=OneWay}"
-                        Style="{StaticResource SubtleButtonStyle}" Padding="8" Margin="8,0,0,0">
-                    <controls:TablerIcon Kind="share" />
-                </Button>
-            </StackPanel>
-            <StackPanel x:Name="ReportCaptureBrand" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-                        Margin="0,0,16,0" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
-                <Image Source="{ThemeResource TokenUsageAppIconSource}" Width="24" Height="24" />
-                <TextBlock Text="TokenUsage" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-            </StackPanel>
+            <Grid x:Name="ReportToolbar" Grid.Column="1" ColumnSpacing="18"
+                  VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <RadioButton Tag="Tokens" GroupName="ReportSection" Style="{StaticResource ReportChipStyle}" IsChecked="True"
+                                 AutomationProperties.AutomationId="ReportSectionTokens" Checked="OnSectionChecked" x:Uid="ReportSectionTokens" />
+                    <RadioButton Tag="Cost" GroupName="ReportSection" Style="{StaticResource ReportChipStyle}"
+                                 AutomationProperties.AutomationId="ReportSectionCost" Checked="OnSectionChecked" x:Uid="ReportSectionCost" />
+                    <RadioButton Tag="Limits" GroupName="ReportSection" Style="{StaticResource ReportChipStyle}"
+                                 AutomationProperties.AutomationId="ReportSectionLimits" Checked="OnSectionChecked" x:Uid="ReportSectionLimits" />
+                </StackPanel>
+                <Grid x:Name="ReportActionSlot" Grid.Column="1">
+                    <StackPanel x:Name="ReportActions" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6"
+                                    Visibility="{x:Bind views:ReportPage.ShowTokensOrCost(ViewModel.Section), Mode=OneWay}">
+                            <RadioButton x:Name="Period7" Tag="7" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
+                                         AutomationProperties.AutomationId="ReportPeriod7" Checked="OnPeriodChecked" x:Uid="ReportPeriod7" />
+                            <RadioButton x:Name="Period30" Tag="30" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}" IsChecked="True"
+                                         AutomationProperties.AutomationId="ReportPeriod30" Checked="OnPeriodChecked" x:Uid="ReportPeriod30" />
+                            <RadioButton x:Name="Period90" Tag="90" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
+                                         AutomationProperties.AutomationId="ReportPeriod90" Checked="OnPeriodChecked" x:Uid="ReportPeriod90" />
+                            <RadioButton Tag="0" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}"
+                                         AutomationProperties.AutomationId="ReportPeriodAll" Checked="OnPeriodChecked" x:Uid="ReportPeriodAll" />
+                        </StackPanel>
+                        <Button x:Uid="ReportShareButton" AutomationProperties.AutomationId="ReportShareButton" Click="OnShareClick"
+                                IsEnabled="{x:Bind ViewModel.CanCapture, Mode=OneWay}"
+                                Style="{StaticResource SubtleButtonStyle}" Padding="8" Margin="8,0,0,0">
+                            <controls:TablerIcon Kind="share" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel x:Name="ReportCaptureBrand" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                HorizontalAlignment="Right" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Image Source="{ThemeResource TokenUsageAppIconSource}" Width="24" Height="24" />
+                        <TextBlock Text="TokenUsage" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </Grid>
 
         <StackPanel Grid.Row="1" Margin="24,0">
-            <ProgressBar x:Uid="ReportLoading" AutomationProperties.AutomationId="ReportLoading"
-                         IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+            <Grid Height="3">
+                <ProgressBar x:Uid="ReportLoading" AutomationProperties.AutomationId="ReportLoading"
+                             IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+            </Grid>
             <InfoBar IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" IsClosable="False" Severity="Warning"
                      Message="{x:Bind ViewModel.ErrorText, Mode=OneWay}" />
-            <InfoBar IsOpen="{x:Bind ViewModel.HasNoUsage, Mode=OneWay}" IsClosable="False" Severity="Informational"
-                     Message="{x:Bind ViewModel.NoUsageText, Mode=OneWay}" AutomationProperties.AutomationId="ReportNoUsage" />
         </StackPanel>
 
-        <ScrollViewer x:Name="ReportScrollViewer" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
-                      Visibility="{x:Bind ViewModel.IsContentReady, Mode=OneWay}">
+        <ScrollViewer x:Name="ReportScrollViewer" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel x:Name="ReportCaptureRoot" Padding="24,4,24,24" Spacing="12">
-                <TextBlock x:Name="ShareStatus" Visibility="Collapsed" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Kpis, Mode=OneWay}" AutomationProperties.AutomationId="ReportKpis">
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.VisibleKpis, Mode=OneWay}" AutomationProperties.AutomationId="ReportKpis">
                     <ItemsRepeater.Layout>
-                        <UniformGridLayout MaximumRowsOrColumns="4" MinItemWidth="200" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" />
+                        <UniformGridLayout MaximumRowsOrColumns="{x:Bind views:ReportPage.KpiColumns(ViewModel.Section), Mode=OneWay}"
+                                           MinItemWidth="200" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="reports:ReportKpi">
-                            <Border Style="{StaticResource ReportCardStyle}">
+                            <Border Style="{StaticResource ReportCardStyle}" MinHeight="98">
                                 <StackPanel Spacing="2">
                                     <TextBlock Text="{x:Bind Label}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind Value}" FontFamily="Consolas" FontSize="26" FontWeight="SemiBold" />
@@ -116,7 +131,55 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
 
-                <Border Style="{StaticResource ReportCardStyle}">
+                <Border x:Name="ReportHistoryCard" Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowTokens(ViewModel.Section), Mode=OneWay}">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind TokenHistoryTitle(ViewModel.Daily), Mode=OneWay}"
+                                       VerticalAlignment="Center" Style="{StaticResource ReportCardTitleStyle}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModels), Mode=OneWay}"
+                                       ToolTipService.ToolTip="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModels), Mode=OneWay}"
+                                       Style="{StaticResource ReportCardSubtitleStyle}" />
+                            <ToggleSwitch Grid.Column="2" x:Uid="ReportModelLines" AutomationProperties.AutomationId="ReportModelLines"
+                                          IsOn="{x:Bind ViewModel.ShowModels, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center" />
+                        </Grid>
+                        <ComboBox x:Uid="ReportModelFocus" AutomationProperties.AutomationId="ReportModelFocus"
+                                  ItemsSource="{x:Bind ModelChoices(ViewModel.Daily), Mode=OneWay}"
+                                  SelectedIndex="{x:Bind ViewModel.ModelFocus, Mode=TwoWay}"
+                                  Visibility="{x:Bind ViewModel.ShowModels, Mode=OneWay}" HorizontalAlignment="Left" />
+                        <Grid>
+                            <controls:DailyTokensChart x:Name="DailyChart" Height="230"
+                                                       Data="{x:Bind views:ReportPage.AgentChartData(ViewModel.Daily, ViewModel.ShowModels, ViewModel.Section), Mode=OneWay}"
+                                                       Visibility="{x:Bind views:ReportPage.AgentChartVisibility(ViewModel.ShowModels), Mode=OneWay}"
+                                                       AutomationProperties.AutomationId="ReportDailyChart" />
+                            <controls:ModelTokensChart x:Name="ModelsChart" Height="230"
+                                                       Data="{x:Bind views:ReportPage.ModelChartData(ViewModel.Daily, ViewModel.ShowModels, ViewModel.ModelFocus, ViewModel.Section), Mode=OneWay}"
+                                                       Visibility="{x:Bind ViewModel.ShowModels, Mode=OneWay}"
+                                                       AutomationProperties.AutomationId="ReportModelsChart" />
+                            <TextBlock Text="{x:Bind MissingChartText(ViewModel.NoUsageText, ViewModel.IsLoading), Mode=OneWay}"
+                                       Visibility="{x:Bind views:ReportPage.ShowNoTokens(ViewModel.Daily), Mode=OneWay}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.HistoryLegend(ViewModel.Daily, ViewModel.ShowModels, ViewModel.ModelFocus), Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout MinItemWidth="185" MinColumnSpacing="12" MinRowSpacing="4" ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="reports:ReportSeries">
+                                    <Grid ColumnSpacing="5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <controls:ProviderColorSwatch ColorHex="{x:Bind ColorHex}" ProviderId="{x:Bind AgentId}" Width="10" Height="10" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}"
+                                                   Style="{StaticResource ReportCardSubtitleStyle}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowTokens(ViewModel.Section), Mode=OneWay}">
                     <StackPanel Spacing="6">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -125,18 +188,150 @@
                                        ToolTipService.ToolTip="{x:Bind OverviewLegend(ViewModel.Daily), Mode=OneWay}"
                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                         </Grid>
-                        <controls:CumulativeTokensChart x:Name="OverviewChart" Height="186" Data="{x:Bind ViewModel.Daily, Mode=OneWay}"
-                                                       AutomationProperties.AutomationId="ReportOverviewChart" />
+                        <Grid>
+                            <controls:CumulativeTokensChart x:Name="OverviewChart" Height="186" Data="{x:Bind views:ReportPage.TokenChartData(ViewModel.Daily, ViewModel.Section), Mode=OneWay}"
+                                                           AutomationProperties.AutomationId="ReportOverviewChart" />
+                            <TextBlock Text="{x:Bind MissingChartText(ViewModel.NoUsageText, ViewModel.IsLoading), Mode=OneWay}"
+                                       Visibility="{x:Bind views:ReportPage.ShowNoTokens(ViewModel.Daily), Mode=OneWay}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind ViewModel.HasPaces, Mode=OneWay}">
+                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowTokens(ViewModel.Section), Mode=OneWay}">
+                    <StackPanel Spacing="6" AutomationProperties.AutomationId="ReportWaterfall">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="ReportWhyTitle" Style="{StaticResource ReportCardTitleStyle}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ChangeSummary(ViewModel.Steps), Mode=OneWay}"
+                                       ToolTipService.ToolTip="{x:Bind ChangeSummary(ViewModel.Steps), Mode=OneWay}"
+                                       Style="{StaticResource ReportCardSubtitleStyle}" />
+                        </Grid>
+                        <TextBlock x:Uid="ReportWhyNote" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Visibility="{x:Bind views:ReportPage.ShowMovers(ViewModel.Steps), Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind EmptyComparison(ViewModel.HasComparison, ViewModel.IsLoading, ViewModel.HasSteps), Mode=OneWay}"
+                                   FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasMovers), Mode=OneWay}" />
+                        <ItemsRepeater x:Name="ReportChangeRows" ItemsSource="{x:Bind views:ReportPage.ChangeMovers(ViewModel.Steps), Mode=OneWay}">
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="reports:ReportStep">
+                                    <Grid ColumnSpacing="12" Padding="0,6" BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{x:Bind Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{x:Bind Detail}" FontSize="12" TextWrapping="Wrap"
+                                                       Visibility="{x:Bind views:ReportPage.Show(Detail)}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind views:ReportPage.FormatTokenChange(Tokens)}"
+                                                   FontFamily="Consolas" VerticalAlignment="Center"
+                                                   Foreground="{x:Bind views:ReportPage.ChangeBrush(Tokens)}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="ReportDetailCard" Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowTokens(ViewModel.Section), Mode=OneWay}">
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock x:Uid="ReportDetailTitle" Style="{StaticResource ReportCardTitleStyle}" VerticalAlignment="Center" />
+                            <StackPanel x:Name="ReportGroupingChips" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                <RadioButton Tag="Agent" GroupName="ReportGrouping" IsChecked="True" Style="{StaticResource ReportChipStyle}"
+                                             AutomationProperties.AutomationId="ReportGroupAgent" Checked="OnGroupingChecked" x:Uid="ReportGroupAgent" />
+                                <RadioButton Tag="Model" GroupName="ReportGrouping" Style="{StaticResource ReportChipStyle}"
+                                             AutomationProperties.AutomationId="ReportGroupModel" Checked="OnGroupingChecked" x:Uid="ReportGroupModel" />
+                                <RadioButton Tag="Day" GroupName="ReportGrouping" Style="{StaticResource ReportChipStyle}"
+                                             AutomationProperties.AutomationId="ReportGroupDay" Checked="OnGroupingChecked" x:Uid="ReportGroupDay" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnSpacing="12" Padding="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="ReportColumnName" Style="{StaticResource CaptionTextBlockStyle}" />
+                            <TextBlock x:Uid="ReportColumnTokens" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
+                            <TextBlock x:Uid="ReportColumnDelta" Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Visibility="{x:Bind ViewModel.HasComparison, Mode=OneWay}" />
+                            <TextBlock x:Uid="ReportColumnShare" Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
+                            <TextBlock x:Uid="ReportColumnActiveDays" Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
+                        </Grid>
+                        <TextBlock Text="{x:Bind MissingChartText(ViewModel.NoUsageText, ViewModel.IsLoading), Mode=OneWay}"
+                                   Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasRows), Mode=OneWay}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6" />
+                        <ItemsRepeater x:Name="ReportDetailRows" ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" AutomationProperties.AutomationId="ReportRows">
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="reports:ReportRow">
+                                    <Grid ColumnSpacing="12" Padding="0,6" BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="16" Height="16"
+                                                                        Visibility="{x:Bind views:ReportPage.Show(ProviderId)}" />
+                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Tokens}" HorizontalAlignment="Right" FontFamily="Consolas" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Delta}" HorizontalAlignment="Right" FontFamily="Consolas"
+                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(DeltaTone)}" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Share}" HorizontalAlignment="Right" FontFamily="Consolas" />
+                                        <TextBlock Grid.Column="4" Text="{x:Bind ActiveDays}" HorizontalAlignment="Right" FontFamily="Consolas" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource ReportCardStyle}"
+                        Visibility="{x:Bind views:ReportPage.ShowCost(ViewModel.Section), Mode=OneWay}">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind CostHistoryTitle(ViewModel.Daily), Mode=OneWay}" Style="{StaticResource ReportCardTitleStyle}" />
+                            <TextBlock Grid.Column="1" x:Uid="ReportCostLegend" Style="{StaticResource ReportCardSubtitleStyle}" />
+                        </Grid>
+                        <Grid>
+                            <controls:DailyCostChart x:Name="CostChart" Height="230"
+                                                     Data="{x:Bind views:ReportPage.CostChartData(ViewModel.Daily, ViewModel.Section), Mode=OneWay}"
+                                                         AutomationProperties.AutomationId="ReportCostChart" />
+                            <TextBlock Text="{x:Bind MissingChartText(NoCostText, ViewModel.IsLoading), Mode=OneWay}"
+                                       Visibility="{x:Bind views:ReportPage.ShowNoCost(ViewModel.Daily), Mode=OneWay}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.CostLegend(ViewModel.Daily), Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout MinItemWidth="185" MinColumnSpacing="12" MinRowSpacing="4" ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="reports:ReportSeries">
+                                    <Grid ColumnSpacing="5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <controls:ProviderColorSwatch ColorHex="{x:Bind ColorHex}" ProviderId="{x:Bind AgentId}" Width="10" Height="10" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}"
+                                                   Style="{StaticResource ReportCardSubtitleStyle}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowLimits(ViewModel.Section), Mode=OneWay}">
                     <StackPanel Spacing="10">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <TextBlock x:Uid="ReportPaceTitle" Style="{StaticResource ReportCardTitleStyle}" />
                             <TextBlock Grid.Column="1" x:Uid="ReportPaceLegend" Style="{StaticResource ReportCardSubtitleStyle}" />
                         </Grid>
+                        <TextBlock Text="{x:Bind MissingChartText(NoLimitsText, ViewModel.IsLoading), Mode=OneWay}"
+                                   Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasPaces), Mode=OneWay}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6" />
                         <ItemsRepeater x:Name="PaceRepeater" ItemsSource="{x:Bind ViewModel.Paces, Mode=OneWay}" AutomationProperties.AutomationId="ReportPaces">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout MaximumRowsOrColumns="2" MinItemWidth="280" MinColumnSpacing="24" MinRowSpacing="20" ItemsStretch="Fill" />
@@ -160,83 +355,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource ReportCardStyle}">
-                    <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="{x:Bind TokenHistoryTitle(ViewModel.Daily), Mode=OneWay}"
-                                       VerticalAlignment="Center" Style="{StaticResource ReportCardTitleStyle}" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}"
-                                       ToolTipService.ToolTip="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}"
-                                       Style="{StaticResource ReportCardSubtitleStyle}" />
-                            <ToggleSwitch Grid.Column="2" x:Uid="ReportModelLines" AutomationProperties.AutomationId="ReportModelLines"
-                                          IsOn="{x:Bind ViewModel.ShowModelLines, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center" />
-                        </Grid>
-                        <ComboBox x:Uid="ReportModelFocus" AutomationProperties.AutomationId="ReportModelFocus"
-                                  ItemsSource="{x:Bind ModelChoices(ViewModel.Daily), Mode=OneWay}"
-                                  SelectedIndex="{x:Bind ViewModel.ModelFocus, Mode=TwoWay}"
-                                  Visibility="{x:Bind ViewModel.ShowModelLines, Mode=OneWay}" HorizontalAlignment="Left" />
-                        <controls:DailyTokensChart x:Name="DailyChart" Height="230"
-                                                   Data="{x:Bind views:ReportPage.AgentChartData(ViewModel.Daily, ViewModel.ShowModelLines), Mode=OneWay}"
-                                                   Visibility="{x:Bind views:ReportPage.AgentChartVisibility(ViewModel.ShowModelLines), Mode=OneWay}"
-                                                   AutomationProperties.AutomationId="ReportDailyChart" />
-                        <controls:ModelTokensChart x:Name="ModelsChart" Height="230"
-                                                   Data="{x:Bind views:ReportPage.ModelChartData(ViewModel.Daily, ViewModel.ShowModelLines, ViewModel.ModelFocus), Mode=OneWay}"
-                                                   Visibility="{x:Bind ViewModel.ShowModelLines, Mode=OneWay}"
-                                                   AutomationProperties.AutomationId="ReportModelsChart" />
-                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.HistoryLegend(ViewModel.Daily, ViewModel.ShowModelLines, ViewModel.ModelFocus), Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="185" MinColumnSpacing="12" MinRowSpacing="4" ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="reports:ReportSeries">
-                                    <Grid ColumnSpacing="5">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <controls:ProviderColorSwatch ColorHex="{x:Bind ColorHex}" ProviderId="{x:Bind AgentId}" Width="10" Height="10" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}"
-                                                   Style="{StaticResource ReportCardSubtitleStyle}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind ViewModel.HasSteps, Mode=OneWay}">
-                    <StackPanel Spacing="6" AutomationProperties.AutomationId="ReportWaterfall">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="ReportWhyTitle" Style="{StaticResource ReportCardTitleStyle}" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind ChangeSummary(ViewModel.Steps), Mode=OneWay}"
-                                       ToolTipService.ToolTip="{x:Bind ChangeSummary(ViewModel.Steps), Mode=OneWay}"
-                                       Style="{StaticResource ReportCardSubtitleStyle}" />
-                        </Grid>
-                        <TextBlock x:Uid="ReportWhyNote" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Visibility="{x:Bind views:ReportPage.ShowMovers(ViewModel.Steps), Mode=OneWay}" />
-                        <TextBlock x:Uid="ReportChangeNoMovers" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Visibility="{x:Bind views:ReportPage.ShowNoMovers(ViewModel.Steps), Mode=OneWay}" />
-                        <ItemsRepeater ItemsSource="{x:Bind views:ReportPage.ChangeMovers(ViewModel.Steps), Mode=OneWay}">
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="reports:ReportStep">
-                                    <Grid ColumnSpacing="12" Padding="0,6" BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{x:Bind Detail}" FontSize="12" TextWrapping="Wrap"
-                                                       Visibility="{x:Bind views:ReportPage.Show(Detail)}"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{x:Bind views:ReportPage.FormatTokenChange(Tokens)}"
-                                                   FontFamily="Consolas" VerticalAlignment="Center"
-                                                   Foreground="{x:Bind views:ReportPage.ChangeBrush(Tokens)}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind ViewModel.HasResets, Mode=OneWay}">
+                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowLimits(ViewModel.Section), Mode=OneWay}">
                     <StackPanel Spacing="6">
                         <TextBlock x:Uid="ReportResetsTitle" Style="{StaticResource ReportCardTitleStyle}" />
                         <Grid ColumnSpacing="12" Padding="0,4">
@@ -251,7 +370,10 @@
                             <TextBlock x:Uid="ReportColumnPerPoint" Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
                             <TextBlock x:Uid="ReportColumnChange" Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
                         </Grid>
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Resets, Mode=OneWay}" AutomationProperties.AutomationId="ReportResets">
+                        <TextBlock Text="{x:Bind MissingChartText(NoResetsText, ViewModel.IsLoading), Mode=OneWay}"
+                                   Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasResets), Mode=OneWay}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6" />
+                        <ItemsRepeater x:Name="ReportResetRows" ItemsSource="{x:Bind ViewModel.Resets, Mode=OneWay}" AutomationProperties.AutomationId="ReportResets">
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="reports:ReportReset">
                                     <Grid ColumnSpacing="12" Padding="0,6" BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0">
@@ -274,58 +396,9 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource ReportCardStyle}">
-                    <StackPanel Spacing="6">
-                        <Grid>
-                            <TextBlock x:Uid="ReportDetailTitle" Style="{StaticResource ReportCardTitleStyle}" VerticalAlignment="Center" />
-                            <StackPanel x:Name="ReportGroupingChips" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                                <RadioButton Tag="Agent" GroupName="ReportGrouping" IsChecked="True" Style="{StaticResource ReportChipStyle}"
-                                             AutomationProperties.AutomationId="ReportGroupAgent" Checked="OnGroupingChecked" x:Uid="ReportGroupAgent" />
-                                <RadioButton Tag="Model" GroupName="ReportGrouping" Style="{StaticResource ReportChipStyle}"
-                                             AutomationProperties.AutomationId="ReportGroupModel" Checked="OnGroupingChecked" x:Uid="ReportGroupModel" />
-                                <RadioButton Tag="Day" GroupName="ReportGrouping" Style="{StaticResource ReportChipStyle}"
-                                             AutomationProperties.AutomationId="ReportGroupDay" Checked="OnGroupingChecked" x:Uid="ReportGroupDay" />
-                            </StackPanel>
-                        </Grid>
-                        <Grid ColumnSpacing="12" Padding="0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="ReportColumnName" Style="{StaticResource CaptionTextBlockStyle}" />
-                            <TextBlock x:Uid="ReportColumnTokens" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
-                            <TextBlock x:Uid="ReportColumnDelta" Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}"
-                                       Visibility="{x:Bind ViewModel.HasComparison, Mode=OneWay}" />
-                            <TextBlock x:Uid="ReportColumnCost" Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
-                            <TextBlock x:Uid="ReportColumnShare" Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
-                            <TextBlock x:Uid="ReportColumnActiveDays" Grid.Column="5" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
-                        </Grid>
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" AutomationProperties.AutomationId="ReportRows">
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="reports:ReportRow">
-                                    <Grid ColumnSpacing="12" Padding="0,6" BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="16" Height="16"
-                                                                        Visibility="{x:Bind views:ReportPage.Show(ProviderId)}" />
-                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Tokens}" HorizontalAlignment="Right" FontFamily="Consolas" />
-                                        <TextBlock Grid.Column="2" Text="{x:Bind Delta}" HorizontalAlignment="Right" FontFamily="Consolas"
-                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(DeltaTone)}" />
-                                        <TextBlock Grid.Column="3" Text="{x:Bind Cost}" HorizontalAlignment="Right" FontFamily="Consolas" />
-                                        <TextBlock Grid.Column="4" Text="{x:Bind Share}" HorizontalAlignment="Right" FontFamily="Consolas" />
-                                        <TextBlock Grid.Column="5" Text="{x:Bind ActiveDays}" HorizontalAlignment="Right" FontFamily="Consolas" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
+        <InfoBar x:Name="ShareStatus" Grid.Row="2" Margin="24,0,24,12" VerticalAlignment="Bottom"
+                 IsClosable="True" />
     </Grid>
 </Page>

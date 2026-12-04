@@ -88,6 +88,14 @@ public sealed partial class CompactUsageDashboard : UserControl
         _ = _viewModel?.RevealToken;
     }
 
+    internal void SettleForCapture()
+    {
+        if (_viewModel is null) return;
+        SynchronizeVisualizationImmediately();
+        SynchronizeProviderLimitsImmediately();
+        CancelProviderTabsTransition();
+    }
+
 
     private void OnGlobalClick(object sender, RoutedEventArgs e) => ShowGlobalWithTransition();
 

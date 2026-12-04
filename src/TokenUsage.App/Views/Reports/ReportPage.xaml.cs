@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
 using TokenUsage.App.Controls;
@@ -14,12 +15,20 @@ namespace TokenUsage.App.Views.Reports;
 public sealed partial class ReportPage : Page
 {
     private readonly ResourceLoader _resources = new();
+    private bool _capturing;
 
     public ReportPage(ReportViewModel viewModel)
     {
         ViewModel = viewModel;
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.LoadAsync();
+        ViewModel.ContentReplaced += (_, _) => AnimateContent();
+        ViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ViewModel.Grouping)) AnimateContent(ReportDetailCard);
+            if (args.PropertyName is nameof(ViewModel.ShowModels) or nameof(ViewModel.ModelFocus))
+                AnimateContent(ReportHistoryCard);
+        };
     }
 
     public ReportViewModel ViewModel { get; }
@@ -67,14 +76,50 @@ public sealed partial class ReportPage : Page
     private string TokenHistoryTitle(ReportDaily? daily) => _resources.GetString(
         daily?.Days.Any(day => day.EndDate > day.Date) == true ? "ReportBucketedTokensTitle" : "ReportDailyTokensTitle");
 
+    private string CostHistoryTitle(ReportDaily? daily) => _resources.GetString(
+        daily?.Days.Any(day => day.EndDate > day.Date) == true ? "ReportBucketedCostTitle" : "ReportDailyCostTitle");
+
+    private string SectionSubtitle(string subtitle, ReportSection section) =>
+        section == ReportSection.Limits ? _resources.GetString("ReportLimitsSubtitle") : subtitle;
+
+    private string NoLimitsText => _resources.GetString("ReportNoLimits");
+    private string NoCostText => _resources.GetString("ReportNoCost");
+    private string NoResetsText => _resources.GetString("ReportNoResets");
+
+    private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+    private static bool HasTokenData(ReportSection section, ReportDaily? daily) =>
+        section == ReportSection.Tokens && daily?.Days.Any(day => day.HasUsage) == true;
+    public static Visibility ShowTokensOrCost(ReportSection section) => VisibleWhen(section != ReportSection.Limits);
+    public static int KpiColumns(ReportSection section) => section == ReportSection.Tokens ? 2 : 1;
+    public static Visibility ShowTokens(ReportSection section) => VisibleWhen(section == ReportSection.Tokens);
+    public static Visibility ShowCost(ReportSection section) => VisibleWhen(section == ReportSection.Cost);
+    public static Visibility ShowLimits(ReportSection section) => VisibleWhen(section == ReportSection.Limits);
+    public static Visibility ShowWhenEmpty(bool hasRows) => VisibleWhen(!hasRows);
+    public static Visibility ShowNoCost(ReportDaily? daily) => VisibleWhen(daily?.HasCost != true);
+    public static Visibility ShowNoTokens(ReportDaily? daily) => VisibleWhen(daily?.Days.Any(day => day.HasUsage) != true);
+
+    private string MissingChartText(string? loadedMessage, bool loading) =>
+        loading ? _resources.GetString("ReportPending") : loadedMessage ?? _resources.GetString("ReportNoUsageYet");
+
+    private string EmptyComparison(bool hasComparison, bool loading, bool hasSteps) => _resources.GetString(
+        loading ? "ReportPending" : hasSteps ? "ReportNoMovers"
+            : hasComparison ? "ReportNoComparisonData" : "ReportNoComparisonPeriod");
+    public static ReportDaily? TokenChartData(ReportDaily? daily, ReportSection section) =>
+        HasTokenData(section, daily) ? daily : null;
+    public static ReportDaily? CostChartData(ReportDaily? daily, ReportSection section) =>
+        section == ReportSection.Cost && daily?.HasCost == true ? daily : null;
+    public static ReportSeries[] CostLegend(ReportDaily? daily) => daily is null ? []
+        : daily.Series.Where((_, index) => daily.Days.Any(day => day.Costs[index].HasValue)).ToArray();
+
     private string TokenHistoryLegend(ReportDaily? daily, bool showModels) => _resources.GetString(showModels
         ? "ReportModelHistoryLegend"
         : daily?.HasComparison == true ? "ReportDailyComparisonLegend" : "ReportDailyAgentsLegend");
 
-    public static ReportDaily? AgentChartData(ReportDaily? daily, bool showModels) => showModels ? null : daily;
-    public static ReportModelSelection? ModelChartData(ReportDaily? daily, bool showModels, int modelFocus)
+    public static ReportDaily? AgentChartData(ReportDaily? daily, bool showModels, ReportSection section) =>
+        showModels ? null : TokenChartData(daily, section);
+    public static ReportModelSelection? ModelChartData(ReportDaily? daily, bool showModels, int modelFocus, ReportSection section)
     {
-        if (!showModels || daily is null) return null;
+        if (!showModels || daily is null || !HasTokenData(section, daily)) return null;
         return new ReportModelSelection(daily, SelectedModels(daily, modelFocus));
     }
 
@@ -105,66 +150,128 @@ public sealed partial class ReportPage : Page
     public static Visibility ShowMovers(IReadOnlyList<ReportStep> steps) =>
         steps.Any(step => !step.IsTotal) ? Visibility.Visible : Visibility.Collapsed;
 
-    public static Visibility ShowNoMovers(IReadOnlyList<ReportStep> steps) =>
-        steps.Any(step => !step.IsTotal) ? Visibility.Collapsed : Visibility.Visible;
 
     private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        bool narrow = e.NewSize.Width < 680;
-        Grid.SetRow(ReportActions, narrow ? 1 : 0);
-        Grid.SetColumn(ReportActions, narrow ? 0 : 1);
-        Grid.SetColumnSpan(ReportActions, narrow ? 3 : 1);
-        Grid.SetColumnSpan(ReportDragRegion, narrow ? 2 : 1);
-        ReportActions.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        ReportActions.Margin = narrow ? new Thickness(0, 8, 16, 0) : new Thickness(0, 0, 16, 0);
+        bool belowTitle = e.NewSize.Width < 900;
+        bool separateFilters = e.NewSize.Width < 545;
+        Grid.SetRow(ReportToolbar, belowTitle ? 1 : 0);
+        Grid.SetColumn(ReportToolbar, belowTitle ? 0 : 1);
+        Grid.SetColumnSpan(ReportToolbar, belowTitle ? 3 : 1);
+        Grid.SetColumnSpan(ReportDragRegion, belowTitle ? 2 : 1);
+        Grid.SetRow(ReportActionSlot, separateFilters ? 1 : 0);
+        Grid.SetColumn(ReportActionSlot, separateFilters ? 0 : 1);
+        Grid.SetColumnSpan(ReportActionSlot, separateFilters ? 2 : 1);
+        ReportToolbar.HorizontalAlignment = belowTitle ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        ReportToolbar.Margin = belowTitle ? new Thickness(0, 8, 16, 0) : new Thickness(0, 0, 16, 0);
+        ReportActionSlot.Margin = separateFilters ? new Thickness(0, 4, 0, 0) : new Thickness();
     }
 
     private void OnPeriodChecked(object sender, RoutedEventArgs e)
     {
-        if (sender is RadioButton { Tag: string tag } && int.TryParse(tag, CultureInfo.InvariantCulture, out int days))
+        if (!_capturing && sender is RadioButton { Tag: string tag } && int.TryParse(tag, CultureInfo.InvariantCulture, out int days))
             ViewModel.PeriodDays = days;
     }
 
     private void OnGroupingChecked(object sender, RoutedEventArgs e)
     {
-        if (sender is RadioButton { Tag: string tag } && Enum.TryParse(tag, out ReportGrouping grouping))
+        if (!_capturing && sender is RadioButton { Tag: string tag } && Enum.TryParse(tag, out ReportGrouping grouping))
             ViewModel.Grouping = grouping;
+    }
+
+    private void OnSectionChecked(object sender, RoutedEventArgs e)
+    {
+        if (_capturing || sender is not RadioButton { Tag: string tag } || !Enum.TryParse(tag, out ReportSection section))
+            return;
+        if (section == ViewModel.Section) return;
+        ViewModel.Section = section;
+        ReportScrollViewer?.ChangeView(null, 0, null, true);
+        AnimateContent();
+    }
+
+    private void AnimateContent(UIElement? element = null)
+    {
+        if (_capturing || XamlRoot is null || !MotionSettings.AreAnimationsEnabled()) return;
+        if (element is not null) FadeContent(element);
+        else foreach (UIElement child in ReportCaptureRoot.Children) FadeContent(child);
+
+        static void FadeContent(UIElement element)
+        {
+            if (element.Visibility != Visibility.Visible) return;
+            UIElement target = element is Border { Child: not null } card ? card.Child : element;
+            var visual = ElementCompositionPreview.GetElementVisual(target);
+            var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
+            animation.Duration = MotionSettings.ReportContentFadeDuration;
+            animation.InsertKeyFrame(0, 0.65f);
+            animation.InsertKeyFrame(1, 1f);
+            visual.StartAnimation(nameof(visual.Opacity), animation);
+        }
     }
 
     private async void OnShareClick(object sender, RoutedEventArgs e)
     {
+        if (MotionSettings.IsCapturing || !ViewModel.TryBeginCapture()) return;
+        _capturing = true;
         double actionsOpacity = ReportActions.Opacity, captureBrandOpacity = ReportCaptureBrand.Opacity;
+        bool allowOverflow = ReportScrollViewer.CanContentRenderOutsideBounds;
+        var repeaters = new[] { ReportChangeRows, ReportResetRows, ReportDetailRows };
+        Layout[] layouts = repeaters.Select(repeater => repeater.Layout).ToArray();
+        Brush? headerBackground = ReportHeaderRoot.Background;
+        Brush? bodyBackground = ReportCaptureRoot.Background;
+        var background = ActualTheme == ElementTheme.Light ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
         ReportActions.Opacity = 0;
+        ReportCaptureBrand.Visibility = Visibility.Visible;
         ReportCaptureBrand.Opacity = 1;
-        ShareStatus.Visibility = Visibility.Collapsed;
+        ReportScrollViewer.IsHitTestVisible = false;
+        ReportHeaderRoot.IsHitTestVisible = false;
+        ShareStatus.IsOpen = false;
         MotionSettings.IsCapturing = true;
+        bool showStatus = true;
         try
         {
-            OverviewChart.FinishReveal();
-            DailyChart.FinishReveal();
-            ModelsChart.FinishReveal();
-            for (int index = 0; index < ViewModel.Paces.Count; index++)
+            var captureBackground = new SolidColorBrush(background);
+            ReportHeaderRoot.Background = captureBackground;
+            ReportCaptureRoot.Background = captureBackground;
+            for (int index = 0; index < repeaters.Length; index++)
+                repeaters[index].Layout = new ReportCaptureStackLayout(Orientation.Vertical, 0);
+            ReportScrollViewer.CanContentRenderOutsideBounds = true;
+            foreach (UIElement child in ReportCaptureRoot.Children)
             {
-                if (PaceRepeater.TryGetElement(index) is StackPanel panel)
-                    panel.Children.OfType<PaceChart>().FirstOrDefault()?.FinishReveal();
+                UIElement target = child is Border { Child: not null } card ? card.Child : child;
+                ElementCompositionPreview.GetElementVisual(target).StopAnimation("Opacity");
             }
-            ShareCaptureResult result = await ShareCaptureService.CaptureScrollableAsync(
-                ReportHeaderRoot, ReportScrollViewer, ReportCaptureRoot, "report",
-                ActualTheme == ElementTheme.Light ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
-            ShareStatus.Text = string.Format(CultureInfo.CurrentCulture,
-                _resources.GetString("ShareCaptureSuccessFormat"), result.FilePath);
+            ShareCaptureResult result = await ShareCaptureService.CaptureAsync(
+                new FrameworkElement[] { ReportHeaderRoot, ReportCaptureRoot }, "report", background);
+            showStatus = !App.TryShowCaptureNotification(result);
+            if (showStatus)
+            {
+                ShareStatus.Severity = result.CopiedToClipboard ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
+                ShareStatus.Message = string.Format(CultureInfo.CurrentCulture,
+                    _resources.GetString(result.CopiedToClipboard ? "ShareCaptureSuccessFormat" : "ShareCaptureSavedFormat"), result.FilePath);
+            }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
             or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            ShareStatus.Text = _resources.GetString("ShareCaptureError");
+            ShareStatus.Severity = InfoBarSeverity.Error;
+            ShareStatus.Message = _resources.GetString("ShareCaptureError");
         }
         finally
         {
             MotionSettings.IsCapturing = false;
+            ReportHeaderRoot.Background = headerBackground;
+            ReportCaptureRoot.Background = bodyBackground;
+            ReportScrollViewer.CanContentRenderOutsideBounds = allowOverflow;
+            for (int index = 0; index < repeaters.Length; index++)
+                repeaters[index].Layout = layouts[index];
+            ReportScrollViewer.IsHitTestVisible = true;
+            ReportHeaderRoot.IsHitTestVisible = true;
             ReportActions.Opacity = actionsOpacity;
             ReportCaptureBrand.Opacity = captureBrandOpacity;
-            ShareStatus.Visibility = Visibility.Visible;
+            ReportCaptureBrand.Visibility = Visibility.Collapsed;
+            ShareStatus.IsOpen = showStatus;
+            _capturing = false;
+            ViewModel.EndCapture();
         }
     }
 }

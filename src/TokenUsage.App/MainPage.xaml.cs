@@ -123,12 +123,20 @@ public sealed partial class MainPage : Page, IDisposable
 
     private async void OnShareCaptureClick(object sender, RoutedEventArgs e)
     {
+        if (MotionSettings.IsCapturing) return;
         ViewModel.Dashboard.EnsureVisualizationsCurrent();
         Control? source = sender as Control;
         double actionButtonsOpacity = HeaderActionButtons.Opacity;
         bool actionButtonsHitTest = HeaderActionButtons.IsHitTestVisible;
         try
         {
+            MotionSettings.IsCapturing = true;
+            _viewTransitionToken++;
+            _viewTransitionStoryboard?.Stop();
+            _viewTransitionStoryboard = null;
+            BodyScrollViewer.Opacity = 1;
+            BodyTransitionTransform.TranslateX = 0;
+            DashboardSurfaceView.SettleForCapture();
             if (source is not null)
             {
                 source.IsEnabled = false;
@@ -144,22 +152,28 @@ public sealed partial class MainPage : Page, IDisposable
                 FlyoutChrome.ActualTheme == ElementTheme.Light
                     ? Microsoft.UI.Colors.White
                     : Microsoft.UI.Colors.Black);
-            ShowShareStatus(
+            if (App.TryShowCaptureNotification(result))
+            {
+                _shareStatusToken++;
+                ShareStatusInfoBar.IsOpen = false;
+            }
+            else ShowShareStatus(
                 string.Format(
                     System.Globalization.CultureInfo.CurrentCulture,
-                    GetString("ShareCaptureSuccessFormat"),
+                    GetString(result.CopiedToClipboard ? "ShareCaptureSuccessFormat" : "ShareCaptureSavedFormat"),
                     result.FilePath),
-                isError: false);
+                result.CopiedToClipboard ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
             or InvalidOperationException
             or System.Runtime.InteropServices.COMException)
         {
-            ShowShareStatus(GetString("ShareCaptureError"), isError: true);
+            ShowShareStatus(GetString("ShareCaptureError"), InfoBarSeverity.Error);
         }
         finally
         {
+            MotionSettings.IsCapturing = false;
             HeaderActionButtons.Opacity = actionButtonsOpacity;
             HeaderActionButtons.IsHitTestVisible = actionButtonsHitTest;
             FlyoutChrome.UpdateLayout();
@@ -451,13 +465,11 @@ public sealed partial class MainPage : Page, IDisposable
     private void ScheduleSampleReveal()
         => DashboardSurfaceView.ScheduleReveal();
 
-    private async void ShowShareStatus(string message, bool isError)
+    private async void ShowShareStatus(string message, InfoBarSeverity severity)
     {
         int token = ++_shareStatusToken;
         ShareStatusInfoBar.Message = message;
-        ShareStatusInfoBar.Severity = isError
-            ? InfoBarSeverity.Error
-            : InfoBarSeverity.Success;
+        ShareStatusInfoBar.Severity = severity;
         ShareStatusInfoBar.IsOpen = true;
         await Task.Delay(TimeSpan.FromSeconds(5));
         if (token == _shareStatusToken)

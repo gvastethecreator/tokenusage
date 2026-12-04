@@ -666,12 +666,18 @@ public sealed partial class MainWindow : Window, IDisposable
         if (accounts?.IsActivated("codex") == true) globalProviders.Remove("codex");
         if (accounts?.IsActivated("claude") == true) globalProviders.Remove("claude");
         var sources = new List<ReportQuotaSource> { new("", resetHistoryPath, null, globalProviders, TokensAttributable: true) };
-        foreach (ProviderAccountHistory history in accounts?.SelectedHistories() ?? [])
+        var histories = accounts?.SelectedHistories() ?? [];
+        var profileCounts = histories.GroupBy(history => history.Account.InstanceKey.ProviderId)
+            .ToDictionary(group => group.Key, group => group.Count());
+        foreach (ProviderAccountHistory history in histories)
         {
             string providerId = history.Account.InstanceKey.ProviderId.Value;
-            string name = history.Account.Alias ?? string.Format(System.Globalization.CultureInfo.CurrentCulture,
-                _resources.GetString("CodexAccountProfileFormat"), history.Account.Number);
-            sources.Add(new ReportQuotaSource($"{ReportProjection.AgentName(providerId)} · {name}", history.HistoryPath,
+            string? profile = history.Account.Alias ?? (profileCounts[history.Account.InstanceKey.ProviderId] > 1
+                ? string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    _resources.GetString("CodexAccountProfileFormat"), history.Account.Number)
+                : null);
+            string name = ReportProjection.AgentName(providerId);
+            sources.Add(new ReportQuotaSource(profile is null ? name : $"{name} · {profile}", history.HistoryPath,
                 history.Account.InstanceKey, new HashSet<string>(StringComparer.Ordinal) { providerId }, TokensAttributable: false));
         }
         return sources;

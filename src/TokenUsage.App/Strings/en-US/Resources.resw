@@ -47,7 +47,6 @@
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
   <data name="CompactActivity30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactActivityTokens" xml:space="preserve"><value>tokens</value></data>
-  <data name="CompactRecordedTokens.Text" xml:space="preserve"><value>Recorded tokens</value></data>
   <data name="CompactPeriod30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactGlobalFooterFormat" xml:space="preserve"><value>Global · {0} · {1} providers</value></data>
   <data name="CompactGlobalCostBreakdownFormat" xml:space="preserve"><value>{0} reported · {1} estimated at API list</value></data>
@@ -456,6 +455,11 @@
   <data name="HeaderShareButton.AutomationProperties.Name" xml:space="preserve"><value>Save and copy screenshot</value></data>
   <data name="HeaderShareButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Save and copy screenshot</value></data>
   <data name="ShareCaptureSuccessFormat" xml:space="preserve"><value>Saved to {0} and copied to the clipboard.</value></data>
+  <data name="ShareCaptureSavedFormat" xml:space="preserve"><value>Saved to {0}. Windows could not copy the image.</value></data>
+  <data name="ShareCaptureNotificationTitle" xml:space="preserve"><value>Screenshot saved</value></data>
+  <data name="ShareCaptureNotificationCopied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
+  <data name="ShareCaptureNotificationFileOnly" xml:space="preserve"><value>Windows could not copy the image.</value></data>
+  <data name="ShareCaptureNotificationPreview" xml:space="preserve"><value>Preview of the saved TokenUsage screenshot</value></data>
   <data name="ShareCaptureError" xml:space="preserve"><value>The screenshot could not be saved or copied.</value></data>
   <data name="ShareCaptureFolderTitle.Text" xml:space="preserve"><value>Screenshot folder</value></data>
   <data name="ShareCaptureFolderPath.Text" xml:space="preserve"><value>Downloads</value></data>
@@ -599,19 +603,35 @@
   <data name="ReportOverviewTitle.Text" xml:space="preserve"><value>Cumulative tokens</value></data>
   <data name="ReportComparisonLegend" xml:space="preserve"><value>Solid: current period · dashed: previous period aligned by day</value></data>
   <data name="ReportDailyTokensTitle" xml:space="preserve"><value>Tokens per day</value></data>
-  <data name="ReportBucketedTokensTitle" xml:space="preserve"><value>Tokens by date group</value></data>
-  <data name="ReportDailyComparisonLegend" xml:space="preserve"><value>Bars: tokens by agent · dashed: previous period aligned by day</value></data>
-  <data name="ReportDailyAgentsLegend" xml:space="preserve"><value>Bars: tokens by agent</value></data>
-  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>Recorded tokens · colors by provider</value></data>
+  <data name="ReportBucketedTokensTitle" xml:space="preserve"><value>Tokens by interval</value></data>
+  <data name="ReportDailyComparisonLegend" xml:space="preserve"><value>Bars: providers · markers: previous period</value></data>
+  <data name="ReportDailyAgentsLegend" xml:space="preserve"><value>Bars by provider</value></data>
+  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>Bars by model · colors follow providers</value></data>
   <data name="ReportLeadingModels" xml:space="preserve"><value>Top 6 models by tokens</value></data>
   <data name="ReportModelFocus.AutomationProperties.Name" xml:space="preserve"><value>Model to display</value></data>
-  <data name="ReportModelLines.OnContent" xml:space="preserve"><value>Model lines</value></data>
-  <data name="ReportModelLines.OffContent" xml:space="preserve"><value>Model lines</value></data>
-  <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Show model lines</value></data>
-  <data name="ReportWhyTitle.Text" xml:space="preserve"><value>Why did it change?</value></data>
+  <data name="ReportModelLines.OnContent" xml:space="preserve"><value>By model</value></data>
+  <data name="ReportModelLines.OffContent" xml:space="preserve"><value>By provider</value></data>
+  <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Group bars by model</value></data>
+  <data name="ReportSectionTokens.Content" xml:space="preserve"><value>Tokens</value></data>
+  <data name="ReportSectionCost.Content" xml:space="preserve"><value>Cost</value></data>
+  <data name="ReportSectionLimits.Content" xml:space="preserve"><value>Limits</value></data>
+  <data name="ReportLimitsSubtitle" xml:space="preserve"><value>Current quotas and recent resets</value></data>
+  <data name="ReportDailyCostTitle" xml:space="preserve"><value>Cost per day</value></data>
+  <data name="ReportBucketedCostTitle" xml:space="preserve"><value>Cost by interval</value></data>
+  <data name="ReportCostLegend.Text" xml:space="preserve"><value>Reported and estimated USD by provider · excludes unpriced usage</value></data>
+  <data name="ReportNoCost" xml:space="preserve"><value>No recorded or estimated cost for this period.</value></data>
+  <data name="ReportNoResets" xml:space="preserve"><value>No recorded resets yet.</value></data>
+  <data name="ReportPending" xml:space="preserve"><value>Loading data…</value></data>
+  <data name="ReportNoComparisonData" xml:space="preserve"><value>No token changes are available for this period.</value></data>
+  <data name="ReportNoComparisonPeriod" xml:space="preserve"><value>Select a fixed date range to compare token usage.</value></data>
+  <data name="ReportNoLimits" xml:space="preserve"><value>No quota readings are available yet.</value></data>
+  <data name="ReportBucketTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ReportInspectChart" xml:space="preserve"><value>Usage chart date details</value></data>
+  <data name="ReportInspectChartHelp" xml:space="preserve"><value>Use the left and right arrow keys to inspect a date or interval.</value></data>
+  <data name="ReportWhyTitle.Text" xml:space="preserve"><value>What drove the change in tokens?</value></data>
   <data name="ReportWhyNote.Text" xml:space="preserve"><value>Largest token changes by agent and model</value></data>
   <data name="ReportChangeSummaryFormat" xml:space="preserve"><value>{0}: {1} · {2}: {3} · Net change: {4} tokens</value></data>
-  <data name="ReportChangeNoMovers.Text" xml:space="preserve"><value>No change by agent or model.</value></data>
+  <data name="ReportNoMovers" xml:space="preserve"><value>No change by agent or model.</value></data>
   <data name="ReportPreviousPeriod" xml:space="preserve"><value>Previous</value></data>
   <data name="ReportThisPeriod" xml:space="preserve"><value>Current</value></data>
   <data name="ReportOther" xml:space="preserve"><value>Other</value></data>
@@ -637,7 +657,6 @@
   <data name="ReportColumnName.Text" xml:space="preserve"><value>Name</value></data>
   <data name="ReportColumnTokens.Text" xml:space="preserve"><value>Tokens</value></data>
   <data name="ReportColumnDelta.Text" xml:space="preserve"><value>Change</value></data>
-  <data name="ReportColumnCost.Text" xml:space="preserve"><value>Approx. spend</value></data>
   <data name="ReportColumnShare.Text" xml:space="preserve"><value>Share</value></data>
   <data name="ReportColumnActiveDays.Text" xml:space="preserve"><value>Active days</value></data>
   <data name="ReportNew" xml:space="preserve"><value>new</value></data>

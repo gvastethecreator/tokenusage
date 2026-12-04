@@ -109,7 +109,7 @@ public sealed class ReportProjectionTests
             UsageRepository repository = await UsageRepository.OpenAsync(database);
             await repository.IngestAsync([Event('a', Now.AddDays(-365), 100), Event('b', Now.AddDays(-8), 50),
                 Event('c', Now.AddDays(-1), 0), Event('d', Now, 11), Event('e', Now.AddDays(1), 1_000),
-                Event('f', Now, 6, model: "gpt-6.2-astra"), Event('0', Now, 3, "claude", "claude-opus-4.7")]);
+                Event('f', Now, 6, model: "gpt-6.2-astra"), Event('0', Now, 3, "claude", "claude-opus-4.7", 0.35m)]);
             DateOnly today = DateOnly.FromDateTime(Now.UtcDateTime);
             ReportPeriod history = ReportPeriod.LastDays(today, ReportPeriod.AllHistoryDays);
             ReportUsage all = await ReportUsageReader.ReadAsync(database, history);
@@ -123,6 +123,7 @@ public sealed class ReportProjectionTests
             Assert.InRange(daily.Days.Count, 1, 90);
             Assert.Equal(170, daily.Days.Sum(day => day.Total));
             Assert.Equal(170, daily.Days.Sum(day => day.ModelTokens.Sum()));
+            Assert.Equal(0.35m, daily.Days.Sum(day => day.Costs.Sum()));
             Assert.Equal(3, daily.Models.Select(model => model.ColorHex).Distinct().Count());
             Assert.Contains(daily.Days, day => !day.HasUsage);
             Assert.All(daily.Days, day => Assert.False(day.HasPreviousUsage));
@@ -134,16 +135,20 @@ public sealed class ReportProjectionTests
             Assert.Equal(50, Assert.IsType<UsageReport>(compared.Previous).Totals.Tokens.Total);
             Assert.True(recentDaily.Days[^2].HasUsage);
             Assert.Equal(0, recentDaily.Days[^2].Total);
+            Assert.Contains(0m, recentDaily.Days[^2].Costs);
+            Assert.Contains((decimal?)null, recentDaily.Days[^2].Costs);
             Assert.False(recentDaily.Days[^3].HasUsage);
+            Assert.All(recentDaily.Days[^3].Costs, cost => Assert.Null(cost));
         }
         finally
         {
             Directory.Delete(folder, recursive: true);
         }
 
-        static UsageEvent Event(char key, DateTimeOffset date, long tokens, string agent = "codex", string model = "gpt-6.2-sol") =>
+        static UsageEvent Event(char key, DateTimeOffset date, long tokens, string agent = "codex",
+            string model = "gpt-6.2-sol", decimal cost = 0m) =>
             new(new UsageEventKey(new string(key, 64)), new AgentId(agent), new ModelProviderId(agent == "codex" ? "openai" : "anthropic"),
                 new ModelId(model), date, "UTC", new TokenBreakdown(tokens, 0, 0, 0, 0),
-                CostObservation.ProviderReported(0m), "fixture/1", CoverageKind.Complete, UsageTimePrecision.Timestamp);
+                CostObservation.ProviderReported(cost), "fixture/1", CoverageKind.Complete, UsageTimePrecision.Timestamp);
     }
 }

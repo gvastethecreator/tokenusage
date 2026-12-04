@@ -166,6 +166,13 @@ public sealed partial class SpendDonutChart : UserControl
         _storyboard.Begin();
     }
 
+    internal void FinishReveal()
+    {
+        _storyboard?.Stop();
+        _storyboard = null;
+        RevealProgress = 1;
+    }
+
     private static void OnRevealProgressChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args) =>

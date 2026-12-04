@@ -25,7 +25,7 @@ public sealed partial class UsageHeatmap : UserControl
 {
     private const int ColumnCount = 7;
     private readonly AccessibilitySettings _accessibilitySettings = new();
-    private readonly List<CellVisual> _visuals = [];
+    private readonly List<Button> _visuals = [];
     private Storyboard? _storyboard;
     private ToolTip? _openToolTip;
     private int _lastRevealToken = int.MinValue;
@@ -103,9 +103,9 @@ public sealed partial class UsageHeatmap : UserControl
         _storyboard = null;
         if (!MotionSettings.AreAnimationsEnabled())
         {
-            foreach (CellVisual visual in _visuals)
+            foreach (Button visual in _visuals)
             {
-                visual.Element.Opacity = visual.TargetOpacity;
+                visual.Opacity = 1;
             }
 
             return;
@@ -114,17 +114,17 @@ public sealed partial class UsageHeatmap : UserControl
         var storyboard = new Storyboard();
         for (int index = 0; index < _visuals.Count; index++)
         {
-            CellVisual visual = _visuals[index];
-            visual.Element.Opacity = 0;
+            Button visual = _visuals[index];
+            visual.Opacity = 0;
             var animation = new DoubleAnimation
             {
-                To = visual.TargetOpacity,
+                To = 1,
                 BeginTime = TimeSpan.FromMilliseconds(index * 10),
                 Duration = TimeSpan.FromMilliseconds(180),
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
                 EnableDependentAnimation = true,
             };
-            Storyboard.SetTarget(animation, visual.Element);
+            Storyboard.SetTarget(animation, visual);
             Storyboard.SetTargetProperty(animation, nameof(Opacity));
             storyboard.Children.Add(animation);
         }
@@ -150,6 +150,14 @@ public sealed partial class UsageHeatmap : UserControl
         _storyboard?.Stop();
         _storyboard = null;
         CloseOpenToolTip();
+    }
+
+    internal void FinishReveal()
+    {
+        _storyboard?.Stop();
+        _storyboard = null;
+        CloseOpenToolTip();
+        foreach (Button visual in _visuals) visual.Opacity = 1;
     }
 
     private void BuildCells()
@@ -181,14 +189,11 @@ public sealed partial class UsageHeatmap : UserControl
         {
             UsageHeatmapCell cell = Data.Cells[index];
             bool providerColor = !highContrast && cell.DominantProviderId is not null;
-            double targetOpacity = highContrast || providerColor || cell.Level == 0
-                ? 1
-                : 0.3 + (cell.Level * 0.175);
             var swatch = new Border
             {
                 Width = Math.Max(6, CellWidth - 4),
                 Height = Math.Max(6, CellHeight - 4),
-                CornerRadius = new CornerRadius(4),
+                CornerRadius = new CornerRadius(5),
                 Background = cell.HasActivity
                     ? ActiveBrushProxy.Background
                     : CreateInactiveBrush(),
@@ -202,6 +207,10 @@ public sealed partial class UsageHeatmap : UserControl
                 color.A = (byte)Math.Round(255 * (0.12 + cell.Level * 0.12));
                 swatch.Background = new SolidColorBrush(color);
             }
+            else if (!highContrast && cell.HasActivity && IntensityBrushProxy.Background is SolidColorBrush intensity)
+            {
+                swatch.Background = new SolidColorBrush(intensity.Color) { Opacity = 0.16 + 0.16 * cell.Level };
+            }
             if (ShowDayLabels)
             {
                 var content = new Grid();
@@ -212,7 +221,7 @@ public sealed partial class UsageHeatmap : UserControl
                     Margin = new Thickness(7, 5, 4, 3),
                     FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
                     FontSize = 11,
-                    Foreground = cell.HasActivity && !providerColor
+                    Foreground = cell.HasActivity && highContrast
                         ? ActiveTextBrushProxy.Background
                         : EmptyTextBrushProxy.Background,
                     Text = cell.Date.Day == 1
@@ -254,7 +263,6 @@ public sealed partial class UsageHeatmap : UserControl
                 BorderThickness = new Thickness(0),
                 Content = swatch,
                 CornerRadius = new CornerRadius(3),
-                Opacity = targetOpacity,
                 IsTabStop = true,
                 UseSystemFocusVisuals = true,
             };
@@ -294,7 +302,6 @@ public sealed partial class UsageHeatmap : UserControl
                 }
 
                 swatch.BorderThickness = new Thickness(highContrast ? 1 : 0.5);
-                element.Opacity = targetOpacity;
             }
 
             element.PointerEntered += (_, _) =>
@@ -322,7 +329,7 @@ public sealed partial class UsageHeatmap : UserControl
             Grid.SetColumn(element, index % ColumnCount);
             Grid.SetRow(element, index / ColumnCount);
             CellGrid.Children.Add(element);
-            _visuals.Add(new CellVisual(element, targetOpacity));
+            _visuals.Add(element);
         }
     }
 
@@ -445,5 +452,4 @@ public sealed partial class UsageHeatmap : UserControl
         return brush;
     }
 
-    private sealed record CellVisual(Button Element, double TargetOpacity);
 }

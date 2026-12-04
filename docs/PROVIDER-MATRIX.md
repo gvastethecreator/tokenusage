@@ -308,10 +308,10 @@ format, and the review did not verify it under Terminal 2.x.
 
 TokenUsage reads up to the last 1 MiB of that log. It uses the latest complete
 valid billing row and preserves its observation time. The global panel shows
-one Grok Build quota, the reset, and the last reading. Prepaid credit appears
-separately when reported. Older values are marked stale and the panel hides
-the previous period's percentage after the reset. Cached readings are scoped
-to the local CLI profile, and this experimental source does not send alerts.
+the remaining quota and reset. Point to the quota row for the last reading and
+its freshness. Prepaid credit appears separately when reported. After the
+reset, the panel waits for a new reading before showing a percentage. Cached
+readings belong to the local CLI profile. This experimental source sends no alerts.
 The quota uses the same ring, bar, or numeric display setting as Codex.
 Refresh reads the file again. It does not run the CLI, read credentials, or
 generate a new billing fetch. Grok Build's interactive `/usage` can produce

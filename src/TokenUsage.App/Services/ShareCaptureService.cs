@@ -101,7 +101,8 @@ internal static class ShareCaptureService
 
             double scale = CalculateScale(
                 captureRoots.Max(captureRoot => captureRoot.ActualWidth),
-                captureRoots.Sum(captureRoot => captureRoot.ActualHeight));
+                captureRoots.Sum(captureRoot => captureRoot.ActualHeight),
+                captureRoots[0].XamlRoot?.RasterizationScale ?? 1);
 
             var renderedSurfaces = new List<RenderedCaptureSurface>(captureRoots.Count);
             foreach (FrameworkElement captureRoot in captureRoots)
@@ -126,134 +127,8 @@ internal static class ShareCaptureService
         }
     }
 
-        public static async Task<ShareCaptureResult> CaptureScrollableAsync(
-        FrameworkElement headerRoot,
-        ScrollViewer scrollViewer,
-        FrameworkElement contentRoot,
-        string captureKind,
-        Windows.UI.Color backgroundColor,
-        string? snapshotJson = null,
-        string? destinationPath = null,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(headerRoot);
-        ArgumentNullException.ThrowIfNull(scrollViewer);
-        ArgumentNullException.ThrowIfNull(contentRoot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(captureKind);
-
-        await CaptureGate.WaitAsync(cancellationToken);
-        ScrollBarVisibility originalScrollBarVisibility =
-            scrollViewer.VerticalScrollBarVisibility;
-        double originalOffset = scrollViewer.VerticalOffset;
-        try
-        {
-            DismissTransientOverlays(headerRoot);
-            DismissTransientOverlays(contentRoot);
-            scrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
-            headerRoot.UpdateLayout();
-            contentRoot.UpdateLayout();
-            scrollViewer.UpdateLayout();
-            await Task.Yield();
-
-            if (headerRoot.ActualWidth <= 0
-                || headerRoot.ActualHeight <= 0
-                || scrollViewer.ActualWidth <= 0
-                || scrollViewer.ActualHeight <= 0)
-            {
-                throw new InvalidOperationException("The capture surface is not ready.");
-            }
-
-            double contentHeight = Math.Max(
-                contentRoot.ActualHeight,
-                scrollViewer.ExtentHeight);
-            if (!double.IsFinite(contentHeight) || contentHeight <= 0)
-            {
-                throw new InvalidOperationException("The scrollable capture has no content.");
-            }
-
-            double scale = CalculateScale(
-                Math.Max(headerRoot.ActualWidth, scrollViewer.ActualWidth),
-                Math.Max(headerRoot.ActualHeight, scrollViewer.ActualHeight));
-            var renderedSurfaces = new List<RenderedCaptureSurface>
-            {
-                await RenderSurfaceAsync(headerRoot, scale, backgroundColor),
-            };
-            await ScrollToAsync(scrollViewer, 0, cancellationToken);
-            RenderedCaptureSurface? pendingViewport = await RenderSurfaceAsync(
-                scrollViewer,
-                scale,
-                backgroundColor);
-            double pixelsPerDip = pendingViewport.Height / scrollViewer.ActualHeight;
-            if (!double.IsFinite(pixelsPerDip) || pixelsPerDip <= 0)
-            {
-                throw new InvalidOperationException("The scrollable capture scale is invalid.");
-            }
-
-            int contentPixelHeight = Math.Max(
-                1,
-                (int)Math.Round(contentHeight * pixelsPerDip));
-            int capturedPixelHeight = 0;
-            while (capturedPixelHeight < contentPixelHeight)
-            {
-                double requestedOffset = Math.Min(
-                    capturedPixelHeight / pixelsPerDip,
-                    scrollViewer.ScrollableHeight);
-                await ScrollToAsync(scrollViewer, requestedOffset, cancellationToken);
-                RenderedCaptureSurface viewport;
-                if (pendingViewport is not null && requestedOffset <= 0.75)
-                {
-                    viewport = pendingViewport;
-                    pendingViewport = null;
-                }
-                else
-                {
-                    viewport = await RenderSurfaceAsync(
-                        scrollViewer,
-                        scale,
-                        backgroundColor);
-                }
-
-                int viewportStart = Math.Min(
-                    capturedPixelHeight,
-                    Math.Max(
-                        0,
-                        (int)Math.Round(scrollViewer.VerticalOffset * pixelsPerDip)));
-                int cropTop = Math.Clamp(
-                    capturedPixelHeight - viewportStart,
-                    0,
-                    Math.Max(0, viewport.Height - 1));
-                int captureHeight = Math.Min(
-                    viewport.Height - cropTop,
-                    contentPixelHeight - capturedPixelHeight);
-                if (captureHeight <= 0)
-                {
-                    throw new InvalidOperationException(
-                        "The scrollable capture could not advance through the content.");
-                }
-
-                renderedSurfaces.Add(CropVertical(viewport, cropTop, captureHeight));
-                capturedPixelHeight += captureHeight;
-            }
-
-            return await SaveCaptureAsync(
-                renderedSurfaces,
-                captureKind,
-                backgroundColor,
-                snapshotJson,
-                destinationPath,
-                cancellationToken);
-        }
-        finally
-        {
-            scrollViewer.VerticalScrollBarVisibility = originalScrollBarVisibility;
-            scrollViewer.ChangeView(null, originalOffset, null, disableAnimation: true);
-            scrollViewer.UpdateLayout();
-            CaptureGate.Release();
-        }
-    }
-
-    private static double CalculateScale(double width, double height) => Math.Min(
-        1,
+    private static double CalculateScale(double width, double height, double dpiScale) => Math.Min(
+        dpiScale,
         (MaximumRenderDimension - (CapturePadding * 2d)) / Math.Max(width, height));
 
     private static async Task<RenderedCaptureSurface> RenderSurfaceAsync(
@@ -264,14 +139,7 @@ internal static class ShareCaptureService
         int renderWidth = Math.Max(1, (int)Math.Round(captureRoot.ActualWidth * scale));
         int renderHeight = Math.Max(1, (int)Math.Round(captureRoot.ActualHeight * scale));
         var bitmap = new RenderTargetBitmap();
-        if (scale >= 0.999)
-        {
-            await bitmap.RenderAsync(captureRoot);
-        }
-        else
-        {
-            await bitmap.RenderAsync(captureRoot, renderWidth, renderHeight);
-        }
+        await bitmap.RenderAsync(captureRoot, renderWidth, renderHeight);
         IBuffer pixelBuffer = await bitmap.GetPixelsAsync();
         byte[] surfacePixels = new byte[pixelBuffer.Length];
         using (DataReader reader = DataReader.FromBuffer(pixelBuffer))
@@ -284,86 +152,6 @@ internal static class ShareCaptureService
             surfacePixels,
             bitmap.PixelWidth,
             bitmap.PixelHeight);
-    }
-
-    private static async Task ScrollToAsync(
-        ScrollViewer scrollViewer,
-        double offset,
-        CancellationToken cancellationToken)
-    {
-        double target = Math.Clamp(offset, 0, scrollViewer.ScrollableHeight);
-        if (Math.Abs(scrollViewer.VerticalOffset - target) <= 0.75)
-        {
-            scrollViewer.UpdateLayout();
-            return;
-        }
-
-        var completion = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
-        {
-            if (!args.IsIntermediate
-                && Math.Abs(scrollViewer.VerticalOffset - target) <= 0.75)
-            {
-                completion.TrySetResult(true);
-            }
-        }
-
-        scrollViewer.ViewChanged += OnViewChanged;
-        try
-        {
-            bool accepted = scrollViewer.ChangeView(
-                null,
-                target,
-                null,
-                disableAnimation: true);
-            scrollViewer.UpdateLayout();
-            if (Math.Abs(scrollViewer.VerticalOffset - target) <= 0.75)
-            {
-                return;
-            }
-
-            if (!accepted)
-            {
-                throw new InvalidOperationException("The report could not be scrolled for capture.");
-            }
-
-            Task timeout = Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
-            await Task.WhenAny(completion.Task, timeout);
-            cancellationToken.ThrowIfCancellationRequested();
-            scrollViewer.UpdateLayout();
-            // A layout pass can reach the target without a final ViewChanged notification.
-            // The actual position, not which task completed, determines capture readiness.
-            if (Math.Abs(scrollViewer.VerticalOffset - target) > 0.75)
-            {
-                throw new InvalidOperationException(
-                    $"The report did not finish scrolling for capture (target {target:F1}, actual {scrollViewer.VerticalOffset:F1}).");
-            }
-        }
-        finally
-        {
-            scrollViewer.ViewChanged -= OnViewChanged;
-        }
-    }
-
-    private static RenderedCaptureSurface CropVertical(
-        RenderedCaptureSurface source,
-        int top,
-        int height)
-    {
-        if (top == 0 && height == source.Height)
-        {
-            return source;
-        }
-
-        byte[] pixels = new byte[checked(source.Width * height * 4)];
-        System.Buffer.BlockCopy(
-            source.Pixels,
-            checked(top * source.Width * 4),
-            pixels,
-            0,
-            pixels.Length);
-        return new RenderedCaptureSurface(pixels, source.Width, height);
     }
 
     private static async Task<ShareCaptureResult> SaveCaptureAsync(
@@ -413,6 +201,7 @@ internal static class ShareCaptureService
             await encoder.FlushAsync();
         }
 
+        bool copiedToClipboard = false;
         try
         {
             var package = new DataPackage
@@ -422,6 +211,7 @@ internal static class ShareCaptureService
             package.SetBitmap(RandomAccessStreamReference.CreateFromFile(file));
             Clipboard.SetContent(package);
             Clipboard.Flush();
+            copiedToClipboard = true;
         }
         catch (Exception exception) when (exception is UnauthorizedAccessException
             or System.Runtime.InteropServices.COMException)
@@ -437,7 +227,7 @@ internal static class ShareCaptureService
             snapshotPath = snapshot.Path;
         }
 
-        return new ShareCaptureResult(file.Path, outputWidth, outputHeight, snapshotPath);
+        return new ShareCaptureResult(file.Path, outputWidth, outputHeight, copiedToClipboard, snapshotPath);
     }
 
     private static byte[] StackVertically(
@@ -453,14 +243,13 @@ internal static class ShareCaptureService
         foreach (RenderedCaptureSurface surface in surfaces)
         {
             int sourceStride = surface.Width * 4;
-            int leftOffset = Math.Max(0, (width - surface.Width) / 2) * 4;
             for (int row = 0; row < surface.Height; row++)
             {
                 System.Buffer.BlockCopy(
                     surface.Pixels,
                     row * sourceStride,
                     output,
-                    ((top + row) * outputStride) + leftOffset,
+                    (top + row) * outputStride,
                     sourceStride);
             }
 
@@ -490,9 +279,20 @@ internal static class ShareCaptureService
 
     private static void DismissTransientOverlays(DependencyObject root)
     {
-        if (root is UsageTrendChart chart)
+        switch (root)
         {
-            chart.DismissHover();
+            case UsageTrendChart chart:
+                chart.DismissHover();
+                break;
+            case TokenHistoryChart history:
+                history.DismissInspection();
+                break;
+            case UsageHeatmap heatmap:
+                heatmap.FinishReveal();
+                break;
+            case SpendDonutChart donut:
+                donut.FinishReveal();
+                break;
         }
 
         int childCount = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
@@ -586,4 +386,5 @@ internal sealed record ShareCaptureResult(
     string FilePath,
     int PixelWidth,
     int PixelHeight,
+    bool CopiedToClipboard,
     string? SnapshotPath = null);

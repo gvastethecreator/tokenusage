@@ -70,7 +70,11 @@ public sealed record DashboardProviderSummary(
     bool HasData = true,
     bool HasCostData = true,
     bool IsPartial = false,
-    bool HasUnpricedData = false);
+    bool HasUnpricedData = false)
+{
+    public IReadOnlyList<long?> WeekTokens { get; init; } = [];
+    public string? WeekDetail { get; init; }
+}
 
 public sealed record DashboardProviderOption(
     string ProviderId,
