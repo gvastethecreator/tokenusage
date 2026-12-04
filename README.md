@@ -4,14 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/gvastethecreator/tokenusage/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/tokenusage.svg?workflow=ci&branch=main&variant=secondary&size=xs" /></a>
-  <a href="https://gvastethecreator.github.io/tokenusage/"><img alt="Project site" src="https://shieldcn.dev/badge/site-pages-087f86.svg?logo=githubpages&variant=branded&size=xs" /></a>
+  <a href="https://tokenusage.gvaste.dev/"><img alt="Project site" src="https://shieldcn.dev/badge/site-live-087f86.svg?variant=branded&size=xs" /></a>
   <img alt="Windows x64 and ARM64" src="https://shieldcn.dev/badge/platform-Windows+x64+%7C+ARM64-0078d4.svg?logo=windows&variant=branded&size=xs" />
   <a href="https://github.com/gvastethecreator/tokenusage/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/gvastethecreator/tokenusage.svg?variant=secondary&size=xs" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/tokenusage.svg?variant=secondary&size=xs" /></a>
 </p>
 
 <p align="center">
-  <a href="https://gvastethecreator.github.io/tokenusage/">Project site</a> ·
+  <a href="https://tokenusage.gvaste.dev/">Project site</a> ·
   <a href="#release-downloads">Download</a> ·
   <a href="#product-tour">Product tour</a> ·
   <a href="#provider-support">Providers</a> ·
