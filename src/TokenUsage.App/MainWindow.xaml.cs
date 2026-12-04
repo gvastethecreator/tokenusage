@@ -469,6 +469,7 @@ public sealed partial class MainWindow : Window, IDisposable
             _isTransparencyActive = transparencyActive;
         }
 
+        App.ApplyCardMaterials(transparencyActive);
         RootPage.ApplyAppearance(settings, transparencyActive);
     }
 
@@ -531,7 +532,7 @@ public sealed partial class MainWindow : Window, IDisposable
         }
 
         _traySummaryDismissTimer.Stop();
-        _traySummaryWindow?.Hide();
+        _traySummaryWindow?.Hide(immediate: force);
         if (!_isFlyoutVisible)
         {
             _systemVisualSettingsTimer.Stop();

@@ -1,5 +1,9 @@
+using Microsoft.UI.Composition;
+using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Animation;
+using TokenUsage.App.Controls;
 using TokenUsage.App.ViewModels.Tray;
 using TokenUsage.App.ViewModels;
 using TokenUsage.Core.Appearance;
@@ -7,17 +11,24 @@ using TokenUsage.Platform.Windows.Display;
 using TokenUsage.Platform.Windows.Placement;
 using TokenUsage.Platform.Windows.Windowing;
 using Windows.Graphics;
+using Windows.UI.ViewManagement;
+using WinRT;
 using WinRT.Interop;
 
 namespace TokenUsage.App;
 
 public sealed partial class TraySummaryWindow : Window, IDisposable
 {
-    private const double HorizontalChromeDips = 16d;
-    private const double VerticalChromeDips = 16d;
+    private const double HorizontalChromeDips = 20d;
+    private const double VerticalChromeDips = 18d;
     private const double IconGapDips = 5d;
 
     private readonly nint _windowHandle;
+    private readonly AccessibilitySettings _accessibility = new();
+    private readonly UISettings _systemSettings = new();
+    private DesktopAcrylicController? _acrylic;
+    private SystemBackdropConfiguration? _backdropConfiguration;
+    private Storyboard? _visibilityTransition;
     private bool _disposed;
     private bool _contentInitialized;
     private PlatformRect _iconBounds;
@@ -31,7 +42,7 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
         {
             if (IsVisible && !_disposed)
             {
-                SummaryView.MeasureAccountContent();
+                SummaryView.MeasureContent();
                 PositionAndShow(_iconBounds);
             }
         });
@@ -57,10 +68,20 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
             throw new ArgumentException("The tray icon bounds must have positive size.", nameof(iconBounds));
         }
 
+        bool entering = !IsVisible;
+        double initialOpacity = _visibilityTransition is null ? 0 : SummaryView.Opacity;
         _iconBounds = iconBounds;
         SummaryView.Apply(items, appearance, accounts);
-        PositionAndShow(iconBounds);
+        ApplyBackdrop(appearance);
+        if (entering)
+        {
+            StopTransition();
+            SummaryView.Opacity = MotionSettings.AreAnimationsEnabled() ? initialOpacity : 1;
+        }
         IsVisible = true;
+        PositionAndShow(iconBounds);
+        if (entering && SummaryView.Opacity < 1)
+            AnimateOpacity(1);
     }
 
     public void Refresh(
@@ -71,18 +92,92 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(appearance);
         SummaryView.Apply(items, appearance);
+        ApplyBackdrop(appearance);
     }
 
-    public void Hide()
+    public void Hide(bool immediate = false)
     {
-        if (_disposed || !IsVisible)
+        if (_disposed || (!IsVisible && (!immediate || _visibilityTransition is null)))
         {
             return;
         }
 
-        AppWindow.Hide();
         IsVisible = false;
         IsPointerOver = false;
+        if (immediate || !MotionSettings.AreAnimationsEnabled())
+            FinishHide();
+        else
+            AnimateOpacity(0);
+    }
+
+    private void ApplyBackdrop(AppearanceSettings appearance)
+    {
+        bool enabled = appearance.IncreaseTransparency && !_accessibility.HighContrast
+            && _systemSettings.AdvancedEffectsEnabled && DesktopAcrylicController.IsSupported();
+        if (!enabled)
+        {
+            _acrylic?.Dispose();
+            _acrylic = null;
+            _backdropConfiguration = null;
+            SummaryView.SetTransparency(false);
+            return;
+        }
+
+        // The preview tracks the pointer without taking activation from the foreground app.
+        _backdropConfiguration ??= new SystemBackdropConfiguration { IsInputActive = true };
+        _backdropConfiguration.Theme = SummaryView.ActualTheme == ElementTheme.Light
+            ? SystemBackdropTheme.Light : SystemBackdropTheme.Dark;
+        if (_acrylic is null)
+        {
+            _acrylic = new DesktopAcrylicController();
+            _acrylic.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
+            _acrylic.SetSystemBackdropConfiguration(_backdropConfiguration);
+        }
+        SummaryView.SetTransparency(true);
+    }
+
+    private void AnimateOpacity(double target)
+    {
+        double initial = SummaryView.Opacity;
+        StopTransition();
+        var animation = new DoubleAnimation
+        {
+            From = initial,
+            To = target,
+            Duration = new Duration(TimeSpan.FromMilliseconds(target == 0 ? 120 : 160)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(animation, SummaryView);
+        Storyboard.SetTargetProperty(animation, nameof(UIElement.Opacity));
+        var transition = new Storyboard();
+        transition.Children.Add(animation);
+        transition.Completed += (_, _) =>
+        {
+            if (_disposed || _visibilityTransition != transition)
+                return;
+            if (IsVisible)
+            {
+                StopTransition();
+                SummaryView.Opacity = 1;
+            }
+            else
+                FinishHide();
+        };
+        _visibilityTransition = transition;
+        transition.Begin();
+    }
+
+    private void StopTransition()
+    {
+        _visibilityTransition?.Stop();
+        _visibilityTransition = null;
+    }
+
+    private void FinishHide()
+    {
+        StopTransition();
+        AppWindow.Hide();
+        SummaryView.Opacity = 1;
     }
 
     private void ConfigureWindow()
@@ -174,6 +269,8 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
 
         _disposed = true;
         IsVisible = false;
+        StopTransition();
+        _acrylic?.Dispose();
         Close();
         GC.SuppressFinalize(this);
     }

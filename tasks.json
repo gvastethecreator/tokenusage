@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-03",
+  "updatedOn": "2026-12-04",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "7a49674e5f42e7d85d915fe92dd76852cf1e540f",
@@ -24,7 +24,9 @@
         "Keep report cards and the previous values visible during a refresh. Fade in the replacement data when Windows animations are enabled.",
         "Render the full selected report section without scrolling or stitching viewports. Send a native Windows notification with the saved image when enabled. Report a clipboard failure separately from saving the file.",
         "Show only providers with known cost in the compact spending list. Keep recorded token usage available in the report. Show a short bar for a recorded zero and a faint guide for an unrecorded day.",
-        "Center each compact provider row vertically and put its seven-day bars to the right of the name. Put the report tabs before the date controls and wrap them when the window is narrow."
+        "Center each compact provider row vertically and put its seven-day bars to the right of the name. Put the report tabs before the date controls and wrap them when the window is narrow.",
+        "Use translucent cards when acrylic is active. Measure the tray hover from its contents. Give its opening and closing a short fade when Windows animations are enabled, and keep the foreground app active.",
+        "Fit the settings tabs into two rows in a wider tray window. Give the Cost chart more height when the report window can show it."
       ],
       "validation": [
         "Passed 31 focused architecture and projection tests and 16 provider session tests.",
@@ -36,7 +38,9 @@
         "The installed compact capture produced a Windows notification with the saved PNG as its preview. The system clipboard decoded to the same pixels as the PNG. The registered command-line tool also returned a valid usage report. Evidence is in .scratch/report-screenshot-replacement-20261203/install.",
         "Built the updated x64 fixture and passed 18 focused tests. Observed recorded zeros, guides for missing days, ZCode excluded from the compact spending list, and the report tabs to the left of the date controls. Evidence is in .scratch/report-toolbar-zero-bars-20261203.",
         "Registered version 0.0.1.43 under the existing package identity. Verified 459 payload files, eight SQLite databases, app startup, and a valid CLI report. All 969,259 historical events and their token and price fields matched after launch.",
-        "Rendered nine public screenshots from the updated WinUI views with synthetic data. These show the final compact alignment and all three report tabs. Evidence is in .scratch/preview7-release-20261203."
+        "The complete x64 Release check passed with 1,252 tests and an MSIX build before the final appearance changes. After those changes, the x64 MSIX built and all 88 architecture tests passed. The tray placement and projection checks passed 28 tests.",
+        "Captured 22 native WinUI screenshots in light and dark mode with acrylic over a slate and amber sample backdrop. Both use 2,838 synthetic events across 12 models. The WebP files match the source pixels. The fixture also verified that tray hover dismissal kept the foreground window. Evidence is in .scratch/preview7-release-20261203/screens.",
+        "Registered x64 version 0.0.1.44 under the existing package identity. Verified all 459 payload files and eight SQLite databases. Registration preserved all 969,574 event keys and values. The seven-day CLI report passed. The next background collection added 176 events and updated the tokens and estimated cost of one existing Cursor entry. Evidence is in .scratch/preview7-release-20261203/install-glass."
       ],
       "limits": [
         "The installed compact capture has file, clipboard, and native notification evidence. The expanded notification preview and a capture of the installed report still need visual verification.",

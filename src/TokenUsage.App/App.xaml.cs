@@ -9,6 +9,20 @@ namespace TokenUsage.App;
 
 public partial class App : Application
 {
+    internal static void ApplyCardMaterials(bool transparencyActive)
+    {
+        var themes = Current.Resources.ThemeDictionaries;
+        SetOpacity((ResourceDictionary)themes["Light"], transparencyActive ? 0.72 : 1);
+        SetOpacity((ResourceDictionary)themes["Dark"], transparencyActive ? 0.60 : 1);
+
+        static void SetOpacity(ResourceDictionary resources, double opacity)
+        {
+            var brush = (Microsoft.UI.Xaml.Media.SolidColorBrush)resources["TokenUsageCardBrush"];
+            if (brush.Opacity != opacity)
+                brush.Opacity = opacity;
+        }
+    }
+
     private static readonly object ActivationSync = new();
     private static bool _redirectedActivationPending;
     private static AlertActivationTarget? _pendingAlertActivation;

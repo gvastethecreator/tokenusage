@@ -42,25 +42,26 @@ No TokenUsage account is required. Provider data stays local unless you enable a
 
 Tokens for today, the last 7 days, and the last 30 days. The spending list shows providers with a known cost and a seven-day token chart beside each name. Quota rows show the remaining percentage and reset. Grok Build also shows prepaid credit.
 
-<img src="docs/assets/screenshots/tray-overview.webp" alt="Compact dashboard with three token totals, inline weekly bars, spend, and quota gauges" width="360" />
+![Compact dashboard with three token totals, inline weekly bars, spend, and quota gauges](docs/assets/screenshots/tray-overview.webp)
 
 The donut shows spending shares. The activity map shows recorded token activity across days, including usage with no known price.
+Hover over the tray icon for a short quota summary. It follows the app's transparency setting and the Windows animation preference.
 
 ### The report
 
 **Tokens** shows usage by provider or model, a cumulative chart, and the largest changes from the previous period. **Cost** shows reported and estimated spend in USD. **Limits** shows current quota pace and recent resets.
 
-<img src="docs/assets/screenshots/report-overview.webp" alt="Tokens report with stacked usage bars, a cumulative chart, and the Cost and Limits tabs" width="100%" />
+![Tokens report with stacked usage bars, a cumulative chart, and the Cost and Limits tabs](docs/assets/screenshots/report-overview.webp)
 
 Choose 7, 30, or 90 days to compare with the preceding period. **All history** starts on the earliest day still in the local database. Point to a bar for the exact date or interval and a breakdown. Use Tab to focus the chart and the arrow keys to move between intervals.
 
-<img src="docs/assets/screenshots/report-changes.webp" alt="Token change summary and ranked changes by provider and model, followed by the report detail table" width="100%" />
+![Token change summary and ranked changes by provider and model, followed by the report detail table](docs/assets/screenshots/report-changes.webp)
 
-See the [Cost report](docs/assets/screenshots/report-cost.webp) and [Limits report](docs/assets/screenshots/report-limits.webp).
+See the [model breakdown](docs/assets/screenshots/report-models.webp), [Cost report](docs/assets/screenshots/report-cost.webp), and [Limits report](docs/assets/screenshots/report-limits.webp).
 
 The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose acrylic or opaque backgrounds and rings, bars, or numbers for compact quota. Advanced options include the screenshot folder.
 
-The screenshots use synthetic data. The banner mascot is an illustration.
+The screenshots use synthetic data with Windows acrylic enabled. See the [light tray](docs/assets/screenshots/tray-overview-light.webp), [light report](docs/assets/screenshots/report-overview-light.webp), and the tray hover in [dark](docs/assets/screenshots/tray-hover.webp) and [light](docs/assets/screenshots/tray-hover-light.webp). The banner mascot is an illustration.
 
 ## Provider support
 

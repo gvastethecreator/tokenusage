@@ -24,9 +24,12 @@
             </Button>
         </Grid>
         <Grid Grid.Row="1" ColumnSpacing="8" RowSpacing="4">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <RadioButton x:Name="GeneralTab" Grid.Column="0"
+            <RadioButton x:Name="GeneralTab" Grid.Column="0" Grid.ColumnSpan="3"
                 AutomationProperties.AutomationId="OptionsGeneralTab"
                 AutomationProperties.LabeledBy="{Binding ElementName=GeneralTabLabel}"
                 GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
@@ -37,7 +40,7 @@
                     <TextBlock x:Name="GeneralTabLabel" x:Uid="OptionsGeneralTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </StackPanel>
             </RadioButton>
-            <RadioButton x:Name="NotificationsTab" Grid.Column="1"
+            <RadioButton x:Name="NotificationsTab" Grid.Column="3" Grid.ColumnSpan="3"
                 AutomationProperties.AutomationId="OptionsNotificationsTab"
                 AutomationProperties.LabeledBy="{Binding ElementName=NotificationsTabLabel}"
                 GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
@@ -48,7 +51,7 @@
                     <TextBlock x:Name="NotificationsTabLabel" x:Uid="OptionsNotificationsTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </StackPanel>
             </RadioButton>
-            <RadioButton x:Name="AppearanceTab" Grid.Row="1" Grid.Column="0"
+            <RadioButton x:Name="AppearanceTab" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
                 AutomationProperties.AutomationId="OptionsAppearanceTab"
                 AutomationProperties.LabeledBy="{Binding ElementName=AppearanceTabLabel}"
                 GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
@@ -59,7 +62,7 @@
                     <TextBlock x:Name="AppearanceTabLabel" x:Uid="OptionsAppearanceTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </StackPanel>
             </RadioButton>
-            <RadioButton x:Name="ProvidersTab" Grid.Row="1" Grid.Column="1"
+            <RadioButton x:Name="ProvidersTab" Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3"
                 AutomationProperties.AutomationId="OptionsProvidersTab"
                 AutomationProperties.LabeledBy="{Binding ElementName=ProvidersTabLabel}"
                 GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
@@ -71,9 +74,10 @@
                 </StackPanel>
             </RadioButton>
 
-            <RadioButton x:Name="AdvancedTab" Grid.Row="2" Grid.ColumnSpan="2"
+            <RadioButton x:Name="AdvancedTab" Grid.Row="2" Grid.ColumnSpan="6"
                 AutomationProperties.AutomationId="OptionsAdvancedTab" AutomationProperties.LabeledBy="{Binding ElementName=AdvancedTabLabel}" GroupName="OptionsSections"
                 Style="{StaticResource SectionTabRadioButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8"
+                Height="Auto" MinHeight="40"
                 Tag="4" Checked="OnOptionTabChecked">
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <FontIcon Glyph="&#xE9E9;" FontSize="13" AutomationProperties.AccessibilityView="Raw" />
