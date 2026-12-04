@@ -205,8 +205,8 @@ h2 { margin: 0; font-size: clamp(2.35rem, 5vw, 4.7rem); line-height: .98; letter
 
 .capture-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; align-items: start; }
 .capture { margin: 0; padding: 12px; background: var(--paper-raised); border: 1px solid var(--line-strong); }
-.capture img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-.capture-tall img { aspect-ratio: 5 / 6; object-fit: contain; background: white; }
+.capture picture { display: block; }
+.capture img { display: block; width: 100%; max-width: 520px; height: auto; margin-inline: auto; }
 .capture figcaption { display: grid; grid-template-columns: 28px 1fr auto; align-items: baseline; gap: 8px; padding: 12px 4px 2px; }
 .capture figcaption b { color: var(--green); font: 800 .72rem ui-monospace, "Cascadia Code", Consolas, monospace; }
 .capture figcaption span { font-weight: 800; }
@@ -260,7 +260,6 @@ footer p { margin: 5px 0 0; color: var(--muted); }
   .button.primary, .provider-line { color: #101715; background: #e7eee9; }
   .provider-line > span { color: #40544e; }
   .provider-line li::before { color: #087f67; }
-  .capture-tall img { background: #f7f7f7; }
   .signal-list li { border-top-color: #3c4844; }
 }
 

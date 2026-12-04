@@ -111,6 +111,10 @@ public sealed class CompactDashboardProjectorTests
         Assert.False(grok.HasCostData);
         Assert.True(grok.HasUnpricedData);
         Assert.Equal("—", grok.CostText);
+        Assert.Equal("80 CompactActivityTokens", grok.TokensText);
+        Assert.DoesNotContain(projection.GlobalSpendSlices, item => item.ProviderId == grok.ProviderId);
+        Assert.Contains(projection.GlobalSpendSlices, item => item.ProviderId == claude.ProviderId
+            && item.Amount == 0.4d && item.LegendAmountText.StartsWith(claude.TokensText, StringComparison.Ordinal));
         Assert.False(cursor.HasData);
         Assert.Equal(1_280, projection.ProviderSummaries.Sum(item => item.TotalTokens));
         Assert.Equal(1.90m, projection.ProviderSummaries.Sum(item => item.CostUsd));
@@ -336,6 +340,8 @@ public sealed class CompactDashboardProjectorTests
             getProviderLimits: _ => []);
 
         Assert.Null(projection.GlobalCostBreakdownText);
+        Assert.Equal("CompactCostUnavailable", projection.GlobalCostText);
+        Assert.Equal("50 CompactActivityTokens", projection.GlobalTokensText);
     }
 
     [Fact]

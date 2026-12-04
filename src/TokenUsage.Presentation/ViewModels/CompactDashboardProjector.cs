@@ -94,6 +94,7 @@ public static class CompactDashboardProjector
                     nextSelectedId,
                     StringComparison.Ordinal)))
             .ToArray();
+        string missing = getString("CodexUsageMissing");
         SpendSlice[] spendSlices = summaries
             .Where(summary => summary.CostUsd > 0m)
             .Select(summary => new SpendSlice(
@@ -102,13 +103,20 @@ public static class CompactDashboardProjector
                 decimal.ToDouble(summary.CostUsd),
                 summary.CostText,
                 summary.ColorHex,
-                summary.CostText))
+                summary.TokensText == missing
+                    ? summary.CostText
+                    : $"{summary.TokensText} · {summary.CostText}"))
             .ToArray();
         decimal totalCost = summaries.Sum(summary => summary.CostUsd);
         long totalTokens = summaries.Sum(summary => summary.TotalTokens);
-        string globalCostText = summaries.Length == 0 && activeSample is not null
+        bool hasCostData = summaries.Any(summary => summary.HasCostData);
+        string globalCostText = isSampleMode && activeSample is not null
             ? activeSample.TotalSpendAmount
-            : UsageValueFormatter.Usd(totalCost, getString);
+            : hasCostData
+                ? UsageValueFormatter.Usd(totalCost, getString)
+                : getString(summaries.Any(summary => summary.HasData)
+                    ? "CompactCostUnavailable"
+                    : "CodexUsageMissing");
         // The headline blends provider-reported dollars with catalog estimates;
         // the split keeps subscription costs readable apart from API-list value.
         string? globalCostBreakdownText = null;
@@ -123,9 +131,11 @@ public static class CompactDashboardProjector
                 UsageValueFormatter.Usd(estimatedTotal, getString));
         }
 
-        string globalTokensText = totalTokens == 0
-            ? localUsage.TotalTokensMetric.Value
-            : UsageValueFormatter.CompactTokens(totalTokens);
+        string globalTokensText = isSampleMode && activeSample is not null
+            ? FormatTokens(activeSample.PeriodTokens, getString)
+            : windowed.Length > 0
+                ? FormatTokens(totalTokens, getString)
+                : missing;
         UsageHeatmapModel heatmap = !includeVisualizations ? UsageHeatmapModel.Empty : windowed.Length == 0
             ? localUsage.Heatmap
             : UsageHeatmapProjector.Create(
@@ -157,7 +167,9 @@ public static class CompactDashboardProjector
             GetLimitsOnce("claude"),
             GetLimitsOnce("zcode"),
             globalCostText,
-            globalCostText.Replace(" USD", "\nUSD", StringComparison.Ordinal),
+            hasCostData || (isSampleMode && activeSample is not null)
+                ? globalCostText.Replace(" USD", "\nUSD", StringComparison.Ordinal)
+                : "—",
             string.Format(
                 CultureInfo.CurrentCulture,
                 getString("CompactGlobalFooterFormat"),
@@ -245,7 +257,6 @@ public static class CompactDashboardProjector
         decimal totalCost = grouped.Values
             .SelectMany(items => items)
             .Sum(item => (item.ReportedCostUsd ?? 0m) + (item.EstimatedCostUsd ?? 0m));
-        long totalTokens = grouped.Values.SelectMany(items => items).Sum(item => item.Tokens.Total);
 
         // Source presence can disappear after cleanup or a failed refresh. Stored
         // usage still belongs in the provider list and in the displayed totals.
@@ -263,11 +274,7 @@ public static class CompactDashboardProjector
                 decimal cost = items.Sum(item =>
                     (item.ReportedCostUsd ?? 0m) + (item.EstimatedCostUsd ?? 0m));
                 long tokens = items.Sum(item => item.Tokens.Total);
-                double share = totalCost > 0
-                    ? decimal.ToDouble(cost * 100m / totalCost)
-                    : totalTokens > 0
-                        ? (double)tokens * 100d / totalTokens
-                        : 0d;
+                double share = totalCost > 0 ? decimal.ToDouble(cost * 100m / totalCost) : 0d;
                 string name = ProviderDisplayName.Resolve(providerId, getString);
                 string costAccessibilityText = !hasData
                     ? getString("CodexUsageMissing")
@@ -278,7 +285,7 @@ public static class CompactDashboardProjector
                     ? "—"
                     : costAccessibilityText;
                 string tokensText = hasData
-                    ? UsageValueFormatter.CompactTokens(tokens)
+                    ? FormatTokens(tokens, getString)
                     : getString("CodexUsageMissing");
                 string detailText = !hasData ? "—"
                     : share is > 0d and < 0.1d ? string.Format(CultureInfo.CurrentCulture, "<{0:0.0}%", 0.1)
@@ -304,7 +311,7 @@ public static class CompactDashboardProjector
                     tokensText,
                     detailText,
                     hasData
-                        ? $"{name}: {costAccessibilityText}, {tokensText} tokens, {detailText}"
+                        ? $"{name}: {tokensText}, {costAccessibilityText}"
                             + (hasUnpricedData
                                 ? $". {getString("UsageReportCoverageUnpriced")}"
                                 : string.Empty)
@@ -341,6 +348,12 @@ public static class CompactDashboardProjector
             string costText = string.IsNullOrWhiteSpace(slice.LegendAmountText)
                 ? UsageValueFormatter.Usd(cost, getString)
                 : slice.LegendAmountText;
+            string? tokens = activeSample.Providers
+                .FirstOrDefault(provider => provider.ProviderId == slice.ProviderId)?
+                .Metrics.FirstOrDefault(metric => metric.LayoutMetricId == "usage.tokens.30d")?.Value;
+            string tokensText = tokens is null
+                ? getString("CodexUsageMissing")
+                : $"{tokens} {getString("CompactActivityTokens")}";
             return new DashboardProviderSummary(
                 slice.ProviderId,
                 slice.ProviderName,
@@ -348,13 +361,16 @@ public static class CompactDashboardProjector
                 0,
                 share,
                 costText,
-                "—",
+                tokensText,
                 string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share),
-                $"{slice.ProviderName}: {costText}, {share:0.#}%",
+                $"{slice.ProviderName}: {tokensText}, {costText}",
                 slice.ColorHex ?? ProviderColorPreference.Resolve(slice.ProviderId, customColorHex: null),
                 $"CompactProvider.{slice.ProviderId}");
         }).ToArray();
     }
+
+    private static string FormatTokens(long tokens, Func<string, string> getString) =>
+        $"{UsageValueFormatter.CompactTokens(tokens)} {getString("CompactActivityTokens")}";
 
     private static long? SumSince(IReadOnlyList<DailyUsageRollup> rollups, DateOnly today, int days)
     {

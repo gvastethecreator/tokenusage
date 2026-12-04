@@ -20,6 +20,7 @@ public sealed partial class ProviderMarkImage : UserControl
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        ActualThemeChanged += OnActualThemeChanged;
         SizeChanged += OnSizeChanged;
     }
 
@@ -55,12 +56,18 @@ public sealed partial class ProviderMarkImage : UserControl
 
         FallbackMark.Text = string.Empty;
         FallbackMark.Visibility = Visibility.Collapsed;
-        MarkImage.Source = new SvgImageSource(
-            new Uri($"ms-appx:///Assets/ProviderMarks/{fileName}"));
+        string themeFolder = ActualTheme == ElementTheme.Light ? "light/" : string.Empty;
+        var uri = new Uri($"ms-appx:///Assets/ProviderMarks/{themeFolder}{fileName}");
+        if (MarkImage.Source is not SvgImageSource current || current.UriSource != uri)
+        {
+            MarkImage.Source = new SvgImageSource(uri);
+        }
         UpdateRasterSize();
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => UpdateRasterSize();
+    private void OnLoaded(object sender, RoutedEventArgs e) => UpdateSource(ProviderId);
+
+    private void OnActualThemeChanged(FrameworkElement sender, object args) => UpdateSource(ProviderId);
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e) => UpdateRasterSize();
 

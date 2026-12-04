@@ -151,7 +151,7 @@
                     <SolidColorBrush x:Key="TokenMixInputBrush" Color="#1BAF7A" />
                     <SolidColorBrush x:Key="TokenMixOutputBrush" Color="#EB6834" />
                     <SolidColorBrush x:Key="TokenMixReasoningBrush" Color="#4A3AA7" />
-                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
+                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconLight.png" />
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="#FFF5F5F5" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TokenUsageReportCardBrush" Color="#BFFFFFFF" />
@@ -220,7 +220,7 @@
                     <SolidColorBrush x:Key="TokenMixInputBrush" Color="#199E70" />
                     <SolidColorBrush x:Key="TokenMixOutputBrush" Color="#D95926" />
                     <SolidColorBrush x:Key="TokenMixReasoningBrush" Color="#9085E9" />
-                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconLight.png" />
+                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="#FF050505" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="#FF0A0A0A" />
                     <SolidColorBrush x:Key="TokenUsageReportCardBrush" Color="#BF0A0A0A" />
@@ -288,7 +288,7 @@
                     <StaticResource x:Key="TokenMixInputBrush" ResourceKey="SystemColorGrayTextColorBrush" />
                     <StaticResource x:Key="TokenMixOutputBrush" ResourceKey="SystemColorHighlightColorBrush" />
                     <StaticResource x:Key="TokenMixReasoningBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconLight.png" />
+                    <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
                     <StaticResource x:Key="TokenUsageShellBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageCardBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageReportCardBrush" ResourceKey="SystemColorWindowColorBrush" />
