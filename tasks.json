@@ -2,14 +2,31 @@
   "updatedOn": "2026-12-04",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "7a49674e5f42e7d85d915fe92dd76852cf1e540f",
-    "publishedRelease": "v0.0.1-preview.6",
+    "publicHead": "9fb59937227970dc9e55b60067aef21e222ea3e8",
+    "publishedRelease": "v0.0.1-preview.7",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "Clean after the Preview 6 release and its tracker update.",
+    "workingTree": "Clean after the Preview 7 release and its tracker update.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
-    "releaseCheckedOn": "2026-11-30"
+    "releaseCheckedOn": "2026-12-04"
   },
   "tasks": [
+    {
+      "id": "release-2026-12-04",
+      "title": "Publish TokenUsage 0.0.1 Preview 7",
+      "status": "completed",
+      "objective": "Verify and publish the unsigned Windows x64 portable preview.",
+      "validation": [
+        "The signed release tag points to 9fb59937227970dc9e55b60067aef21e222ea3e8. The release workflow built the ZIP and passed 1,252 tests. https://github.com/gvastethecreator/tokenusage/actions/runs/47263047894",
+        "All three downloaded assets matched the sizes and SHA-256 digests recorded by GitHub. The ZIP and release manifest matched SHA256SUMS.txt.",
+        "The 89,019,144-byte ZIP has SHA-256 4405d79eb69f881be715cb5ef79d958735015692c7a80b082d79deda553fd232.",
+        "The extracted WinUI app ran without package identity on Windows 11 build 26300. It loaded its bundled .NET 10.0.15 runtime. The installed app stayed running.",
+        "The portable CLI returned a seven-day JSON report with 55 synthetic events from the portable Data folder.",
+        "GitHub lists Preview 7 as a published prerelease. The unsigned ZIP is available without authentication. https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.7"
+      ],
+      "limits": [
+        "Clean-machine startup, upgrade and rollback, ARM64, and live provider readings were outside this release check."
+      ]
+    },
     {
       "id": "compact-usage-hierarchy-and-report-sections-2026-12-03",
       "title": "Simplify compact usage and separate the report views",
