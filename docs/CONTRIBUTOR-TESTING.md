@@ -106,6 +106,26 @@ Check:
 
 Remove account data, identifiers, and private paths before attaching evidence.
 
+## Local install and UI proof builds
+
+`scripts/install-local.ps1 -Msix <path> [-Name <label>]` replaces the registered
+local package with an MSIX from `scripts/package.ps1` (VS Code **Package** and
+**Install local build** tasks). It stages `.local/install-<label>-<version>/AppX`,
+checks the payload hashes, and backs up LocalState to
+`%LOCALAPPDATA%\TokenUsage\Backups\<label>-<version>`. Only then does it stop the
+app and register the new layout. It checks the databases, the app start, and
+`tokenusage report`. If a step fails after the stop, it registers the previous
+layout again. LocalState is not restored. Use `-WhatIf` to see the plan first.
+
+After success it keeps the new and the previous `.local/install-*` layout and the
+two newest backups. It never deletes the layout that `Get-AppxPackage` reports as
+`InstallLocation`. Do not delete that folder by hand either.
+
+`scripts/ui-proof.ps1 -Fixture <dir> -Out <dir> [-Name <label>]` publishes an
+isolated app build with a fixture folder that holds `IsolatedProof.targets`. Keep
+the fixture in `.scratch/<task>/`. Before you delete `-Out`, remove its `.dotnet`
+junction with `[IO.Directory]::Delete`, so a recursive delete cannot reach the .NET install.
+
 ## Pull request report
 
 List commands with exact results:

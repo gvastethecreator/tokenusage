@@ -9,9 +9,9 @@
   `global.json` pins the .NET 10 SDK.
 - For a maintenance pass, use the `tokenusage-maintenance` skill in
   `.agents/skills/`.
-- Keep task scratch in `.scratch/<task>/` and local installs in `.local/`.
-  Both are ignored. The registered app runs from a `.local/install-*` folder.
-  Never delete the folder that `Get-AppxPackage GVASTETHECREATOR.TokenUsage`
-  reports as its install location.
+- Keep task scratch in `.scratch/<task>/`. Install a local MSIX with
+  `scripts/install-local.ps1` (see `docs/CONTRIBUTOR-TESTING.md`); it stages
+  into the ignored `.local/install-*` folders. Never delete the folder that
+  `Get-AppxPackage GVASTETHECREATOR.TokenUsage` reports as its install location.
 - Never write to the user's real usage data while testing. Isolated builds use
   `TOKENUSAGE_DATA_DIR` with a copy or synthetic data.
