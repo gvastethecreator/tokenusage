@@ -7,7 +7,6 @@ using Windows.Graphics;
 using Windows.UI.ViewManagement;
 using TokenUsage.Core.Appearance;
 using TokenUsage.Core.Alerts;
-using TokenUsage.Core.Providers;
 using TokenUsage.App.Composition;
 using TokenUsage.App.ViewModels.Reports;
 using TokenUsage.App.ViewModels.Tray;
@@ -641,7 +640,7 @@ public sealed partial class MainWindow : Window, IDisposable
             _reportWindow = new UsageReportWindow(
                 databasePath,
                 RootPage.ViewModel.Appearance,
-                () => GetReportQuotaSources(resetHistoryPath),
+                () => ReportQuotaReader.Sources(resetHistoryPath, RootPage.ViewModel.Accounts, _resources.GetString),
                 display.WorkArea,
                 reportDpi);
             _reportWindow.Closed += OnUsageReportWindowClosed;
@@ -658,33 +657,6 @@ public sealed partial class MainWindow : Window, IDisposable
         if (e.PropertyName is nameof(RootPage.ViewModel.Dashboard.ActiveSample)
             or nameof(RootPage.ViewModel.Dashboard.AccountQuotas)
             or nameof(RootPage.ViewModel.Dashboard.UsesCodexAccounts)) _reportWindow?.Reload();
-    }
-
-    // The panel's own history holds one reading per provider; a provider read through
-    // code-swap or claude-swap accounts is shown per account instead. Local tokens cannot be
-    // assigned to one account, so only the panel's own readings get tokens per quota point.
-    private List<ReportQuotaSource> GetReportQuotaSources(string resetHistoryPath)
-    {
-        IProviderAccountService? accounts = RootPage.ViewModel.Accounts;
-        var globalProviders = new HashSet<string>(StringComparer.Ordinal) { "codex", "claude", "zcode" };
-        if (accounts?.IsActivated("codex") == true) globalProviders.Remove("codex");
-        if (accounts?.IsActivated("claude") == true) globalProviders.Remove("claude");
-        var sources = new List<ReportQuotaSource> { new("", resetHistoryPath, null, globalProviders, TokensAttributable: true) };
-        var histories = accounts?.SelectedHistories() ?? [];
-        var profileCounts = histories.GroupBy(history => history.Account.InstanceKey.ProviderId)
-            .ToDictionary(group => group.Key, group => group.Count());
-        foreach (ProviderAccountHistory history in histories)
-        {
-            string providerId = history.Account.InstanceKey.ProviderId.Value;
-            string? profile = history.Account.Alias ?? (profileCounts[history.Account.InstanceKey.ProviderId] > 1
-                ? string.Format(System.Globalization.CultureInfo.CurrentCulture,
-                    _resources.GetString("CodexAccountProfileFormat"), history.Account.Number)
-                : null);
-            string name = ReportProjection.AgentName(providerId);
-            sources.Add(new ReportQuotaSource(profile is null ? name : $"{name} · {profile}", history.HistoryPath,
-                history.Account.InstanceKey, new HashSet<string>(StringComparer.Ordinal) { providerId }, TokensAttributable: false));
-        }
-        return sources;
     }
 
     private void OnUsageReportWindowClosed(object sender, WindowEventArgs args)
