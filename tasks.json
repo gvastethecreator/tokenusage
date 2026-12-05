@@ -11,9 +11,29 @@
   },
   "tasks": [
     {
+      "id": "maintenance-2026-12-05",
+      "title": "Update the xUnit test framework and review provider releases",
+      "status": "in_review",
+      "objective": "Check provider readers, prices, stable dependencies, and refresh architecture without touching usage history.",
+      "evidence": ".scratch/maintenance-20261205",
+      "decisions": [
+        "Update xunit.v3.mtp-off to 4.0.4 in all five test projects and keep VSTest. See https://xunit.net/releases/v3/4.0.4.",
+        "Review Claude Code 2.1.337, OpenCode 2.4.5, and Goose 1.62.0. The inspected usage contracts still match the existing readers.",
+        "Keep the current rates. The rows from all 22 official pricing sources match the previous pass."
+      ],
+      "validation": [
+        "The full Release x64 gate passed 1,254 tests. The MSIX contains the WinUI app, CLI, resources, and tokenusage.exe alias.",
+        "The NuGet audit found no known vulnerable packages across 13 managed projects.",
+        "The code map shows no changes to module connections or cycles."
+      ],
+      "limitations": [
+        "Provider verification used release notes and source code. Live sessions, ARM64, and runtime resource use were not tested in this pass."
+      ]
+    },
+    {
       "id": "review-batches-2026-12-05",
       "title": "Apply the six-lens review: environment, cleanup, tests and CI, architecture, performance, and UX",
-      "status": "in_progress",
+      "status": "in_review",
       "objective": "Apply every item the user selected from the 2026-12-05 review, one local commit per area, without losing usage history.",
       "decisions": [
         "The user selected all proposed items, monthly grouped Dependabot updates, a local-only task archive in .local/tasks-archive.json, and preview.6 as the minimum upgrade-from version.",
@@ -23,7 +43,7 @@
         "After upgrading, the first refresh replays the Claude history once (about 70 s) because the receipt key changed; it does not repeat.",
         "Open follow-up: inside the app the local scan takes about 11-13 s against 3.3 s in the CLI; not yet investigated."
       ],
-      "next": "Replace the local installation with scripts/install-local.ps1 from the gate MSIX, then delete the legacy JSON checkpoints after a clean start.",
+      "next": "User review of the installed 0.0.1.49 build. Open follow-ups: in-app local scan time (11-13 s against 3.3 s in the CLI) and idle memory after the first replay (about 460 MB).",
       "evidence": [
         "Code cleanup: removed dead code, test-only report surface, unreleased schema readers and pre-preview.6 migrations (net -1,750 lines). A fresh usage database matches the real migrated schema-14 database object for object. Core 286, Providers 595, Cli 100, Architecture 91 and Platform.Windows 179 tests passed.",
         "Tests and CI: the OpenCode opt-in smoke is excluded from the gate like the Windows opt-in tests; the pricing workflow test checks SHA pinning instead of fixed SHAs; about 37 implementation-text assertions were removed from the architecture rules with every test kept; CI cancels superseded runs; Dependabot is monthly and grouped. A single solution build in check.ps1 measured slower (67.1 s against 60.3 s) and was not kept. Architecture 91 and Providers 594 tests passed.",
@@ -35,6 +55,7 @@
         "Performance batch 2: the startup local scan runs beside the live provider host (first full publish 15.6 to 13.9 s, 5 cold starts, same data); the app shares one Codex app-server session per refresh cycle (process starts 2 to 1 without account profiles; no gain with account profiles); turn-end hooks hand their refresh to the running app through the existing refresh marker and a named event, with a 1 s hand-off bound, 3 s coalescing and the old in-process refresh as fallback (hook CPU 4,953 to 94 ms, wall 2.9 s to 132 ms, identical database hash). Core 286, Providers 657, Cli 101, Platform.Windows 171 and Architecture 38 tests passed.",
         "Scripts batch: scripts/install-local.ps1 stages an MSIX into .local/install-*, bumps the version above the registered one, backs up LocalState with the SQLite backup API, stops only processes inside the current install, registers, verifies payload hash, database integrity, event count, app start and a CLI report, and re-registers the previous layout on failure; retention keeps the new and previous layouts and two backups. scripts/ui-proof.ps1 runs the isolated fixture. Both parse cleanly; a -WhatIf run planned 0.0.1.49 with a 1.32 GB backup of 8 databases.",
         "xunit v3: the five test projects use xunit.v3.mtp-off 4.0.3 (the VSTest-only variant; plain xunit.v3 4.x needs Microsoft Testing Platform, which the .NET 10 SDK no longer runs through VSTest). xUnit1051 is suppressed because honoring it would pass real cancellation tokens in about 1,190 calls. The full gate passed with identical counts: Architecture 38, Core 286, Cli 101, Providers 658, Platform.Windows 171.",
+        "Local install: scripts/install-local.ps1 installed 0.0.1.49 from the gate MSIX (513 payload hashes matched, backup of 8 databases and 985,980 usage events in %LOCALAPPDATA%\\TokenUsage\\Backups\\local-0.0.1.49, integrity_check ok, events 985,980 to 985,989, app start and CLI report ok). The one-time Claude replay finished in about 50 s and the app settled at about 460 MB. With the user's consent the 16 old .local install layouts were removed, and the legacy claude-usage.v1.json and codex-usage.v1.json were deleted after matching their backup copies.",
         "UX batch: Claude, Codex and Grok quotas follow one used-or-left and reset-time setting; the refresh button reads \"Refresh usage\" with an updated-time tooltip and a progress ring; stale or failed quota readings show one muted line; a quiet period shows a measured zero with the last activity date; first-run and replay progress come from real scan signals; the depletion card says None; provider detail follows the selected period; dates use the short d MMM form; two hardcoded strings moved to resources; Antigravity defaults to #1967D2 and #0F3D80 so it no longer matches Codex. Rendered in light and dark with the isolated fixture (proof in the Ghostex image folder as tokenusage-ux-*). Providers 658, Core 286, Architecture 38, Platform.Windows 171 and Cli 101 tests passed."
       ]
     },
