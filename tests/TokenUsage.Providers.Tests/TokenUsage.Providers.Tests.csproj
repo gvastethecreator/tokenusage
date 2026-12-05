@@ -12,7 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 
@@ -20,10 +20,24 @@
     <ProjectReference Include="..\..\src\TokenUsage.Core\TokenUsage.Core.csproj" />
     <ProjectReference Include="..\..\src\TokenUsage.Providers\TokenUsage.Providers.csproj" />
     <ProjectReference Include="..\..\src\TokenUsage.Presentation\TokenUsage.Presentation.csproj" />
+    <ProjectReference Include="..\TokenUsage.TestSupport.FakeCodex\TokenUsage.TestSupport.FakeCodex.csproj"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <!-- The Grok quota tests copy this fake host into a temporary Grok home as bin\grok.exe. -->
+  <Target Name="CopyFakeCodex" AfterTargets="Build">
+    <ItemGroup>
+      <FakeCodexArtifacts Include="..\TokenUsage.TestSupport.FakeCodex\bin\$(Platform)\$(Configuration)\net10.0-windows10.0.26100.0\codex.*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)FakeCodex" />
+    <Copy SourceFiles="@(FakeCodexArtifacts)"
+          DestinationFolder="$(OutDir)FakeCodex"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
