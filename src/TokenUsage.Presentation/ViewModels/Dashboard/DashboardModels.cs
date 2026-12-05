@@ -27,12 +27,6 @@ public sealed record SpendSlice(
         : CompactAmountText;
 }
 
-public sealed record UsageHeatmapTooltipRow(string Label, string Value);
-
-public sealed record UsageHeatmapTooltip(
-    string Title,
-    IReadOnlyList<UsageHeatmapTooltipRow> Rows);
-
 public sealed record UsageHeatmapCell(
     DateOnly Date,
     int Level,
@@ -47,7 +41,7 @@ public sealed record UsageHeatmapCell(
     long ReasoningTokens = 0,
     string TooltipText = "",
     IReadOnlyList<string>? ProviderIds = null,
-    UsageHeatmapTooltip? Tooltip = null,
+    TooltipContent? Tooltip = null,
     string? DominantProviderId = null)
 {
     public bool HasActivity => Level > 0;
@@ -74,6 +68,12 @@ public sealed record DashboardProviderSummary(
 {
     public IReadOnlyList<long?> WeekTokens { get; init; } = [];
     public string? WeekDetail { get; init; }
+
+    /// <summary>Tokens, cost and share for the row; the cost column shows it on hover.</summary>
+    public TooltipContent Tooltip { get; init; } = new(Name);
+
+    /// <summary>One line per day under the weekly bars.</summary>
+    public TooltipContent? WeekTooltip { get; init; }
 }
 
 public sealed record DashboardProviderOption(
@@ -175,17 +175,26 @@ public sealed record QuotaWindow(
 
     public bool HasLabelEvidence => !string.IsNullOrWhiteSpace(LabelEvidenceText);
 
-    public string DisplayAutomationName
+    public string DisplayAutomationName => TextParts.Sentences(
+        AutomationName,
+        LabelEvidenceText,
+        ReadingNotice,
+        HasHighlight ? HighlightLabel : null);
+
+    /// <summary>"57% left · resets in 6 d 7 h": the share and the reset on one line.</summary>
+    public string SummaryText => TextParts.Join(" · ", RemainingText, TextParts.Continue(ResetText));
+
+    /// <summary>
+    /// The window's hover card: who and which window, the reading, then the details the tile has
+    /// no room for. The label-source evidence stays in the accessible name only.
+    /// </summary>
+    public TooltipContent Tooltip => new(TextParts.Join(" · ", ProfileLabel, Title))
     {
-        get
-        {
-            string label = HasLabelEvidence
-                ? $"{AutomationName}. {LabelEvidenceText}"
-                : AutomationName;
-            if (HasReadingNotice) label += $". {ReadingNotice}";
-            return HasHighlight ? $"{label}. {HighlightLabel}" : label;
-        }
-    }
+        Status = ReadingNotice,
+        IsStatusAttention = HasReadingNotice,
+        Summary = SummaryText,
+        Note = TextParts.Lines(UsedText, PaceText, BankedResetsText, HasHighlight ? HighlightLabel : null, AttentionText),
+    };
 
     public double ColorRemainingPercent => QuotaRemainingPercent ?? RemainingPercent;
 
@@ -205,9 +214,9 @@ public sealed record DashboardMetric(
 {
     public bool HasHighlight => IsHighlighted && !string.IsNullOrWhiteSpace(HighlightLabel);
 
-    public string AutomationName => HasHighlight
-        ? $"{Label}: {Value}. {HighlightLabel}"
-        : $"{Label}: {Value}";
+    public string AutomationName => TextParts.Sentences(
+        TextParts.Join(": ", Label, Value),
+        HasHighlight ? HighlightLabel : null);
 }
 
 public sealed record ProviderCreditSummary(
@@ -217,7 +226,7 @@ public sealed record ProviderCreditSummary(
     bool HasAvailableCredits,
     bool IsExpired)
 {
-    public string AutomationName => $"{Title}: {Value}. {Detail}";
+    public string AutomationName => TextParts.Sentences(TextParts.Join(": ", Title, Value), Detail);
 }
 
 public sealed class DashboardMetricItem
@@ -280,7 +289,6 @@ public sealed record ProviderCard(
     string SourceValue = "",
     string ObservedLabel = "",
     string ObservedValue = "",
-    string DetailsTooltip = "",
     string DetailsAutomationName = "",
     bool IsHighlighted = false,
     string HighlightLabel = "",
@@ -351,9 +359,7 @@ public sealed record ProviderCard(
 
     public bool HasHighlight => IsHighlighted && !string.IsNullOrWhiteSpace(HighlightLabel);
 
-    public string CardAutomationName => HasHighlight
-        ? $"{Name}. {HighlightLabel}"
-        : Name;
+    public string CardAutomationName => TextParts.Sentences(Name, HasHighlight ? HighlightLabel : null);
 }
 
 public sealed record DashboardSnapshot(
@@ -446,14 +452,16 @@ public sealed record ProviderStatusRow(
 
     public string DetailsAutomationId => $"{AutomationId}.Details";
 
-    public string DetailsText => string.Join(
-        Environment.NewLine,
-        new[] { $"{Name} · {RootState}" }
-            .Concat(Capabilities.Select(capability => capability.AutomationName))
-            .Append(RecoveryText));
+    /// <summary>The same reading as the details flyout: state, one row per capability, then what to do.</summary>
+    public TooltipContent Tooltip => new(Name)
+    {
+        Status = RootState,
+        IsStatusAttention = StatusKind is ProviderStatusKind.Partial or ProviderStatusKind.Missing or ProviderStatusKind.Blocked,
+        Rows = Capabilities.Select(capability => new TooltipRow(capability.Label, capability.Value)).ToArray(),
+        Note = RecoveryText,
+    };
 
-    public string AutomationName => string.Join(
-        ". ",
+    public string AutomationName => TextParts.Sentences(
         new[] { Name, RootState }
             .Concat(Capabilities.Select(capability => capability.AutomationName))
             .Append(RecoveryText));

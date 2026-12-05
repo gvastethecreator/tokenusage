@@ -59,7 +59,7 @@
   <data name="CompactWeekdayFriday.Text" xml:space="preserve"><value>F</value></data>
   <data name="CompactWeekdaySaturday.Text" xml:space="preserve"><value>S</value></data>
   <data name="CompactWeekdaySunday.Text" xml:space="preserve"><value>S</value></data>
-  <data name="CompactGlobalSummaryLabel.Text" xml:space="preserve"><value>Observed cost</value></data>
+  <data name="CompactGlobalSummaryLabel" xml:space="preserve"><value>Observed cost</value></data>
   <data name="CompactWeeklyBarsLabel.Text" xml:space="preserve"><value>Last 7 days</value></data>
   <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>LOCAL USAGE</value></data>
   <data name="CompactShareLabel.Text" xml:space="preserve"><value>SHARE BY PROVIDER</value></data>
@@ -74,6 +74,7 @@
   <data name="HeaderVisualizationToHeatmap" xml:space="preserve"><value>Switch to calendar view</value></data>
   <data name="HeaderVisualizationToList" xml:space="preserve"><value>Switch to list view</value></data>
   <data name="OptionsBackButton.AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
+  <data name="OptionsBackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
   <data name="LoadingProgressRing.AutomationProperties.Name" xml:space="preserve"><value>Updating usage</value></data>
   <data name="LoadingLocalUsage" xml:space="preserve"><value>Looking for local usage data…</value></data>
   <data name="LoadingSourcesReadFormat" xml:space="preserve"><value>Read {0} of {1} sources</value></data>
@@ -121,7 +122,6 @@
   <data name="ProviderObservedLabel" xml:space="preserve"><value>Updated</value></data>
   <data name="ProviderObservedNow" xml:space="preserve"><value>Now</value></data>
   <data name="ProviderObservedValueFormat" xml:space="preserve"><value>{0}</value></data>
-  <data name="ProviderDetailsTooltipFormat" xml:space="preserve"><value>Source: {0}. Updated: {1}.</value></data>
   <data name="ProviderDetailsAutomationNameFormat" xml:space="preserve"><value>Details for {0}</value></data>
   <data name="SampleMetricTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="SampleMetricSpend" xml:space="preserve"><value>Spend</value></data>
@@ -246,6 +246,7 @@
   <data name="LocalUsageUsdTinyFormat" xml:space="preserve"><value>{0} USD</value></data>
   <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>DATA SOURCES</value></data>
   <data name="ProviderStatusRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh provider status</value></data>
+  <data name="ProviderStatusRefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Refresh provider status</value></data>
   <data name="ProviderFixButtonLabel.Text" xml:space="preserve"><value>Fix issues</value></data>
   <data name="ProviderFixButton.AutomationProperties.Name" xml:space="preserve"><value>Fix provider issues</value></data>
   <data name="ProviderFixHooksRunning" xml:space="preserve"><value>Installing refresh hooks…</value></data>
@@ -384,7 +385,6 @@
   <data name="AppearanceTrayProviderCountSelector.AutomationProperties.Name" xml:space="preserve"><value>Providers shown in the tray hover popover</value></data>
   <data name="AppearanceTrayProviderNameLabel.Text" xml:space="preserve"><value>Show the provider name</value></data>
   <data name="AppearanceTrayProviderNameToggle.AutomationProperties.Name" xml:space="preserve"><value>Show the provider name in the tray hover popover</value></data>
-  <data name="AppearanceTrayProviderNameToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show the provider name in the tray hover popover</value></data>
   <data name="AppearanceTrayMetricNone" xml:space="preserve"><value>Nothing</value></data>
   <data name="AppearanceTrayMetricSessionQuota" xml:space="preserve"><value>Session quota</value></data>
   <data name="AppearanceTrayMetricPeriodQuota" xml:space="preserve"><value>Weekly or monthly quota</value></data>
@@ -413,9 +413,9 @@
   <data name="PreviousProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Previous provider</value></data>
   <data name="NextProviderTabButton.AutomationProperties.Name" xml:space="preserve"><value>Next provider</value></data>
   <data name="NextProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next provider</value></data>
-  <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Codex: daily totals are official; model mix and cost are estimated. Cost can differ from your plan charge.</value></data>
-  <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>GitHub Copilot: VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge.</value></data>
-  <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Grok Build (ex Cursor) uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
+  <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Daily totals are official; model mix and cost are estimated. Cost can differ from your plan charge.</value></data>
+  <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge.</value></data>
+  <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
   <data name="GrokQuotaHeading" xml:space="preserve"><value>Grok Build</value></data>
   <data name="GrokQuotaWeekly" xml:space="preserve"><value>Shared weekly quota</value></data>
   <data name="GrokQuotaMonthly" xml:space="preserve"><value>Monthly quota</value></data>
@@ -424,15 +424,15 @@
   <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
   <data name="GrokQuotaPayAsYouGoLabel.Text" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="GrokQuotaAttention" xml:space="preserve"><value>Open Grok Build and run /usage, then refresh.</value></data>
-  <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Grok Build: usage is read from local logs. Official quota is unavailable.</value></data>
-  <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>OpenCode: usage is observed in local logs; cost is estimated from catalog prices.</value></data>
-  <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Antigravity: usage is observed in local logs; cost is estimated from catalog prices.</value></data>
-  <data name="CompactProviderClaudeCoverageHint" xml:space="preserve"><value>Claude: tokens come from local logs. Provider-reported cost wins when present; otherwise known API prices provide an estimate.</value></data>
-  <data name="CompactProviderAmpCoverageHint" xml:space="preserve"><value>Amp: numeric token counters come from ledger.jsonl. Amp credits are not treated as USD; known models can show estimated API value.</value></data>
-  <data name="CompactProviderMuxCoverageHint" xml:space="preserve"><value>Mux: aggregate tokens and cost come from session-usage.json. Transcripts are not read.</value></data>
-  <data name="CompactProviderGooseCoverageHint" xml:space="preserve"><value>Goose: aggregate tokens come from a numeric read-only sessions.db query. Known models can show estimated API value.</value></data>
-  <data name="CompactProviderHermesCoverageHint" xml:space="preserve"><value>Hermes: aggregate session tokens and actual cost come from numeric state.db columns. Messages are not queried.</value></data>
-  <data name="CompactProviderZcodeCoverageHint" xml:space="preserve"><value>ZCode: per-request counters come from the local usage database. Cost is estimated from Z.ai API rates and is not the plan charge.</value></data>
+  <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Usage is read from local logs. Official quota is unavailable.</value></data>
+  <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
+  <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
+  <data name="CompactProviderClaudeCoverageHint" xml:space="preserve"><value>Tokens come from local logs. Provider-reported cost wins when present; otherwise known API prices provide an estimate.</value></data>
+  <data name="CompactProviderAmpCoverageHint" xml:space="preserve"><value>Numeric token counters come from ledger.jsonl. Amp credits are not treated as USD; known models can show estimated API value.</value></data>
+  <data name="CompactProviderMuxCoverageHint" xml:space="preserve"><value>Aggregate tokens and cost come from session-usage.json. Transcripts are not read.</value></data>
+  <data name="CompactProviderGooseCoverageHint" xml:space="preserve"><value>Aggregate tokens come from a numeric read-only sessions.db query. Known models can show estimated API value.</value></data>
+  <data name="CompactProviderHermesCoverageHint" xml:space="preserve"><value>Aggregate session tokens and actual cost come from numeric state.db columns. Messages are not queried.</value></data>
+  <data name="CompactProviderZcodeCoverageHint" xml:space="preserve"><value>Per-request counters come from the local usage database. Cost is estimated from Z.ai API rates and is not the plan charge.</value></data>
   <data name="ClaudeQuotaSourceValue" xml:space="preserve"><value>Claude account usage</value></data>
   <data name="ClaudePlanSubscription" xml:space="preserve"><value>Subscription</value></data>
   <data name="ClaudeCapabilityLimits" xml:space="preserve"><value>Subscription limits reported by Claude Code</value></data>
@@ -547,12 +547,12 @@
   <data name="CodexAccountBankedResetOne" xml:space="preserve"><value>1 banked reset</value></data>
   <data name="CodexAccountBankedResetsFormat" xml:space="preserve"><value>{0:N0} banked resets</value></data>
   <data name="CodexAccountActive" xml:space="preserve"><value>Active</value></data>
-  <data name="CodexAccountLoginRequired" xml:space="preserve"><value>Sign in again with code-swap or claude-swap to update this account.</value></data>
-  <data name="ClaudeAccountSavedQuota" xml:space="preserve"><value>Last quota saved by claude-swap. It could not refresh this reading.</value></data>
-  <data name="CodexAccountIdentityChanged" xml:space="preserve"><value>Identity changed. Reading was not accepted.</value></data>
-  <data name="CodexAccountUnavailable" xml:space="preserve"><value>Account unavailable. Last reading retained.</value></data>
-  <data name="CodexAccountUpdateFailed" xml:space="preserve"><value>Update failed. Last reading retained.</value></data>
-  <data name="CodexAccountNoReading" xml:space="preserve"><value>No reading yet.</value></data>
+  <data name="CodexAccountLoginRequired" xml:space="preserve"><value>Sign in again with code-swap or claude-swap</value></data>
+  <data name="ClaudeAccountSavedQuota" xml:space="preserve"><value>Saved by claude-swap · couldn't refresh</value></data>
+  <data name="CodexAccountIdentityChanged" xml:space="preserve"><value>Identity changed · reading not accepted</value></data>
+  <data name="CodexAccountUnavailable" xml:space="preserve"><value>Account unavailable · last reading kept</value></data>
+  <data name="CodexAccountUpdateFailed" xml:space="preserve"><value>Update failed · last reading kept</value></data>
+  <data name="CodexAccountNoReading" xml:space="preserve"><value>No reading yet</value></data>
   <data name="CodexAccountStale" xml:space="preserve"><value>Out of date</value></data>
   <data name="CodexAccountCurrent" xml:space="preserve"><value>Up to date</value></data>
   <data name="CodexAccountAvailable" xml:space="preserve"><value>Ready to select</value></data>
@@ -703,4 +703,10 @@
   <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>
   <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>ALERT TYPES</value></data>
   <data name="OptionsGroupDashboard.Text" xml:space="preserve"><value>DASHBOARD</value></data>
+  <data name="AccountQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
+  <data name="ProviderTooltipShareLabel" xml:space="preserve"><value>Share of cost</value></data>
+  <data name="TooltipValueUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="WeeklyBarsTooltipTitle" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="UsageHeatmapNoActivity" xml:space="preserve"><value>No activity</value></data>
+  <data name="CompactCoverageTitleFormat" xml:space="preserve"><value>About the {0} numbers</value></data>
 </root>

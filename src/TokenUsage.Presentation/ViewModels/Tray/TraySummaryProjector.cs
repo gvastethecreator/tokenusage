@@ -68,6 +68,14 @@ public sealed class TrayProviderSummary
     public bool HasSecondaryValue { get; }
 
     public string AutomationName { get; }
+
+    /// <summary>The provider, then each chosen metric with its full label.</summary>
+    public TooltipContent Tooltip => new(ProviderName)
+    {
+        Rows = HasSecondaryValue
+            ? [new(PrimaryLabel, PrimaryValue), new(SecondaryLabel, SecondaryValue)]
+            : [new(PrimaryLabel, PrimaryValue)],
+    };
 }
 
 public static class TraySummaryProjector

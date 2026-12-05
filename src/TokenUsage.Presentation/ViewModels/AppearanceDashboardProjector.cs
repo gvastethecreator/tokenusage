@@ -63,7 +63,7 @@ public static class AppearanceDashboardProjector
             QuotaRemainingPercent = remaining,
             RemainingText = usageText,
             ResetText = resetText,
-            AutomationName = $"{window.Title}: {usageText}. {resetText}",
+            AutomationName = TextParts.Sentences($"{window.Title}: {usageText}", resetText),
         };
     }
 

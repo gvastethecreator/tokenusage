@@ -339,7 +339,6 @@ public static class SampleDashboardCatalog
             SourceValue = source,
             ObservedLabel = text("ProviderObservedLabel"),
             ObservedValue = observed,
-            DetailsTooltip = Format(text, "ProviderDetailsTooltipFormat", source, observed),
             DetailsAutomationName = Format(
                 text,
                 "ProviderDetailsAutomationNameFormat",

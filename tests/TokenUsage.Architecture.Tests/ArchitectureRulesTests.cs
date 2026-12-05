@@ -426,7 +426,7 @@ public sealed class ArchitectureRulesTests
             "Options",
             "ProviderStatusView.xaml"));
 
-        Assert.Contains("DetailsText", providerStatus, StringComparison.Ordinal);
+        Assert.Contains("<controls:InfoTooltip Model=\"{x:Bind Tooltip", providerStatus, StringComparison.Ordinal);
         Assert.Contains("<Button.Flyout>", providerStatus, StringComparison.Ordinal);
         Assert.Contains("ViewModel.PrimaryProviders", providerStatus, StringComparison.Ordinal);
         Assert.Contains(

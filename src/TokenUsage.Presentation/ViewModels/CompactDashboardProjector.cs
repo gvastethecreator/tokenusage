@@ -326,10 +326,29 @@ public static class CompactDashboardProjector
                     if (index >= 0 && index < week.Length)
                         week[index] = (week[index] ?? 0) + item.Tokens.Total;
                 }
-                string? weekDetail = week.Any(value => value.HasValue)
-                    ? string.Join(Environment.NewLine, week.Select((value, index) =>
-                        $"{today.AddDays(index - 6):ddd d MMM}: {value?.ToString("N0", CultureInfo.CurrentCulture) ?? getString("CodexUsageMissing")}"))
-                    : null;
+                TooltipRow[] weekRows = week.Select((value, index) => new TooltipRow(
+                    today.AddDays(index - 6).ToString("ddd d MMM", CultureInfo.CurrentCulture),
+                    value?.ToString("N0", CultureInfo.CurrentCulture) ?? getString("CodexUsageMissing"))).ToArray();
+                bool hasWeek = week.Any(value => value.HasValue);
+                string weekTitle = TextParts.Join(" · ", name, getString("WeeklyBarsTooltipTitle"));
+                string[] coverage =
+                [
+                    .. isPartial ? [getString("UsageReportCoveragePartial")] : Array.Empty<string>(),
+                    .. hasUnpricedData ? [getString("UsageReportCoverageUnpriced")] : Array.Empty<string>(),
+                ];
+                TooltipContent tooltip = hasData
+                    ? new TooltipContent(name)
+                    {
+                        Status = TextParts.Join(" · ", coverage),
+                        IsStatusAttention = coverage.Length > 0,
+                        Rows =
+                        [
+                            new(getString("UsageHeatmapTooltipTokensLabel"), tokens.ToString("N0", CultureInfo.CurrentCulture)),
+                            new(getString("UsageHeatmapTooltipCostLabel"), hasCostData ? costAccessibilityText : getString("TooltipValueUnavailable")),
+                            .. hasCostData ? [new TooltipRow(getString("ProviderTooltipShareLabel"), detailText)] : Array.Empty<TooltipRow>(),
+                        ],
+                    }
+                    : new TooltipContent(name) { Summary = getString("ProviderStatusNoData") };
                 return new DashboardProviderSummary(
                     providerId,
                     name,
@@ -340,10 +359,7 @@ public static class CompactDashboardProjector
                     tokensText,
                     detailText,
                     hasData
-                        ? $"{name}: {tokensText}, {costAccessibilityText}"
-                            + (hasUnpricedData
-                                ? $". {getString("UsageReportCoverageUnpriced")}"
-                                : string.Empty)
+                        ? TextParts.Sentences($"{name}: {tokensText}, {costAccessibilityText}", TextParts.Join(", ", coverage))
                         : $"{name}: {getString("ProviderStatusNoData")}",
                     ProviderColorPreference.Resolve(providerId, customColorHex: null),
                     $"CompactProvider.{providerId}",
@@ -352,8 +368,10 @@ public static class CompactDashboardProjector
                     isPartial,
                     hasUnpricedData)
                 {
-                    WeekTokens = weekDetail is null ? [] : week,
-                    WeekDetail = weekDetail,
+                    WeekTokens = hasWeek ? week : [],
+                    WeekDetail = hasWeek ? TextParts.Sentences(weekRows.Select(row => $"{row.Label}: {row.Value}").Prepend(weekTitle)) : null,
+                    WeekTooltip = hasWeek ? new TooltipContent(weekTitle) { Rows = weekRows } : null,
+                    Tooltip = tooltip,
                 };
             })
             .ToArray();
@@ -394,7 +412,10 @@ public static class CompactDashboardProjector
                 string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share),
                 $"{slice.ProviderName}: {tokensText}, {costText}",
                 slice.ColorHex ?? ProviderColorPreference.Resolve(slice.ProviderId, customColorHex: null),
-                $"CompactProvider.{slice.ProviderId}");
+                $"CompactProvider.{slice.ProviderId}")
+            {
+                Tooltip = TooltipProjector.SpendSlice(slice, share, getString),
+            };
         }).ToArray();
     }
 

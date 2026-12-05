@@ -21,12 +21,15 @@
                 <Setter Property="Margin" Value="0,0,-12,0" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
-            <DataTemplate x:Key="TokenUsageWrappedToolTipTemplate">
-                <TextBlock
-                    MaxWidth="300"
-                    Text="{Binding}"
-                    TextWrapping="WrapWholeWords" />
-            </DataTemplate>
+            <!--
+                Structured tooltips (controls:InfoTooltip): the system tooltip surface, brushes and
+                high-contrast colors, with room for a title, aligned rows and a wrapped note.
+                One-line tooltips on icon buttons keep the default style.
+            -->
+            <Style x:Key="TokenUsageRichToolTipStyle" TargetType="ToolTip" BasedOn="{StaticResource DefaultToolTipStyle}">
+                <Setter Property="Padding" Value="12,9,12,11" />
+                <Setter Property="MaxWidth" Value="320" />
+            </Style>
             <Style x:Key="TokenUsageCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource TokenUsageCardBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource TokenUsageStrokeBrush}" />

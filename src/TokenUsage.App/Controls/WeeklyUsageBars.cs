@@ -24,7 +24,7 @@ public sealed class WeeklyUsageBars : Canvas
         Children.Clear();
         bool hasWeek = Data is { WeekTokens.Count: > 0 };
         Visibility = hasWeek ? Visibility.Visible : Visibility.Collapsed;
-        ToolTipService.SetToolTip(this, Data?.WeekDetail);
+        ToolTipService.SetToolTip(this, Data?.WeekTooltip is { } week ? InfoTooltip.CreateToolTip(week) : null);
         AutomationProperties.SetAccessibilityView(this, AccessibilityView.Content);
         AutomationProperties.SetName(this, Data?.WeekDetail ?? string.Empty);
         if (!hasWeek || Data is not { } provider) return;
