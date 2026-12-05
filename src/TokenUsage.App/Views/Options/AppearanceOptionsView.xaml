@@ -196,7 +196,6 @@
                                 DisplayMemberPath="DisplayName"
                                 HorizontalAlignment="Stretch"
                                 ItemsSource="{x:Bind ViewModel.TrayPopoverSecondaryOptions}"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.SelectedTrayPopoverSecondary.DisplayName, Mode=OneWay}"
                                 SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverSecondary, Mode=TwoWay}"
                                 Style="{StaticResource OptionsComboStyle}" />
                         </controls:OptionRowPanel>

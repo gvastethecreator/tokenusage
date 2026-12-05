@@ -12,10 +12,26 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
 {
     public string ProviderName => ProviderId == "claude" ? "Claude" : "Codex";
     public string AutomationId => "AccountQuota." + Key;
-    public string AutomationName => $"{ProviderName}. {Title}. {Plan}. {Status}. {Observed}. {string.Join(". ", Windows.Select(window => window.AutomationName))}";
-    public string StatusDetail => string.IsNullOrEmpty(Observed) ? Status : $"{Status} · {Observed}";
+
+    /// <summary>Names the provider and account once, then the state and each window.</summary>
+    public string AutomationName => TextParts.Sentences(
+        new[] { ProviderName, Title, Plan, StatusDetail }
+            .Concat(Windows.Select(window => $"{window.Title}: {TextParts.Join(", ", window.RemainingText, TextParts.Continue(window.ResetText))}"))
+            .Append(Windows.Count > 0 ? Windows[0].BankedResetsText : null));
+
+    /// <summary>"Saved by claude-swap · couldn't refresh · last reading 12:44 PM".</summary>
+    public string StatusDetail => TextParts.Join(" · ", Status, TextParts.Continue(Observed));
     public bool HasNoWindows => Windows.Count == 0;
     public bool ShowStatus => NeedsAttention;
+
+    /// <summary>The account and plan, its reading state, then one aligned row per quota window.</summary>
+    public TooltipContent Tooltip => new(TextParts.Join(" · ", Title, Plan))
+    {
+        Status = StatusDetail,
+        IsStatusAttention = NeedsAttention,
+        Rows = Windows.Select(window => new TooltipRow(window.Title, window.SummaryText)).ToArray(),
+        Note = Windows.Count > 0 ? Windows[0].BankedResetsText : string.Empty,
+    };
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
         && Title == other.Title && Plan == other.Plan && Status == other.Status && Observed == other.Observed
@@ -61,10 +77,12 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
                         || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
                     .ToArray(),
                 appearance, clock.GetUtcNow(), text)
-            .Select((window, index) => window with { AutomationName = $"{providerName} · {title}. {window.AutomationName}. {(index == 0 ? bankedText : "")}",
+            .Select((window, index) => window with { AutomationName = TextParts.Sentences(providerName, title, window.AutomationName, index == 0 ? bankedText : null),
                 ProviderId = providerId, ProfileLabel = title, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();
+        string observed = string.IsNullOrEmpty(card?.ObservedValue) ? ""
+            : string.Format(CultureInfo.CurrentCulture, text("AccountQuotaObservedFormat"), card.ObservedValue);
         return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", status,
-            card?.ObservedValue ?? "", windows, needsAttention);
+            observed, windows, needsAttention);
     }
 }

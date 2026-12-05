@@ -46,10 +46,8 @@
                             BorderThickness="0,0,1,0"
                             Padding="5,0">
                             <ToolTipService.ToolTip>
-                                <ToolTip MaxWidth="280">
-                                    <TextBlock
-                                        Text="{x:Bind AutomationName}"
-                                        TextWrapping="WrapWholeWords" />
+                                <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                    <controls:InfoTooltip Model="{x:Bind Tooltip}" />
                                 </ToolTip>
                             </ToolTipService.ToolTip>
                             <Grid ColumnSpacing="5">

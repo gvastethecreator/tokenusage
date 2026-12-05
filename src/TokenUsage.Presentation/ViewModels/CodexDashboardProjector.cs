@@ -85,11 +85,6 @@ public static class CodexDashboardProjector
                 getString,
                 "ProviderObservedValueFormat",
                 observed),
-            DetailsTooltip: Format(
-                getString,
-                "ProviderDetailsTooltipFormat",
-                getString("ProviderSourceOfficialLocalApi"),
-                observed),
             DetailsAutomationName: Format(
                 getString,
                 "ProviderDetailsAutomationNameFormat",

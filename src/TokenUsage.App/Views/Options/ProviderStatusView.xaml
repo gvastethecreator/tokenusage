@@ -56,10 +56,9 @@
                         AutomationProperties.Name="{x:Bind AutomationName, Mode=OneTime}"
                         Style="{StaticResource TokenUsageIconButtonStyle}">
                         <ToolTipService.ToolTip>
-                            <ToolTip
-                                MaxWidth="332"
-                                Content="{x:Bind DetailsText, Mode=OneTime}"
-                                ContentTemplate="{StaticResource TokenUsageWrappedToolTipTemplate}" />
+                            <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                <controls:InfoTooltip Model="{x:Bind Tooltip, Mode=OneTime}" />
+                            </ToolTip>
                         </ToolTipService.ToolTip>
                         <FontIcon
                             AutomationProperties.AccessibilityView="Raw"

@@ -124,7 +124,6 @@ public sealed class SampleDashboardProjectorTests
             "ProviderSourceSample" => "Sample data",
             "ProviderObservedLabel" => "Updated",
             "ProviderObservedNow" => "Now",
-            "ProviderDetailsTooltipFormat" => "Source: {0}. Updated: {1}.",
             "ProviderDetailsAutomationNameFormat" => "Details for {0}",
             "SampleUsdFormat" when CultureInfo.CurrentCulture.Name == "es-ES" => "{0:N2} US$",
             "SampleUsdFormat" => "${0:N2}",

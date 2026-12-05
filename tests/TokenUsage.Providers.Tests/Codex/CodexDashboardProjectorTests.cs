@@ -70,7 +70,6 @@ public sealed class CodexDashboardProjectorTests
         Assert.Equal("Official local API", card.SourceValue);
         Assert.Equal("Updated", card.ObservedLabel);
         Assert.False(string.IsNullOrWhiteSpace(card.ObservedValue));
-        Assert.Contains("Official local API", card.DetailsTooltip, StringComparison.Ordinal);
         Assert.Equal("Details for Codex", card.DetailsAutomationName);
         Assert.Equal("Unavailable", card.CreditSummary?.Value);
         Assert.Collection(
@@ -476,7 +475,6 @@ public sealed class CodexDashboardProjectorTests
         "ProviderSourceOfficialLocalApi" => "Official local API",
         "ProviderObservedLabel" => "Updated",
         "ProviderObservedValueFormat" => "{0}",
-        "ProviderDetailsTooltipFormat" => "Source: {0}. Updated: {1}.",
         "ProviderDetailsAutomationNameFormat" => "Details for {0}",
         "CodexUsageToday" => "Today",
         "CodexUsageYesterday" => "Yesterday",

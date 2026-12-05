@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="TokenUsage.App.Controls.InfoTooltip"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dashboard="using:TokenUsage.App.ViewModels.Dashboard"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <!-- Labels are muted and start each line; values end it, so every value lines up on the right edge. -->
+        <DataTemplate x:Key="InfoTooltipRowTemplate" x:DataType="dashboard:TooltipRow">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Margin="0,0,16,0"
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Label}"
+                    TextWrapping="WrapWholeWords" />
+                <TextBlock
+                    Grid.Column="1"
+                    MaxWidth="196"
+                    FontSize="12"
+                    HorizontalAlignment="Right"
+                    Text="{x:Bind Value}"
+                    TextAlignment="Right"
+                    TextWrapping="WrapWholeWords" />
+            </Grid>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="InfoTooltipRowsPanel">
+            <StackPanel Spacing="4" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <StackPanel Spacing="6">
+        <TextBlock
+            FontSize="13"
+            FontWeight="SemiBold"
+            Text="{x:Bind Model.Title, Mode=OneWay}"
+            TextWrapping="WrapWholeWords"
+            Visibility="{x:Bind Model.HasTitle, Mode=OneWay}" />
+        <Grid Visibility="{x:Bind Model.HasStatus, Mode=OneWay}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon
+                Margin="0,2,6,0"
+                VerticalAlignment="Top"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="12"
+                Foreground="{ThemeResource QuotaCautionBrush}"
+                Glyph="&#xE7BA;"
+                Visibility="{x:Bind Model.IsStatusAttention, Mode=OneWay}" />
+            <TextBlock
+                Grid.Column="1"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind Model.Status, Mode=OneWay}"
+                TextWrapping="WrapWholeWords" />
+        </Grid>
+        <TextBlock
+            FontSize="12"
+            Text="{x:Bind Model.Summary, Mode=OneWay}"
+            TextWrapping="WrapWholeWords"
+            Visibility="{x:Bind Model.HasSummary, Mode=OneWay}" />
+        <ItemsControl
+            Margin="0,2,0,0"
+            IsTabStop="False"
+            ItemTemplate="{StaticResource InfoTooltipRowTemplate}"
+            ItemsPanel="{StaticResource InfoTooltipRowsPanel}"
+            ItemsSource="{x:Bind Model.Rows, Mode=OneWay}"
+            Visibility="{x:Bind Model.HasRows, Mode=OneWay}" />
+        <Border
+            Height="1"
+            Margin="0,2"
+            Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+            Visibility="{x:Bind Model.HasDetailRows, Mode=OneWay}" />
+        <ItemsControl
+            IsTabStop="False"
+            ItemTemplate="{StaticResource InfoTooltipRowTemplate}"
+            ItemsPanel="{StaticResource InfoTooltipRowsPanel}"
+            ItemsSource="{x:Bind Model.DetailRows, Mode=OneWay}"
+            Visibility="{x:Bind Model.HasDetailRows, Mode=OneWay}" />
+        <TextBlock
+            Margin="0,2,0,0"
+            FontSize="12"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Model.Note, Mode=OneWay}"
+            TextWrapping="WrapWholeWords"
+            Visibility="{x:Bind Model.HasNote, Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

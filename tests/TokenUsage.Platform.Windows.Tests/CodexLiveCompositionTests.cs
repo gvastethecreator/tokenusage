@@ -465,7 +465,6 @@ public sealed class CodexLiveCompositionTests
         "ProviderSourceOfficialLocalApi" => "Official local API",
         "ProviderObservedLabel" => "Updated",
         "ProviderObservedValueFormat" => "{0}",
-        "ProviderDetailsTooltipFormat" => "Source: {0}. Updated: {1}.",
         "ProviderDetailsAutomationNameFormat" => "Details for {0}",
         "CodexUsageToday" => "Today",
         "CodexUsageYesterday" => "Yesterday",

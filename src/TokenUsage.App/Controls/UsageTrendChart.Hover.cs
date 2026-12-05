@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Reports;
 using Windows.System;
 
@@ -143,7 +144,7 @@ public sealed partial class UsageTrendChart
             HoverContent.Children.Clear();
             _hoverAmounts.Clear();
             _hoverRows.Clear();
-            _hoverDate = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.WrapWholeWords };
+            _hoverDate = new TextBlock { FontSize = 13, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.WrapWholeWords };
             HoverContent.Children.Add(_hoverDate);
             foreach (var series in Data.Series.Take(MaximumHoverRows))
             {
@@ -216,8 +217,7 @@ public sealed partial class UsageTrendChart
                     : FormatValue(total, Data.Metric, exact: true)
                         + (hasUnknown ? " · " + GetString("UsageReportKnownOnly") : ""));
         }
-        string hoverHelp = string.Join(". ", new[] { _hoverDate.Text, _hoverResets.Text }
-            .Where(part => !string.IsNullOrEmpty(part))
+        string hoverHelp = TextParts.Sentences(new[] { _hoverDate.Text, _hoverResets.Text }
             .Concat(Data.Series.Select(series =>
             {
                 double value = index < series.Values.Count ? series.Values[index] : 0;
@@ -251,7 +251,6 @@ public sealed partial class UsageTrendChart
             TextWrapping = Data?.IsComparison == true ? TextWrapping.Wrap : TextWrapping.NoWrap,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTipService.SetToolTip(name, series.Name);
         Grid.SetColumn(name, 2);
         row.Children.Add(name);
         var amount = new TextBlock

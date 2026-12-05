@@ -34,7 +34,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
             string waiting = getString("GrokQuotaWaitingForReading");
             string resetText = string.Format(culture, getString("GrokQuotaElapsedResetFormat"),
                 UsageValueFormatter.ShortDateTime(reset, now));
-            window = new QuotaWindow(period, 0, waiting, resetText, $"{provider}, {period}: {waiting}. {resetText}. {observed}",
+            window = new QuotaWindow(period, 0, waiting, resetText, TextParts.Sentences($"{provider}, {period}: {waiting}", resetText, notice is null ? observed : null),
                 IsNearLimit: false, ResetAtUtc: reset)
             {
                 DisplayStyle = QuotaDisplayStyle.Numbers,
@@ -50,7 +50,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
             window = AppearanceDashboardProjector.TransformWindows([raw], settings, now, getString)[0];
             window = window with
             {
-                AutomationName = $"{provider}, {window.AutomationName}. {observed}",
+                AutomationName = TextParts.Sentences($"{provider}, {window.AutomationName}", notice is null ? observed : null),
                 DisplayStyle = settings.QuotaDisplay,
             };
         }
@@ -59,6 +59,8 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
         {
             ProviderId = snapshot.ProviderId.Value,
             ProfileLabel = provider,
+            // A stale or failed reading leads the tooltip and the accessible name once.
+            ReadingNotice = notice ?? string.Empty,
             AttentionText = notice is null ? string.Empty : getString("GrokQuotaAttention"),
         };
         decimal? payAsYouGo = snapshot.Metrics.OfType<ScalarMetricSnapshot>()

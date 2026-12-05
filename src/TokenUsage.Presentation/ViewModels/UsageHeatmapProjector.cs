@@ -96,23 +96,34 @@ public static class UsageHeatmapProjector
                     cachedInputText,
                     uncachedInputText,
                     outputText);
-            UsageHeatmapTooltip? tooltip = level == 0
-                ? null
-                : new UsageHeatmapTooltip(
-                    date.ToString("D", CultureInfo.CurrentCulture),
+            string longDate = date.ToString("D", CultureInfo.CurrentCulture);
+            // The first three rows summarize the day; the token breakdown follows a divider.
+            TooltipContent tooltip = level == 0
+                ? new TooltipContent(longDate) { Summary = getString("UsageHeatmapNoActivity") }
+                : new TooltipContent(longDate)
+                {
+                    Rows =
                     [
                         new(getString("UsageHeatmapTooltipTokensLabel"), totalTokensText),
-                        new(getString("UsageHeatmapTooltipCostLabel"), costText),
+                        new(
+                            getString("UsageHeatmapTooltipCostLabel"),
+                            activity.HasReportedCost || activity.HasEstimatedCost
+                                ? UsageValueFormatter.Usd(activity.ReportedCost + activity.EstimatedCost, getString)
+                                : getString("TooltipValueUnavailable")),
                         new(
                             getString("UsageHeatmapTooltipEventsLabel"),
                             activity.EventCount.ToString("N0", CultureInfo.CurrentCulture)),
+                    ],
+                    DetailRows =
+                    [
                         new(getString("UsageHeatmapTooltipCachedInputLabel"), cachedInputText),
                         new(getString("UsageHeatmapTooltipUncachedInputLabel"), uncachedInputText),
                         new(getString("UsageHeatmapTooltipOutputLabel"), outputText),
                         new(
                             getString("UsageHeatmapTooltipReasoningLabel"),
                             activity.ReasoningTokens.ToString("N0", CultureInfo.CurrentCulture)),
-                    ]);
+                    ],
+                };
             cells[index] = new UsageHeatmapCell(
                 date,
                 level,
@@ -171,11 +182,10 @@ public static class UsageHeatmapProjector
             int level = records == 0 ? 0 : maximum <= 0 || amount <= 0 ? 1
                 : Math.Clamp((int)Math.Ceiling(Math.Sqrt((double)(amount / maximum)) * 4), 1, 4);
             decimal? cost = metrics is null ? null : ReportDataProjection.KnownCost(metrics);
-            string costText = cost is null ? getString("UsageHeatmapCostUnavailable")
-                : string.Format(CultureInfo.CurrentCulture, getString("UsageHeatmapCostFormat"), cost);
+            // The same "$6.38 USD" form as the dashboard rows.
+            string costText = cost is decimal known ? UsageValueFormatter.Usd(known, getString) : getString("TooltipValueUnavailable");
             string tokenText = (metrics?.Tokens.Total ?? 0).ToString("N0", CultureInfo.CurrentCulture);
-            string label = $"{date:D}: {tokenText} {getString("UsageHeatmapTooltipTokensLabel")}; {costText}";
-            var rows = new List<UsageHeatmapTooltipRow>
+            var rows = new List<TooltipRow>
             {
                 new(getString("UsageHeatmapTooltipTokensLabel"), tokenText),
                 new(getString("UsageHeatmapTooltipCostLabel"), costText),
@@ -185,7 +195,6 @@ public static class UsageHeatmapProjector
             {
                 string unpriced = metrics.UnpricedTokens.ToString("N0", CultureInfo.CurrentCulture);
                 rows.Add(new(getString("ReportHeatmapUnpriced"), unpriced));
-                label += $"; {getString("ReportHeatmapUnpriced")}: {unpriced}";
             }
             leaders.TryGetValue(date, out string? leader);
             if (leader is not null)
@@ -193,11 +202,12 @@ public static class UsageHeatmapProjector
                 string name = TokenUsage.Providers.Catalog.ProviderPresentationCatalog.DisplayNameResourceKey(leader) is { } key
                     ? getString(key) : leader;
                 rows.Add(new(getString("ReportHeatmapLeadingProvider"), name));
-                label += $"; {getString("ReportHeatmapLeadingProvider")}: {name}";
             }
+            string longDate = date.ToString("D", CultureInfo.CurrentCulture);
+            string label = TextParts.Sentences(rows.Select(row => $"{row.Label}: {row.Value}").Prepend(longDate));
             cells[index] = new UsageHeatmapCell(date, level, metrics?.Tokens.Total ?? 0, records,
                 $"ReportHeatmap.{date:yyyy-MM-dd}", label, cost, TooltipText: label,
-                Tooltip: new UsageHeatmapTooltip(date.ToString("D", CultureInfo.CurrentCulture), rows),
+                Tooltip: new TooltipContent(longDate) { Rows = rows.Take(3).ToArray(), DetailRows = rows.Skip(3).ToArray() },
                 DominantProviderId: leader);
         }
         string title = getString("ReportHeatmapTitle");

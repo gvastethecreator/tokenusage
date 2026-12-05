@@ -178,7 +178,7 @@ public sealed class LocalUsageCoordinatorTests
         Assert.Equal(0, costs.Cells[1].EventCount);
         Assert.Equal(0, costs.Cells[1].Level);
         Assert.Null(costs.Cells[2].TotalCostUsd);
-        Assert.Contains("gasto no disponible", costs.Cells[2].AccessibleName, StringComparison.Ordinal);
+        Assert.Contains("Costo: no disponible", costs.Cells[2].AccessibleName, StringComparison.Ordinal);
         Assert.Contains(costs.Cells[2].Tooltip!.Rows, row => row.Value == "50");
     }
 
@@ -213,9 +213,8 @@ public sealed class LocalUsageCoordinatorTests
         Assert.Equal(["grok", "claude"], card.Heatmap.Cells[^1].ActiveProviderIds);
         Assert.Contains("US$", card.Heatmap.Cells[^1].AccessibleName, StringComparison.Ordinal);
         Assert.Contains("entrada", card.Heatmap.Cells[^1].TooltipText, StringComparison.Ordinal);
-        UsageHeatmapTooltip tooltip = Assert.IsType<UsageHeatmapTooltip>(
-            card.Heatmap.Cells[^1].Tooltip);
-        Assert.Equal(7, tooltip.Rows.Count);
+        TooltipContent tooltip = Assert.IsType<TooltipContent>(card.Heatmap.Cells[^1].Tooltip);
+        Assert.Equal(7, tooltip.Rows.Count + tooltip.DetailRows.Count);
         Assert.Equal("Tokens", tooltip.Rows[0].Label);
         Assert.Equal(
             1_500.ToString("N0", CultureInfo.CurrentCulture),
@@ -769,6 +768,7 @@ public sealed class LocalUsageCoordinatorTests
         "UsageHeatmapDayDetailFormat" => "{0}: {1} tokens · {2} · {3} eventos · caché {4} · entrada {5} · salida {6}",
         "UsageHeatmapCostFormat" => "{0:0.00} US$",
         "UsageHeatmapCostUnavailable" => "gasto no disponible",
+        "TooltipValueUnavailable" => "no disponible",
         "UsageHeatmapTooltipTokensLabel" => "Tokens",
         "UsageHeatmapTooltipCostLabel" => "Costo",
         "UsageHeatmapTooltipEventsLabel" => "Eventos",

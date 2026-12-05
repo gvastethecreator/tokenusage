@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.ApplicationModel.Resources;
+using TokenUsage.App.ViewModels.Dashboard;
 
 namespace TokenUsage.App.Controls;
 
@@ -40,7 +41,7 @@ public static class OptionHelp
             throw new InvalidOperationException($"The resource '{missing}' is missing.");
         }
 
-        ToolTipService.SetToolTip(element, text);
+        ToolTipService.SetToolTip(element, text is null ? null : InfoTooltip.CreateToolTip(TooltipContent.Text(text)));
         AutomationProperties.SetHelpText(element, text ?? string.Empty);
     }
 }

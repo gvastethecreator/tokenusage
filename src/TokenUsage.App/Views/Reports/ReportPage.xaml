@@ -72,7 +72,7 @@
                 <StackPanel Spacing="1" VerticalAlignment="Center">
                     <TextBlock x:Uid="ReportTitle" FontSize="22" FontWeight="Bold" CharacterSpacing="-15" />
                     <TextBlock Text="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
-                               ToolTipService.ToolTip="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
+                               controls:TrimmedText.ShowToolTip="True"
                                Style="{StaticResource ReportCardSubtitleStyle}" FontSize="13" />
                 </StackPanel>
             </Grid>
@@ -172,7 +172,7 @@
                             <TextBlock Text="{x:Bind TokenHistoryTitle(ViewModel.Daily), Mode=OneWay}"
                                        VerticalAlignment="Center" Style="{StaticResource ReportCardTitleStyle}" />
                             <TextBlock Grid.Column="1" Text="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModels), Mode=OneWay}"
-                                       ToolTipService.ToolTip="{x:Bind TokenHistoryLegend(ViewModel.Daily, ViewModel.ShowModels), Mode=OneWay}"
+                                       controls:TrimmedText.ShowToolTip="True"
                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                             <ToggleSwitch Grid.Column="2" x:Uid="ReportModelLines" AutomationProperties.AutomationId="ReportModelLines"
                                           IsOn="{x:Bind ViewModel.ShowModels, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center" />
@@ -205,7 +205,7 @@
                                         <Grid ColumnSpacing="7">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                             <controls:ProviderColorSwatch ColorHex="{x:Bind ColorHex}" ProviderId="{x:Bind AgentId}" Width="9" Height="9" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}"
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" controls:TrimmedText.ShowToolTip="True"
                                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                                         </Grid>
                                     </Border>
@@ -221,7 +221,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <TextBlock x:Uid="ReportOverviewTitle" Style="{StaticResource ReportCardTitleStyle}" />
                             <TextBlock Grid.Column="1" Text="{x:Bind OverviewLegend(ViewModel.Daily), Mode=OneWay}"
-                                       ToolTipService.ToolTip="{x:Bind OverviewLegend(ViewModel.Daily), Mode=OneWay}"
+                                       controls:TrimmedText.ShowToolTip="True"
                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                         </Grid>
                         <Grid>
@@ -359,7 +359,7 @@
                                         <Grid ColumnSpacing="7">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                             <controls:ProviderColorSwatch ColorHex="{x:Bind ColorHex}" ProviderId="{x:Bind AgentId}" Width="9" Height="9" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Name}"
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" controls:TrimmedText.ShowToolTip="True"
                                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                                         </Grid>
                                     </Border>

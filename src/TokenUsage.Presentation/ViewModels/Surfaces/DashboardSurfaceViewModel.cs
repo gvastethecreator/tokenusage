@@ -155,6 +155,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasCoverageHint))]
     [NotifyPropertyChangedFor(nameof(SelectedAccountQuotas))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageHintText))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageTooltip))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderPeriodText))]
     public partial DashboardProviderOption? SelectedProvider { get; set; }
 
@@ -175,6 +176,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasUnpricedData))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageGlyph))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageHintText))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageTooltip))]
     public partial IReadOnlyList<DashboardProviderSummary> PeriodProviderSummaries { get; private set; } = [];
 
     /// <summary>Why the selected period shows zero while older usage exists, or empty.</summary>
@@ -290,6 +292,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CoverageHintText))]
+    [NotifyPropertyChangedFor(nameof(CoverageTooltip))]
     public partial string? GlobalCostBreakdownText { get; private set; }
 
     public bool IsLoading => ResultSurface == FlyoutSurfaceState.Loading;
@@ -427,46 +430,54 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             ? "\uE7BA"
             : "\uE946";
 
-    public string SelectedProviderCoverageHintText
+    private string SelectedProviderCoverageDetail => SelectedProvider?.ProviderId switch
+    {
+        "codex" => _getString("CompactProviderCodexCoverageHint"),
+        "cursor" => _getString("CompactProviderCursorCoverageHint"),
+        "copilot" => _getString("CompactProviderCopilotCoverageHint"),
+        "grok" => _getString("CompactProviderGrokCoverageHint"),
+        "opencode" => _getString("CompactProviderOpenCodeCoverageHint"),
+        "antigravity" => _getString("CompactProviderAntigravityCoverageHint"),
+        "claude" => _getString("CompactProviderClaudeCoverageHint"),
+        "amp" => _getString("CompactProviderAmpCoverageHint"),
+        "mux" => _getString("CompactProviderMuxCoverageHint"),
+        "goose" => _getString("CompactProviderGooseCoverageHint"),
+        "hermes" => _getString("CompactProviderHermesCoverageHint"),
+        "zcode" => _getString("CompactProviderZcodeCoverageHint"),
+        _ => string.Empty,
+    };
+
+    private string[] SelectedProviderCoverageStatuses => !SelectedProviderHasData
+        ? [_getString("ProviderStatusNoData")]
+        : [
+            .. SelectedProviderIsPartial
+                ? [_getString("UsageReportCoveragePartial")]
+                : Array.Empty<string>(),
+            .. SelectedProviderHasUnpricedData
+                ? [_getString("UsageReportCoverageUnpriced")]
+                : Array.Empty<string>(),
+        ];
+
+    /// <summary>The coverage state, then how this provider's numbers are measured.</summary>
+    public string SelectedProviderCoverageHintText => TextParts.Sentences(
+        SelectedProviderCoverageStatuses.Append(SelectedProviderCoverageDetail));
+
+    public TooltipContent SelectedProviderCoverageTooltip
     {
         get
         {
-            string detail = SelectedProvider?.ProviderId switch
+            string[] statuses = SelectedProviderCoverageStatuses;
+            return new TooltipContent(Format("CompactCoverageTitleFormat", SelectedProviderName))
             {
-                "codex" => _getString("CompactProviderCodexCoverageHint"),
-                "cursor" => _getString("CompactProviderCursorCoverageHint"),
-                "copilot" => _getString("CompactProviderCopilotCoverageHint"),
-                "grok" => _getString("CompactProviderGrokCoverageHint"),
-                "opencode" => _getString("CompactProviderOpenCodeCoverageHint"),
-                "antigravity" => _getString("CompactProviderAntigravityCoverageHint"),
-                "claude" => _getString("CompactProviderClaudeCoverageHint"),
-                "amp" => _getString("CompactProviderAmpCoverageHint"),
-                "mux" => _getString("CompactProviderMuxCoverageHint"),
-                "goose" => _getString("CompactProviderGooseCoverageHint"),
-                "hermes" => _getString("CompactProviderHermesCoverageHint"),
-                "zcode" => _getString("CompactProviderZcodeCoverageHint"),
-                _ => string.Empty,
+                Status = TextParts.Join(" · ", statuses),
+                IsStatusAttention = statuses.Length > 0,
+                Summary = SelectedProviderCoverageDetail,
             };
-            string[] statuses = !SelectedProviderHasData
-                ? [_getString("ProviderStatusNoData")]
-                : [
-                    .. SelectedProviderIsPartial
-                        ? [_getString("UsageReportCoveragePartial")]
-                        : Array.Empty<string>(),
-                    .. SelectedProviderHasUnpricedData
-                        ? [_getString("UsageReportCoverageUnpriced")]
-                        : Array.Empty<string>(),
-                ];
-            if (statuses.Length == 0)
-            {
-                return detail;
-            }
-
-            return string.IsNullOrWhiteSpace(detail)
-                ? string.Join(". ", statuses)
-                : $"{string.Join(". ", statuses)}. {detail}";
         }
     }
+
+    /// <summary>What the observed cost covers, for the hero total.</summary>
+    public TooltipContent CoverageTooltip => new(_getString("CompactGlobalSummaryLabel")) { Summary = CoverageHintText };
 
     public string CompactPeriodText => _getString(CompactPeriodDays switch
     {
@@ -1228,6 +1239,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         _compactVisualizationsAreStale = !materializeVisualizations;
 
         OnPropertyChanged(nameof(CoverageHintText));
+        OnPropertyChanged(nameof(CoverageTooltip));
     }
 
     // A new list makes the repeaters rebuild every quota element, so an unchanged reading keeps its list.
@@ -1266,6 +1278,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         OnPropertyChanged(nameof(SelectedProviderHasUnpricedData));
         OnPropertyChanged(nameof(SelectedProviderCoverageGlyph));
         OnPropertyChanged(nameof(SelectedProviderCoverageHintText));
+        OnPropertyChanged(nameof(SelectedProviderCoverageTooltip));
         OnPropertyChanged(nameof(SelectedProviderHasLimits));
     }
 }

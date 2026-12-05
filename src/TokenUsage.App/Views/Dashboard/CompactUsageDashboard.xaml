@@ -50,7 +50,11 @@
             <Grid ColumnSpacing="12" Padding="8,6" AutomationProperties.Name="{x:Bind DisplayAutomationName}">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <ToolTipService.ToolTip><ToolTip Content="{x:Bind DisplayAutomationName}" /></ToolTipService.ToolTip>
+                <ToolTipService.ToolTip>
+                    <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                        <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                    </ToolTip>
+                </ToolTipService.ToolTip>
                 <controls:QuotaMeter Width="40" Height="40" VerticalAlignment="Center" Visibility="{x:Bind ShowRing}"
                     AutomationName="{x:Bind DisplayAutomationName}"
                     RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" />
@@ -75,11 +79,8 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <ToolTipService.ToolTip>
-                        <ToolTip MaxWidth="332">
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{x:Bind DisplayAutomationName}" TextWrapping="Wrap" />
-                                <TextBlock Text="{x:Bind UsedText}" Visibility="{x:Bind HasUsedText}" TextWrapping="Wrap" />
-                            </StackPanel>
+                        <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                            <controls:InfoTooltip Model="{x:Bind Tooltip}" />
                         </ToolTip>
                     </ToolTipService.ToolTip>
                     <Grid Grid.RowSpan="2" VerticalAlignment="Center" Width="{x:Bind IndicatorWidth}">
@@ -138,8 +139,13 @@
                     <TextBlock Grid.Column="2" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold"
                                Opacity="{x:Bind views:CompactUsageDashboard.CostOpacity(HasCostData)}"
                                Text="{x:Bind views:CompactUsageDashboard.CostAmount(CostText)}"
-                               ToolTipService.ToolTip="{x:Bind AccessibleName}"
-                               TextAlignment="Right" />
+                               TextAlignment="Right">
+                        <ToolTipService.ToolTip>
+                            <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                            </ToolTip>
+                        </ToolTipService.ToolTip>
+                    </TextBlock>
                     <TextBlock Grid.Row="1" Grid.Column="1" FontFamily="Consolas" FontSize="12.5"
                                Foreground="{ThemeResource TokenUsageTextMutedBrush}"
                                Text="{x:Bind TokensText}" TextTrimming="CharacterEllipsis" />
@@ -238,11 +244,8 @@
                                 AutomationProperties.HelpText="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}"
                                 VerticalAlignment="Bottom"
                                 Margin="0,0,0,1"><Run FontFamily="Consolas" FontSize="18" FontWeight="SemiBold" Text="{x:Bind views:CompactUsageDashboard.CostAmount(ViewModel.GlobalCostText), Mode=OneWay}" /><Run FontSize="12" Foreground="{ThemeResource TokenUsageTextMutedBrush}" Text="{x:Bind views:CompactUsageDashboard.CostCurrency(ViewModel.GlobalCostText), Mode=OneWay}" /><ToolTipService.ToolTip>
-                                    <ToolTip MaxWidth="332" AutomationProperties.AutomationId="CompactCoverageHint">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="CompactGlobalSummaryLabel" />
-                                            <TextBlock Text="{x:Bind ViewModel.CoverageHintText, Mode=OneWay}" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                    <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}" AutomationProperties.AutomationId="CompactCoverageHint">
+                                        <controls:InfoTooltip Model="{x:Bind ViewModel.CoverageTooltip, Mode=OneWay}" />
                                     </ToolTip>
                                 </ToolTipService.ToolTip></TextBlock>
                         </Grid>
@@ -308,8 +311,13 @@
                                             <TextBlock Grid.Column="4" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold"
                                                        Opacity="{x:Bind views:CompactUsageDashboard.CostOpacity(HasCostData)}"
                                                        Text="{x:Bind views:CompactUsageDashboard.CostAmount(CostText)}"
-                                                       ToolTipService.ToolTip="{x:Bind AccessibleName}"
-                                                       TextAlignment="Right" VerticalAlignment="Center" />
+                                                       TextAlignment="Right" VerticalAlignment="Center">
+                                                <ToolTipService.ToolTip>
+                                                    <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                                        <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                                                    </ToolTip>
+                                                </ToolTipService.ToolTip>
+                                            </TextBlock>
                                             <FontIcon Grid.Column="5" FontSize="11" Foreground="{ThemeResource TokenUsageTextMutedBrush}" Glyph="&#xE76C;"
                                                       VerticalAlignment="Center" />
                                         </Grid>
@@ -622,7 +630,6 @@
                                             HorizontalContentAlignment="Center"
                                             Style="{StaticResource CompactProviderTabStyle}"
                                             Tag="{x:Bind ProviderId}"
-                                            ToolTipService.ToolTip="{x:Bind Name}"
                                             Click="OnProviderClick">
                                             <StackPanel
                                                 HorizontalAlignment="Center"
@@ -634,6 +641,7 @@
                                                     ProviderId="{x:Bind ProviderId}"
                                                     Width="24" />
                                                 <TextBlock
+                                                    controls:TrimmedText.ShowToolTip="True"
                                                     FontSize="11.5"
                                                     FontWeight="SemiBold"
                                                     MaxLines="1"
@@ -674,15 +682,15 @@
                         <Button
                             Grid.Column="2"
                             AutomationProperties.AutomationId="CompactProviderCoverageHint"
-                            AutomationProperties.Name="{x:Bind ViewModel.SelectedProviderCoverageHintText, Mode=OneWay}"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedProviderCoverageTooltip.Title, Mode=OneWay}"
                             AutomationProperties.HelpText="{x:Bind ViewModel.SelectedProviderCoverageHintText, Mode=OneWay}"
                             Height="28"
                             Style="{StaticResource TokenUsageIconButtonStyle}"
                             Visibility="{x:Bind ViewModel.SelectedProviderHasCoverageHint, Mode=OneWay}"
                             Width="28">
                             <ToolTipService.ToolTip>
-                                <ToolTip MaxWidth="320" Placement="Bottom">
-                                    <TextBlock MaxWidth="288" Text="{x:Bind ViewModel.SelectedProviderCoverageHintText, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                                <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}" Placement="Bottom">
+                                    <controls:InfoTooltip Model="{x:Bind ViewModel.SelectedProviderCoverageTooltip, Mode=OneWay}" />
                                 </ToolTip>
                             </ToolTipService.ToolTip>
                             <FontIcon FontSize="12" Glyph="{x:Bind ViewModel.SelectedProviderCoverageGlyph, Mode=OneWay}" />

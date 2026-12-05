@@ -68,11 +68,6 @@ public static class ClaudeDashboardProjector
                 getString,
                 "ProviderObservedValueFormat",
                 observed),
-            DetailsTooltip: CodexDashboardProjector.Format(
-                getString,
-                "ProviderDetailsTooltipFormat",
-                source,
-                observed),
             DetailsAutomationName: CodexDashboardProjector.Format(
                 getString,
                 "ProviderDetailsAutomationNameFormat",

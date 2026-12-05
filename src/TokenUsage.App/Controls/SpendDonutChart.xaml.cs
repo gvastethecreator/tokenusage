@@ -2,10 +2,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
+using Microsoft.Windows.ApplicationModel.Resources;
 using Windows.Foundation;
 using Windows.UI.ViewManagement;
 using TokenUsage.App.ViewModels.Dashboard;
@@ -33,6 +35,7 @@ public sealed partial class SpendDonutChart : UserControl
 
     private readonly List<ArcVisual> _arcVisuals = [];
     private readonly AccessibilitySettings _accessibilitySettings = new();
+    private readonly ResourceLoader _resources = new();
     private readonly Dictionary<string, string> _customColors = new(StringComparer.Ordinal);
     private SpendDonutArc[] _arcs = [];
     private SliceVisualState[] _sliceVisualState = [];
@@ -278,8 +281,8 @@ public sealed partial class SpendDonutChart : UserControl
                 string name = $"{slice.ProviderName}: {slice.LegendAmountText} · {share:0.#}%";
                 AutomationProperties.SetAccessibilityView(path, AccessibilityView.Content);
                 AutomationProperties.SetName(path, name);
-                AutomationProperties.SetHelpText(path, name);
-                ToolTipService.SetToolTip(path, CreateSliceToolTip(slice, share));
+                ToolTipService.SetToolTip(path, InfoTooltip.CreateToolTip(
+                    TooltipProjector.SpendSlice(slice, share, _resources.GetString), PlacementMode.Bottom));
                 path.Opacity = 0.9;
                 path.PointerEntered += (_, _) => path.Opacity = 1;
                 path.PointerExited += (_, _) => path.Opacity = 0.9;
@@ -349,49 +352,6 @@ public sealed partial class SpendDonutChart : UserControl
                 start,
                 end);
         }
-    }
-
-    private static ToolTip CreateSliceToolTip(SpendSlice slice, double share)
-    {
-        var values = new Grid { ColumnSpacing = 14 };
-        values.ColumnDefinitions.Add(new ColumnDefinition
-        {
-            Width = new GridLength(1, GridUnitType.Star),
-        });
-        values.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        values.Children.Add(new TextBlock
-        {
-            Text = slice.LegendAmountText,
-            TextWrapping = TextWrapping.WrapWholeWords,
-        });
-        var percent = new TextBlock
-        {
-            Text = $"{share:0.#}%",
-            FontFamily = new FontFamily("Consolas"),
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            TextAlignment = TextAlignment.Right,
-        };
-        Grid.SetColumn(percent, 1);
-        values.Children.Add(percent);
-
-        var content = new StackPanel
-        {
-            MaxWidth = 240,
-            Spacing = 5,
-        };
-        content.Children.Add(new TextBlock
-        {
-            Text = slice.ProviderName,
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            TextWrapping = TextWrapping.WrapWholeWords,
-        });
-        content.Children.Add(values);
-        return new ToolTip
-        {
-            Content = content,
-            MaxWidth = 264,
-            Placement = Microsoft.UI.Xaml.Controls.Primitives.PlacementMode.Bottom,
-        };
     }
 
     private static PathGeometry CreateRoundedRibbonGeometry(

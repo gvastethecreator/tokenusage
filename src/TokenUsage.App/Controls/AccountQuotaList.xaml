@@ -11,8 +11,12 @@
                 <ContentControl Margin="0,2,0,8" Padding="0"
                         HorizontalContentAlignment="Stretch" IsTabStop="True" UseSystemFocusVisuals="True"
                         AutomationProperties.AutomationId="{x:Bind AutomationId}"
-                        AutomationProperties.Name="{x:Bind AutomationName}"
-                        ToolTipService.ToolTip="{x:Bind AutomationName}">
+                        AutomationProperties.Name="{x:Bind AutomationName}">
+                    <ToolTipService.ToolTip>
+                        <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                            <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                        </ToolTip>
+                    </ToolTipService.ToolTip>
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="7" Visibility="{x:Bind HasNoWindows}">
                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="24" Height="24" />
@@ -34,13 +38,13 @@
                                         <StackPanel Grid.Column="1" Spacing="3">
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{x:Bind ProfileLabel}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontSize="13" FontWeight="Bold" />
+                                                <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
                                             </Grid>
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                                <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </Grid>
                                         </StackPanel>
                                         <controls:QuotaMeter Grid.Row="1" Grid.ColumnSpan="2" Height="6" Margin="0,5,0,0" IsBar="True"
@@ -51,7 +55,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="{x:Bind StatusDetail}" Visibility="{x:Bind ShowStatus}" FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="WrapWholeWords" />
                     </StackPanel>
                 </ContentControl>
             </DataTemplate>

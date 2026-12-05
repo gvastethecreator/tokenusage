@@ -280,12 +280,11 @@ public sealed partial class UsageHeatmap : UserControl
             AutomationProperties.SetAccessibilityView(element, AccessibilityView.Content);
             AutomationProperties.SetAutomationId(element, cell.AutomationId);
             AutomationProperties.SetName(element, cell.AccessibleName);
-            AutomationProperties.SetHelpText(element, cell.AccessibleName);
-            var toolTip = new ToolTip
-            {
-                Placement = PlacementMode.Top,
-                Content = CreateToolTipContent(cell),
-            };
+            // A steady minimum width keeps the card from jumping as the pointer crosses days.
+            ToolTip toolTip = InfoTooltip.CreateToolTip(
+                cell.Tooltip ?? TooltipContent.Text(string.IsNullOrWhiteSpace(cell.TooltipText) ? cell.AccessibleName : cell.TooltipText),
+                PlacementMode.Top,
+                minWidth: 236);
             ToolTipService.SetToolTip(element, toolTip);
             bool pointerOver = false;
             bool hasFocus = false;
@@ -342,87 +341,6 @@ public sealed partial class UsageHeatmap : UserControl
             CellGrid.Children.Add(element);
             _visuals.Add(element);
         }
-    }
-
-    private FrameworkElement CreateToolTipContent(UsageHeatmapCell cell)
-    {
-        if (cell.Tooltip is null)
-        {
-            return new TextBlock
-            {
-                MaxWidth = 320,
-                Text = string.IsNullOrWhiteSpace(cell.TooltipText)
-                    ? cell.AccessibleName
-                    : cell.TooltipText,
-                TextWrapping = TextWrapping.WrapWholeWords,
-            };
-        }
-
-        var content = new StackPanel
-        {
-            MinWidth = 270,
-            MaxWidth = 340,
-            Spacing = 8,
-        };
-        content.Children.Add(new TextBlock
-        {
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            Text = cell.Tooltip.Title,
-        });
-
-        int summaryRowCount = Math.Min(3, cell.Tooltip.Rows.Count);
-        content.Children.Add(CreateToolTipRows(cell.Tooltip.Rows.Take(summaryRowCount)));
-        if (cell.Tooltip.Rows.Count > summaryRowCount)
-        {
-            content.Children.Add(new Border
-            {
-                Height = 1,
-                Background = StrokeBrushProxy.Background,
-            });
-            content.Children.Add(CreateToolTipRows(cell.Tooltip.Rows.Skip(summaryRowCount)));
-        }
-
-        return content;
-    }
-
-    private Grid CreateToolTipRows(IEnumerable<UsageHeatmapTooltipRow> rows)
-    {
-        var grid = new Grid
-        {
-            ColumnSpacing = 18,
-            RowSpacing = 5,
-        };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition
-        {
-            Width = new GridLength(1, GridUnitType.Star),
-        });
-
-        int rowIndex = 0;
-        foreach (UsageHeatmapTooltipRow row in rows)
-        {
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var label = new TextBlock
-            {
-                Foreground = SecondaryTextBrushProxy.Background,
-                Text = row.Label,
-            };
-            var value = new TextBlock
-            {
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Text = row.Value,
-                TextAlignment = TextAlignment.Right,
-                TextWrapping = TextWrapping.WrapWholeWords,
-            };
-            Grid.SetRow(label, rowIndex);
-            Grid.SetRow(value, rowIndex);
-            Grid.SetColumn(value, 1);
-            grid.Children.Add(label);
-            grid.Children.Add(value);
-            rowIndex++;
-        }
-
-        return grid;
     }
 
     private void CloseOpenToolTip()
