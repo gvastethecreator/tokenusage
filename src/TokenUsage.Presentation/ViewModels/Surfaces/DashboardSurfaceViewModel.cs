@@ -550,13 +550,16 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             return;
         }
 
-        if (UsesCodexAccounts || _liveSession.UsesClaudeAccounts)
+        // Only the reset and reading ages move between refreshes. A hidden panel skips them:
+        // republishing rebuilt the hidden account rows on every tick. Showing the panel or the
+        // tray popover reads them again.
+        if (_isPanelVisible && (UsesCodexAccounts || _liveSession.UsesClaudeAccounts))
         {
             _liveSession.RefreshAccountQuotas();
             AccountQuotas = StyleAccounts(_liveSession.AccountQuotas);
         }
 
-        if (GrokQuota is not null)
+        if (_isPanelVisible && GrokQuota is not null)
         {
             GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok"), _liveSession.Clock, _getString, _appearance.Settings);
         }
@@ -576,6 +579,21 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         {
             PublishActiveDashboard(_rawDashboard);
         }
+    }
+
+    /// <summary>
+    /// Account rows with current reset ages for the tray popover. A hidden panel does not
+    /// republish them on its timer, so they are read here without touching the panel.
+    /// </summary>
+    public IReadOnlyList<AccountQuota> GetCurrentAccountQuotas()
+    {
+        if (_isPanelVisible || IsSampleModeEnabled || !(UsesCodexAccounts || _liveSession.UsesClaudeAccounts))
+        {
+            return AccountQuotas;
+        }
+
+        _liveSession.RefreshAccountQuotas();
+        return StyleAccounts(_liveSession.AccountQuotas);
     }
 
     public Task RefreshLocalQuotaAsync() => _disposed || IsSampleModeEnabled || IsSessionRefreshing

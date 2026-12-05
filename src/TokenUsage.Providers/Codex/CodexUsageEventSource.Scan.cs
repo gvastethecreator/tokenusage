@@ -101,12 +101,15 @@ public sealed partial class CodexUsageEventSource
 
             checkpoint.ObservationIdentity = file.SessionIdentity;
             bool compressed = IsCompressedRollout(file.Path);
+            // Unbuffered: most sessions are unchanged and only get two 64-byte hash reads, which
+            // allocated a 1 MB stream buffer per file on every refresh. New content is still read
+            // in 1 MB blocks, by ScanRecentLines or by the decompressor.
             using var stream = new FileStream(
                 file.Path,
                 FileMode.Open,
                 FileAccess.Read,
                 compressed ? FileShare.Read : FileShare.ReadWrite | FileShare.Delete,
-                1024 * 1024,
+                bufferSize: 0,
                 FileOptions.SequentialScan);
             if (checkpoint.PrefixHash is not null
                 && (stream.Length < checkpoint.PrefixLength
@@ -146,7 +149,7 @@ public sealed partial class CodexUsageEventSource
                     checkpoint.Offset = 0;
                     checkpoint.ReplayThroughUtc = checkpoint.PreviousTimestamp;
                     var fileState = new LocalScanState(_budget);
-                    using var decoded = new DecompressionStream(stream, leaveOpen: true);
+                    using var decoded = new DecompressionStream(stream, bufferSize: 1024 * 1024, leaveOpen: true);
                     ScanRecentLines(decoded, checkpoint, recentFrom, fileState, cancellationToken, finalized: true);
                     compressedComplete = !fileState.IsPartial;
                     if (fileState.IsPartial) state.MarkPartial();

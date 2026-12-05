@@ -491,7 +491,7 @@ public sealed partial class MainWindow : Window, IDisposable
             CreateTrayProviderSummaries(),
             RootPage.ViewModel.Appearance,
             iconBounds,
-            RootPage.ViewModel.Dashboard.AccountQuotas);
+            RootPage.ViewModel.Dashboard.GetCurrentAccountQuotas());
         _traySummaryDismissTimer.Start();
         _systemVisualSettingsTimer.Start();
     }
@@ -532,7 +532,7 @@ public sealed partial class MainWindow : Window, IDisposable
             CreateTrayProviderSummaries(),
             RootPage.ViewModel.Appearance,
             iconBounds,
-            RootPage.ViewModel.Dashboard.AccountQuotas);
+            RootPage.ViewModel.Dashboard.GetCurrentAccountQuotas());
     }
 
     private void HideTraySummary(bool force = false)
