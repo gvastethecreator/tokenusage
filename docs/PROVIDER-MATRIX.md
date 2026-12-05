@@ -93,7 +93,7 @@ display. These checks used published source and release notes.
 | Claude | Claude Code project logs | Reported or estimated; excludes sessions that were not saved | Opt-in account usage; private endpoint used by Claude Code |
 | Grok Build (ex Cursor) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
 | GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Unavailable |
-| Grok Build (terminal) | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental local quota and separate prepaid balance |
+| Grok Build (terminal) | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental quota from `grok usage --json` |
 | OpenCode | Read-only `opencode.db` and legacy JSON storage | Reported cost when present, estimated otherwise | No common source across providers and plans |
 | ZCode | Read-only `model_usage` table | Per-request counters and estimated API cost | Blocked without an approved interface |
 | Antigravity | Read-only generation metadata in local databases | Experimental, partial tokens and estimated cost | Blocked under the current source policy |
@@ -300,35 +300,28 @@ The [2.0.6 release](https://grok.com/product/build/changelog) adds
 invocation, including workflow output. The local reader uses a bounded
 numeric projection from persisted files.
 
-**Grok account quota.** A bounded Windows check on December 3,
-2026 found three billing snapshots from CLI `1.0.70` in
-`GROK_HOME/logs/unified.jsonl`. Each
-had `ctx.config.creditUsagePercent`, `currentPeriod.type` and `end`, and
-`prepaidBalance`. The latest had a valid weekly window. The observed rows
-had no account identifier in the fields checked. The public CLI source writes
-this record after a successful billing fetch. The write is an internal log
-format, and the review did not verify it under Terminal 2.x.
-[CLI source](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/extensions/billing.rs#L147-L181)
-
-TokenUsage reads up to the last 1 MiB of that log. It uses the latest complete
-valid billing row and preserves its observation time. The global panel shows
-the remaining quota and reset. Point to the quota row for the last reading and
-its freshness. Prepaid credit appears separately when reported. After the
-reset, the panel waits for a new reading before showing a percentage. Cached
-readings belong to the local CLI profile. This experimental source sends no alerts.
-The quota uses the same ring, bar, or numeric display setting as Codex.
-Refresh reads the file again. It does not run the CLI, read credentials, or
-generate a new billing fetch. Grok Build's interactive `/usage` can produce
-a new reading. The official dashboard shows the current pool, reset, and
-prepaid credit.
-[Terminal UI](https://docs.grok.com/build/overview)
-[Usage and limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits)
-
-On December 3, 2026, the signed Windows x64 CLI `2.0.9` initialized ACP
-protocol 1 over `grok agent --no-leader stdio`. Both `_x.ai/billing` and
-`x.ai/billing` returned JSON-RPC `-32601` with an isolated profile and with
-the existing local profile. TokenUsage keeps the file reader for Refresh.
+**Grok account quota.** The Grok CLI stopped writing billing rows to
+`GROK_HOME/logs/unified.jsonl` in August 2026. On December 5, 2026, the
+Windows x64 CLI `2.0.13` printed the plan's usage limit with
+`grok usage --json`: `status`, `plan`, `period` (`weekly` or `monthly`),
+`usedPercent`, `resetsAt`, `payAsYouGo.mode` and `usedCents`, and
+`partialFailure`. The help text says the plan limit needs Grok's background
+service. The output has no prepaid balance.
 [CLI reference](https://docs.grok.com/build/cli/reference)
+
+TokenUsage runs `GROK_HOME\bin\grok.exe usage --json` without a shell or
+input, with bounded output and a 30-second limit. A run that times out is
+killed. It reads no Grok credential or log file. A reading younger than the
+stale age is reused until a forced refresh, because the command takes several
+seconds. A missing executable means not configured. A failed status, a
+timeout, or unreadable output keeps the last good reading. The global panel
+shows the remaining quota and reset, and pay-as-you-go spend when it is above
+zero. A stale or failed reading shows "!" after the name with the recovery
+step. After the reset, the panel waits for a new reading before showing a
+percentage. Cached readings belong to the local CLI profile. This experimental
+source sends no alerts. The quota uses the same ring, bar, or numeric display
+setting as Codex.
+[Usage and limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits)
 
 **OpenCode** uses `%USERPROFILE%\.local\share\opencode`, accepts SQLite and
 legacy JSON, and excludes `auth.json`. It deduplicates across formats without

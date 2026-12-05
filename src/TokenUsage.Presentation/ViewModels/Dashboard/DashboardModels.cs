@@ -155,6 +155,9 @@ public sealed record QuotaWindow(
     public string BankedResetsText { get; init; } = string.Empty;
     public string ReadingNotice { get; init; } = string.Empty;
     public bool HasReadingNotice => !string.IsNullOrWhiteSpace(ReadingNotice);
+    /// <summary>What the user can do about a reading that is not current; shown as "!" after the label.</summary>
+    public string AttentionText { get; init; } = string.Empty;
+    public bool HasAttention => !string.IsNullOrWhiteSpace(AttentionText);
     public string? CompactRemainingLabel { get; init; }
     public string CompactRemainingText => CompactRemainingLabel
         ?? RemainingText.Split('·', 2, StringSplitOptions.TrimEntries)[0];
@@ -427,6 +430,9 @@ public sealed record ProviderStatusRow(
     public ProviderStatusKind StatusKind { get; init; } = ProviderStatusKind.Neutral;
 
     public string CompactState { get; init; } = RootState;
+
+    /// <summary>The coverage is a kept earlier reading because the latest read did not complete.</summary>
+    public bool IsLastReliable { get; init; }
 
     public string StatusGlyph => StatusKind switch
     {

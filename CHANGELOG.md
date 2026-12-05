@@ -4,6 +4,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
+- Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
 - Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
 
 ## 0.0.1 Preview 7 — Unsigned portable

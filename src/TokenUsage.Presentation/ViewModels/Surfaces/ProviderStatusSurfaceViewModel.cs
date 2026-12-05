@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Globalization;
+using TokenUsage.App.Localization;
 using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
@@ -30,7 +31,9 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     private ProviderSnapshot? _claudeQuota;
     private ProviderOutcome? _claudeOutcome;
     private GrokQuotaCard? _grokQuota;
-    
+    private GeneralOptionsViewModel? _general;
+    private ProviderHookRepair? _hooks;
+    private IReadOnlyList<string> _missingHooks = [];
 
     public ProviderStatusSurfaceViewModel(
         Func<string, string> getString,
@@ -141,6 +144,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
         AdditionalProviders = providers
             .Where(provider => !primaryIds.Contains(provider.ProviderId))
             .ToArray();
+        UpdateIssues();
     }
 
     public void BindRefresh(Func<Task> refresh)
@@ -172,7 +176,144 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task RefreshAsync() => _refresh?.Invoke() ?? Task.CompletedTask;
+    private Task RefreshAsync()
+    {
+        CheckHooks();
+        return _refresh?.Invoke() ?? Task.CompletedTask;
+    }
+
+    /// <summary>Shows Fix issues for anomalies it can act on. Background collection decides whether hooks count.</summary>
+    public void BindFixes(GeneralOptionsViewModel general, ProviderHookRepair hooks)
+    {
+        _general = general ?? throw new ArgumentNullException(nameof(general));
+        _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+        general.BackgroundCollectionChanged += (_, _) => CheckHooks();
+        CheckHooks();
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFixIssues))]
+    public partial bool HasIssues { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFixIssues))]
+    [NotifyCanExecuteChangedFor(nameof(FixIssuesCommand))]
+    public partial bool IsFixing { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFixStatus))]
+    public partial string FixStatus { get; private set; } = string.Empty;
+
+    public bool ShowFixIssues => HasIssues || IsFixing;
+
+    public bool HasFixStatus => FixStatus.Length > 0;
+
+    private string[] IncompleteProviders => Providers
+        .Where(row => row.StatusKind is ProviderStatusKind.Partial or ProviderStatusKind.Blocked || row.IsLastReliable)
+        .Select(row => row.Name)
+        .ToArray();
+
+    private void UpdateIssues() => HasIssues = _general is not null
+        && (IncompleteProviders.Length > 0 || (_general.IsBackgroundCollectionEnabled && _missingHooks.Count > 0));
+
+    private void CheckHooks()
+    {
+        if (_hooks is null) return;
+        try { _missingHooks = _hooks.FindMissing(); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        { _missingHooks = []; }
+        UpdateIssues();
+    }
+
+    /// <summary>
+    /// Repairs hooks, recovers missing Claude history, then refreshes through the dashboard path,
+    /// and ends with one line: what was fixed and what still needs the user. Nothing it calls may
+    /// throw to the dispatcher.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanFixIssues))]
+    private async Task FixIssuesAsync()
+    {
+        if (_general is not { } general || _hooks is not { } hooks) return;
+        IsFixing = true;
+        var done = new List<string>();
+        var needsYou = new List<string>();
+        try
+        {
+            CheckHooks();
+            if (_missingHooks.Count > 0 && !general.IsBackgroundCollectionEnabled)
+            {
+                needsYou.Add(_getString("ProviderFixHooksOff"));
+            }
+            else if (_missingHooks.Count > 0)
+            {
+                IReadOnlyList<string> missing = _missingHooks;
+                FixStatus = _getString("ProviderFixHooksRunning");
+                await Task.Run(() => hooks.Install(missing));
+                CheckHooks();
+                if (missing.Except(_missingHooks).ToArray() is { Length: > 0 } installed)
+                    done.Add(Format("ProviderFixHooksFormat", ProviderNames(installed)));
+                if (_missingHooks.Count > 0)
+                    needsYou.Add(Format("ProviderFixHooksFailedFormat", ProviderNames(_missingHooks)));
+            }
+
+            // The preview reads all Claude history, so it runs only here, and recovery only when it finds records to add.
+            bool recovered = false;
+            if (general.CanRecoverClaudeHistory)
+            {
+                FixStatus = _getString("ProviderFixHistoryChecking");
+                ClaudeRecoveryResult? preview = await general.RunClaudeRecoveryAsync(dryRun: true);
+                ClaudeRecoveryResult? recovery = null;
+                if (preview is { Added: > 0 })
+                {
+                    FixStatus = _getString("ProviderFixHistoryRunning");
+                    recovery = await general.RunClaudeRecoveryAsync(dryRun: false);
+                }
+
+                if (recovery is { Completed: true, Added: > 0 })
+                {
+                    recovered = true;
+                    done.Add(Format("ProviderFixHistoryFormat", recovery.Added));
+                }
+                else if (preview is null || (preview.Added > 0 && recovery is not { Completed: true }))
+                {
+                    needsYou.Add(_getString("ProviderFixHistoryIncomplete"));
+                }
+            }
+
+            string[] incomplete = IncompleteProviders;
+            if ((incomplete.Length > 0 || recovered) && _refresh is not null)
+            {
+                FixStatus = _getString("ProviderFixRefreshing");
+                await _refresh();
+                string[] still = IncompleteProviders;
+                if (incomplete.Except(still).ToArray() is { Length: > 0 } refreshed)
+                    done.Add(Format("ProviderFixRefreshedFormat", string.Join(", ", refreshed)));
+                if (still.Length > 0)
+                    needsYou.Add(Format("ProviderFixStillFormat", string.Join(", ", still)));
+            }
+
+            if (needsYou.Count > 0)
+                done.Add(Format("ProviderFixNeedsYouFormat", string.Join("; ", needsYou)));
+            FixStatus = done.Count > 0 ? string.Join(" ", done) : _getString("ProviderFixNothing");
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            FixStatus = Format("ProviderFixFailedFormat", exception.Message);
+        }
+        finally
+        {
+            IsFixing = false;
+            UpdateIssues();
+        }
+    }
+
+    private bool CanFixIssues() => !IsFixing;
+
+    private string ProviderNames(IEnumerable<string> providerIds) =>
+        string.Join(", ", providerIds.Select(id => ProviderDisplayName.Resolve(id, _getString)));
+
+    private string Format(string key, object value) =>
+        string.Format(CultureInfo.CurrentCulture, _getString(key), value);
 
     partial void OnAdditionalProvidersChanged(IReadOnlyList<ProviderStatusRow> value)
     {
@@ -324,6 +465,13 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
             Capabilities = new[] { quota }.Concat(localCapabilities).ToArray(),
             StatusKind = localStatus.StatusKind,
             CompactState = localStatus.CompactState,
+            IsLastReliable = localStatus.IsLastReliable,
         };
     }
 }
+
+/// <summary>
+/// The refresh-hook check and repair the app binds: the IDs of detected providers whose hook is
+/// missing or unreadable, and the installer that writes the hooks of the given IDs.
+/// </summary>
+public sealed record ProviderHookRepair(Func<IReadOnlyList<string>> FindMissing, Action<IReadOnlyList<string>> Install);

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
@@ -9,13 +10,11 @@ namespace TokenUsage.Providers.Tests.Grok;
 public sealed class GrokUsageEventSourceTests
 {
     [Fact]
-    public async Task BillingLogShowsTheLatestValidReadingAndSeparatesPrepaidCredit()
+    public async Task UsageCommandMapsTheQuotaAndKeepsTheLastGoodReadingWhenItFails()
     {
         using var corpus = new GrokCorpus();
-        corpus.WriteUnified(
-            """{"ts":"2026-07-22T11:57:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":24,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"},"prepaidBalance":{"val":1234}}}}""",
-            """{"ts":"2026-07-22T11:58:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":-1,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"}}}}""",
-            """{"ts":"2026-07-22T11:56:00Z","msg":"billing: fetched credits config","ctx":{"config":{"creditUsagePercent":22,"currentPeriod":{"type":"USAGE_PERIOD_TYPE_WEEKLY","start":"2026-07-18T09:00:00Z","end":"2026-07-25T09:00:00Z"},"prepaidBalance":{}}}}""");
+        corpus.WriteUsageCommand(
+            """{"status":"ok","plan":"Premium","period":"weekly","usedPercent":24,"resetsAt":"2026-07-25T09:00:00Z","payAsYouGo":{"mode":"unlimited","usedCents":250},"partialFailure":null}""");
 
         var runtime = new GrokQuotaRuntime(corpus.Root, "UTC");
         ProviderOutcome result = await runtime.RefreshAsync(new RefreshContext(GrokCorpus.FixtureClock), CancellationToken.None);
@@ -23,8 +22,22 @@ public sealed class GrokUsageEventSourceTests
         ProgressMetricSnapshot quota = Assert.Single(snapshot.Metrics.OfType<ProgressMetricSnapshot>());
         Assert.Equal(76m, quota.RemainingPercent);
         Assert.Equal(new DateTimeOffset(2026, 7, 25, 9, 0, 0, TimeSpan.Zero), quota.ResetsAtUtc);
-        Assert.Equal(new DateTimeOffset(2026, 7, 22, 11, 57, 0, TimeSpan.Zero), snapshot.SourceObservedAtUtc);
-        Assert.Equal(12.34m, Assert.Single(snapshot.Metrics.OfType<ScalarMetricSnapshot>()).Value);
+        Assert.Equal(ProgressResetCadence.Weekly, quota.ResetCadence);
+        Assert.Equal(GrokCorpus.FixtureClock.GetUtcNow(), snapshot.SourceObservedAtUtc);
+        Assert.Equal(2.50m, Assert.Single(snapshot.Metrics.OfType<ScalarMetricSnapshot>()).Value);
+
+        // A fresh reading is reused until a forced refresh; a failed run keeps it as the last good one.
+        corpus.WriteUsageCommand("not json");
+        Assert.Same(snapshot, Assert.IsType<ProviderOutcome.Success>(await runtime.RefreshAsync(
+            new RefreshContext(GrokCorpus.FixtureClock, snapshot), CancellationToken.None)).Snapshot);
+        ProviderOutcome.TransientFailure? failure = null;
+        foreach (string reply in new[] { "not json", """{"status":"error","partialFailure":"leader unavailable"}""" })
+        {
+            corpus.WriteUsageCommand(reply);
+            failure = Assert.IsType<ProviderOutcome.TransientFailure>(await runtime.RefreshAsync(
+                new RefreshContext(GrokCorpus.FixtureClock, snapshot, forceRefresh: true), CancellationToken.None));
+            Assert.Same(snapshot, failure.LastGood);
+        }
 
         string Translate(string key) => key switch
         {
@@ -32,10 +45,11 @@ public sealed class GrokUsageEventSourceTests
             "LocalUsageUsdFormat" => "{0}",
             _ => key,
         };
-        GrokQuotaCard card = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(snapshot, GrokCorpus.FixtureClock, Translate));
+        var current = ProviderQuotaState.Empty with { Snapshot = snapshot };
+        GrokQuotaCard card = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(current, GrokCorpus.FixtureClock, Translate));
         Assert.Equal("76", card.Window.CompactRemainingText);
         Assert.True(card.Window.ShowRing);
-        Assert.True(GrokQuotaCard.Create(snapshot, GrokCorpus.FixtureClock, Translate,
+        Assert.True(GrokQuotaCard.Create(current, GrokCorpus.FixtureClock, Translate,
             new TokenUsage.Core.Appearance.AppearanceSettings(
                 TokenUsage.Core.Appearance.AppThemeMode.System,
                 TokenUsage.Core.Appearance.AppDensityMode.Regular,
@@ -43,14 +57,41 @@ public sealed class GrokUsageEventSourceTests
                 TokenUsage.Core.Appearance.UsageDisplayMode.Remaining,
                 TokenUsage.Core.Appearance.ResetTimeDisplayMode.Relative,
                 quotaDisplay: TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars))?.Window.ShowBar);
-        Assert.True(card.HasPrepaid);
-        Assert.False(card.IsStale);
+        Assert.True(card.HasPayAsYouGo);
+        Assert.False(card.IsStale || card.Window.HasAttention);
+
+        GrokQuotaCard failed = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(
+            current with { Outcome = failure }, GrokCorpus.FixtureClock, Translate));
+        Assert.True(failed.IsStale);
+        Assert.Equal("QuotaNoticeFailedFormat", failed.Observed);
+        Assert.Equal("GrokQuotaAttention", failed.Window.AttentionText);
 
         var afterReset = new FixedTimeProvider(quota.ResetsAtUtc!.Value);
-        GrokQuotaCard expired = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(snapshot, afterReset, Translate));
-        Assert.True(expired.IsStale);
+        GrokQuotaCard expired = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(current, afterReset, Translate));
+        Assert.True(expired.IsStale && expired.Window.HasAttention);
         Assert.Equal("GrokQuotaWaitingForReading", expired.Window.RemainingText);
         Assert.False(expired.Window.ShowRing || expired.Window.ShowBar);
+    }
+
+    [Fact]
+    public async Task UsageCommandIsNotConfiguredWithoutItsExecutableAndIsKilledOnTimeout()
+    {
+        using var corpus = new GrokCorpus();
+        var runtime = new GrokQuotaRuntime(corpus.Root, "UTC", TimeSpan.FromSeconds(1));
+        Assert.IsType<ProviderOutcome.NotConfigured>(await runtime.RefreshAsync(
+            new RefreshContext(GrokCorpus.FixtureClock), CancellationToken.None));
+
+        string executable = corpus.WriteUsageCommand("hang");
+        DateTimeOffset now = GrokCorpus.FixtureClock.GetUtcNow();
+        var lastGood = new ProviderSnapshot(new ProviderId("grok"), "Grok Build", null, now, now, "UTC",
+            [new ProgressMetricSnapshot(new MetricId(GrokQuotaRuntime.IncludedMetricId), 10m, 100m, now.AddDays(2),
+                new DataProvenance(SourceKind.OfficialLocalApi, MeasurementKind.ProviderReported, "test/1"))],
+            CoverageKind.Partial, 1);
+        ProviderOutcome.TransientFailure failure = Assert.IsType<ProviderOutcome.TransientFailure>(
+            await runtime.RefreshAsync(new RefreshContext(GrokCorpus.FixtureClock, lastGood, forceRefresh: true),
+                CancellationToken.None));
+        Assert.Same(lastGood, failure.LastGood);
+        File.Delete(executable); // Only possible once the timed-out process is gone.
     }
 
     [Fact]
@@ -727,6 +768,23 @@ public sealed class GrokUsageEventSourceTests
             File.WriteAllLines(Path.Combine(logs, "unified.jsonl"), lines);
         }
 
+        /// <summary>Puts the fake host in bin as grok.exe, with the reply its usage command prints.</summary>
+        public string WriteUsageCommand(string reply)
+        {
+            string bin = Directory.CreateDirectory(Path.Combine(_path, "bin")).FullName;
+            string executable = Path.Combine(bin, "grok.exe");
+            if (!File.Exists(executable))
+            {
+                foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "FakeCodex"), "codex.*"))
+                {
+                    string name = Path.GetFileName(file);
+                    File.Copy(file, Path.Combine(bin, name == "codex.exe" ? "grok.exe" : name));
+                }
+            }
+
+            File.WriteAllText(Path.Combine(bin, "grok-usage.txt"), reply);
+            return executable;
+        }
         public void Dispose() => Directory.Delete(_path, recursive: true);
     }
 

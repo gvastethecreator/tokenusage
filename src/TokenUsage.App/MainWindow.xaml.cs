@@ -217,9 +217,10 @@ public sealed partial class MainWindow : Window, IDisposable
     private async Task RefreshFromTrayAsync()
     {
         ShowFlyout(false);
-        await RootPage.SessionHost.RefreshAsync(
-            AppSessionRefreshReason.Manual,
-            forceRefresh: true);
+        if (RootPage.ViewModel.RefreshCommand.CanExecute(null))
+        {
+            await RootPage.ViewModel.RefreshCommand.ExecuteAsync(null);
+        }
     }
 
     private void OnTraySettingsRequested(object? sender, EventArgs e)

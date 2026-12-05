@@ -1,4 +1,4 @@
-using TokenUsage.Core.Session;
+using TokenUsage.App.ViewModels.Surfaces;
 using TokenUsage.Core.Usage;
 using TokenUsage.Providers.Claude;
 using TokenUsage.Runtime.Windows.Claude;
@@ -8,7 +8,7 @@ namespace TokenUsage.App.ViewModels;
 public partial class FlyoutViewModel
 {
     private void ConfigureClaude(ClaudeRateLimitStore? claudeRateLimits, ClaudeSettingsInstaller? claudeSettings,
-        string? dataDirectory, AppSessionHost appSessionHost)
+        string? dataDirectory)
     {
         if (claudeRateLimits is not null && dataDirectory is not null)
         {
@@ -30,7 +30,7 @@ public partial class FlyoutViewModel
             GeneralOptions.BindClaudeActions(
                 () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("claude")
                     { UseShellExecute = true }),
-                async () => { await appSessionHost.RefreshAsync(AppSessionRefreshReason.Manual, forceRefresh: true); },
+                RefreshDashboardAsync,
                 async (dryRun, progress, token) =>
                 {
                     string database = Path.Combine(dataDirectory, "scanner", "usage.v1.db");
@@ -49,10 +49,10 @@ public partial class FlyoutViewModel
                         GetString("ClaudeRecoveryExclusionsFormat"), reasons.OutsideRetention, reasons.RetiredDetails,
                         reasons.Tombstones, reasons.ConflictingIdentity, reasons.ConflictingPriceEvidence,
                         reasons.Future, reasons.UnreadableRecords);
-                    return string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString("ClaudeRecoveryResultFormat"),
+                    return new ClaudeRecoveryResult(string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString("ClaudeRecoveryResultFormat"),
                         GetString(dryRun ? "ClaudeRecoveryPreviewLabel" : result.Completed ? "ClaudeRecoveryComplete" : "ClaudeRecoveryIncomplete"),
                         result.Added, result.Existing, result.Excluded, result.BytesRead / (1024 * 1024),
-                        exclusions + " " + (result.Blocker ?? string.Empty));
+                        exclusions + " " + (result.Blocker ?? string.Empty)), result.Added, result.Completed);
                 });
         }
 
