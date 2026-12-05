@@ -1524,14 +1524,15 @@
       ],
       "validation": [
         "Passed all 91 architecture tests and all 179 Platform.Windows tests. The Debug x64 app build passed.",
-        "Rendered the three compact periods, the donut view, and all three report sections in an isolated WinUI build in dark and light themes. The dark run had motion on; the compact settled 945 to 1,067 ms after three rapid view changes. The light report header wraps at 630 DIPs."
+        "Rendered the three compact periods, the donut view, and all three report sections in an isolated WinUI build in dark and light themes. The dark run had motion on; the compact settled 945 to 1,067 ms after three rapid view changes. The light report header wraps at 630 DIPs.",
+        "The x64 Release gate passed 1,256 tests and built the MSIX. Installed x64 version 0.0.1.48 under the existing package identity after an exact data backup. Verified 513 payload files, eight SQLite databases, app startup, and a seven-day report from the registered CLI. All 978,302 historical events kept their tokens and prices after launch. Evidence is in .scratch/ui-polish-20261204/install-0.0.1.48."
       ],
       "limits": [
         "Glass mode and DWM window corners were not captured over a real desktop backdrop; the share capture flattens onto the shell color.",
         "During startup refresh the fixture UI thread was busy for several seconds on a shared machine, which delays storyboard completion. The rapid-switch check passed, but the margin is small.",
         "The share capture can miss SVG provider marks in list rows; the earlier build showed the same gap."
       ],
-      "nextAction": "Review the diff and the captures, then decide on a commit."
+      "nextAction": "Use the installed 0.0.1.48 build and check glass mode, window corners, and motion on the real desktop."
     }
   ],
   "changedPaths": [
