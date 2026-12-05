@@ -44,9 +44,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     private readonly Dictionary<string, IReadOnlyList<QuotaWindow>> _providerLimitsById =
         new(StringComparer.Ordinal);
     private ProviderOutcome? _lastCodexOutcome;
-    private ProviderSnapshot? _lastCodexSnapshot;
-    private ProviderSnapshot? _lastClaudeSnapshot;
-    private IReadOnlyDictionary<string, long> _claudeWindowUsedTokens = new Dictionary<string, long>();
     private DashboardSnapshot? _rawDashboard;
     private DashboardSnapshot? _appearanceDashboard;
     private bool _disposed;
@@ -213,7 +210,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(HasClaudeLimitsNotice))]
     public partial IReadOnlyList<QuotaWindow> GlobalClaudeLimits { get; private set; } = [];
 
-    public string ClaudeLimitsHeading => _lastClaudeSnapshot?.PlanLabel is { Length: > 0 } plan
+    public string ClaudeLimitsHeading => _liveSession.GetQuota("claude").Snapshot?.PlanLabel is { Length: > 0 } plan
         ? $"{_getString("LocalUsageAgentClaude")} · {plan}"
         : _getString("LocalUsageAgentClaude");
     public string ClaudeLimitsNotice => _appearanceDashboard?.Providers
@@ -726,13 +723,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             return;
         }
 
-        _lastCodexSnapshot = session.LastCodexSnapshot;
         AccountQuotas = StyleAccounts(session.AccountQuotas);
         OnPropertyChanged(nameof(UsesCodexAccounts));
-        _lastCodexOutcome = session.LastCodexOutcome;
-        _lastClaudeSnapshot = session.LastClaudeSnapshot;
-        GrokQuota = GrokQuotaCard.Create(session.LastGrokSnapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay);
-        _claudeWindowUsedTokens = session.ClaudeWindowUsedTokens;
+        _lastCodexOutcome = session.GetQuota("codex").Outcome;
+        GrokQuota = GrokQuotaCard.Create(session.GetQuota("grok").Snapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay);
         _publishedObservedAtUtc = session.PublishedObservedAtUtc;
         _retryAtUtc = session.RetryAtUtc;
         SetDataState(session.DataState);
@@ -748,9 +742,9 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             RebuildCompactProjection();
         }
 
-        if (!HasGrokQuota && session.LastCodexSnapshot is null
+        if (!HasGrokQuota && session.GetQuota("codex").Snapshot is null
             && session.AccountQuotas.Count == 0
-            && session.LastClaudeSnapshot is null
+            && session.GetQuota("claude").Snapshot is null
             && session.HasLocalUsage
             && (session.RawLocalUsage is null
                 || session.RawLocalUsage.SpendBreakdown.AgentSlices.Count == 0))
@@ -768,10 +762,9 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             _hasPublishedDashboard = true;
             ResultSurface = FlyoutSurfaceState.Sample;
         }
-        else if (session.LastCodexOutcome is not null
-            && session.LastCodexSnapshot is null)
+        else if (session.GetQuota("codex") is { Outcome: { } outcome, Snapshot: null })
         {
-            PublishUnavailable(session.LastCodexOutcome);
+            PublishUnavailable(outcome);
         }
     }
 
@@ -784,23 +777,23 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     private bool PublishCombinedLiveDashboard(bool reveal)
     {
         var providers = new List<ProviderCard>();
-        if (_lastCodexSnapshot is not null)
+        if (_liveSession.GetQuota("codex") is { Snapshot: { } codexSnapshot } codex)
         {
             providers.AddRange(CodexDashboardProjector.Create(
-                _lastCodexSnapshot,
+                codexSnapshot,
                 _liveSession.Clock,
                 _getString,
-                _liveSession.CodexWindowUsedTokens).Providers);
+                codex.WindowUsedTokens).Providers);
         }
 
-        if (_lastClaudeSnapshot is not null)
+        if (_liveSession.GetQuota("claude") is { Snapshot: { } claudeSnapshot } claude)
         {
             providers.Add(ClaudeDashboardProjector.Create(
-                _lastClaudeSnapshot,
+                claudeSnapshot,
                 _liveSession.Clock,
                 _getString,
-                _claudeWindowUsedTokens,
-                _liveSession.LastClaudeOutcome));
+                claude.WindowUsedTokens,
+                claude.Outcome));
         }
 
         IReadOnlyList<SpendSlice> spendSlices = _hasLocalUsage && _rawLocalUsage is not null
@@ -881,15 +874,18 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         RebuildProviderStatuses();
     }
 
-    private void RebuildProviderStatuses() =>
+    private void RebuildProviderStatuses()
+    {
+        ProviderQuotaState claude = _liveSession.GetQuota("claude");
         _providerStatus.Update(
             _lastCodexOutcome,
             _hasPublishedDashboard,
             DataState,
             LocalUsage.ProviderStatuses,
-            _lastClaudeSnapshot,
-            _liveSession.LastClaudeOutcome,
+            claude.Snapshot,
+            claude.Outcome,
             GrokQuota);
+    }
 
     private void RebuildSamplePreview() => InOnePass(() =>
     {
@@ -964,7 +960,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             AccountQuotas = StyleAccounts(AccountQuotas);
             if (GrokQuota is not null)
             {
-                GrokQuota = GrokQuotaCard.Create(_liveSession.LastGrokSnapshot, _liveSession.Clock, _getString, settings.QuotaDisplay);
+                GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, settings.QuotaDisplay);
             }
             RebuildCompactProjection();
         }

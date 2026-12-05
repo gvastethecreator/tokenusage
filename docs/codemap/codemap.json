@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T05:42:00Z",
-  "generated_from_commit": "fb86b6431c671d5c1e8f2131f1a3d952d5d25562",
+  "generated_at": "2026-12-05T05:50:14Z",
+  "generated_from_commit": "7d43bd4baca52578839568bdc73e0cc5a6cad855",
   "scope": [
     "BuildAndRun.ps1",
     "Directory.Build.props",
@@ -1716,8 +1716,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
-        "size": 28843
+        "digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
+        "size": 30136
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs",
@@ -1739,6 +1739,13 @@
         "state": "present",
         "digest": "47b51757a4f373f9a2842e9cb6305340cacd0e4a44f82be3b4201a01a30621e4",
         "size": 1837
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "eab7b81b7c524a94a7cc61c628d1f28f3a6bd2cad00a3f3524703f4a8c9eeb39",
+        "size": 705
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/ProviderStatusPolicy.cs",
@@ -1835,8 +1842,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
-        "size": 45029
+        "digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
+        "size": 44781
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/GeneralOptionsViewModel.Claude.cs",
@@ -2323,7 +2330,7 @@
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "ec8166c2e2e64c96a75c4950a667bab5917f28c3230edada8b0b69e908e4a04d",
         "size": 3263
@@ -3435,12 +3442,12 @@
         "size": 326
       }
     ],
-    "digest": "6179181daa1dc0abe13e92907f1b7e45700189b394589cfeacaca4ff0aafb295"
+    "digest": "deab3bf1babccbd056ec3b10b9e5fb938602fa8c99f2c59f63e39c778d3a8192"
   },
   "coverage": {
-    "discovered_files": 597,
-    "included_files": 483,
-    "analyzed_files": 451,
+    "discovered_files": 598,
+    "included_files": 484,
+    "analyzed_files": 452,
     "configuration_files": 0,
     "file_statuses": [
       {
@@ -4405,6 +4412,10 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/ProviderDisplayOrder.cs",
+        "status": "analyzed"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
         "status": "analyzed"
       },
       {
@@ -9234,85 +9245,91 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 115,
+        "line": 94,
+        "reference": "update",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+        "line": 126,
         "reference": "accounts",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 117,
+        "line": 128,
         "reference": "accounts",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 174,
+        "line": 185,
         "reference": "_onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 181,
+        "line": 192,
         "reference": "_onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 212,
+        "line": 223,
         "reference": "_onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 283,
+        "line": 294,
         "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 319,
+        "line": 330,
         "reference": "_onProviderUpdate",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 433,
+        "line": 451,
         "reference": "_onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 461,
+        "line": 480,
         "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 519,
+        "line": 538,
         "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 545,
+        "line": 564,
         "reference": "onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 558,
+        "line": 577,
         "reference": "getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 566,
+        "line": 585,
         "reference": "onChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "line": 679,
+        "line": 699,
         "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -10560,49 +10577,61 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 85,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 86,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 87,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
         "line": 88,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 89,
+        "line": 92,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 90,
+        "line": 214,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 91,
+        "line": 215,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 95,
+        "line": 287,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 217,
+        "line": 310,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 218,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 290,
+        "line": 311,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -10614,13 +10643,19 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 314,
+        "line": 353,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 316,
+        "line": 354,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 355,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -10680,19 +10715,7 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 365,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 366,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 367,
+        "line": 368,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -10710,49 +10733,97 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 377,
+        "line": 388,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 391,
+        "line": 546,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 549,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 690,
+        "line": 687,
         "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 731,
+        "line": 727,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 746,
+        "line": 728,
+        "reference": "session",
+        "reason": "ambiguous-variable-type"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 729,
+        "reference": "session",
+        "reason": "ambiguous-variable-type"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 740,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 741,
+        "reference": "OnPropertyChanged",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 745,
+        "reference": "session",
+        "reason": "ambiguous-variable-type"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
         "line": 747,
-        "reference": "OnPropertyChanged",
+        "reference": "session",
+        "reason": "ambiguous-variable-type"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 765,
+        "reference": "session",
+        "reason": "ambiguous-variable-type"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 810,
+        "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 817,
+        "line": 850,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 851,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 852,
+        "reference": "_getString",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 853,
         "reference": "_getString",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -10806,98 +10877,80 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 871,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 872,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 873,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 874,
-        "reference": "_getString",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 923,
+        "line": 919,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 929,
+        "line": 925,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 930,
+        "line": 926,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 931,
+        "line": 927,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 932,
+        "line": 928,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 959,
+        "line": 955,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 960,
+        "line": 956,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 961,
+        "line": 957,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 996,
+        "line": 992,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1013,
+        "line": 1009,
         "reference": "apply",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1074,
+        "line": 1070,
         "reference": "Equals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1093,
+        "line": 1089,
         "reference": "OnPropertyChanged",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 1096,
+        "reference": "ReferenceEquals",
         "reason": "call-target-symbol-not-resolved"
       },
       {
@@ -10908,8 +10961,26 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1104,
-        "reference": "ReferenceEquals",
+        "line": 1119,
+        "reference": "OnPropertyChanged",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 1120,
+        "reference": "OnPropertyChanged",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 1121,
+        "reference": "OnPropertyChanged",
+        "reason": "call-target-symbol-not-resolved"
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "line": 1122,
+        "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
       {
@@ -10945,30 +11016,6 @@
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
         "line": 1128,
-        "reference": "OnPropertyChanged",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1129,
-        "reference": "OnPropertyChanged",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1130,
-        "reference": "OnPropertyChanged",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1131,
-        "reference": "OnPropertyChanged",
-        "reason": "call-target-symbol-not-resolved"
-      },
-      {
-        "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "line": 1132,
         "reference": "OnPropertyChanged",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -35951,6 +35998,11 @@
           "type_only": true
         },
         {
+          "id": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
           "id": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
           "type": "imports",
           "type_only": true
@@ -45962,6 +46014,11 @@
           "type_only": true
         },
         {
+          "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
           "id": "src/TokenUsage.Presentation/ViewModels/SampleDashboardSession.cs",
           "type": "imports",
           "type_only": true
@@ -47442,17 +47499,17 @@
           "type_only": true
         },
         {
+          "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
           "id": "src/TokenUsage.Presentation/ViewModels/SampleDashboardSession.cs",
           "type": "calls",
           "type_only": false
         },
         {
           "id": "src/TokenUsage.Presentation/ViewModels/SampleDashboardSession.cs",
-          "type": "imports",
-          "type_only": true
-        },
-        {
-          "id": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
           "type": "imports",
           "type_only": true
         },
@@ -79029,6 +79086,7 @@
         "DispatchUpdateAsync",
         "Dispose",
         "EndLocalRefresh",
+        "GetQuota",
         "LiveDashboardSession",
         "LiveDashboardSession.ApplyCodexCompleted",
         "LiveDashboardSession.ApplySessionUpdateAsync",
@@ -79038,6 +79096,7 @@
         "LiveDashboardSession.DispatchUpdateAsync",
         "LiveDashboardSession.Dispose",
         "LiveDashboardSession.EndLocalRefresh",
+        "LiveDashboardSession.GetQuota",
         "LiveDashboardSession.LiveDashboardSession",
         "LiveDashboardSession.ObserveResetHistoryAsync",
         "LiveDashboardSession.OnSessionUpdated",
@@ -79053,6 +79112,7 @@
         "LiveDashboardSession.RunAsync",
         "LiveDashboardSession.SumWindowTokensAsync",
         "LiveDashboardSession.UpdateAccountQuotas",
+        "LiveDashboardSession.UpdateQuota",
         "ObserveResetHistoryAsync",
         "OnSessionUpdated",
         "PendingUpdatesAsync",
@@ -79066,7 +79126,8 @@
         "RefreshLocalUsageAsync",
         "RunAsync",
         "SumWindowTokensAsync",
-        "UpdateAccountQuotas"
+        "UpdateAccountQuotas",
+        "UpdateQuota"
       ],
       "evidence": {
         "status": "verified",
@@ -79077,25 +79138,25 @@
             "start_line": 15,
             "end_line": 15,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "definition"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-            "symbol": "RefreshAccountQuotas",
-            "start_line": 102,
-            "end_line": 102,
+            "symbol": "GetQuota",
+            "start_line": 71,
+            "end_line": 71,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "definition"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-            "symbol": "UpdateAccountQuotas",
-            "start_line": 104,
-            "end_line": 104,
+            "symbol": "UpdateQuota",
+            "start_line": 90,
+            "end_line": 90,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "definition"
           }
         ]
@@ -79125,6 +79186,11 @@
       "callees": [
         {
           "id": "src/TokenUsage.Core/Cache/CacheFirstEvent.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
+          "id": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs",
           "type": "imports",
           "type_only": true
         },
@@ -79230,6 +79296,11 @@
         },
         {
           "id": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
+          "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
           "type": "imports",
           "type_only": true
         },
@@ -79907,6 +79978,60 @@
         },
         {
           "id": "src/TokenUsage.Providers/Catalog/ProviderPresentationCatalog.cs",
+          "type": "imports",
+          "type_only": true
+        }
+      ],
+      "parent": "src/TokenUsage.Presentation/ViewModels"
+    },
+    {
+      "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "label": "ProviderQuotaState.cs",
+      "type": "module",
+      "boundary": "Repository",
+      "entrypoints": [],
+      "tests": [],
+      "test_evidence": [],
+      "analysis": "analyzed",
+      "is_test": false,
+      "symbols": [
+        "ProviderQuotaState"
+      ],
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+            "symbol": "ProviderQuotaState",
+            "start_line": 11,
+            "end_line": 11,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "eab7b81b7c524a94a7cc61c628d1f28f3a6bd2cad00a3f3524703f4a8c9eeb39",
+            "kind": "definition"
+          }
+        ]
+      },
+      "callers": [
+        {
+          "id": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
+          "id": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+          "type": "imports",
+          "type_only": true
+        }
+      ],
+      "callees": [
+        {
+          "id": "src/TokenUsage.Core/Providers/ProviderOutcome.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
+          "id": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
           "type": "imports",
           "type_only": true
         }
@@ -83038,25 +83163,25 @@
             "start_line": 18,
             "end_line": 18,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "definition"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "SetPanelVisible",
-            "start_line": 426,
-            "end_line": 426,
+            "start_line": 423,
+            "end_line": 423,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "definition"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "EnsureVisualizationsCurrent",
-            "start_line": 442,
-            "end_line": 442,
+            "start_line": 439,
+            "end_line": 439,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "definition"
           }
         ]
@@ -83116,11 +83241,6 @@
         },
         {
           "id": "src/TokenUsage.Core/Providers/ProviderOutcome.cs",
-          "type": "imports",
-          "type_only": true
-        },
-        {
-          "id": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
           "type": "imports",
           "type_only": true
         },
@@ -83236,6 +83356,11 @@
         },
         {
           "id": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
+          "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
           "type": "imports",
           "type_only": true
         },
@@ -155880,12 +156005,35 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "CacheUpdateStatus",
-            "start_line": 607,
-            "end_line": 607,
+            "start_line": 626,
+            "end_line": 626,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Cache/CacheFirstEvent.cs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge:cbbbe1dad38a4cc39fb0",
+      "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+      "to": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+            "symbol": "Empty",
+            "start_line": 27,
+            "end_line": 27,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
+            "kind": "type-reference",
+            "resolved_target": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs"
           }
         ]
       }
@@ -155903,10 +156051,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "IProviderAccountService",
-            "start_line": 24,
-            "end_line": 24,
+            "start_line": 33,
+            "end_line": 33,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderAccounts.cs"
           }
@@ -155926,10 +156074,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ProviderId",
-            "start_line": 75,
-            "end_line": 75,
+            "start_line": 85,
+            "end_line": 85,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderIdentity.cs"
           }
@@ -155949,30 +156097,30 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SourceKind",
-            "start_line": 564,
-            "end_line": 564,
+            "start_line": 583,
+            "end_line": 583,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ProgressMetricSnapshot",
-            "start_line": 689,
-            "end_line": 689,
+            "start_line": 709,
+            "end_line": 709,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ScalarMetricSnapshot",
-            "start_line": 715,
-            "end_line": 715,
+            "start_line": 739,
+            "end_line": 739,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           }
@@ -155992,30 +156140,30 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ProviderOutcome",
-            "start_line": 67,
-            "end_line": 67,
+            "start_line": 82,
+            "end_line": 82,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "Throttled",
-            "start_line": 492,
-            "end_line": 492,
+            "start_line": 511,
+            "end_line": 511,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "TransientFailure",
-            "start_line": 493,
-            "end_line": 493,
+            "start_line": 512,
+            "end_line": 512,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           }
@@ -156035,10 +156183,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SnapshotFreshness.IsStale(codex, Clock)",
-            "start_line": 338,
-            "end_line": 338,
+            "start_line": 354,
+            "end_line": 354,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
             "target_symbol": "SnapshotFreshness.IsStale"
@@ -156046,10 +156194,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SnapshotFreshness.IsStale(snapshot, Clock)",
-            "start_line": 496,
-            "end_line": 496,
+            "start_line": 515,
+            "end_line": 515,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
             "target_symbol": "SnapshotFreshness.IsStale"
@@ -156057,10 +156205,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SnapshotFreshness.IsStale(snapshot, Clock)",
-            "start_line": 609,
-            "end_line": 609,
+            "start_line": 628,
+            "end_line": 628,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
             "target_symbol": "SnapshotFreshness.IsStale"
@@ -156081,20 +156229,20 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ProviderSnapshot",
-            "start_line": 52,
-            "end_line": 52,
+            "start_line": 130,
+            "end_line": 130,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SnapshotFreshness",
-            "start_line": 338,
-            "end_line": 338,
+            "start_line": 354,
+            "end_line": 354,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
           }
@@ -156114,10 +156262,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_host.StartAsync(cancellationToken)",
-            "start_line": 186,
-            "end_line": 186,
+            "start_line": 197,
+            "end_line": 197,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs",
             "target_symbol": "AppSessionHost.StartAsync"
@@ -156125,10 +156273,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_host.RefreshAsync(\n                        AppSessionRefreshReason.Manual,\n                        forceRefresh,\n                        providerId: null,\n                        cancellationToken)",
-            "start_line": 190,
-            "end_line": 194,
+            "start_line": 201,
+            "end_line": 205,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs",
             "target_symbol": "AppSessionHost.RefreshAsync"
@@ -156149,30 +156297,30 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "AppSessionHost",
-            "start_line": 21,
-            "end_line": 21,
+            "start_line": 30,
+            "end_line": 30,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "AppSessionUpdateEventArgs",
-            "start_line": 30,
-            "end_line": 30,
+            "start_line": 39,
+            "end_line": 39,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-            "symbol": "AppSessionRefreshReason",
-            "start_line": 191,
-            "end_line": 191,
+            "symbol": "AppSessionState",
+            "start_line": 81,
+            "end_line": 81,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs"
           }
@@ -156192,10 +156340,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "DailyUsageRollup",
-            "start_line": 87,
-            "end_line": 87,
+            "start_line": 100,
+            "end_line": 100,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs"
           }
@@ -156215,10 +156363,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_quotaResetHistory.ObserveAsync(snapshot)",
-            "start_line": 625,
-            "end_line": 625,
+            "start_line": 644,
+            "end_line": 644,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/QuotaResetHistoryStore.cs",
             "target_symbol": "QuotaResetHistoryStore.ObserveAsync"
@@ -156239,10 +156387,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "QuotaResetHistoryStore",
-            "start_line": 23,
-            "end_line": 23,
+            "start_line": 32,
+            "end_line": 32,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/QuotaResetHistoryStore.cs"
           }
@@ -156262,10 +156410,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "AgentId",
-            "start_line": 17,
-            "end_line": 17,
+            "start_line": 19,
+            "end_line": 19,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -156285,10 +156433,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_localUsage\n                .ReadCachedDashboardAsync(_getString, cancellationToken)",
-            "start_line": 163,
-            "end_line": 164,
+            "start_line": 174,
+            "end_line": 175,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/Services/LocalUsageCoordinator.cs",
             "target_symbol": "LocalUsageCoordinator.ReadCachedDashboardAsync"
@@ -156296,10 +156444,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_localUsage.DetectProviders(_getString)",
-            "start_line": 424,
-            "end_line": 424,
+            "start_line": 442,
+            "end_line": 442,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/Services/LocalUsageCoordinator.cs",
             "target_symbol": "LocalUsageCoordinator.DetectProviders"
@@ -156307,10 +156455,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "_localUsage\n                .RefreshDashboardAsync(getString, cancellationToken)",
-            "start_line": 536,
-            "end_line": 537,
+            "start_line": 555,
+            "end_line": 556,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/Services/LocalUsageCoordinator.cs",
             "target_symbol": "LocalUsageCoordinator.RefreshDashboardAsync"
@@ -156331,20 +156479,20 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "LocalUsageCoordinator",
-            "start_line": 22,
-            "end_line": 22,
+            "start_line": 31,
+            "end_line": 31,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/Services/LocalUsageCoordinator.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "LocalUsageDashboardResult",
-            "start_line": 163,
-            "end_line": 163,
+            "start_line": 174,
+            "end_line": 174,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/Services/LocalUsageCoordinator.cs"
           }
@@ -156364,10 +156512,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "AccountQuota.Create(account, snapshot, outcome, Clock, _getString,\n                profileCounts[account.InstanceKey.ProviderId] > 1)",
-            "start_line": 121,
-            "end_line": 122,
+            "start_line": 132,
+            "end_line": 133,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs",
             "target_symbol": "AccountQuota.Create"
@@ -156388,10 +156536,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "AccountQuota",
-            "start_line": 57,
-            "end_line": 57,
+            "start_line": 64,
+            "end_line": 64,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs"
           }
@@ -156411,10 +156559,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ClaudeDashboardProjector",
-            "start_line": 682,
-            "end_line": 682,
+            "start_line": 702,
+            "end_line": 702,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs"
           }
@@ -156434,10 +156582,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "LocalUsageCard",
-            "start_line": 85,
-            "end_line": 85,
+            "start_line": 98,
+            "end_line": 98,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/DashboardModels.cs"
           }
@@ -156457,10 +156605,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "SampleDataState",
-            "start_line": 92,
-            "end_line": 92,
+            "start_line": 105,
+            "end_line": 105,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/FlyoutSurfaceState.cs"
           }
@@ -156480,10 +156628,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "LocalUsageCardProjector.CreateUnavailable(\n                        DateOnly.FromDateTime(Clock.GetLocalNow().DateTime),\n                        getString,\n                        _localUsage.SourceKind)",
-            "start_line": 561,
-            "end_line": 564,
+            "start_line": 580,
+            "end_line": 583,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs",
             "target_symbol": "LocalUsageCardProjector.CreateUnavailable"
@@ -156504,12 +156652,35 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "LocalUsageCardProjector",
-            "start_line": 561,
-            "end_line": 561,
+            "start_line": 580,
+            "end_line": 580,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge:6ff712bf9ddb6068563a",
+      "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+      "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+            "symbol": "ProviderQuotaState",
+            "start_line": 25,
+            "end_line": 25,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
+            "kind": "type-reference",
+            "resolved_target": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs"
           }
         ]
       }
@@ -156527,10 +156698,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "symbol": "ClaudeUsageSnapshotMapper",
-            "start_line": 727,
-            "end_line": 727,
+            "start_line": 751,
+            "end_line": 751,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
+            "source_digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Providers/Claude/ClaudeUsageSnapshotMapper.cs"
           }
@@ -157083,6 +157254,52 @@
             "source_digest": "47b51757a4f373f9a2842e9cb6305340cacd0e4a44f82be3b4201a01a30621e4",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Providers/Catalog/ProviderPresentationCatalog.cs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge:39bd43065550d320522c",
+      "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "to": "src/TokenUsage.Core/Providers/ProviderOutcome.cs",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+            "symbol": "ProviderOutcome",
+            "start_line": 13,
+            "end_line": 13,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "eab7b81b7c524a94a7cc61c628d1f28f3a6bd2cad00a3f3524703f4a8c9eeb39",
+            "kind": "type-reference",
+            "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge:3810bded9269f0a5ecf9",
+      "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+            "symbol": "ProviderSnapshot",
+            "start_line": 12,
+            "end_line": 12,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "eab7b81b7c524a94a7cc61c628d1f28f3a6bd2cad00a3f3524703f4a8c9eeb39",
+            "kind": "type-reference",
+            "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
           }
         ]
       }
@@ -159368,7 +159585,7 @@
             "start_line": 3,
             "end_line": 3,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "import",
             "resolved_target": "external:csharp:CommunityToolkit"
           },
@@ -159378,7 +159595,7 @@
             "start_line": 4,
             "end_line": 4,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "import",
             "resolved_target": "external:csharp:CommunityToolkit"
           }
@@ -159401,7 +159618,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           },
@@ -159411,7 +159628,7 @@
             "start_line": 2,
             "end_line": 2,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -159431,20 +159648,20 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "IAlertNotificationSink",
-            "start_line": 63,
-            "end_line": 63,
+            "start_line": 60,
+            "end_line": 60,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Alerts/AlertNotification.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "NullAlertNotificationSink",
-            "start_line": 74,
-            "end_line": 74,
+            "start_line": 71,
+            "end_line": 71,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Alerts/AlertNotification.cs"
           }
@@ -159467,27 +159684,27 @@
             "start_line": 29,
             "end_line": 29,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Appearance/AppearanceSettings.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "DashboardVisualizationMode",
-            "start_line": 279,
-            "end_line": 279,
+            "start_line": 276,
+            "end_line": 276,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Appearance/AppearanceSettings.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "ResetTimeDisplayMode",
-            "start_line": 474,
-            "end_line": 474,
+            "start_line": 471,
+            "end_line": 471,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Appearance/AppearanceSettings.cs"
           }
@@ -159507,20 +159724,20 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "Empty",
-            "start_line": 123,
-            "end_line": 123,
+            "start_line": 120,
+            "end_line": 120,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "Missing",
-            "start_line": 418,
-            "end_line": 418,
+            "start_line": 415,
+            "end_line": 415,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs"
           }
@@ -159540,10 +159757,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "ProviderId",
-            "start_line": 220,
-            "end_line": 220,
+            "start_line": 217,
+            "end_line": 217,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderIdentity.cs"
           }
@@ -159566,52 +159783,29 @@
             "start_line": 46,
             "end_line": 46,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "Throttled",
-            "start_line": 849,
-            "end_line": 849,
+            "start_line": 842,
+            "end_line": 842,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "UnsupportedAccount",
-            "start_line": 850,
-            "end_line": 850,
+            "start_line": 843,
+            "end_line": 843,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
-          }
-        ]
-      }
-    },
-    {
-      "id": "edge:bf701d37ef6446e37062",
-      "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-      "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-      "type": "imports",
-      "type_only": true,
-      "evidence_count": 1,
-      "evidence": {
-        "status": "verified",
-        "locations": [
-          {
-            "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "ProviderSnapshot",
-            "start_line": 47,
-            "end_line": 47,
-            "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
-            "kind": "type-reference",
-            "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
           }
         ]
       }
@@ -159629,10 +159823,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "AppSessionHost",
-            "start_line": 261,
-            "end_line": 261,
+            "start_line": 258,
+            "end_line": 258,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Session/AppSessionHost.cs"
           }
@@ -159655,7 +159849,7 @@
             "start_line": 42,
             "end_line": 42,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs"
           }
@@ -159675,10 +159869,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "UsagePeriodPolicy",
-            "start_line": 189,
-            "end_line": 189,
+            "start_line": 186,
+            "end_line": 186,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsagePeriodPolicy.cs"
           }
@@ -159698,10 +159892,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_alertNotifications.DeliverAsync(update.Alerts)",
-            "start_line": 781,
-            "end_line": 781,
+            "start_line": 774,
+            "end_line": 774,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/Services/AlertNotificationDispatcher.cs",
             "target_symbol": "AlertNotificationDispatcher.DeliverAsync"
@@ -159725,7 +159919,7 @@
             "start_line": 28,
             "end_line": 28,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/Services/AlertNotificationDispatcher.cs"
           }
@@ -159745,10 +159939,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "AccountQuota",
-            "start_line": 203,
-            "end_line": 203,
+            "start_line": 200,
+            "end_line": 200,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs"
           }
@@ -159768,10 +159962,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "AppearanceDashboardProjector.Apply(\n            dashboard,\n            _appearance.Settings,\n            GetClock(IsSampleModeEnabled ? _activeScenario : null).GetUtcNow(),\n            _getString)",
-            "start_line": 906,
-            "end_line": 910,
+            "start_line": 902,
+            "end_line": 906,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
             "target_symbol": "AppearanceDashboardProjector.Apply"
@@ -159792,10 +159986,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "AppearanceDashboardProjector",
-            "start_line": 906,
-            "end_line": 906,
+            "start_line": 902,
+            "end_line": 902,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs"
           }
@@ -159815,10 +160009,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "AppearanceOption",
-            "start_line": 513,
-            "end_line": 513,
+            "start_line": 510,
+            "end_line": 510,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/AppearanceOption.cs"
           }
@@ -159837,11 +160031,11 @@
         "locations": [
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "ClaudeDashboardProjector.Create(\n                _lastClaudeSnapshot,\n                _liveSession.Clock,\n                _getString,\n                _claudeWindowUsedTokens,\n                _liveSession.LastClaudeOutcome)",
-            "start_line": 798,
-            "end_line": 803,
+            "symbol": "ClaudeDashboardProjector.Create(\n                claudeSnapshot,\n                _liveSession.Clock,\n                _getString,\n                claude.WindowUsedTokens,\n                claude.Outcome)",
+            "start_line": 791,
+            "end_line": 796,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
             "target_symbol": "ClaudeDashboardProjector.Create"
@@ -159862,10 +160056,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "ClaudeDashboardProjector",
-            "start_line": 798,
-            "end_line": 798,
+            "start_line": 791,
+            "end_line": 791,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs"
           }
@@ -159884,11 +160078,11 @@
         "locations": [
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "CodexDashboardProjector.Create(\n                _lastCodexSnapshot,\n                _liveSession.Clock,\n                _getString,\n                _liveSession.CodexWindowUsedTokens)",
-            "start_line": 789,
-            "end_line": 793,
+            "symbol": "CodexDashboardProjector.Create(\n                codexSnapshot,\n                _liveSession.Clock,\n                _getString,\n                codex.WindowUsedTokens)",
+            "start_line": 782,
+            "end_line": 786,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CodexDashboardProjector.cs",
             "target_symbol": "CodexDashboardProjector.Create"
@@ -159909,10 +160103,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CodexDashboardProjector",
-            "start_line": 789,
-            "end_line": 789,
+            "start_line": 782,
+            "end_line": 782,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CodexDashboardProjector.cs"
           }
@@ -159932,10 +160126,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CompactDashboardProjector.CreateSelectedProvider(\n            value.ProviderId,\n            IsSampleModeEnabled ? [] : _localUsageRollups,\n            DateOnly.FromDateTime(_liveSession.Clock.GetLocalNow().DateTime),\n            _getString,\n            GetProviderLimits)",
-            "start_line": 633,
-            "end_line": 638,
+            "start_line": 630,
+            "end_line": 635,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CompactDashboardProjector.cs",
             "target_symbol": "CompactDashboardProjector.CreateSelectedProvider"
@@ -159943,10 +160137,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CompactDashboardProjector.Create(\n            DateOnly.FromDateTime(_liveSession.Clock.GetLocalNow().DateTime),\n            _localUsageRollups,\n            DetectedProviderIds,\n            IsSampleModeEnabled,\n            ActiveSample,\n            LocalUsage,\n            SelectedProvider?.ProviderId,\n            _getString,\n            GetProviderLimits,\n            includeVisualizations: materializeVisualizations,\n            periodDays: CompactPeriodDays)",
-            "start_line": 1040,
-            "end_line": 1051,
+            "start_line": 1036,
+            "end_line": 1047,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CompactDashboardProjector.cs",
             "target_symbol": "CompactDashboardProjector.Create"
@@ -159967,30 +160161,30 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CompactDashboardProjector",
-            "start_line": 633,
-            "end_line": 633,
+            "start_line": 630,
+            "end_line": 630,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CompactDashboardProjector.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CompactDashboardProjection",
-            "start_line": 1040,
-            "end_line": 1040,
+            "start_line": 1036,
+            "end_line": 1036,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CompactDashboardProjector.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "CompactSelectedProviderProjection",
-            "start_line": 1082,
-            "end_line": 1082,
+            "start_line": 1078,
+            "end_line": 1078,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/CompactDashboardProjector.cs"
           }
@@ -160013,7 +160207,7 @@
             "start_line": 41,
             "end_line": 41,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/DashboardModels.cs"
           },
@@ -160023,17 +160217,17 @@
             "start_line": 44,
             "end_line": 44,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/DashboardModels.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "DashboardSnapshot",
-            "start_line": 50,
-            "end_line": 50,
+            "start_line": 47,
+            "end_line": 47,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/DashboardModels.cs"
           }
@@ -160052,22 +160246,22 @@
         "locations": [
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "GrokQuotaCard.Create(session.LastGrokSnapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay)",
-            "start_line": 734,
-            "end_line": 734,
+            "symbol": "GrokQuotaCard.Create(session.GetQuota(\"grok\").Snapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay)",
+            "start_line": 729,
+            "end_line": 729,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs",
             "target_symbol": "GrokQuotaCard.Create"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "GrokQuotaCard.Create(_liveSession.LastGrokSnapshot, _liveSession.Clock, _getString, settings.QuotaDisplay)",
-            "start_line": 967,
-            "end_line": 967,
+            "symbol": "GrokQuotaCard.Create(_liveSession.GetQuota(\"grok\").Snapshot, _liveSession.Clock, _getString, settings.QuotaDisplay)",
+            "start_line": 963,
+            "end_line": 963,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs",
             "target_symbol": "GrokQuotaCard.Create"
@@ -160088,10 +160282,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "GrokQuotaCard",
-            "start_line": 231,
-            "end_line": 231,
+            "start_line": 228,
+            "end_line": 228,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs"
           }
@@ -160111,20 +160305,20 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "FlyoutSurfaceState",
-            "start_line": 102,
-            "end_line": 102,
+            "start_line": 99,
+            "end_line": 99,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/FlyoutSurfaceState.cs"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "SampleDataState",
-            "start_line": 131,
-            "end_line": 131,
+            "start_line": 128,
+            "end_line": 128,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/FlyoutSurfaceState.cs"
           }
@@ -160144,10 +160338,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "LiveDashboardComposer.Create(\n            [], null, _getString(\"LiveDashboardPeriod\"), _personalization.SummarizeSpend)",
-            "start_line": 94,
-            "end_line": 95,
+            "start_line": 91,
+            "end_line": 92,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardComposer.cs",
             "target_symbol": "LiveDashboardComposer.Create"
@@ -160155,10 +160349,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "LiveDashboardComposer.Create(\n            providers,\n            _hasLocalUsage ? _rawLocalUsage : null,\n            _getString(\"LiveDashboardPeriod\"),\n            _personalization.SummarizeSpend)",
-            "start_line": 814,
-            "end_line": 818,
+            "start_line": 807,
+            "end_line": 811,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardComposer.cs",
             "target_symbol": "LiveDashboardComposer.Create"
@@ -160179,10 +160373,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "LiveDashboardComposer",
-            "start_line": 94,
-            "end_line": 94,
+            "start_line": 91,
+            "end_line": 91,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardComposer.cs"
           }
@@ -160195,42 +160389,42 @@
       "to": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
       "type": "calls",
       "type_only": false,
-      "evidence_count": 7,
+      "evidence_count": 12,
       "evidence": {
         "status": "verified",
         "locations": [
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_liveSession.Bind(\n            _getString,\n            ApplyProviderUpdateAsync,\n            OnLiveSessionChanged,\n            synchronizationContext)",
-            "start_line": 83,
-            "end_line": 87,
+            "start_line": 80,
+            "end_line": 84,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
             "target_symbol": "LiveDashboardSession.Bind"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "_liveSession.RefreshAccountQuotas()",
-            "start_line": 459,
-            "end_line": 459,
+            "symbol": "_liveSession.GetQuota(\"claude\")",
+            "start_line": 213,
+            "end_line": 213,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-            "target_symbol": "LiveDashboardSession.RefreshAccountQuotas"
+            "target_symbol": "LiveDashboardSession.GetQuota"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "_liveSession.RefreshLocalQuotaAsync()",
-            "start_line": 481,
-            "end_line": 481,
+            "symbol": "_liveSession.RefreshAccountQuotas()",
+            "start_line": 456,
+            "end_line": 456,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-            "target_symbol": "LiveDashboardSession.RefreshLocalQuotaAsync"
+            "target_symbol": "LiveDashboardSession.RefreshAccountQuotas"
           }
         ]
       }
@@ -160251,9 +160445,32 @@
             "start_line": 22,
             "end_line": 22,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge:d8b736004a026c987810",
+      "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+      "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+            "symbol": "ProviderQuotaState",
+            "start_line": 879,
+            "end_line": 879,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
+            "kind": "type-reference",
+            "resolved_target": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs"
           }
         ]
       }
@@ -160271,10 +160488,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "UsageReportTrendDataset",
-            "start_line": 237,
-            "end_line": 237,
+            "start_line": 234,
+            "end_line": 234,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Reports/UsageReportModels.cs"
           }
@@ -160294,10 +160511,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "SampleDashboardCatalog.Create(\n            _general.SelectedSampleScenario.Value,\n            _getString)",
-            "start_line": 896,
-            "end_line": 898,
+            "start_line": 892,
+            "end_line": 894,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Sample/SampleDashboardCatalog.cs",
             "target_symbol": "SampleDashboardCatalog.Create"
@@ -160318,10 +160535,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "SampleDashboardCatalog",
-            "start_line": 896,
-            "end_line": 896,
+            "start_line": 892,
+            "end_line": 892,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Sample/SampleDashboardCatalog.cs"
           }
@@ -160344,7 +160561,7 @@
             "start_line": 36,
             "end_line": 36,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Sample/SampleScenario.cs"
           }
@@ -160364,10 +160581,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_sampleSession.RunAsync(\n                    sampleScenario,\n                    forceRefresh,\n                    _getString,\n                    OnSampleSessionChanged,\n                    cancellation.Token)",
-            "start_line": 671,
-            "end_line": 676,
+            "start_line": 668,
+            "end_line": 673,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/SampleDashboardSession.cs",
             "target_symbol": "SampleDashboardSession.RunAsync"
@@ -160391,7 +160608,7 @@
             "start_line": 21,
             "end_line": 21,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/SampleDashboardSession.cs"
           }
@@ -160414,7 +160631,7 @@
             "start_line": 24,
             "end_line": 24,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/AppearanceSurfaceViewModel.cs"
           }
@@ -160437,7 +160654,7 @@
             "start_line": 23,
             "end_line": 23,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/GeneralOptionsViewModel.Claude.cs"
           }
@@ -160460,7 +160677,7 @@
             "start_line": 23,
             "end_line": 23,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/GeneralOptionsViewModel.cs"
           }
@@ -160480,10 +160697,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_personalization.Apply(session.RawLocalUsage)",
-            "start_line": 743,
-            "end_line": 743,
+            "start_line": 737,
+            "end_line": 737,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/PersonalizationSurfaceViewModel.cs",
             "target_symbol": "PersonalizationSurfaceViewModel.Apply"
@@ -160491,10 +160708,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_personalization.Apply(appearanceDashboard)",
-            "start_line": 916,
-            "end_line": 916,
+            "start_line": 912,
+            "end_line": 912,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/PersonalizationSurfaceViewModel.cs",
             "target_symbol": "PersonalizationSurfaceViewModel.Apply"
@@ -160502,10 +160719,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_personalization.Apply(_rawLocalUsage)",
-            "start_line": 920,
-            "end_line": 920,
+            "start_line": 916,
+            "end_line": 916,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/PersonalizationSurfaceViewModel.cs",
             "target_symbol": "PersonalizationSurfaceViewModel.Apply"
@@ -160529,7 +160746,7 @@
             "start_line": 25,
             "end_line": 25,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/PersonalizationSurfaceViewModel.cs"
           }
@@ -160549,10 +160766,10 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_providerStatus.BindRefresh(() => RunRefreshAsync(scenario: null, forceRefresh: true))",
-            "start_line": 77,
-            "end_line": 77,
+            "start_line": 74,
+            "end_line": 74,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/ProviderStatusSurfaceViewModel.cs",
             "target_symbol": "ProviderStatusSurfaceViewModel.BindRefresh"
@@ -160560,21 +160777,21 @@
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
             "symbol": "_providerStatus.UnbindRefresh()",
-            "start_line": 605,
-            "end_line": 605,
+            "start_line": 602,
+            "end_line": 602,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/ProviderStatusSurfaceViewModel.cs",
             "target_symbol": "ProviderStatusSurfaceViewModel.UnbindRefresh"
           },
           {
             "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-            "symbol": "_providerStatus.Update(\n            _lastCodexOutcome,\n            _hasPublishedDashboard,\n            DataState,\n            LocalUsage.ProviderStatuses,\n            _lastClaudeSnapshot,\n            _liveSession.LastClaudeOutcome,\n            GrokQuota)",
-            "start_line": 885,
-            "end_line": 892,
+            "symbol": "_providerStatus.Update(\n            _lastCodexOutcome,\n            _hasPublishedDashboard,\n            DataState,\n            LocalUsage.ProviderStatuses,\n            claude.Snapshot,\n            claude.Outcome,\n            GrokQuota)",
+            "start_line": 880,
+            "end_line": 887,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/ProviderStatusSurfaceViewModel.cs",
             "target_symbol": "ProviderStatusSurfaceViewModel.Update"
@@ -160598,7 +160815,7 @@
             "start_line": 26,
             "end_line": 26,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
+            "source_digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Presentation/ViewModels/Surfaces/ProviderStatusSurfaceViewModel.cs"
           }
@@ -218233,6 +218450,10 @@
         },
         {
           "kind": "node",
+          "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs"
+        },
+        {
+          "kind": "node",
           "id": "src/TokenUsage.Presentation/ViewModels/ProviderStatusPolicy.cs"
         },
         {
@@ -219909,12 +220130,12 @@
     }
   ],
   "triggers": [],
-  "source_digest": "f9f4a6c2d26f69d4c8f6c61df592ac7d48e6e2419505ed6c487e403b87db43ca",
+  "source_digest": "37860a4bdf16635a1db2ce44ed974f2b8524a5401782162e20390a061d83a901",
   "changes": {
     "added_nodes": [
       {
-        "id": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "path": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "id": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+        "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
         "type": "module",
         "boundary": "Repository"
       }
@@ -219922,431 +220143,71 @@
     "removed_nodes": [],
     "added_edges": [
       {
-        "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+        "to": "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs",
         "type": "imports",
         "type_only": true
       },
       {
-        "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+        "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
         "type": "imports",
         "type_only": true
       },
       {
-        "from": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+        "to": "src/TokenUsage.Core/Providers/ProviderOutcome.cs",
         "type": "imports",
         "type_only": true
       },
       {
-        "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
         "type": "imports",
         "type_only": true
       },
       {
-        "from": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "to": "external:csharp:System",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingEvidence.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
         "type": "imports",
         "type_only": true
       }
     ],
     "removed_edges": [
       {
-        "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-        "to": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs",
+        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
         "type": "imports",
         "type_only": true,
         "evidence": {
           "status": "verified",
           "locations": [
             {
-              "path": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-              "symbol": "Rates",
-              "start_line": 17,
-              "end_line": 17,
+              "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
+              "symbol": "ProviderSnapshot",
+              "start_line": 47,
+              "end_line": 47,
               "extractor": "tree-sitter-c_sharp",
-              "source_digest": "a1ba02aec3911b664026f55bdd041086965bd36c0d0e5b47a6ed8b22ba649902",
+              "source_digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
               "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs"
-            },
-            {
-              "path": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-              "symbol": "CursorPricingCatalog",
-              "start_line": 73,
-              "end_line": 73,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "a1ba02aec3911b664026f55bdd041086965bd36c0d0e5b47a6ed8b22ba649902",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs"
+              "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
             }
           ]
         },
-        "evidence_count": 2
+        "evidence_count": 1
       }
     ],
     "boundary_changes": [],
-    "new_cycles": [
-      {
-        "nodes": [
-          "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-          "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-          "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-          "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-          "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-          "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-          "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-          "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs"
-        ],
-        "edges": [
-          {
-            "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
-            "to": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-            "type": "imports",
-            "type_only": true
-          }
-        ]
-      }
-    ],
+    "new_cycles": [],
     "changed": true,
     "changed_node_ids": [
-      "external:csharp:System",
-      "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
-      "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
-      "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs",
-      "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
-      "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
-      "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
-      "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
-      "src/TokenUsage.Providers/Pricing/PricingEvidence.cs",
-      "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-      "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs"
+      "src/TokenUsage.Core/Cache/SnapshotCacheResults.cs",
+      "src/TokenUsage.Core/Providers/ProviderOutcome.cs",
+      "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
+      "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
+      "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+      "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs"
     ]
   },
-  "generation_id": "8fcf0acdce69ee88e8922155483620b724268c93a74d38cf6b639bcda4f67f71"
+  "generation_id": "bd9fa57a7f7281532a77ebb334bd26731a66983de8363e1797578c567bb94cc1"
 }

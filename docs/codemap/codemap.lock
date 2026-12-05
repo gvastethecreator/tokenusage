@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "fb86b6431c671d5c1e8f2131f1a3d952d5d25562",
+  "source_commit": "7d43bd4baca52578839568bdc73e0cc5a6cad855",
   "working_tree_dirty": true,
-  "generated_at": "2026-12-05T05:42:00Z",
-  "generation_id": "8fcf0acdce69ee88e8922155483620b724268c93a74d38cf6b639bcda4f67f71",
+  "generated_at": "2026-12-05T05:50:14Z",
+  "generation_id": "bd9fa57a7f7281532a77ebb334bd26731a66983de8363e1797578c567bb94cc1",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -1710,8 +1710,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "95f9b6fc06fdac4a59250a844f57f148d464f0717cb386b20208ae83835a95d0",
-        "size": 28843
+        "digest": "51e18d49a6b096524a7c33e7ff297af18adc1c8aa7f7aea02bff1c8a8260d65c",
+        "size": 30136
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs",
@@ -1733,6 +1733,13 @@
         "state": "present",
         "digest": "47b51757a4f373f9a2842e9cb6305340cacd0e4a44f82be3b4201a01a30621e4",
         "size": 1837
+      },
+      {
+        "path": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "eab7b81b7c524a94a7cc61c628d1f28f3a6bd2cad00a3f3524703f4a8c9eeb39",
+        "size": 705
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/ProviderStatusPolicy.cs",
@@ -1829,8 +1836,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "71aec92f17b9fc871b418d708b01455bb6780109dd0b573c8d05252fe3ca866f",
-        "size": 45029
+        "digest": "af62396ec67a258eab23b54d696bf648e0e150f634090cc145c0a37dff68a167",
+        "size": 44781
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/GeneralOptionsViewModel.Claude.cs",
@@ -2317,7 +2324,7 @@
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "ec8166c2e2e64c96a75c4950a667bab5917f28c3230edada8b0b69e908e4a04d",
         "size": 3263
@@ -3429,12 +3436,12 @@
         "size": 326
       }
     ],
-    "digest": "6179181daa1dc0abe13e92907f1b7e45700189b394589cfeacaca4ff0aafb295"
+    "digest": "deab3bf1babccbd056ec3b10b9e5fb938602fa8c99f2c59f63e39c778d3a8192"
   },
-  "source_digest": "f9f4a6c2d26f69d4c8f6c61df592ac7d48e6e2419505ed6c487e403b87db43ca",
+  "source_digest": "37860a4bdf16635a1db2ce44ed974f2b8524a5401782162e20390a061d83a901",
   "artifact_hashes": {
-    "codemap.json": "9311d034c878f9e168ed0d8285e3486610841ee6430d680e916f3d699be3d33f",
-    "codemap.md": "7a54f6e7f13b34a19d1a9c1e4ab093da4a51a18e55537f8153d4cacc0e4ef1c3",
-    "codemap.html": "923fa4d5a068ac0e22653b57c82996b5ecc3380c405157c7e4bf1821b031a71a"
+    "codemap.json": "a8cb826442d293ba74492f2488adc3b3de867ec257850010137b2f023f4f5dc0",
+    "codemap.md": "19ea42198f44997f643c8f15cadba16f3e0e611cdb23bebc71e8201b9d22654b",
+    "codemap.html": "53c3dc336ecb3e3cbaaff766906ac42a321e613a91ef24dd065f563532f3554a"
   }
 }
