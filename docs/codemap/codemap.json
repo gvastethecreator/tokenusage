@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T10:24:55Z",
-  "generated_from_commit": "265079c340c7f83cab1fa2be854caa65bd8036c9",
+  "generated_at": "2026-12-05T10:33:26Z",
+  "generated_from_commit": "5e0a1aee0770592bcac6a7726366c4fb3e264f4e",
   "scope": [
     "BuildAndRun.ps1",
     "Directory.Build.props",
@@ -83,7 +83,7 @@
       },
       {
         "path": "scripts/install-local.ps1",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "52abf7b5af60df2091e728e3d65000053cf35353564e202f7c92537776633c4d",
         "size": 27461
@@ -118,7 +118,7 @@
       },
       {
         "path": "scripts/ui-proof.ps1",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "2f514c2960c7b029fc1a732e6a49e45c0a9a560b4099786a4ccd0b8353677944",
         "size": 4069
@@ -2619,8 +2619,8 @@
         "path": "tests/TokenUsage.Architecture.Tests/TokenUsage.Architecture.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "dbb1f2f439a5bc3cc17f9e65c237bd21fd4c76ea23b65afaa826b0d90ab20bc2",
-        "size": 594
+        "digest": "aa77c6fa99e2f2fbf94f4af6fe8442394a59598df1cc56c5dbd9cc984dcf65f5",
+        "size": 638
       },
       {
         "path": "tests/TokenUsage.Cli.Tests/ClaudeCommandTests.cs",
@@ -2724,8 +2724,8 @@
         "path": "tests/TokenUsage.Cli.Tests/TokenUsage.Cli.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
-        "size": 1405
+        "digest": "7a3128c835767f9d95bf63dc91202d0fe249d3e1d5a4e272c2a923ea58a7f065",
+        "size": 1490
       },
       {
         "path": "tests/TokenUsage.Core.Tests/Alerts/AlertHostTests.cs",
@@ -2843,8 +2843,8 @@
         "path": "tests/TokenUsage.Core.Tests/TokenUsage.Core.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
-        "size": 692
+        "digest": "2b7e375d13eb4bc486d18bfcae1942a7fdb4b02463349feaffd659019241f2a2",
+        "size": 777
       },
       {
         "path": "tests/TokenUsage.Core.Tests/Updates/PortableUpdateInstallerTests.cs",
@@ -2920,8 +2920,8 @@
         "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "3f7edd72eac91614fcf49f709dd4e560c74ebef8da68a53a02947e5611cd1869",
-        "size": 80
+        "digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
+        "size": 88
       },
       {
         "path": "tests/TokenUsage.Platform.Windows.Tests/Automation/WindowsProviderDiagnosticsQueryTests.cs",
@@ -3074,8 +3074,8 @@
         "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
-        "size": 1651
+        "digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
+        "size": 1736
       },
       {
         "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsageDataDirectoryTests.cs",
@@ -3417,8 +3417,8 @@
         "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
-        "size": 969
+        "digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
+        "size": 1054
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Usage/LocalUsageCoordinatorTests.cs",
@@ -3463,7 +3463,7 @@
         "size": 326
       }
     ],
-    "digest": "17bea5d33415e08c87d3eee374500cdc0c21178bfd221bb50005607a20aa2a20"
+    "digest": "9c667e90e72b5230d0ce7ac04484cc9bf2a2db46d29c456a335d79fcd0e9c2dc"
   },
   "coverage": {
     "discovered_files": 601,
@@ -18180,11 +18180,25 @@
           "type": "imports",
           "location": {
             "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
-            "symbol": "using Xunit;",
+            "symbol": "using Xunit.Sdk;",
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "3f7edd72eac91614fcf49f709dd4e560c74ebef8da68a53a02947e5611cd1869",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
+            "kind": "import",
+            "resolved_target": "external:csharp:Xunit"
+          }
+        },
+        {
+          "test": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
+          "type": "imports",
+          "location": {
+            "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
+            "symbol": "using Xunit.v3;",
+            "start_line": 2,
+            "end_line": 2,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
             "kind": "import",
             "resolved_target": "external:csharp:Xunit"
           }
@@ -18198,11 +18212,21 @@
         "locations": [
           {
             "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
-            "symbol": "using Xunit;",
+            "symbol": "using Xunit.Sdk;",
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "3f7edd72eac91614fcf49f709dd4e560c74ebef8da68a53a02947e5611cd1869",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
+            "kind": "import",
+            "resolved_target": "external:csharp:Xunit"
+          },
+          {
+            "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
+            "symbol": "using Xunit.v3;",
+            "start_line": 2,
+            "end_line": 2,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
             "kind": "import",
             "resolved_target": "external:csharp:Xunit"
           }
@@ -30096,9 +30120,9 @@
             "path": "tests/TokenUsage.Cli.Tests/TokenUsage.Cli.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Cli\\TokenUsage.Cli.csproj",
             "start_line": 1,
-            "end_line": 40,
+            "end_line": 42,
             "extractor": "xml-project",
-            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
+            "source_digest": "7a3128c835767f9d95bf63dc91202d0fe249d3e1d5a4e272c2a923ea58a7f065",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Cli/TokenUsage.Cli.csproj"
           }
@@ -49565,9 +49589,9 @@
             "path": "tests/TokenUsage.Core.Tests/TokenUsage.Core.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Core\\TokenUsage.Core.csproj",
             "start_line": 1,
-            "end_line": 24,
+            "end_line": 26,
             "extractor": "xml-project",
-            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
+            "source_digest": "2b7e375d13eb4bc486d18bfcae1942a7fdb4b02463349feaffd659019241f2a2",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -49579,9 +49603,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Core\\TokenUsage.Core.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -71515,9 +71539,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Platform.Windows\\TokenUsage.Platform.Windows.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Platform.Windows/TokenUsage.Platform.Windows.csproj"
           }
@@ -75522,9 +75546,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Presentation\\TokenUsage.Presentation.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -75536,9 +75560,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Presentation\\TokenUsage.Presentation.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -102598,9 +102622,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Providers\\TokenUsage.Providers.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -102612,9 +102636,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Providers\\TokenUsage.Providers.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -108206,9 +108230,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Runtime.Windows\\TokenUsage.Runtime.Windows.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Runtime.Windows/TokenUsage.Runtime.Windows.csproj"
           }
@@ -109777,7 +109801,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "dbb1f2f439a5bc3cc17f9e65c237bd21fd4c76ea23b65afaa826b0d90ab20bc2",
+            "source_digest": "aa77c6fa99e2f2fbf94f4af6fe8442394a59598df1cc56c5dbd9cc984dcf65f5",
             "kind": "file"
           }
         ]
@@ -111594,7 +111618,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
+            "source_digest": "7a3128c835767f9d95bf63dc91202d0fe249d3e1d5a4e272c2a923ea58a7f065",
             "kind": "file"
           }
         ]
@@ -113876,7 +113900,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
+            "source_digest": "2b7e375d13eb4bc486d18bfcae1942a7fdb4b02463349feaffd659019241f2a2",
             "kind": "file"
           }
         ]
@@ -115218,11 +115242,11 @@
         "locations": [
           {
             "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
-            "symbol": "using Xunit;",
+            "symbol": "using Xunit.Sdk;",
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "3f7edd72eac91614fcf49f709dd4e560c74ebef8da68a53a02947e5611cd1869",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
             "kind": "file"
           }
         ]
@@ -117545,7 +117569,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "file"
           }
         ]
@@ -124073,7 +124097,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "file"
           }
         ]
@@ -188160,9 +188184,9 @@
             "path": "tests/TokenUsage.Cli.Tests/TokenUsage.Cli.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Cli\\TokenUsage.Cli.csproj",
             "start_line": 1,
-            "end_line": 40,
+            "end_line": 42,
             "extractor": "xml-project",
-            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
+            "source_digest": "7a3128c835767f9d95bf63dc91202d0fe249d3e1d5a4e272c2a923ea58a7f065",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Cli/TokenUsage.Cli.csproj"
           }
@@ -188183,9 +188207,9 @@
             "path": "tests/TokenUsage.Cli.Tests/TokenUsage.Cli.Tests.csproj",
             "symbol": "..\\TokenUsage.TestSupport.FakeCodex\\TokenUsage.TestSupport.FakeCodex.csproj",
             "start_line": 1,
-            "end_line": 40,
+            "end_line": 42,
             "extractor": "xml-project",
-            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
+            "source_digest": "7a3128c835767f9d95bf63dc91202d0fe249d3e1d5a4e272c2a923ea58a7f065",
             "kind": "project-reference",
             "resolved_target": "tests/TokenUsage.TestSupport.FakeCodex/TokenUsage.TestSupport.FakeCodex.csproj"
           }
@@ -193404,9 +193428,9 @@
             "path": "tests/TokenUsage.Core.Tests/TokenUsage.Core.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Core\\TokenUsage.Core.csproj",
             "start_line": 1,
-            "end_line": 24,
+            "end_line": 26,
             "extractor": "xml-project",
-            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
+            "source_digest": "2b7e375d13eb4bc486d18bfcae1942a7fdb4b02463349feaffd659019241f2a2",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -196386,17 +196410,27 @@
       "to": "external:csharp:Xunit",
       "type": "imports",
       "type_only": true,
-      "evidence_count": 1,
+      "evidence_count": 2,
       "evidence": {
         "status": "verified",
         "locations": [
           {
             "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
-            "symbol": "using Xunit;",
+            "symbol": "using Xunit.Sdk;",
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "3f7edd72eac91614fcf49f709dd4e560c74ebef8da68a53a02947e5611cd1869",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
+            "kind": "import",
+            "resolved_target": "external:csharp:Xunit"
+          },
+          {
+            "path": "tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs",
+            "symbol": "using Xunit.v3;",
+            "start_line": 2,
+            "end_line": 2,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "5252ecf563c78d1e9772e070005dfb96c3056a7b9fba83c0f6fc880f99d6700d",
             "kind": "import",
             "resolved_target": "external:csharp:Xunit"
           }
@@ -201387,9 +201421,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Platform.Windows\\TokenUsage.Platform.Windows.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Platform.Windows/TokenUsage.Platform.Windows.csproj"
           }
@@ -201410,9 +201444,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Presentation\\TokenUsage.Presentation.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -201433,9 +201467,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Providers\\TokenUsage.Providers.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -201456,9 +201490,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Runtime.Windows\\TokenUsage.Runtime.Windows.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Runtime.Windows/TokenUsage.Runtime.Windows.csproj"
           }
@@ -201479,9 +201513,9 @@
             "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
             "symbol": "..\\TokenUsage.TestSupport.FakeCodex\\TokenUsage.TestSupport.FakeCodex.csproj",
             "start_line": 1,
-            "end_line": 39,
+            "end_line": 41,
             "extractor": "xml-project",
-            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
+            "source_digest": "d5037eee38287ac199bec99bf85960e9b7c7f811782d808e9e90f187d89c75ae",
             "kind": "project-reference",
             "resolved_target": "tests/TokenUsage.TestSupport.FakeCodex/TokenUsage.TestSupport.FakeCodex.csproj"
           }
@@ -216998,9 +217032,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Core\\TokenUsage.Core.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -217021,9 +217055,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Presentation\\TokenUsage.Presentation.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -217044,9 +217078,9 @@
             "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
             "symbol": "..\\..\\src\\TokenUsage.Providers\\TokenUsage.Providers.csproj",
             "start_line": 1,
-            "end_line": 27,
+            "end_line": 29,
             "extractor": "xml-project",
-            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
+            "source_digest": "39d9a02fad3603b12853ae854215cb9654761859f0fbcbda4313cbafdb50dc15",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -222177,32 +222211,16 @@
     }
   ],
   "triggers": [],
-  "source_digest": "e07d3648beccc3c85a2a362698d1543ed79f8845f841ccee9bb4036d4ff434ad",
+  "source_digest": "e9cde38527a512c0004d1cbc82d01267bd8d0f05a6a93300f4f093cd5ec15534",
   "changes": {
-    "added_nodes": [
-      {
-        "id": "scripts/install-local.ps1",
-        "path": "scripts/install-local.ps1",
-        "type": "module",
-        "boundary": "Repository"
-      },
-      {
-        "id": "scripts/ui-proof.ps1",
-        "path": "scripts/ui-proof.ps1",
-        "type": "module",
-        "boundary": "Repository"
-      }
-    ],
+    "added_nodes": [],
     "removed_nodes": [],
     "added_edges": [],
     "removed_edges": [],
     "boundary_changes": [],
     "new_cycles": [],
-    "changed": true,
-    "changed_node_ids": [
-      "scripts/install-local.ps1",
-      "scripts/ui-proof.ps1"
-    ]
+    "changed": false,
+    "changed_node_ids": []
   },
-  "generation_id": "a9a74b179d4d0e57e5e7137cc30495671afe8a7b8edc38b24f96e13cd0fd6ce0"
+  "generation_id": "f8ed0ea1aba452022fc2505183247abf65ffdf2272de9ca495fda031b1e21891"
 }
