@@ -93,26 +93,41 @@ public sealed class WindowsProviderCatalogEntry
     }
 }
 
+/// <param name="ShareCodexSessionPerCycle">
+/// One Codex app-server session serves the quota and usage reads of a refresh cycle. The
+/// owner ends each cycle with <see cref="WindowsProviderComposition.EndRefreshCycleAsync"/>.
+/// </param>
 public sealed record WindowsProviderCompositionOptions(
     string? TimeZoneId = null,
     ICodexQuotaClientFactory? CodexClientFactory = null,
-    bool CodexActiveAccountOnly = false);
+    bool CodexActiveAccountOnly = false,
+    bool ShareCodexSessionPerCycle = false);
 
 public sealed class WindowsProviderComposition
 {
     private readonly IReadOnlyDictionary<string, ProviderRefreshRegistration> _resettableRegistrations;
+    private readonly CodexAppServerQuotaClientFactory? _sharedCodexSessions;
 
     internal WindowsProviderComposition(
         ProviderRefreshHost refreshHost,
         IReadOnlyList<IUsageEventSource> localUsageSources,
         IReadOnlyDictionary<string, ProviderRefreshRegistration> resettableRegistrations,
-        ProviderAccountServices accounts)
+        ProviderAccountServices accounts,
+        CodexAppServerQuotaClientFactory? sharedCodexSessions)
     {
         RefreshHost = refreshHost;
         LocalUsageSources = localUsageSources;
         _resettableRegistrations = resettableRegistrations;
         Accounts = accounts;
+        _sharedCodexSessions = sharedCodexSessions;
     }
+
+    /// <summary>
+    /// Closes the Codex session the cycle shared, after the cycle's last read. Without
+    /// <see cref="WindowsProviderCompositionOptions.ShareCodexSessionPerCycle"/> nothing is kept open.
+    /// </summary>
+    public ValueTask EndRefreshCycleAsync() =>
+        _sharedCodexSessions?.EndCycleAsync() ?? ValueTask.CompletedTask;
 
     public ProviderRefreshHost RefreshHost { get; }
 
@@ -163,6 +178,9 @@ public sealed class WindowsProviderComposition
 
 public static class WindowsProviderCatalog
 {
+    // A refresh cycle normally ends within seconds; this only bounds a cycle that never ends.
+    private static readonly TimeSpan CodexCycleSessionLifetime = TimeSpan.FromMinutes(1);
+
     private static readonly IReadOnlyList<WindowsProviderCatalogEntry> IntegratedCatalog =
         Array.AsReadOnly<WindowsProviderCatalogEntry>(
         [
@@ -311,11 +329,15 @@ public static class WindowsProviderCatalog
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
         ArgumentNullException.ThrowIfNull(clock);
         options ??= new WindowsProviderCompositionOptions();
+        CodexAppServerQuotaClientFactory? sharedCodexSessions =
+            options.CodexClientFactory is null && options.ShareCodexSessionPerCycle
+                ? new CodexAppServerQuotaClientFactory(clock, cycleSessionLifetime: CodexCycleSessionLifetime)
+                : null;
         var context = new CompositionContext(
             Path.GetFullPath(dataDirectory),
             options.TimeZoneId ?? TimeZoneInfo.Local.Id,
             clock,
-            options.CodexClientFactory ?? new CodexAppServerQuotaClientFactory(clock));
+            options.CodexClientFactory ?? sharedCodexSessions ?? new CodexAppServerQuotaClientFactory(clock));
         (WindowsProviderCatalogEntry Entry, ProviderBinding Binding)[] bindings = Entries
             .Select(entry => (entry, entry.Compose(context)))
             .ToArray();
@@ -347,7 +369,8 @@ public static class WindowsProviderCatalog
             refreshHost,
             Array.AsReadOnly(usageSources),
             resettableRegistrations.AsReadOnly(),
-            accounts);
+            accounts,
+            sharedCodexSessions);
     }
 }
 

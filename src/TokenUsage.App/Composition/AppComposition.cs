@@ -57,7 +57,8 @@ public static class AppComposition
 
         WindowsProviderComposition providers = WindowsProviderCatalog.CreateComposition(
             localFolderPath,
-            resolvedClock);
+            resolvedClock,
+            new WindowsProviderCompositionOptions(ShareCodexSessionPerCycle: true));
         var dataCollectionSettings = new DataCollectionSettingsStore(
             Path.Combine(localFolderPath, DataCollectionSettingsStore.DefaultFileName),
             resolvedClock);
@@ -80,7 +81,8 @@ public static class AppComposition
         var coordinator = new LocalUsageCoordinator(
             usageDatabasePath,
             providers.LocalUsageSources,
-            resolvedClock);
+            resolvedClock,
+            providers.EndRefreshCycleAsync);
         return new FlyoutViewModel(
 #if DEBUG
             // Sample scenarios are a local development aid (--test-use-sample); release builds

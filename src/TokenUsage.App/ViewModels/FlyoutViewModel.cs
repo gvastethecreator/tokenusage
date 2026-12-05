@@ -104,9 +104,51 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
             }
         };
         ApplyOpenRefreshInterval(GeneralOptions.SelectedDataCollectionRefresh?.Minutes ?? 0);
+        if (dataDirectory is not null)
+        {
+            _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+            _hookRefreshes = new CoalescingRefreshRequests(RefreshForHookAsync, HookRefreshDebounce, TimeProvider.System);
+            _hookRequests = LocalUsageRefreshGate.ListenForRequests(
+                Composition.AppComposition.GetUsageDatabasePath(dataDirectory),
+                _hookRefreshes.Request);
+        }
     }
 
+    // A burst of agent turns ending together causes one refresh.
+    private static readonly TimeSpan HookRefreshDebounce = TimeSpan.FromSeconds(3);
     private readonly DispatcherQueueTimer _openRefreshTimer;
+    private readonly DispatcherQueue? _dispatcherQueue;
+    private readonly CoalescingRefreshRequests? _hookRefreshes;
+    private readonly IDisposable? _hookRequests;
+
+    /// <summary>Runs a hook's local refresh on the UI thread, where the dashboard lives.</summary>
+    private Task RefreshForHookAsync(CancellationToken cancellationToken)
+    {
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (cancellationToken.IsCancellationRequested
+            || _dispatcherQueue?.TryEnqueue(async () =>
+            {
+                try
+                {
+                    await Dashboard.RefreshLocalUsageAsync();
+                }
+                finally
+                {
+                    finished.TrySetResult();
+                }
+            }) != true)
+        {
+            finished.TrySetResult();
+        }
+
+        return finished.Task;
+    }
+
+    private void StopHookRequests()
+    {
+        _hookRequests?.Dispose();
+        _hookRefreshes?.Dispose();
+    }
 
     private void OnBackgroundCollectionChanged(object? sender, EventArgs args) =>
         RefreshHookAutoSetup.EnsureInstalled(
@@ -236,6 +278,7 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
     internal void StopSessionForExit()
     {
         _openRefreshTimer.Stop();
+        StopHookRequests();
         Dashboard.Dispose();
     }
 
@@ -248,6 +291,7 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
 
         _disposed = true;
         _openRefreshTimer.Stop();
+        StopHookRequests();
         GeneralOptions.BackgroundCollectionChanged -= OnBackgroundCollectionChanged;
         GeneralOptions.DataCollectionRefreshChanged -= OnDataCollectionRefreshChanged;
         GeneralOptions.ClaudeLimitsChanged -= OnClaudeLimitsChanged;
