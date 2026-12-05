@@ -3,9 +3,12 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace TokenUsage.App.ViewModels.Surfaces;
 
+/// <summary>One Claude history recovery or preview: the line it shows and the records it found to add.</summary>
+public sealed record ClaudeRecoveryResult(string Status, int Added, bool Completed);
+
 public sealed partial class GeneralOptionsViewModel
 {
-    private Func<bool, IProgress<string>, CancellationToken, Task<string>>? _recoverClaudeHistory;
+    private Func<bool, IProgress<string>, CancellationToken, Task<ClaudeRecoveryResult>>? _recoverClaudeHistory;
     private Func<Task>? _retryClaudeLimits;
     private Action? _openClaude;
     private CancellationTokenSource? _claudeRecoveryCancellation;
@@ -21,7 +24,7 @@ public sealed partial class GeneralOptionsViewModel
     public bool CanRecoverClaudeHistory => _recoverClaudeHistory is not null && !IsRecoveringClaudeHistory;
 
     public void BindClaudeActions(Action open, Func<Task> retry,
-        Func<bool, IProgress<string>, CancellationToken, Task<string>> recover)
+        Func<bool, IProgress<string>, CancellationToken, Task<ClaudeRecoveryResult>> recover)
     {
         _openClaude = open;
         _retryClaudeLimits = retry;
@@ -45,29 +48,35 @@ public sealed partial class GeneralOptionsViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanRecoverClaudeHistory))]
-    private Task PreviewClaudeRecoveryAsync() => RunClaudeRecoveryAsync(true);
+    private async Task PreviewClaudeRecoveryAsync() => await RunClaudeRecoveryAsync(true);
 
     [RelayCommand(CanExecute = nameof(CanRecoverClaudeHistory))]
-    private Task RecoverClaudeHistoryAsync() => RunClaudeRecoveryAsync(false);
+    private async Task RecoverClaudeHistoryAsync() => await RunClaudeRecoveryAsync(false);
 
     [RelayCommand]
     private void CancelClaudeRecovery() => _claudeRecoveryCancellation?.Cancel();
 
-    private async Task RunClaudeRecoveryAsync(bool dryRun)
+    /// <summary>
+    /// Runs the recovery or its preview, as the Advanced options buttons do. Null when it could not
+    /// start or did not finish; the status line then says why.
+    /// </summary>
+    public async Task<ClaudeRecoveryResult?> RunClaudeRecoveryAsync(bool dryRun)
     {
-        if (_recoverClaudeHistory is null || IsRecoveringClaudeHistory) return;
+        if (_recoverClaudeHistory is null || IsRecoveringClaudeHistory) return null;
         using var cancellation = new CancellationTokenSource();
         _claudeRecoveryCancellation = cancellation;
         IsRecoveringClaudeHistory = true;
         ClaudeRecoveryStatus = string.Empty;
         try
         {
-            ClaudeRecoveryStatus = await _recoverClaudeHistory(dryRun,
+            ClaudeRecoveryResult result = await _recoverClaudeHistory(dryRun,
                 new Progress<string>(value =>
                 {
                     if (ReferenceEquals(_claudeRecoveryCancellation, cancellation))
                         ClaudeRecoveryStatus = value;
                 }), cancellation.Token);
+            ClaudeRecoveryStatus = result.Status;
+            return result;
         }
         catch (OperationCanceledException) { ClaudeRecoveryStatus = _getString("ClaudeRecoveryIncomplete"); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
@@ -78,5 +87,7 @@ public sealed partial class GeneralOptionsViewModel
             _claudeRecoveryCancellation = null;
             IsRecoveringClaudeHistory = false;
         }
+
+        return null;
     }
 }

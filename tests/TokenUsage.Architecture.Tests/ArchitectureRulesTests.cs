@@ -199,9 +199,10 @@ public sealed class ArchitectureRulesTests
             "src",
             "TokenUsage.App",
             "MainWindow.xaml.cs"));
-        Assert.Contains("RootPage.SessionHost.RefreshAsync", mainWindow, StringComparison.Ordinal);
+        // The tray refreshes through the dashboard command, which absorbs a superseded run's cancellation.
+        Assert.Contains("RootPage.ViewModel.RefreshCommand", mainWindow, StringComparison.Ordinal);
         Assert.DoesNotContain(
-            "RootPage.ViewModel.RefreshCommand",
+            "RootPage.SessionHost.RefreshAsync",
             mainWindow,
             StringComparison.Ordinal);
         Assert.DoesNotContain(

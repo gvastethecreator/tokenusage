@@ -145,6 +145,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock
                     x:Uid="ProviderStatusHeading"
@@ -153,9 +154,23 @@
                     TextTrimming="CharacterEllipsis"
                     VerticalAlignment="Center" />
                 <Button
+                    x:Uid="ProviderFixButton"
+                    Grid.Column="1"
+                    AutomationProperties.AutomationId="ProviderFixButton"
+                    Command="{x:Bind ViewModel.FixIssuesCommand}"
+                    Padding="10,4"
+                    VerticalAlignment="Center"
+                    Visibility="{x:Bind ViewModel.ShowFixIssues, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ProgressRing Width="14" Height="14" IsActive="{x:Bind ViewModel.IsFixing, Mode=OneWay}"
+                                      Visibility="{x:Bind ViewModel.IsFixing, Mode=OneWay}" />
+                        <TextBlock x:Uid="ProviderFixButtonLabel" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button
                     x:Name="ProviderStatusRefreshButton"
                     x:Uid="ProviderStatusRefreshButton"
-                    Grid.Column="1"
+                    Grid.Column="2"
                     HorizontalAlignment="Right"
                     AutomationProperties.AutomationId="ProviderStatusRefreshButton"
                     Command="{x:Bind ViewModel.RefreshCommand}"
@@ -167,6 +182,15 @@
                         IsTextScaleFactorEnabled="False" />
                 </Button>
             </Grid>
+            <TextBlock
+                AutomationProperties.AutomationId="ProviderFixStatus"
+                AutomationProperties.LiveSetting="Polite"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Padding="16,0,16,8"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.FixStatus, Mode=OneWay}"
+                TextWrapping="WrapWholeWords"
+                Visibility="{x:Bind ViewModel.HasFixStatus, Mode=OneWay}" />
 
             <Expander x:Uid="CodexAccountsSection" HorizontalAlignment="Stretch"
                       BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0"

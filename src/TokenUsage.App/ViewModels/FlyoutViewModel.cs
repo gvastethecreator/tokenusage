@@ -64,13 +64,14 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
             dataCollectionSettings);
         GeneralOptions.BackgroundCollectionChanged += OnBackgroundCollectionChanged;
         GeneralOptions.DataCollectionRefreshChanged += OnDataCollectionRefreshChanged;
-        ConfigureClaude(claudeRateLimits, claudeSettings, dataDirectory, appSessionHost);
+        ConfigureClaude(claudeRateLimits, claudeSettings, dataDirectory);
 
         Accounts = accounts;
         ProviderStatus = new ProviderStatusSurfaceViewModel(
             GetString,
             accounts,
-            () => appSessionHost.RefreshAsync(AppSessionRefreshReason.Manual, forceRefresh: true));
+            RefreshDashboardAsync);
+        ConfigureProviderFixes(claudeSettings);
         Options = new OptionsSurfaceViewModel(
             OptionsNavigation,
             GeneralOptions,
@@ -149,10 +150,6 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
         _hookRequests?.Dispose();
         _hookRefreshes?.Dispose();
     }
-
-    private void OnBackgroundCollectionChanged(object? sender, EventArgs args) =>
-        RefreshHookAutoSetup.EnsureInstalled(
-            backgroundCollection: GeneralOptions.IsBackgroundCollectionEnabled);
 
     private async void OnClaudeLimitsChanged(object? sender, EventArgs args)
     {

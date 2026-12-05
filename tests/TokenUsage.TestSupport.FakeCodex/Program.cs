@@ -6,6 +6,20 @@ using System.Text.Json;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
+// Grok Build's usage command: a test copies this host into a Grok home as bin\grok.exe and puts
+// the reply beside it. "hang" never answers.
+if (args is ["usage", "--json"])
+{
+    string reply = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "grok-usage.txt"));
+    if (reply == "hang")
+    {
+        await Task.Delay(Timeout.InfiniteTimeSpan);
+    }
+
+    Console.Out.Write(reply);
+    return 0;
+}
+
 if (args is not ["app-server", "--stdio"])
 {
     return 64;

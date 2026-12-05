@@ -247,6 +247,22 @@
   <data name="LocalUsageUsdTinyFormat" xml:space="preserve"><value>{0} USD</value></data>
   <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>DATA SOURCES</value></data>
   <data name="ProviderStatusRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh provider status</value></data>
+  <data name="ProviderFixButtonLabel.Text" xml:space="preserve"><value>Fix issues</value></data>
+  <data name="ProviderFixButton.AutomationProperties.Name" xml:space="preserve"><value>Fix provider issues</value></data>
+  <data name="ProviderFixHooksRunning" xml:space="preserve"><value>Installing refresh hooks…</value></data>
+  <data name="ProviderFixHistoryChecking" xml:space="preserve"><value>Checking Claude history…</value></data>
+  <data name="ProviderFixHistoryRunning" xml:space="preserve"><value>Recovering Claude history…</value></data>
+  <data name="ProviderFixRefreshing" xml:space="preserve"><value>Refreshing providers…</value></data>
+  <data name="ProviderFixHooksFormat" xml:space="preserve"><value>Installed refresh hooks for {0}.</value></data>
+  <data name="ProviderFixHistoryFormat" xml:space="preserve"><value>Recovered {0:N0} Claude records.</value></data>
+  <data name="ProviderFixRefreshedFormat" xml:space="preserve"><value>Refreshed {0}.</value></data>
+  <data name="ProviderFixNeedsYouFormat" xml:space="preserve"><value>Needs you: {0}.</value></data>
+  <data name="ProviderFixHooksOff" xml:space="preserve"><value>turn on background collection to install refresh hooks</value></data>
+  <data name="ProviderFixHooksFailedFormat" xml:space="preserve"><value>refresh hooks for {0} could not be installed</value></data>
+  <data name="ProviderFixHistoryIncomplete" xml:space="preserve"><value>Claude history recovery did not finish</value></data>
+  <data name="ProviderFixStillFormat" xml:space="preserve"><value>{0} still incomplete, see the provider details</value></data>
+  <data name="ProviderFixNothing" xml:space="preserve"><value>Nothing needed fixing.</value></data>
+  <data name="ProviderFixFailedFormat" xml:space="preserve"><value>Fix issues stopped: {0}</value></data>
   <data name="ProviderStatusQuota" xml:space="preserve"><value>Quota</value></data>
   <data name="ProviderStatusUsage" xml:space="preserve"><value>Local usage</value></data>
   <data name="ProviderStatusSpend" xml:space="preserve"><value>Spend</value></data>
@@ -407,9 +423,9 @@
   <data name="GrokQuotaMonthly" xml:space="preserve"><value>Monthly quota</value></data>
   <data name="GrokQuotaElapsedResetFormat" xml:space="preserve"><value>Previous reset {0}</value></data>
   <data name="GrokQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
-  <data name="GrokQuotaObservedStaleFormat" xml:space="preserve"><value>Last reading {0} · out of date</value></data>
   <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
-  <data name="GrokQuotaPrepaidLabel.Text" xml:space="preserve"><value>Prepaid credit</value></data>
+  <data name="GrokQuotaPayAsYouGoLabel.Text" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
+  <data name="GrokQuotaAttention" xml:space="preserve"><value>Open Grok Build and run /usage, then refresh.</value></data>
   <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Grok Build: usage is read from local logs. Official quota is unavailable.</value></data>
   <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>OpenCode: usage is observed in local logs; cost is estimated from catalog prices.</value></data>
   <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Antigravity: usage is observed in local logs; cost is estimated from catalog prices.</value></data>

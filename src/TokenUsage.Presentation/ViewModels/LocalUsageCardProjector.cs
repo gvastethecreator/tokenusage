@@ -420,6 +420,7 @@ public static class LocalUsageCardProjector
                 {
                     StatusKind = statusKind,
                     CompactState = getString(ProviderStatusPolicy.CompactStateKey(statusKind)),
+                    IsLastReliable = isRetainedSnapshot,
                 };
             })
             .ToArray();

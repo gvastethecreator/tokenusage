@@ -34,7 +34,7 @@ The preview is unsigned, so Windows may show a publisher warning. The ZIP includ
 
 ### The tray view
 
-See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. Grok Build also shows prepaid credit.
+See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. Grok Build also shows pay-as-you-go spend when there is any.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/tray-overview.webp" />
@@ -72,7 +72,7 @@ TokenUsage reads twelve tools. Each one has a bounded local reader.
 | Codex | Yes | Reported or estimated | Yes, through the official local `app-server` |
 | Claude Code | Yes | Reported or estimated | Yes, opt-in account usage (5-hour, weekly all models, and named model limits) |
 | Grok Build (ex Cursor) | Partial, when the desktop stores compatible counters | Estimated when the model matches | Not available through the current contract |
-| Grok Build | Yes | Reported or estimated | Experimental, from the CLI's last local quota reading |
+| Grok Build | Yes | Reported or estimated | Experimental, from the CLI's `grok usage --json` |
 | ZCode | Yes, counters per request | Estimated when the model matches | Not available through an approved interface |
 | OpenCode | Yes | Reported or estimated | No common quota source |
 | Antigravity | Yes, experimental | Estimated | Blocked by policy |

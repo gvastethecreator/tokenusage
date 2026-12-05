@@ -116,7 +116,7 @@ public sealed class SessionModuleTests
         {
             Assert.True(dryRun);
             progress.Report("2 added");
-            return Task.FromResult("Preview: 2 added");
+            return Task.FromResult(new ClaudeRecoveryResult("Preview: 2 added", 2, Completed: true));
         });
         SynchronizationContext? previous = SynchronizationContext.Current;
         Task command;
@@ -179,6 +179,71 @@ public sealed class SessionModuleTests
 
         Assert.Equal("amp", surface.FocusedProviderId);
         Assert.True(surface.IsAdditionalProvidersExpanded);
+    }
+
+    [Fact]
+    public async Task FixIssuesRepairsHooksRecoversHistoryRefreshesAndReportsWhatIsLeft()
+    {
+        static string Text(string key) => key.EndsWith("Format", StringComparison.Ordinal) ? key + ":{0}" : key;
+        var general = new GeneralOptionsViewModel(Text);
+        int toAdd = 3;
+        var recoveries = new List<bool>();
+        general.BindClaudeActions(() => { }, () => Task.CompletedTask, (dryRun, _, _) =>
+        {
+            recoveries.Add(dryRun);
+            return Task.FromResult(new ClaudeRecoveryResult(string.Empty, toAdd, Completed: true));
+        });
+        var surface = new ProviderStatusSurfaceViewModel(Text);
+        var partial = new ProviderStatusRow("amp", "Amp", "Detected", "Refresh", [], "ProviderStatus.amp")
+        {
+            StatusKind = ProviderStatusKind.Partial,
+        };
+        ProviderStatusRow afterRefresh = partial with { StatusKind = ProviderStatusKind.Available };
+        int refreshes = 0;
+        surface.BindRefresh(() =>
+        {
+            refreshes++;
+            surface.Update(null, true, SampleDataState.Fresh, [afterRefresh]);
+            return Task.CompletedTask;
+        });
+        var missingHooks = new List<string> { "grok" };
+        int installs = 0;
+        surface.BindFixes(general, new ProviderHookRepair(() => missingHooks.ToArray(), ids =>
+        {
+            Assert.Equal(["grok"], ids);
+            installs++;
+            missingHooks.Clear();
+        }));
+        Assert.True(surface.ShowFixIssues);
+        surface.Update(null, true, SampleDataState.Fresh, [partial]);
+
+        await surface.FixIssuesCommand.ExecuteAsync(null);
+
+        Assert.Equal([true, false], recoveries);
+        Assert.Equal((1, 1), (installs, refreshes));
+        Assert.Equal(
+            "ProviderFixHooksFormat:LocalUsageAgentGrok ProviderFixHistoryFormat:3 ProviderFixRefreshedFormat:Amp",
+            surface.FixStatus);
+        Assert.False(surface.ShowFixIssues || surface.IsFixing);
+
+        // With background collection off a missing hook is not an issue, and is reported, never written.
+        // A failing step is shown on the status line instead of reaching the dispatcher.
+        toAdd = 0;
+        missingHooks.Add("claude");
+        general.IsBackgroundCollectionEnabled = false;
+        Assert.False(surface.ShowFixIssues);
+        afterRefresh = partial;
+        surface.Update(null, true, SampleDataState.Fresh, [partial]);
+        await surface.FixIssuesCommand.ExecuteAsync(null);
+        Assert.Equal(1, installs);
+        Assert.Equal(
+            "ProviderFixNeedsYouFormat:ProviderFixHooksOff; ProviderFixStillFormat:Amp",
+            surface.FixStatus);
+        surface.UnbindRefresh();
+        surface.BindRefresh(() => throw new InvalidOperationException("Refresh failed."));
+        await surface.FixIssuesCommand.ExecuteAsync(null);
+        Assert.Equal("ProviderFixFailedFormat:Refresh failed.", surface.FixStatus);
+        Assert.True(surface.ShowFixIssues);
     }
 
     [Fact]

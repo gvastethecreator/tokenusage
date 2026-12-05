@@ -547,7 +547,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
         if (GrokQuota is not null)
         {
-            GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, _appearance.Settings);
+            GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok"), _liveSession.Clock, _getString, _appearance.Settings);
         }
 
         if (_retryAtUtc is DateTimeOffset retryAtUtc
@@ -850,7 +850,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         AccountQuotas = StyleAccounts(session.AccountQuotas);
         OnPropertyChanged(nameof(UsesCodexAccounts));
         _lastCodexOutcome = session.GetQuota("codex").Outcome;
-        GrokQuota = GrokQuotaCard.Create(session.GetQuota("grok").Snapshot, session.Clock, _getString, _appearance.Settings);
+        GrokQuota = GrokQuotaCard.Create(session.GetQuota("grok"), session.Clock, _getString, _appearance.Settings);
         _publishedObservedAtUtc = session.PublishedObservedAtUtc;
         _retryAtUtc = session.RetryAtUtc;
         SetDataState(session.DataState);
@@ -1096,7 +1096,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             AccountQuotas = StyleAccounts(IsSampleModeEnabled ? AccountQuotas : _liveSession.AccountQuotas);
             if (GrokQuota is not null)
             {
-                GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, settings);
+                GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok"), _liveSession.Clock, _getString, settings);
             }
         }
 
