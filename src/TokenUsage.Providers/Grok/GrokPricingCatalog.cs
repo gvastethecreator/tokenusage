@@ -1,5 +1,4 @@
 using TokenUsage.Core.Usage;
-using TokenUsage.Providers.Cursor;
 using TokenUsage.Providers.Pricing;
 
 namespace TokenUsage.Providers.Grok;
@@ -39,24 +38,32 @@ public static class GrokPricingCatalog
             ["grok-4.20-multi-agent-0309"] = new("grok-4.3", 1.25m, 0.2m, 2.5m, true),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
         TokenBreakdown tokens,
+        DateTimeOffset occurredAtUtc,
         bool applyLongContextSurcharge = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = Normalize(model);
-        if (!RatesByModel.TryGetValue(normalized, out Rates? rates))
+        if (!RatesByModel.TryGetValue(normalized, out Rates? matched))
         {
             return CostObservation.Unavailable();
         }
 
-        bool isGrokBuildFast = rates.PriceMatch == "grok-4.7-fast";
+        bool isGrokBuildFast = matched.PriceMatch == "grok-4.7-fast";
+        string catalogVersion = isGrokBuildFast ? GrokBuildFastVersion : CatalogVersion(matched);
+        if (!Schedule.TryResolve(catalogVersion, matched.PriceMatch, occurredAtUtc, out Rates? rates))
+        {
+            return CostObservation.Unavailable();
+        }
+
         long promptTokens = checked(tokens.Input + tokens.CacheRead + tokens.CacheWrite);
         bool longContext = (rates.HasLongContext || isGrokBuildFast) && promptTokens >= LongContextThreshold;
         if (!applyLongContextSurcharge && longContext)
@@ -70,13 +77,15 @@ public static class GrokPricingCatalog
             multiplier = isGrokBuildFast ? 1.5m : 2m;
         }
 
-        string catalogVersion = rates.HostSpecific ? CursorPricingCatalog.Version : Version;
         return CostObservation.CatalogEstimated(
             LinearTokenPrice.Estimate(tokens, rates.Input, rates.CacheRead, rates.Output,
                 inputMultiplier: multiplier, outputMultiplier: multiplier),
-            isGrokBuildFast ? GrokBuildFastVersion : catalogVersion,
+            catalogVersion,
             rates.PriceMatch);
     }
+
+    private static string CatalogVersion(Rates rates) =>
+        rates.HostSpecific ? PricingCatalogVersions.CursorModels : Version;
 
     private static string Normalize(string model)
     {
@@ -131,31 +140,25 @@ public static class GrokPricingCatalog
         bool HasLongContext,
         bool HostSpecific = false);
 
-    private static PricingRateEvidence[] BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        PricingRateEvidence[] evidence = RatesByModel.Values
-            .Select(rate => new
-            {
+        var schedule = new PricingSchedule<Rates>(RatesByModel.Values
+            .DistinctBy(rate => (rate.PriceMatch, rate.HostSpecific))
+            .Select(rate => (PricingEvidence.Ongoing(
+                CatalogVersion(rate),
                 rate.PriceMatch,
-                CatalogVersion = rate.HostSpecific ? CursorPricingCatalog.Version : Version,
-                Source = rate.HostSpecific ? PricingOfficialSources.Cursor : PricingOfficialSources.Xai,
-            })
-            .Distinct()
-            .Select(rate => PricingEvidence.Ongoing(
-                rate.CatalogVersion,
-                rate.PriceMatch,
-                rate.Source))
-            .Append(PricingEvidence.Ongoing(
-                GrokBuildFastVersion, "grok-4.7-fast", PricingOfficialSources.GrokBuildFast))
-            .ToArray();
+                rate.HostSpecific ? PricingOfficialSources.Cursor : PricingOfficialSources.Xai), rate))
+            .Append((PricingEvidence.Ongoing(
+                GrokBuildFastVersion, "grok-4.7-fast", PricingOfficialSources.GrokBuildFast),
+                RatesByModel["grok-4.7-fast"])));
         PricingCatalogAudit.ValidateCoverage(
             Version,
             RatesByModel.Values.Where(rate => !rate.HostSpecific).Select(rate => rate.PriceMatch),
-            evidence);
+            schedule.Evidence);
         PricingCatalogAudit.ValidateCoverage(
-            CursorPricingCatalog.Version,
+            PricingCatalogVersions.CursorModels,
             RatesByModel.Values.Where(rate => rate.HostSpecific).Select(rate => rate.PriceMatch),
-            evidence);
-        return evidence;
+            schedule.Evidence);
+        return schedule;
     }
 }

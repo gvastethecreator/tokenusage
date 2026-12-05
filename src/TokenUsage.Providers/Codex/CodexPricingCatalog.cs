@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using TokenUsage.Core.Usage;
 using TokenUsage.Providers.Pricing;
@@ -47,32 +48,22 @@ public static class CodexPricingCatalog
             ["gpt-6.2-sol"] = new("gpt-6.2-sol", 2m, 0.10m, 10m, 2.5m, true),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
         TokenBreakdown tokens,
-        DateTimeOffset? occurredAtUtc = null,
+        DateTimeOffset occurredAtUtc,
         bool perRequestTokenCounters = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = model.Trim().ToLowerInvariant();
-        if (!TryResolveRates(normalized, out Rates rates))
-        {
-            return CostObservation.Unavailable();
-        }
-
-        DateTimeOffset occurredAt = occurredAtUtc ?? DateTimeOffset.UtcNow;
-        if (rates.PriceMatch == "gpt-5.6-sol" && occurredAt >= SolListEffectiveFromUtc)
-        {
-            rates = SolListRates;
-        }
-
-        if (!EvidenceEntries.Any(item => item.ExactPriceMatch == rates.PriceMatch
-                && item.IsEffectiveAt(occurredAt)))
+        if (!TryResolveRates(normalized, out Rates? matched)
+            || !Schedule.TryResolve(Version, matched.PriceMatch, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
         }
@@ -99,7 +90,7 @@ public static class CodexPricingCatalog
             rates.PriceMatch);
     }
 
-    private static bool TryResolveRates(string model, out Rates rates)
+    private static bool TryResolveRates(string model, [NotNullWhen(true)] out Rates? rates)
     {
         if (RatesByModel.TryGetValue(model, out Rates? exact) && exact is not null)
         {
@@ -116,7 +107,7 @@ public static class CodexPricingCatalog
             }
         }
 
-        rates = null!;
+        rates = null;
         return false;
     }
 
@@ -147,31 +138,31 @@ public static class CodexPricingCatalog
         decimal CacheWrite,
         bool HasLongContext);
 
-    private static List<PricingRateEvidence> BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = RatesByModel.Values
-            .Select(rate => rate.PriceMatch)
-            .Distinct(StringComparer.Ordinal)
+        Rates[] priced = RatesByModel.Values
+            .DistinctBy(rate => rate.PriceMatch, StringComparer.Ordinal)
             .ToArray();
-        var evidence = new List<PricingRateEvidence>();
-        foreach (string priceMatch in priceMatches)
+        var entries = new List<(PricingRateEvidence, Rates)>();
+        foreach (Rates rates in priced)
         {
+            string priceMatch = rates.PriceMatch;
             if (priceMatch == "gpt-5.6-sol")
             {
-                evidence.Add(PricingEvidence.Promotion(
+                entries.Add((PricingEvidence.Promotion(
                     Version,
                     priceMatch,
                     PricingOfficialSources.OpenAi,
-                    SolListEffectiveFromUtc));
-                evidence.Add(PricingEvidence.FollowOn(
+                    SolListEffectiveFromUtc), rates));
+                entries.Add((PricingEvidence.FollowOn(
                     Version,
                     priceMatch,
                     PricingOfficialSources.OpenAiFlagship,
-                    SolListEffectiveFromUtc));
+                    SolListEffectiveFromUtc), SolListRates));
             }
             else
             {
-                evidence.Add(PricingEvidence.Ongoing(
+                entries.Add((PricingEvidence.Ongoing(
                     Version,
                     priceMatch,
                     priceMatch switch
@@ -187,11 +178,13 @@ public static class CodexPricingCatalog
                     },
                     priceMatch is "gpt-6.2-astra" or "gpt-6.2-sol"
                         ? new DateTimeOffset(2026, 11, 17, 0, 0, 0, TimeSpan.Zero)
-                        : null));
+                        : null), rates));
             }
         }
 
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+        var schedule = new PricingSchedule<Rates>(entries);
+        PricingCatalogAudit.ValidateCoverage(
+            Version, priced.Select(rate => rate.PriceMatch), schedule.Evidence);
+        return schedule;
     }
 }

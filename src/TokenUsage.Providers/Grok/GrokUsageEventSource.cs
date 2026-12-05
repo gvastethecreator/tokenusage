@@ -450,7 +450,7 @@ public sealed class GrokUsageEventSource :
                 model,
                 timestamp,
                 tokens,
-                GrokPricingCatalog.Resolve(model, tokens)));
+                GrokPricingCatalog.Resolve(model, tokens, timestamp)));
             return true;
         }
         catch (Exception exception) when (IsDataFailure(exception))

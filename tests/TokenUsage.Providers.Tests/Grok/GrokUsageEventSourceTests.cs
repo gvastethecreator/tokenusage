@@ -118,7 +118,8 @@ public sealed class GrokUsageEventSourceTests
                 Assert.Equal(
                     GrokPricingCatalog.Resolve(
                         "grok-4.1-fast",
-                        usageEvent.Tokens).EstimatedCostUsd,
+                        usageEvent.Tokens,
+                        usageEvent.OccurredAtUtc).EstimatedCostUsd,
                     usageEvent.Cost.EstimatedCostUsd);
             },
             usageEvent =>
@@ -232,7 +233,7 @@ public sealed class GrokUsageEventSourceTests
         Assert.Equal(new TokenBreakdown(0, 4, 0, 25, 0), first.Tokens);
         Assert.Equal(CostKind.CatalogEstimated, first.Cost.Kind);
         Assert.Equal(
-            GrokPricingCatalog.Resolve("GROK-4.5-BUILD", first.Tokens).EstimatedCostUsd,
+            GrokPricingCatalog.Resolve("GROK-4.5-BUILD", first.Tokens, first.OccurredAtUtc).EstimatedCostUsd,
             first.Cost.EstimatedCostUsd);
         Assert.Equal(first.EventKey, second.EventKey);
         Assert.Equal(64, first.EventKey.Value.Length);
