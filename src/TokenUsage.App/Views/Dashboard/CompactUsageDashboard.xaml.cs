@@ -98,9 +98,21 @@ public sealed partial class CompactUsageDashboard : UserControl
         _ = _viewModel?.RevealToken;
     }
 
+    /// <summary>
+    /// Gives the live limits card a reveal and its rows the shared show, hide and glide.
+    /// The cards above it keep their own transitions.
+    /// </summary>
+    internal void AttachMotion()
+    {
+        ContentMotion.AttachReveal(GlobalLimitsCard, includeHide: true);
+        ContentMotion.AttachLayout(GlobalLimitsStack);
+    }
+
     internal void SettleForCapture()
     {
         if (_viewModel is null) return;
+        foreach (UIElement target in GetPeriodTransitionTargets()) ContentMotion.Settle(target);
+        foreach (UIElement target in GetProviderContentTransitionTargets()) ContentMotion.Settle(target);
         SynchronizeVisualizationImmediately();
         SynchronizeProviderLimitsImmediately();
         CancelProviderTabsTransition();
@@ -130,11 +142,43 @@ public sealed partial class CompactUsageDashboard : UserControl
 
     private void OnPeriodChecked(object sender, RoutedEventArgs e)
     {
-        if (sender is RadioButton { Tag: int days })
+        if (sender is not RadioButton { Tag: int days } || _viewModel is null)
         {
-            _viewModel?.SelectCompactPeriod(days);
+            return;
+        }
+
+        int previousDays = _viewModel.CompactPeriodDays;
+        _viewModel.SelectCompactPeriod(days);
+        if (previousDays == _viewModel.CompactPeriodDays)
+        {
+            return;
+        }
+
+        // The totals and the chart slide toward the chosen period, like a tab switch.
+        int direction = IndexOfPeriod(days) < IndexOfPeriod(previousDays) ? -1 : 1;
+        var offset = new System.Numerics.Vector2((float)(MotionSettings.ViewTransitionOffset * direction), 0);
+        foreach (UIElement target in GetPeriodTransitionTargets())
+        {
+            ContentMotion.PlayEntrance(target, offset, MotionSettings.ContentEntranceDuration);
         }
     }
+
+    private int IndexOfPeriod(int days)
+    {
+        IReadOnlyList<DashboardActivitySummary> periods = ViewModel.GlobalActivity;
+        for (int index = 0; index < periods.Count; index++)
+        {
+            if (periods[index].Days == days) return index;
+        }
+
+        return -1;
+    }
+
+    private UIElement[] GetPeriodTransitionTargets() =>
+    [
+        HeroTotalsGrid,
+        .. GetVisualizationContents().Select(content => content.Child).OfType<UIElement>(),
+    ];
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -158,6 +202,12 @@ public sealed partial class CompactUsageDashboard : UserControl
         object? sender,
         PropertyChangedEventArgs e)
     {
+        if (string.Equals(e.PropertyName, nameof(DashboardSurfaceViewModel.Scope), StringComparison.Ordinal))
+        {
+            // The global view collapses as a whole; its rows must not fade over the provider view.
+            ContentMotion.SuspendHide(DispatcherQueue);
+        }
+
         if (string.Equals(
                 e.PropertyName,
                 nameof(DashboardSurfaceViewModel.Visualization),

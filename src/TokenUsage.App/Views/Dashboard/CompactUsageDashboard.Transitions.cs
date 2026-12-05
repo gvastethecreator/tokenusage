@@ -289,7 +289,7 @@ public sealed partial class CompactUsageDashboard
             Math.Max(0, width),
             Math.Max(0, height));
 
-    private void PlayProviderContentTransition(Action commit)
+    private void PlayProviderContentTransition(Action commit, int direction)
     {
         int transitionToken = ++_providerTransitionToken;
         _providerTransitionStoryboard?.Stop();
@@ -330,7 +330,7 @@ public sealed partial class CompactUsageDashboard
             }
 
             _ = DispatcherQueue.TryEnqueue(() =>
-                PlayProviderContentTransitionEntry(targets, transitionToken));
+                PlayProviderContentTransitionEntry(targets, transitionToken, direction));
         };
         _providerTransitionStoryboard = storyboard;
         storyboard.Begin();
@@ -338,7 +338,8 @@ public sealed partial class CompactUsageDashboard
 
     private void PlayProviderContentTransitionEntry(
         FrameworkElement[] targets,
-        int transitionToken)
+        int transitionToken,
+        int direction)
     {
         if (transitionToken != _providerTransitionToken)
         {
@@ -349,6 +350,13 @@ public sealed partial class CompactUsageDashboard
         for (int index = 0; index < targets.Length; index++)
         {
             FrameworkElement target = targets[index];
+            // The next provider slides in from its side; the storyboard owns the fade.
+            ContentMotion.PlayEntrance(
+                target,
+                new System.Numerics.Vector2((float)(MotionSettings.ProviderCarouselOffset * direction), 0),
+                MotionSettings.ProviderSwitchDuration,
+                fromOpacity: null,
+                delay: TimeSpan.FromMilliseconds(index * 20));
             var opacity = new DoubleAnimation
             {
                 From = Math.Clamp(target.Opacity, 0, 1),
@@ -508,13 +516,15 @@ public sealed partial class CompactUsageDashboard
         {
             target.Opacity = 1;
             target.IsHitTestVisible = true;
+            ContentMotion.Settle(target);
         }
     }
 
     private void PlayProviderLimitsTransition(bool shouldShow, bool forceReveal)
     {
         StopProviderLimitsTransition();
-        if (!MotionSettings.AreAnimationsEnabled())
+        // A data refresh while the flyout is hidden settles without motion.
+        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
         {
             SynchronizeProviderLimitsImmediately();
             return;

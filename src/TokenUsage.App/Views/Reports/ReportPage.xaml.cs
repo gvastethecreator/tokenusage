@@ -226,9 +226,27 @@ public sealed partial class ReportPage : Page
         if (_capturing || sender is not RadioButton { Tag: string tag } || !Enum.TryParse(tag, out ReportSection section))
             return;
         if (section == ViewModel.Section) return;
+        int direction = section > ViewModel.Section ? 1 : -1;
         ViewModel.Section = section;
         ReportScrollViewer?.ChangeView(null, 0, null, true);
-        AnimateContent();
+        SlideSectionIn(direction);
+    }
+
+    // Tokens, Cost and Limits sit left to right, so the next section slides in from its side.
+    private void SlideSectionIn(int direction)
+    {
+        if (_capturing || XamlRoot is null) return;
+        var offset = new System.Numerics.Vector2((float)(MotionSettings.ReportSwitchOffset * direction), 0);
+        foreach (UIElement child in ReportCaptureRoot.Children)
+        {
+            if (child.Visibility != Visibility.Visible) continue;
+            ContentMotion.PlayEntrance(
+                child is Border { Child: not null } card ? card.Child : child,
+                offset,
+                MotionSettings.ReportSwitchDuration,
+                (float)MotionSettings.ReportSwitchMinimumOpacity,
+                inFlyout: false);
+        }
     }
 
     private void AnimateContent(UIElement? element = null)
@@ -292,8 +310,7 @@ public sealed partial class ReportPage : Page
             ReportScrollViewer.UpdateLayout();
             foreach (UIElement child in ReportCaptureRoot.Children)
             {
-                UIElement target = child is Border { Child: not null } card ? card.Child : child;
-                ElementCompositionPreview.GetElementVisual(target).StopAnimation("Opacity");
+                ContentMotion.Settle(child is Border { Child: not null } card ? card.Child : child);
             }
             ShareCaptureResult result = await ShareCaptureService.CaptureAsync(
                 new FrameworkElement[] { ReportHeaderRoot, ReportCaptureRoot }, "report", background);

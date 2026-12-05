@@ -473,10 +473,11 @@
             </Grid>
 
             <Border
+                x:Name="GlobalLimitsCard"
                 Style="{StaticResource CompactCardStyle}"
                 Padding="6,0,6,8"
                 Visibility="{x:Bind ViewModel.HasGlobalProviderLimits, Mode=OneWay}">
-                <StackPanel Spacing="4">
+                <StackPanel x:Name="GlobalLimitsStack" Spacing="4">
                     <Grid Style="{StaticResource CompactCardHeaderStyle}">
                         <TextBlock x:Uid="CompactLiveQuotasLabel" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                     </Grid>

@@ -57,7 +57,7 @@ public sealed partial class CompactUsageDashboard
             forceLimitsReveal);
         if (ViewModel.IsProviderScope)
         {
-            PlayProviderContentTransition(commit);
+            PlayProviderContentTransition(commit, direction);
             return;
         }
 

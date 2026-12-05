@@ -21,6 +21,8 @@ public sealed partial class OptionsView : UserControl
     private Storyboard? _panelTransition;
     private double _targetHeight;
     private bool _measurePending;
+    private bool _motionEnabled;
+    private readonly bool[] _panelsWithMotion = new bool[5];
 
     public event EventHandler? LayoutAnimationProgressed;
 
@@ -83,20 +85,59 @@ public sealed partial class OptionsView : UserControl
     private void OnOptionTabChecked(object sender, RoutedEventArgs e)
     {
         if (_isInitialized && sender is RadioButton { Tag: string tag } && int.TryParse(tag, out int index))
-            SelectPanel(index);
+            SelectPanel(index, slideIn: true);
     }
 
-    private void SelectPanel(int index)
+    /// <summary>
+    /// Gives the rows of each panel their shared motion. A panel attaches after its first
+    /// layout, so its rows do not glide in from the top the first time it shows.
+    /// </summary>
+    public void AttachMotion()
+    {
+        _motionEnabled = true;
+        AttachPanelMotion(_selectedTab);
+    }
+
+    private void AttachPanelMotion(int index)
+    {
+        if (!_motionEnabled || _panelsWithMotion[index]) return;
+        _ = DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            ScrollViewer panel = Panels[index];
+            if (_panelsWithMotion[index] || panel.Visibility != Visibility.Visible || panel.ActualHeight <= 0) return;
+            _panelsWithMotion[index] = true;
+            ContentMotion.AttachLayout((UIElement)panel.Content);
+        });
+    }
+
+    private void SelectPanel(int index, bool slideIn = false)
     {
         if (index == _selectedTab) return;
+        int direction = index > _selectedTab ? 1 : -1;
         _selectedTab = index;
+        ContentMotion.SuspendHide(DispatcherQueue);
         RadioButton[] tabs = [GeneralTab, NotificationsTab, AppearanceTab, ProvidersTab, AdvancedTab];
         for (int slot = 0; slot < tabs.Length; slot++)
         {
             tabs[slot].IsChecked = slot == index;
             Panels[slot].Visibility = slot == index ? Visibility.Visible : Visibility.Collapsed;
         }
-        UpdatePanelHeight(animate: true, changedPanel: true);
+        UpdatePanelHeight(animate: true);
+        var content = (UIElement)Panels[index].Content;
+        if (slideIn)
+        {
+            // A tab to the right slides in from the right, one to the left from the left.
+            ContentMotion.PlayEntrance(
+                content,
+                new System.Numerics.Vector2((float)(MotionSettings.ViewTransitionOffset * direction), 0),
+                MotionSettings.ContentEntranceDuration);
+        }
+        else
+        {
+            ContentMotion.Settle(content);
+        }
+
+        AttachPanelMotion(index);
     }
 
     private void QueuePanelMeasure()
@@ -119,7 +160,7 @@ public sealed partial class OptionsView : UserControl
         foreach (ScrollViewer panel in Panels) panel.Opacity = 1;
     }
 
-    private void UpdatePanelHeight(bool animate, bool changedPanel = false)
+    private void UpdatePanelHeight(bool animate)
     {
         if (ActualWidth <= 0) return;
         ScrollViewer panel = Panels[_selectedTab];
@@ -130,7 +171,8 @@ public sealed partial class OptionsView : UserControl
         double start = OptionsContentHost.ActualHeight;
         StopPanelTransition();
         _targetHeight = height;
-        if (!animate || !IsLoaded || !MotionSettings.AreAnimationsEnabled() || Math.Abs(start - height) < 0.5)
+        if (!animate || !IsLoaded || !MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive
+            || Math.Abs(start - height) < 0.5)
         {
             OptionsContentHost.Height = height;
             return;
@@ -139,20 +181,13 @@ public sealed partial class OptionsView : UserControl
         var storyboard = new Storyboard();
         var resize = new DoubleAnimation
         {
-            From = start, To = height, Duration = MotionSettings.VisualizationSwitchDuration,
+            From = start, To = height, Duration = MotionSettings.LayoutShiftDuration,
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
             EnableDependentAnimation = true,
         };
         Storyboard.SetTarget(resize, OptionsContentHost);
         Storyboard.SetTargetProperty(resize, nameof(Height));
         storyboard.Children.Add(resize);
-        if (changedPanel)
-        {
-            var fade = new DoubleAnimation { From = 0.84, To = 1, Duration = MotionSettings.VisualizationSwitchDuration };
-            Storyboard.SetTarget(fade, panel);
-            Storyboard.SetTargetProperty(fade, nameof(Opacity));
-            storyboard.Children.Add(fade);
-        }
         storyboard.Completed += (_, _) =>
         {
             if (!ReferenceEquals(_panelTransition, storyboard)) return;

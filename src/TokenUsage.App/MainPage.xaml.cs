@@ -35,6 +35,7 @@ public sealed partial class MainPage : Page, IDisposable
     private FlyoutSurfaceState _lastSurfaceState;
     private OptionsSection _lastOptionsSection;
     private bool _disposed;
+    private bool _motionAttached;
     private int _shareStatusToken;
 
     public MainPage()
@@ -143,6 +144,7 @@ public sealed partial class MainPage : Page, IDisposable
             _viewTransitionStoryboard = null;
             BodyScrollViewer.Opacity = 1;
             BodyTransitionTransform.TranslateX = 0;
+            ContentMotion.Settle(CompactCaptureRoot);
             DashboardSurfaceView.SettleForCapture();
             if (source is not null)
             {
@@ -219,6 +221,24 @@ public sealed partial class MainPage : Page, IDisposable
         DashboardSurfaceView.ApplyAppearance(settings);
     }
 
+    /// <summary>
+    /// Gives rows that appear, leave or move their shared motion. It runs once, after the
+    /// flyout first lays out, so nothing is attached on the startup path.
+    /// </summary>
+    public void EnsureMotionAttached()
+    {
+        if (_motionAttached)
+        {
+            return;
+        }
+
+        _motionAttached = true;
+        ContentMotion.AttachReveal(HeaderBar, includeHide: false);
+        ContentMotion.AttachReveal(HeaderScanStatus, includeHide: true);
+        OptionsSurfaceView.AttachMotion();
+        DashboardSurfaceView.AttachMotion();
+    }
+
     /// <summary>Switches the panel views to their stacked layouts for a large Windows text size.</summary>
     public void ApplyTextScale(bool isLargeText) => DashboardSurfaceView.ApplyTextScale(isLargeText);
 
@@ -289,6 +309,7 @@ public sealed partial class MainPage : Page, IDisposable
             StringComparison.Ordinal);
         if (surfaceChanged || optionsSectionChanged)
         {
+            ContentMotion.SuspendHide(DispatcherQueue);
             FlyoutSurfaceState previousSurface = _lastSurfaceState;
             OptionsSection previousSection = _lastOptionsSection;
             FlyoutSurfaceState nextSurface = ViewModel.SurfaceState;
@@ -317,6 +338,14 @@ public sealed partial class MainPage : Page, IDisposable
                 if (isNavigationChange && transitionToken == _viewTransitionToken)
                 {
                     PlayViewTransition();
+                }
+                else if (!isNavigationChange)
+                {
+                    // Loading, empty, unavailable and data swap in place: rise in gently.
+                    ContentMotion.PlayEntrance(
+                        CompactCaptureRoot,
+                        new System.Numerics.Vector2(0, 10),
+                        MotionSettings.ContentEntranceDuration);
                 }
                 if (isNavigationChange)
                 {
@@ -357,14 +386,14 @@ public sealed partial class MainPage : Page, IDisposable
         double currentOffset = BodyTransitionTransform.TranslateX;
         _viewTransitionStoryboard?.Stop();
         _viewTransitionStoryboard = null;
-        if (!MotionSettings.AreAnimationsEnabled())
+        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
         {
             BodyScrollViewer.Opacity = 1;
             BodyTransitionTransform.TranslateX = 0;
             return;
         }
 
-        BodyScrollViewer.Opacity = interrupted ? currentOpacity : 0.84;
+        BodyScrollViewer.Opacity = interrupted ? currentOpacity : 0;
         BodyTransitionTransform.TranslateX = interrupted ? currentOffset : startOffset;
     }
 
@@ -372,7 +401,7 @@ public sealed partial class MainPage : Page, IDisposable
     {
         _viewTransitionStoryboard?.Stop();
         _viewTransitionStoryboard = null;
-        if (!MotionSettings.AreAnimationsEnabled())
+        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
         {
             BodyScrollViewer.Opacity = 1;
             BodyTransitionTransform.TranslateX = 0;
@@ -424,12 +453,13 @@ public sealed partial class MainPage : Page, IDisposable
         FlyoutSurfaceState nextSurface,
         OptionsSection nextSection)
     {
+        const double offset = MotionSettings.ViewTransitionOffset;
         if (previousSurface != nextSurface)
         {
-            return nextSurface == FlyoutSurfaceState.Options ? 12 : -12;
+            return nextSurface == FlyoutSurfaceState.Options ? offset : -offset;
         }
 
-        return GetOptionsDepth(nextSection) >= GetOptionsDepth(previousSection) ? 12 : -12;
+        return GetOptionsDepth(nextSection) >= GetOptionsDepth(previousSection) ? offset : -offset;
     }
 
     private static int GetOptionsDepth(OptionsSection section) => section switch
@@ -474,6 +504,11 @@ public sealed partial class MainPage : Page, IDisposable
         ShareStatusInfoBar.Message = message;
         ShareStatusInfoBar.Severity = severity;
         ShareStatusInfoBar.IsOpen = true;
+        // Queued, so it runs after a capture has ended and motion is allowed again.
+        _ = DispatcherQueue.TryEnqueue(() => ContentMotion.PlayEntrance(
+            ShareStatusInfoBar,
+            new System.Numerics.Vector2(0, -8),
+            MotionSettings.RevealDuration));
         await Task.Delay(TimeSpan.FromSeconds(5));
         if (token == _shareStatusToken)
         {
