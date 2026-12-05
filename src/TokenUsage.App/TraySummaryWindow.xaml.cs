@@ -112,9 +112,9 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
 
     private void ApplyBackdrop(AppearanceSettings appearance)
     {
-        bool enabled = appearance.IncreaseTransparency && !_accessibility.HighContrast
-            && _systemSettings.AdvancedEffectsEnabled && DesktopAcrylicController.IsSupported();
-        if (!enabled)
+        int amount = TransparencyMaterial.EffectiveAmount(
+            appearance, _accessibility.HighContrast, _systemSettings.AdvancedEffectsEnabled);
+        if (amount == 0)
         {
             _acrylic?.Dispose();
             _acrylic = null;
@@ -125,13 +125,18 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
 
         // The preview tracks the pointer without taking activation from the foreground app.
         _backdropConfiguration ??= new SystemBackdropConfiguration { IsInputActive = true };
-        _backdropConfiguration.Theme = SummaryView.ActualTheme == ElementTheme.Light
-            ? SystemBackdropTheme.Light : SystemBackdropTheme.Dark;
+        bool light = SummaryView.ActualTheme == ElementTheme.Light;
+        _backdropConfiguration.Theme = light ? SystemBackdropTheme.Light : SystemBackdropTheme.Dark;
         if (_acrylic is null)
         {
             _acrylic = new DesktopAcrylicController();
+            TransparencyMaterial.Tune(_acrylic, amount, light);
             _acrylic.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
             _acrylic.SetSystemBackdropConfiguration(_backdropConfiguration);
+        }
+        else
+        {
+            TransparencyMaterial.Tune(_acrylic, amount, light);
         }
         SummaryView.SetTransparency(true);
     }

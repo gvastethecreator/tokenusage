@@ -13,14 +13,12 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <controls:TablerIcon Kind="bell" Width="16" Height="16" Margin="0,2,0,0" VerticalAlignment="Top"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock x:Uid="AlertsMasterLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                            <TextBlock x:Uid="AlertsMasterDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" x:Uid="AlertsMasterLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     </Grid>
                     <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
                         x:Name="AlertsMasterToggle"
                         x:Uid="AlertsMasterToggle"
+                        controls:OptionHelp.Key="AlertsMasterDescription"
                         AutomationProperties.AutomationId="AlertsMasterToggle"
                         IsOn="{x:Bind ViewModel.AreAlertsEnabled, Mode=TwoWay}" />
                 </controls:OptionRowPanel>

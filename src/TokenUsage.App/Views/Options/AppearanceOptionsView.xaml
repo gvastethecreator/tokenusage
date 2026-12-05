@@ -3,7 +3,8 @@
     x:Class="TokenUsage.App.Views.Options.AppearanceOptionsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:TokenUsage.App.Controls">
+    xmlns:controls="using:TokenUsage.App.Controls"
+    xmlns:options="using:TokenUsage.App.Views.Options">
 
     <UserControl.Resources>
         <!-- Settings that only apply while the tray popover is on sit indented under its switch. -->
@@ -64,21 +65,39 @@
                                 Style="{StaticResource OptionsComboStyle}" />
                         </controls:OptionRowPanel>
                     </Border>
+                    <!-- Transparency: the value sits at the row's end and the slider spans the row below. -->
                     <Border Style="{StaticResource OptionsDividedRowStyle}">
                         <controls:OptionRowPanel>
                             <Grid ColumnSpacing="14">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE771;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock x:Uid="AppearanceTransparencyLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                                    <TextBlock x:Uid="AppearanceTransparencyDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                                </StackPanel>
+                                <TextBlock Grid.Column="1" x:Name="AppearanceTransparencyLabel" x:Uid="AppearanceTransparencyLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                             </Grid>
-                            <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
-                                x:Name="AppearanceTransparencyToggle"
-                                x:Uid="AppearanceTransparencyToggle"
-                                AutomationProperties.AutomationId="AppearanceTransparencyToggle"
-                                IsOn="{x:Bind ViewModel.IncreaseTransparency, Mode=TwoWay}" />
+                            <TextBlock
+                                x:Name="AppearanceTransparencyValue"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontFamily="Consolas"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Right"
+                                MinWidth="44"
+                                Text="{x:Bind FormatTransparency(AppearanceTransparencySlider.Value), Mode=OneWay}"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center" />
+                            <Slider
+                                x:Name="AppearanceTransparencySlider"
+                                controls:OptionHelp.Key="AppearanceTransparencyDescription"
+                                AutomationProperties.AutomationId="AppearanceTransparencySlider"
+                                AutomationProperties.LabeledBy="{Binding ElementName=AppearanceTransparencyLabel}"
+                                IsThumbToolTipEnabled="False"
+                                LargeChange="10"
+                                Margin="30,0,4,0"
+                                Maximum="100"
+                                Minimum="0"
+                                SmallChange="5"
+                                StepFrequency="1"
+                                Value="{x:Bind options:AppearanceOptionsView.AmountValue(ViewModel.TransparencyAmount), Mode=OneWay}"
+                                ValueChanged="OnTransparencySliderValueChanged" />
                         </controls:OptionRowPanel>
                     </Border>
 
@@ -143,14 +162,12 @@
                             <Grid ColumnSpacing="14">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE946;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock x:Uid="AppearanceTrayPopoverHeading" Style="{StaticResource OptionsRowTitleStyle}" />
-                                    <TextBlock x:Uid="AppearanceTrayPopoverDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                                </StackPanel>
+                                <TextBlock Grid.Column="1" x:Uid="AppearanceTrayPopoverHeading" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                             </Grid>
                             <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
                                 x:Name="AppearanceTrayPopoverEnabledToggle"
                                 x:Uid="AppearanceTrayPopoverEnabledToggle"
+                                controls:OptionHelp.Key="AppearanceTrayPopoverDescription"
                                 AutomationProperties.AutomationId="AppearanceTrayPopoverEnabledToggle"
                                 IsOn="{x:Bind ViewModel.ShowTrayPopover, Mode=TwoWay}" />
                         </controls:OptionRowPanel>

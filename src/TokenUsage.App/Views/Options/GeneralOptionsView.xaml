@@ -17,14 +17,12 @@
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE8A7;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock x:Uid="CloseWhenInactiveLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                            <TextBlock x:Uid="CloseWhenInactiveDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" x:Uid="CloseWhenInactiveLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     </Grid>
                     <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
                         x:Name="CloseWhenInactiveToggle"
                         x:Uid="CloseWhenInactiveToggle"
+                        controls:OptionHelp.Key="CloseWhenInactiveDescription"
                         AutomationProperties.AutomationId="CloseWhenInactiveToggle"
                         IsOn="{x:Bind ViewModel.CloseWhenInactive, Mode=TwoWay}" />
                 </controls:OptionRowPanel>

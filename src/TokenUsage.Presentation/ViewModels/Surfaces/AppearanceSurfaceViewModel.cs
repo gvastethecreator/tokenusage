@@ -115,8 +115,9 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
     [ObservableProperty]
     public partial AppearanceOption<AppDensityMode> SelectedDensity { get; set; }
 
+    /// <summary>How see-through the panel is, from 0 (off) to 100. A change saves.</summary>
     [ObservableProperty]
-    public partial bool IncreaseTransparency { get; set; }
+    public partial int TransparencyAmount { get; set; }
 
     [ObservableProperty]
     public partial AppearanceOption<UsageDisplayMode> SelectedUsageDisplay { get; set; }
@@ -171,7 +172,32 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
     partial void OnSelectedDensityChanged(AppearanceOption<AppDensityMode> value) =>
         QueueSave();
 
-    partial void OnIncreaseTransparencyChanged(bool value) => QueueSave();
+    partial void OnTransparencyAmountChanged(int value) => QueueSave();
+
+    /// <summary>
+    /// Shows <paramref name="amount"/> on every window without saving it, while the user
+    /// drags the slider. Setting <see cref="TransparencyAmount"/> afterwards saves the choice.
+    /// </summary>
+    public void PreviewTransparencyAmount(int amount)
+    {
+        if (_isApplyingSettings || _session.IsReadOnly || amount == Settings.TransparencyAmount)
+        {
+            return;
+        }
+
+        AppearanceSettings current = Settings;
+        var settings = new AppearanceSettings(
+            current.Theme,
+            current.Density,
+            amount,
+            current.UsageDisplay,
+            current.ResetTimeDisplay,
+            current.DashboardVisualization,
+            current.TrayPopover,
+            current.QuotaDisplay);
+        Settings = settings;
+        SettingsChanged?.Invoke(this, settings);
+    }
 
     partial void OnSelectedUsageDisplayChanged(AppearanceOption<UsageDisplayMode> value) =>
         QueueSave();
@@ -268,7 +294,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             SelectedQuotaDisplay = QuotaDisplayOptions.Single(option => option.Value == settings.QuotaDisplay);
             SelectedTheme = ThemeOptions.Single(option => option.Value == settings.Theme);
             SelectedDensity = DensityOptions.Single(option => option.Value == settings.Density);
-            IncreaseTransparency = settings.IncreaseTransparency;
+            TransparencyAmount = settings.TransparencyAmount;
             SelectedUsageDisplay = UsageDisplayOptions.Single(
                 option => option.Value == settings.UsageDisplay);
             SelectedResetTimeDisplay = ResetTimeDisplayOptions.Single(
@@ -312,7 +338,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
         var settings = new AppearanceSettings(
             SelectedTheme.Value,
             SelectedDensity.Value,
-            IncreaseTransparency,
+            TransparencyAmount,
             SelectedUsageDisplay.Value,
             SelectedResetTimeDisplay.Value,
             SelectedDashboardVisualization.Value,

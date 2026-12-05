@@ -53,7 +53,7 @@ public sealed class GrokUsageEventSourceTests
             new TokenUsage.Core.Appearance.AppearanceSettings(
                 TokenUsage.Core.Appearance.AppThemeMode.System,
                 TokenUsage.Core.Appearance.AppDensityMode.Regular,
-                increaseTransparency: false,
+                transparencyAmount: 0,
                 TokenUsage.Core.Appearance.UsageDisplayMode.Remaining,
                 TokenUsage.Core.Appearance.ResetTimeDisplayMode.Relative,
                 quotaDisplay: TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars))?.Window.ShowBar);

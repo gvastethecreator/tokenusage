@@ -11,7 +11,7 @@ public sealed class AppearanceSettingsTests
 
         Assert.Equal(AppThemeMode.System, settings.Theme);
         Assert.Equal(AppDensityMode.Regular, settings.Density);
-        Assert.False(settings.IncreaseTransparency);
+        Assert.Equal(0, settings.TransparencyAmount);
         Assert.Equal(UsageDisplayMode.Remaining, settings.UsageDisplay);
         Assert.Equal(ResetTimeDisplayMode.Relative, settings.ResetTimeDisplay);
         Assert.Equal(DashboardVisualizationMode.List, settings.DashboardVisualization);
@@ -109,6 +109,10 @@ public sealed class AppearanceSettingsTests
             Create(resetTimeDisplay: (ResetTimeDisplayMode)99)).ParamName);
         Assert.Equal("dashboardVisualization", Assert.Throws<ArgumentOutOfRangeException>(() =>
             Create(dashboardVisualization: (DashboardVisualizationMode)99)).ParamName);
+        Assert.Equal("transparencyAmount", Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Create(transparencyAmount: -1)).ParamName);
+        Assert.Equal("transparencyAmount", Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Create(transparencyAmount: 101)).ParamName);
     }
 
     private static AppearanceSettings Create(
@@ -116,6 +120,7 @@ public sealed class AppearanceSettingsTests
         AppDensityMode density = AppDensityMode.Regular,
         UsageDisplayMode usageDisplay = UsageDisplayMode.Remaining,
         ResetTimeDisplayMode resetTimeDisplay = ResetTimeDisplayMode.Relative,
-        DashboardVisualizationMode dashboardVisualization = DashboardVisualizationMode.List) =>
-        new(theme, density, false, usageDisplay, resetTimeDisplay, dashboardVisualization);
+        DashboardVisualizationMode dashboardVisualization = DashboardVisualizationMode.List,
+        int transparencyAmount = 0) =>
+        new(theme, density, transparencyAmount, usageDisplay, resetTimeDisplay, dashboardVisualization);
 }

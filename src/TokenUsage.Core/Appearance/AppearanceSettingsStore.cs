@@ -5,7 +5,13 @@ namespace TokenUsage.Core.Appearance;
 
 public sealed class AppearanceSettingsStore
 {
-    public const int SchemaVersion = 5;
+    public const int SchemaVersion = 6;
+
+    /// <summary>
+    /// The shipped schema that stored transparency as the <c>increaseTransparency</c> switch.
+    /// Loading it migrates the document to <see cref="SchemaVersion"/> once.
+    /// </summary>
+    public const int LegacySchemaVersion = 5;
     public const string DefaultFileName = "appearance.v1.json";
     public const int MaxDocumentBytes = 16 * 1024;
     public const int MaxJsonDepth = 8;
@@ -52,18 +58,39 @@ public sealed class AppearanceSettingsStore
                 return new AppearanceSettingsLoadResult.UnsupportedVersion(version);
             }
 
-            // Only schema 5 was ever shipped; an older document is set aside like any other
-            // unreadable file, byte for byte, and the defaults apply.
-            if (version != SchemaVersion)
+            // Schema 5 is the first shipped schema; an older document is set aside like any
+            // other unreadable file, byte for byte, and the defaults apply.
+            AppearanceSettings settings = version switch
             {
-                throw new AppearanceDocumentFormatException();
+                SchemaVersion => ReadDocument(parsed.RootElement, ReadTransparencyAmount(parsed.RootElement)),
+                LegacySchemaVersion => ReadDocument(parsed.RootElement, ReadLegacyTransparency(parsed.RootElement)),
+                _ => throw new AppearanceDocumentFormatException(),
+            };
+            if (version == LegacySchemaVersion)
+            {
+                MigrateLegacyDocument(settings);
             }
 
-            return new AppearanceSettingsLoadResult.Loaded(ReadDocument(parsed.RootElement));
+            return new AppearanceSettingsLoadResult.Loaded(settings);
         }
         catch (Exception exception) when (IsInvalidDocument(exception))
         {
             return QuarantineCorrupt();
+        }
+    }
+
+    /// <summary>
+    /// Rewrites a schema 5 document in the current schema. A failed write keeps the readable
+    /// schema 5 file, so the next load or save migrates it instead.
+    /// </summary>
+    private void MigrateLegacyDocument(AppearanceSettings settings)
+    {
+        try
+        {
+            _document.WriteAtomically(Serialize(settings), MaxDocumentBytes);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
@@ -95,7 +122,8 @@ public sealed class AppearanceSettingsStore
             int version = ReadSchemaVersion(parsed.RootElement);
             _ = version switch
             {
-                SchemaVersion => ReadDocument(parsed.RootElement),
+                SchemaVersion => ReadDocument(parsed.RootElement, ReadTransparencyAmount(parsed.RootElement)),
+                LegacySchemaVersion => ReadDocument(parsed.RootElement, ReadLegacyTransparency(parsed.RootElement)),
                 > SchemaVersion => null,
                 _ => throw new AppearanceDocumentFormatException(),
             };
@@ -109,16 +137,35 @@ public sealed class AppearanceSettingsStore
         }
     }
 
-    private static AppearanceSettings ReadDocument(JsonElement root) => new(
+    private static AppearanceSettings ReadDocument(JsonElement root, int transparencyAmount) => new(
         ReadRequiredEnum<AppThemeMode>(root, "theme"),
         ReadRequiredEnum<AppDensityMode>(root, "density"),
-        ReadRequiredBoolean(root, "increaseTransparency"),
+        transparencyAmount,
         ReadRequiredEnum<UsageDisplayMode>(root, "usageDisplay"),
         ReadRequiredEnum<ResetTimeDisplayMode>(root, "resetTimeDisplay"),
         ReadRequiredEnum<DashboardVisualizationMode>(root, "dashboardVisualization"),
         ReadTrayPopover(root),
         root.TryGetProperty("quotaDisplay", out _)
             ? ReadRequiredEnum<QuotaDisplayStyle>(root, "quotaDisplay") : QuotaDisplayStyle.Rings);
+
+    private static int ReadTransparencyAmount(JsonElement root)
+    {
+        EnsureObject(root);
+        if (!root.TryGetProperty("transparencyAmount", out JsonElement value)
+            || value.ValueKind != JsonValueKind.Number
+            || !value.TryGetInt32(out int amount))
+        {
+            throw new AppearanceDocumentFormatException();
+        }
+
+        return amount;
+    }
+
+    // Schema 5 stored an on/off switch; on maps to the default amount and off to 0.
+    private static int ReadLegacyTransparency(JsonElement root) =>
+        ReadRequiredBoolean(root, "increaseTransparency")
+            ? AppearanceSettings.DefaultTransparencyAmount
+            : AppearanceSettings.MinTransparencyAmount;
 
     private static TrayPopoverSettings ReadTrayPopover(JsonElement root)
     {
@@ -241,7 +288,7 @@ public sealed class AppearanceSettingsStore
             writer.WriteNumber("schemaVersion", SchemaVersion);
             writer.WriteString("theme", ToStorageValue(settings.Theme));
             writer.WriteString("density", ToStorageValue(settings.Density));
-            writer.WriteBoolean("increaseTransparency", settings.IncreaseTransparency);
+            writer.WriteNumber("transparencyAmount", settings.TransparencyAmount);
             writer.WriteString("usageDisplay", ToStorageValue(settings.UsageDisplay));
             writer.WriteString("resetTimeDisplay", ToStorageValue(settings.ResetTimeDisplay));
             writer.WriteString("quotaDisplay", ToStorageValue(settings.QuotaDisplay));

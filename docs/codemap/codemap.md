@@ -1,23 +1,23 @@
 # Code map: tokenusage
 
-Generated: 2026-12-05T14:29:43Z | Commit: `39bb8d37d9b0` | Schema: 2
-Generation: `99c22fb7be89864ea0936635e9adfe3a3e87db4783bc04f135a095445acb259c`
+Generated: 2026-12-05T15:34:55Z | Commit: `ac8e5e27c67e` | Schema: 2
+Generation: `c00895fdbb6df3b4756386b26ac500b700cb31a30a665ba005d4d187e25ffd22`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 496 | Edges: 3178 | Flows: 0
+Nodes: 499 | Edges: 3205 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 454 analyzed of 488 included files.
+- Analysis: **partial**; 457 analyzed of 491 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1445.
+- Unresolved references and analysis limits: 1454.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
 
 - `BuildAndRun.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `external:csharp:CommunityToolkit` | external | External | callers: src/TokenUsage.App/ViewModels/FlyoutViewModel.cs, src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs, src/TokenUsage.App/ViewModels/Surfaces/UpdateOptionsViewModel.cs, src/TokenUsage.Presentation/ViewModels/Surfaces/AppearanceSurfaceViewModel.cs | callees: none | tests: 0 | entry: none
-- `external:csharp:Microsoft` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs, src/TokenUsage.App/Controls/OptionRowPanel.cs, src/TokenUsage.App/Controls/ProportionBar.cs | callees: none | tests: 9 | entry: none
-- `external:csharp:System` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/ReportCharts.cs, src/TokenUsage.App/Controls/ReportShareBar.cs, src/TokenUsage.App/Controls/ThemeSwitchTransition.cs | callees: none | tests: 62 | entry: none
+- `external:csharp:Microsoft` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs, src/TokenUsage.App/Controls/ContentMotion.cs, src/TokenUsage.App/Controls/OptionHelp.cs | callees: none | tests: 9 | entry: none
+- `external:csharp:System` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/ContentMotion.cs, src/TokenUsage.App/Controls/ReportCharts.cs, src/TokenUsage.App/Controls/ReportShareBar.cs | callees: none | tests: 62 | entry: none
 - `external:csharp:TokenUsage` | external | External | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:WinRT` | external | External | callers: src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/Services/ShareCaptureService.cs, src/TokenUsage.App/TraySummaryWindow.xaml.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:Windows` | external | External | callers: src/TokenUsage.App/Controls/MotionSettings.cs, src/TokenUsage.App/Controls/OptionRowPanel.cs, src/TokenUsage.App/Controls/ProviderColorPalette.cs, src/TokenUsage.App/Controls/ProviderColorSwatch.xaml.cs | callees: none | tests: 0 | entry: none
@@ -34,7 +34,7 @@ Nodes: 496 | Edges: 3178 | Flows: 0
 - `scripts/ui-proof.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
-- Showing 20 of 496 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 499 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -51,7 +51,13 @@ Nodes: 496 | Edges: 3178 | Flows: 0
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.Core/Alerts/AlertNotification.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs` -> `src/TokenUsage.Presentation/ViewModels/AccountQuota.cs` | imports (type only)
+- `src/TokenUsage.App/Controls/ContentMotion.cs` -> `external:csharp:Microsoft` | imports (type only)
+- `src/TokenUsage.App/Controls/ContentMotion.cs` -> `external:csharp:System` | imports (type only)
+- `src/TokenUsage.App/Controls/ContentMotion.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
+- `src/TokenUsage.App/Controls/ContentMotion.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
+- `src/TokenUsage.App/Controls/ContentMotion.cs` -> `src/TokenUsage.App/Controls/OptionRowPanel.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/MotionSettings.cs` -> `external:csharp:Windows` | imports (type only)
+- `src/TokenUsage.App/Controls/OptionHelp.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/OptionRowPanel.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/OptionRowPanel.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/ProportionBar.cs` -> `external:csharp:Microsoft` | imports (type only)
@@ -82,13 +88,7 @@ Nodes: 496 | Edges: 3178 | Flows: 0
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:System` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportCharts.cs` -> `external:csharp:Windows` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/Reports/ReportProjection.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | calls
-- `src/TokenUsage.App/Controls/ReportCharts.cs` -> `src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `external:csharp:Microsoft` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `external:csharp:System` | imports (type only)
-- `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- Showing 50 of 3178 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3205 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -103,7 +103,7 @@ Nodes: 496 | Edges: 3178 | Flows: 0
 - `scripts/store/Test-StoreReadiness.ps1:1`: unsupported-language (.ps1)
 - `scripts/ui-proof.ps1:1`: unsupported-language (.ps1)
 - `src/TokenUsage.App/App.xaml:1`: unsupported-language (.xaml)
-- `src/TokenUsage.App/App.xaml.cs:60`: call-target-symbol-not-resolved (notifications)
+- `src/TokenUsage.App/App.xaml.cs:62`: call-target-symbol-not-resolved (notifications)
 
 ## Flows
 
@@ -111,7 +111,7 @@ Nodes: 496 | Edges: 3178 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +1 / -0; edges: +24 / -7.
+- Nodes: +3 / -0; edges: +27 / -0.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

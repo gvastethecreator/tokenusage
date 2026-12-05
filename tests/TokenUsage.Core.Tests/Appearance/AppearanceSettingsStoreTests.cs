@@ -35,14 +35,14 @@ public sealed class AppearanceSettingsStoreTests
     }
 
     [Fact]
-    public async Task SaveAndLoadRoundTripUsesVersionFiveContract()
+    public async Task SaveAndLoadRoundTripUsesVersionSixContract()
     {
         using var directory = new TempDirectory();
         var store = CreateStore(directory);
         var expected = new AppearanceSettings(
             AppThemeMode.Dark,
             AppDensityMode.Compact,
-            increaseTransparency: true,
+            transparencyAmount: 35,
             UsageDisplayMode.Used,
             ResetTimeDisplayMode.Exact,
             DashboardVisualizationMode.Heatmap,
@@ -59,7 +59,9 @@ public sealed class AppearanceSettingsStoreTests
 
         Assert.Equal(expected, loaded.Settings);
         using JsonDocument json = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath));
-        Assert.Equal(5, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(6, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(35, json.RootElement.GetProperty("transparencyAmount").GetInt32());
+        Assert.False(json.RootElement.TryGetProperty("increaseTransparency", out _));
         Assert.Equal("bars", json.RootElement.GetProperty("quotaDisplay").GetString());
         // Settings of the removed report layout are no longer written.
         Assert.False(json.RootElement.TryGetProperty("reportChartGrouping", out _));
@@ -76,6 +78,38 @@ public sealed class AppearanceSettingsStoreTests
         Assert.True(popover.GetProperty("showProviderName").GetBoolean());
         Assert.False(popover.GetProperty("isEnabled").GetBoolean());
         Assert.Empty(Directory.GetFiles(directory.Path, "*.tmp"));
+    }
+
+    [Theory]
+    [InlineData(true, AppearanceSettings.DefaultTransparencyAmount)]
+    [InlineData(false, 0)]
+    public async Task VersionFiveDocumentMigratesItsTransparencySwitchOnce(bool increaseTransparency, int amount)
+    {
+        using var directory = new TempDirectory();
+        var store = CreateStore(directory);
+        string legacy = "{\"schemaVersion\":5,\"theme\":\"light\",\"density\":\"compact\",\"increaseTransparency\":"
+            + (increaseTransparency ? "true" : "false")
+            + ",\"usageDisplay\":\"used\",\"resetTimeDisplay\":\"exact\",\"quotaDisplay\":\"bars\",\"dashboardVisualization\":\"donut\",\"trayPopover\":{\"primaryMetric\":\"spendlast30days\",\"secondaryMetric\":\"none\",\"providerCount\":3,\"showProviderName\":true,\"isEnabled\":false}}";
+        await File.WriteAllTextAsync(store.DocumentPath, legacy);
+
+        var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
+
+        Assert.Equal(amount, loaded.Settings.TransparencyAmount);
+        Assert.Equal(AppThemeMode.Light, loaded.Settings.Theme);
+        Assert.Equal(QuotaDisplayStyle.Bars, loaded.Settings.QuotaDisplay);
+        Assert.Equal(3, loaded.Settings.TrayPopover.ProviderCount);
+        using (JsonDocument json = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath)))
+        {
+            Assert.Equal(6, json.RootElement.GetProperty("schemaVersion").GetInt32());
+            Assert.Equal(amount, json.RootElement.GetProperty("transparencyAmount").GetInt32());
+            Assert.False(json.RootElement.TryGetProperty("increaseTransparency", out _));
+        }
+
+        byte[] migrated = await File.ReadAllBytesAsync(store.DocumentPath);
+        var reloaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
+        Assert.Equal(loaded.Settings, reloaded.Settings);
+        Assert.Equal(migrated, await File.ReadAllBytesAsync(store.DocumentPath));
+        Assert.Empty(Directory.GetFiles(directory.Path, "*.corrupt-*"));
     }
 
     [Fact]
@@ -101,6 +135,9 @@ public sealed class AppearanceSettingsStoreTests
     [InlineData("{not-json")]
     [InlineData("{\"schemaVersion\":2,\"theme\":\"unknown\",\"density\":\"regular\",\"increaseTransparency\":false,\"usageDisplay\":\"remaining\",\"resetTimeDisplay\":\"relative\",\"dashboardVisualization\":\"list\"}")]
     [InlineData("{\"schemaVersion\":1,\"theme\":\"system\"}")]
+    // Schema 6 requires a whole transparency amount from 0 to 100.
+    [InlineData("{\"schemaVersion\":6,\"theme\":\"light\",\"density\":\"compact\",\"transparencyAmount\":101,\"usageDisplay\":\"used\",\"resetTimeDisplay\":\"exact\",\"dashboardVisualization\":\"donut\",\"trayPopover\":{\"primaryMetric\":\"spendlast30days\",\"secondaryMetric\":\"none\",\"providerCount\":3,\"showProviderName\":true,\"isEnabled\":false}}")]
+    [InlineData("{\"schemaVersion\":6,\"theme\":\"light\",\"density\":\"compact\",\"increaseTransparency\":true,\"usageDisplay\":\"used\",\"resetTimeDisplay\":\"exact\",\"dashboardVisualization\":\"donut\",\"trayPopover\":{\"primaryMetric\":\"spendlast30days\",\"secondaryMetric\":\"none\",\"providerCount\":3,\"showProviderName\":true,\"isEnabled\":false}}")]
     // An unreleased older schema is set aside like any unreadable document.
     [InlineData("{\"schemaVersion\":4,\"theme\":\"light\",\"density\":\"compact\",\"increaseTransparency\":true,\"usageDisplay\":\"used\",\"resetTimeDisplay\":\"exact\",\"dashboardVisualization\":\"donut\",\"trayPopover\":{\"primaryMetric\":\"spendlast30days\",\"secondaryMetric\":\"none\",\"providerCount\":3,\"showProviderName\":true,\"isEnabled\":false}}")]
     public async Task InvalidDocumentIsQuarantinedWithoutByteLoss(string json)

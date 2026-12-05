@@ -8,6 +8,9 @@ public sealed partial class MainWindow
 {
     private readonly Dictionary<string, Func<Task>> _trayOptionActions = new(StringComparer.Ordinal);
 
+    // A native menu cannot hold a slider; these presets cover the range in even steps.
+    private static readonly int[] TrayTransparencyPresets = [0, 30, 60, 80, 100];
+
     private IReadOnlyList<TrayMenuOption> BuildTrayOptions()
     {
         _trayOptionActions.Clear();
@@ -82,6 +85,21 @@ public sealed partial class MainWindow
             providerItems.Add(new("provider." + providerId, provider.Name, Children: children));
         }
 
+        TrayMenuOption TransparencyPreset(int amount)
+        {
+            string id = $"appearance.transparency.{amount}";
+            _trayOptionActions.Add(id, () =>
+            {
+                if (!_disposed && appearance.IsEditable) appearance.TransparencyAmount = amount;
+                return Task.CompletedTask;
+            });
+            string label = amount == 0
+                ? GetString("AppearanceTransparencyOff")
+                : string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    GetString("AppearanceTransparencyValueFormat"), amount);
+            return new(id, label, appearance.TransparencyAmount == amount, appearance.IsEditable);
+        }
+
         bool AlertsReady() => alerts.Initialization.IsCompleted;
         bool AlertRulesEnabled() => AlertsReady() && alerts.AreAlertControlsEnabled;
         return (TrayMenuOption[])
@@ -102,8 +120,8 @@ public sealed partial class MainWindow
             ]),
             Group("appearance", "OptionsAppearanceTabLabel.Text",
             (TrayMenuOption[])[
-                Toggle("appearance.transparency", Label("AppearanceTransparencyLabel.Text"), () => appearance.IncreaseTransparency,
-                    value => appearance.IncreaseTransparency = value, () => appearance.IsEditable),
+                new("appearance.transparency", Label("AppearanceTransparencyLabel.Text"),
+                    Children: TrayTransparencyPresets.Select(TransparencyPreset).ToArray()),
                 Toggle("appearance.popover", Label("AppearanceTrayPopoverHeading.Text"), () => appearance.ShowTrayPopover,
                     value => appearance.ShowTrayPopover = value, () => appearance.IsEditable),
                 Toggle("appearance.providerName", Label("AppearanceTrayProviderNameLabel.Text"), () => appearance.ShowTrayPopoverProviderName,

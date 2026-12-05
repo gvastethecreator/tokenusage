@@ -59,6 +59,18 @@ public enum QuotaDisplayStyle
 /// </summary>
 public sealed record AppearanceSettings
 {
+    /// <summary>Transparency amount that turns the see-through panel off.</summary>
+    public const int MinTransparencyAmount = 0;
+
+    /// <summary>Most transparent panel; text keeps its contrast at this amount.</summary>
+    public const int MaxTransparencyAmount = 100;
+
+    /// <summary>
+    /// Amount used when transparency is turned on without a chosen value, such as a
+    /// schema 5 document whose <c>increaseTransparency</c> switch was on.
+    /// </summary>
+    public const int DefaultTransparencyAmount = 60;
+
     /// <summary>
     /// Default appearance: system theme, regular density, transparency off,
     /// remaining usage, relative reset times, and the default tray popover.
@@ -66,7 +78,7 @@ public sealed record AppearanceSettings
     public static AppearanceSettings Default { get; } = new(
         AppThemeMode.System,
         AppDensityMode.Regular,
-        increaseTransparency: false,
+        transparencyAmount: MinTransparencyAmount,
         UsageDisplayMode.Remaining,
         ResetTimeDisplayMode.Relative,
         DashboardVisualizationMode.List);
@@ -74,7 +86,7 @@ public sealed record AppearanceSettings
     public AppearanceSettings(
         AppThemeMode theme,
         AppDensityMode density,
-        bool increaseTransparency,
+        int transparencyAmount,
         UsageDisplayMode usageDisplay,
         ResetTimeDisplayMode resetTimeDisplay,
         DashboardVisualizationMode dashboardVisualization = DashboardVisualizationMode.List,
@@ -89,6 +101,11 @@ public sealed record AppearanceSettings
         if (!Enum.IsDefined(density))
         {
             throw new ArgumentOutOfRangeException(nameof(density), density, null);
+        }
+
+        if (transparencyAmount is < MinTransparencyAmount or > MaxTransparencyAmount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(transparencyAmount), transparencyAmount, null);
         }
 
         if (!Enum.IsDefined(usageDisplay))
@@ -115,7 +132,7 @@ public sealed record AppearanceSettings
         QuotaDisplay = quotaDisplay;
         Theme = theme;
         Density = density;
-        IncreaseTransparency = increaseTransparency;
+        TransparencyAmount = transparencyAmount;
         UsageDisplay = usageDisplay;
         ResetTimeDisplay = resetTimeDisplay;
         DashboardVisualization = dashboardVisualization;
@@ -126,7 +143,8 @@ public sealed record AppearanceSettings
 
     public AppDensityMode Density { get; }
 
-    public bool IncreaseTransparency { get; }
+    /// <summary>How see-through the panel is, from 0 (solid, off) to 100.</summary>
+    public int TransparencyAmount { get; }
 
     public UsageDisplayMode UsageDisplay { get; }
 

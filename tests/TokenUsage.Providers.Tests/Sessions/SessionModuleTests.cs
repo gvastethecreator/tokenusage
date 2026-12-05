@@ -33,7 +33,7 @@ public sealed class SessionModuleTests
         var settings = new AppearanceSettings(
             AppThemeMode.Dark,
             AppDensityMode.Compact,
-            increaseTransparency: true,
+            transparencyAmount: 45,
             UsageDisplayMode.Used,
             ResetTimeDisplayMode.Exact);
         AppearanceSessionSaveKind save = await session.SaveAsync(settings);
@@ -45,7 +45,7 @@ public sealed class SessionModuleTests
         Assert.Equal(AppearanceSessionLoadKind.Loaded, reloaded.LastLoadKind);
         Assert.Equal(AppThemeMode.Dark, reloaded.Settings.Theme);
         Assert.Equal(AppDensityMode.Compact, reloaded.Settings.Density);
-        Assert.True(reloaded.Settings.IncreaseTransparency);
+        Assert.Equal(45, reloaded.Settings.TransparencyAmount);
     }
 
     [Fact]
@@ -58,6 +58,12 @@ public sealed class SessionModuleTests
         var surface = new AppearanceSurfaceViewModel(session, key => key);
         await surface.Initialization;
 
+        // Dragging the transparency slider previews on every window; releasing it saves.
+        surface.PreviewTransparencyAmount(70);
+        Assert.Equal(70, surface.Settings.TransparencyAmount);
+        Assert.False(surface.IsBusy);
+        Assert.False(File.Exists(path));
+        surface.TransparencyAmount = 70;
         surface.SelectedTheme = surface.ThemeOptions.Single(option =>
             option.Value == AppThemeMode.Light);
         Assert.True(surface.CanChangeTheme);
@@ -81,6 +87,7 @@ public sealed class SessionModuleTests
             new AppearanceSettingsStore(path, TimeProvider.System));
         await reloaded.InitializeAsync();
         Assert.Equal(QuotaDisplayStyle.Numbers, reloaded.Settings.QuotaDisplay);
+        Assert.Equal(70, reloaded.Settings.TransparencyAmount);
         Assert.Equal(AppThemeMode.Dark, reloaded.Settings.Theme);
         Assert.Equal(AppDensityMode.Compact, reloaded.Settings.Density);
         Assert.Equal(

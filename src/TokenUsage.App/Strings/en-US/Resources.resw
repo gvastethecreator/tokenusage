@@ -92,7 +92,6 @@
   <data name="EmptyOpenOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Open options</value></data>
   <data name="CloseWhenInactiveLabel.Text" xml:space="preserve"><value>Hide when inactive</value></data>
   <data name="CloseWhenInactiveToggle.AutomationProperties.Name" xml:space="preserve"><value>Hide when inactive</value></data>
-  <data name="CloseWhenInactiveToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Close when focus is lost</value></data>
   <data name="SampleBadge.Text" xml:space="preserve"><value>Sample</value></data>
   <data name="SampleScenarioNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="SampleScenarioNearLimit" xml:space="preserve"><value>Near limit</value></data>
@@ -352,13 +351,13 @@
   <data name="DashboardLayoutSaveFailed" xml:space="preserve"><value>Layout settings could not be saved. Your previous settings remain.</value></data>
   <data name="AppearanceThemeLabel.Text" xml:space="preserve"><value>Theme</value></data>
   <data name="AppearanceDensityLabel.Text" xml:space="preserve"><value>Density</value></data>
-  <data name="AppearanceTransparencyLabel.Text" xml:space="preserve"><value>Increase transparency</value></data>
+  <data name="AppearanceTransparencyLabel.Text" xml:space="preserve"><value>Transparency</value></data>
+  <data name="AppearanceTransparencyOff" xml:space="preserve"><value>Off</value></data>
+  <data name="AppearanceTransparencyValueFormat" xml:space="preserve"><value>{0}%</value></data>
   <data name="AppearanceUsageLabel.Text" xml:space="preserve"><value>Show usage as</value></data>
   <data name="AppearanceResetTimeLabel.Text" xml:space="preserve"><value>Reset times</value></data>
   <data name="AppearanceThemeSelector.AutomationProperties.Name" xml:space="preserve"><value>Theme</value></data>
   <data name="AppearanceDensitySelector.AutomationProperties.Name" xml:space="preserve"><value>Density</value></data>
-  <data name="AppearanceTransparencyToggle.AutomationProperties.Name" xml:space="preserve"><value>Increase transparency</value></data>
-  <data name="AppearanceTransparencyToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Increase transparency</value></data>
   <data name="AppearanceUsageSelector.AutomationProperties.Name" xml:space="preserve"><value>Show usage as</value></data>
   <data name="AppearanceResetTimeSelector.AutomationProperties.Name" xml:space="preserve"><value>Reset times</value></data>
   <data name="AppearanceThemeSystem" xml:space="preserve"><value>System</value></data>
@@ -377,7 +376,6 @@
   <data name="AppearanceVisualizationHeatmap" xml:space="preserve"><value>Map</value></data>
   <data name="AppearanceTrayPopoverHeading.Text" xml:space="preserve"><value>Tray hover popover</value></data>
   <data name="AppearanceTrayPopoverEnabledToggle.AutomationProperties.Name" xml:space="preserve"><value>Show the tray hover popover</value></data>
-  <data name="AppearanceTrayPopoverEnabledToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show the tray hover popover</value></data>
   <data name="AppearanceTrayPrimaryLabel.Text" xml:space="preserve"><value>Top value</value></data>
   <data name="AppearanceTrayPrimarySelector.AutomationProperties.Name" xml:space="preserve"><value>Top value in the tray hover popover</value></data>
   <data name="AppearanceTraySecondaryLabel.Text" xml:space="preserve"><value>Bottom value</value></data>
@@ -455,7 +453,7 @@
   <data name="DataCollectionRefresh30Minutes" xml:space="preserve"><value>Every 30 minutes</value></data>
   <data name="DataCollectionRefresh60Minutes" xml:space="preserve"><value>Every hour</value></data>
   <data name="AlertsMasterLabel.Text" xml:space="preserve"><value>Windows alerts</value></data>
-  <data name="AlertsMasterDescription.Text" xml:space="preserve"><value>Notify you about quota and provider health changes.</value></data>
+  <data name="AlertsMasterDescription" xml:space="preserve"><value>Notify you about quota and provider health changes.</value></data>
   <data name="AlertsMasterToggle.AutomationProperties.Name" xml:space="preserve"><value>Windows alerts</value></data>
   <data name="QuotaAlertThresholdLabel.Text" xml:space="preserve"><value>Low quota threshold (%)</value></data>
   <data name="QuotaAlertThresholdNumberBox.AutomationProperties.Name" xml:space="preserve"><value>Low quota threshold percent</value></data>
@@ -575,7 +573,7 @@
   <data name="ClaudeOpenButton.Content" xml:space="preserve"><value>Open Claude</value></data>
   <data name="ClaudeRetryButton.Content" xml:space="preserve"><value>Retry limits</value></data>
   <data name="ClaudeRecoveryTitle.Text" xml:space="preserve"><value>Claude history</value></data>
-  <data name="ClaudeRecoveryDescription.Text" xml:space="preserve"><value>Recover missing local usage from the last 400 days.</value></data>
+  <data name="ClaudeRecoveryDescription" xml:space="preserve"><value>Recover missing local usage from the last 400 days.</value></data>
   <data name="ClaudeRecoveryPreview.Content" xml:space="preserve"><value>Preview recovery</value></data>
   <data name="ClaudeRecoveryStart.Content" xml:space="preserve"><value>Recover Claude history</value></data>
   <data name="ClaudeRecoveryCancel.Content" xml:space="preserve"><value>Cancel</value></data>
@@ -698,9 +696,9 @@
   <data name="ReportNew" xml:space="preserve"><value>new</value></data>
   <data name="ReportNoUsageYet" xml:space="preserve"><value>No usage recorded yet. The report fills in after TokenUsage reads your tools for the first time.</value></data>
   <data name="ReportLoadFailed" xml:space="preserve"><value>The report could not read local usage. Try again after the next refresh.</value></data>
-  <data name="CloseWhenInactiveDescription.Text" xml:space="preserve"><value>Close the panel when you click outside it.</value></data>
-  <data name="AppearanceTransparencyDescription.Text" xml:space="preserve"><value>Let the desktop show through the panel.</value></data>
-  <data name="AppearanceTrayPopoverDescription.Text" xml:space="preserve"><value>Show a short summary when you hover over the tray icon.</value></data>
+  <data name="CloseWhenInactiveDescription" xml:space="preserve"><value>Close the panel when you click outside it.</value></data>
+  <data name="AppearanceTransparencyDescription" xml:space="preserve"><value>How much of the desktop shows through the panel. Off keeps it solid.</value></data>
+  <data name="AppearanceTrayPopoverDescription" xml:space="preserve"><value>Show a short summary when you hover over the tray icon.</value></data>
   <data name="OptionsGroupCollection.Text" xml:space="preserve"><value>COLLECTION</value></data>
   <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>
   <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>ALERT TYPES</value></data>
