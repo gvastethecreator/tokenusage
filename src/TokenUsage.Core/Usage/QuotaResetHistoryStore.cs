@@ -244,7 +244,6 @@ public sealed class QuotaResetHistoryStore
     };
 
     private readonly VersionedDocumentFile _document;
-    private bool _requiresMigrationBackup;
     private readonly ProviderInstanceKey? _scope;
     private readonly Func<bool>? _isCodexHistoryFrozen;
 
@@ -521,9 +520,9 @@ public sealed class QuotaResetHistoryStore
                     CurrentSchemaVersion);
             }
 
-            // Schema 1 (quota-resets.v1.json) was never written by a tagged build.
-            _requiresMigrationBackup = schemaVersion < CurrentSchemaVersion;
-            if (schemaVersion is not (2 or CurrentSchemaVersion))
+            // Only schema 3 was ever shipped; an older document is preserved like any other
+            // invalid file, byte for byte.
+            if (schemaVersion != CurrentSchemaVersion)
             {
                 return RejectInvalid();
             }
@@ -552,12 +551,6 @@ public sealed class QuotaResetHistoryStore
 
     private void Write(QuotaResetHistory history)
     {
-        if (_requiresMigrationBackup && _document.Exists)
-        {
-            string backup = _document.DocumentPath + ".pre-v3";
-            if (!File.Exists(backup)) File.Copy(_document.DocumentPath, backup);
-            _requiresMigrationBackup = false;
-        }
         var document = new DocumentV2
         {
             SchemaVersion = CurrentSchemaVersion,

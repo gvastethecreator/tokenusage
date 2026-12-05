@@ -66,7 +66,9 @@ public sealed class DashboardLayoutStore
                 return new DashboardLayoutLoadResult.UnsupportedVersion(version);
             }
 
-            if (version is not 1 and not SchemaVersion)
+            // Only schema 2 was ever shipped; an older document is set aside like any other
+            // unreadable file, byte for byte.
+            if (version != SchemaVersion)
             {
                 return QuarantineCorrupt();
             }
@@ -127,7 +129,12 @@ public sealed class DashboardLayoutStore
                 json,
                 new JsonDocumentOptions { MaxDepth = MaxJsonDepth });
             int version = ReadSchemaVersion(parsed.RootElement);
-            if (version is 1 or SchemaVersion)
+            if (version < SchemaVersion)
+            {
+                throw new LayoutDocumentFormatException();
+            }
+
+            if (version == SchemaVersion)
             {
                 LayoutDocumentV1? document = JsonSerializer.Deserialize<LayoutDocumentV1>(
                     json.Span,

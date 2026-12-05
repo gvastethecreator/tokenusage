@@ -46,3 +46,6 @@ docs/codemap/.publisher.lock
 
 # Windows SDK packages and generated files
 .winapp
+
+# Personal editor settings; shared tasks stay tracked.
+.vscode/settings.json

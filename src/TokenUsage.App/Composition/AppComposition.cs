@@ -55,7 +55,6 @@ public static class AppComposition
             resolvedClock, isCodexHistoryFrozen: () => new TokenUsage.Core.Providers.ProviderAccountSelectionStore(
                 localFolderPath, new TokenUsage.Core.Providers.ProviderId("codex")).WasActivated);
 
-        RemoveAttributionFiles(localFolderPath);
         WindowsProviderComposition providers = WindowsProviderCatalog.CreateComposition(
             localFolderPath,
             resolvedClock);
@@ -122,25 +121,6 @@ public static class AppComposition
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(localFolderPath);
         return Path.Combine(Path.GetFullPath(localFolderPath), "scanner", "usage.v1.db");
-    }
-
-    /// <summary>
-    /// Session, project, and tool attribution was removed. The usage database drops its tables
-    /// on migration; these app-owned settings files held the consent state and user aliases.
-    /// </summary>
-    private static void RemoveAttributionFiles(string localFolderPath)
-    {
-        foreach (string name in new[] { "attribution-consent.v1.json", "attribution-aliases.v1.json" })
-        {
-            try
-            {
-                File.Delete(Path.Combine(localFolderPath, name));
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                // A locked file is retried on the next start.
-            }
-        }
     }
 
     public static string GetQuotaResetHistoryPath(string localFolderPath)

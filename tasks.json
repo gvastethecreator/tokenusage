@@ -20,7 +20,10 @@
         "Run the areas in order: environment, code cleanup, tests and CI, architecture, performance with before and after measurements, UX with rendered proof, local install and proof scripts, then the xunit v3 migration.",
         "One local commit per area after diff review; no push."
       ],
-      "next": "Environment batch, then code cleanup."
+      "next": "Tests and CI batch, then architecture.",
+      "evidence": [
+        "Code cleanup: removed dead code, test-only report surface, unreleased schema readers and pre-preview.6 migrations (net -1,750 lines). A fresh usage database matches the real migrated schema-14 database object for object. Core 286, Providers 595, Cli 100, Architecture 91 and Platform.Windows 179 tests passed."
+      ]
     },
     {
       "id": "startup-options-quota-polish-2026-12-05",

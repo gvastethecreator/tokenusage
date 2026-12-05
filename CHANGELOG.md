@@ -2,6 +2,10 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
+## Unreleased
+
+- Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
+
 ## 0.0.1 Preview 7 — Unsigned portable
 
 - Separate the report into Tokens, Cost, and Limits. Add all-history intervals, stacked bars, and exact values on hover or keyboard focus.

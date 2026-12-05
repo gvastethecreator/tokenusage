@@ -128,6 +128,7 @@ public sealed class LocalLimitsCliAccessTests
                         new ProviderId("codex"),
                         new ProviderOutcome.Success(fresh),
                         CacheUpdateStatus.Updated)),
+                providerId: "codex",
                 CancellationToken.None);
 
         Assert.Same(fresh, Assert.Single(snapshots));
@@ -147,6 +148,7 @@ public sealed class LocalLimitsCliAccessTests
                         new ProviderId("codex"),
                         new ProviderOutcome.NotConfigured("Sign-in is unavailable."),
                         CacheUpdateStatus.NotAttempted)),
+                providerId: "codex",
                 CancellationToken.None);
 
         Assert.Same(cached, Assert.Single(snapshots));
@@ -172,6 +174,7 @@ public sealed class LocalLimitsCliAccessTests
                         new ProviderId("codex"),
                         failure,
                         CacheUpdateStatus.NotAttempted)),
+                providerId: "codex",
                 CancellationToken.None);
 
         Assert.Same(lastGood, Assert.Single(snapshots));
@@ -188,6 +191,7 @@ public sealed class LocalLimitsCliAccessTests
                         new ProviderId("codex"),
                         new ProviderOutcome.UnsupportedAccount("No quota contract."),
                         CacheUpdateStatus.NotAttempted)),
+                providerId: "codex",
                 CancellationToken.None);
 
         Assert.Empty(snapshots);
@@ -202,6 +206,7 @@ public sealed class LocalLimitsCliAccessTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => LocalLimitsCliAccess.SelectForceResultAsync(
                 ToEvents(new CacheFirstEvent.CachePublished(new SnapshotCacheReadResult.Empty())),
+                providerId: "codex",
                 cancellation.Token));
     }
 

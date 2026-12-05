@@ -370,9 +370,6 @@ public sealed class ClaudeUsageEventSource :
         public string TimeZone { get; set; } = string.Empty;
         public string? NextFileHash { get; set; }
         public Dictionary<string, FileCheckpoint> Files { get; set; } = new(StringComparer.Ordinal);
-        /// <summary>Messages of the original single-file checkpoint; imported into <see cref="Messages"/> on load.</summary>
-        [System.Text.Json.Serialization.JsonPropertyName("Messages")]
-        public Dictionary<string, Candidate> DocumentMessages { get; set; } = new(StringComparer.Ordinal);
         [System.Text.Json.Serialization.JsonIgnore] public ClaudeMessageMap Messages { get; set; } = ClaudeMessageMap.Empty();
     }
 

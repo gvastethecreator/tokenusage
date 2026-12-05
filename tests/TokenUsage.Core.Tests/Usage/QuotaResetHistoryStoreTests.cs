@@ -563,7 +563,6 @@ public sealed class QuotaResetHistoryStoreTests
         var readings = await store.Journal.ReadAsync("codex", "quota.new", InitialObservation, InitialObservation.AddHours(1));
         Assert.Single(readings.Observations);
         Assert.False(readings.Truncated);
-        Assert.Equal(QuotaWindowSemantics.Unknown, readings.Observations[0].Semantics);
     }
 
     [Fact]

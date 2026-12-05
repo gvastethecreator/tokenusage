@@ -79,21 +79,13 @@ internal sealed class ClaudeUsageCheckpointStore
             state.Imported = true;
         }
         else if (_document?.Exists == true)
-        {
-            using var stream = File.OpenRead(_document.DocumentPath);
-            state = JsonSerializer.Deserialize<ClaudeUsageEventSource.CheckpointState>(stream)
-                ?? throw new InvalidDataException("Claude checkpoint is empty; the original was preserved.");
-            if (state.DocumentMessages is null
-                || state.DocumentMessages.Any(pair => !ClaudeMessageMap.IsValid(pair.Key, pair.Value)))
-                throw new InvalidDataException("Claude checkpoint is invalid; the original was preserved.");
-            state.Messages = ClaudeMessageMap.InMemory(state.DocumentMessages);
-            state.DocumentMessages = new(StringComparer.Ordinal);
-        }
+            throw new NotSupportedException(
+                "Claude checkpoint predates v0.0.1-preview.6 and cannot be upgraded; the original was preserved.");
         else state = new() { TimeZone = _timeZone };
         if (state.SchemaVersion != 1)
             throw new NotSupportedException("Claude checkpoint schema is unsupported; the original was preserved.");
         if (state.Files is null
-            || state.Files.Any(pair => !IsHash(pair.Key) || pair.Value is null || pair.Value.Offset < 0
+            || state.Files.Any(pair => !OpaqueAttributionKey.IsHexSha256(pair.Key) || pair.Value is null || pair.Value.Offset < 0
                 || pair.Value.ObservedLength < 0 || pair.Value.LineNumber < 0 || pair.Value.UnreadableRecords < 0
                 || pair.Value.PrefixLength is < 0 or > 64))
             throw new InvalidDataException("Claude checkpoint is invalid; the original was preserved.");
@@ -133,9 +125,6 @@ internal sealed class ClaudeUsageCheckpointStore
         state.ResetImported = false;
         state.Messages.MarkPersisted();
     }
-
-    private static bool IsHash(string value) => value.Length == 64
-        && value.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 
     private sealed class Pending(ClaudeUsageCheckpointStore owner,
         ClaudeUsageEventSource.CheckpointState state, string? admission, long revision) : IUsageReadCheckpoint

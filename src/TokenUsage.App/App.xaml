@@ -329,24 +329,9 @@
                     <SolidColorBrush x:Key="ReportSessionResetBrush" Color="#0078A8" />
                     <SolidColorBrush x:Key="ReportManualResetBrush" Color="#6B3FA0" />
                     <SolidColorBrush x:Key="ReportResetCreditBrush" Color="#C2390B" />
-                    <SolidColorBrush x:Key="ReportBarFillBrush" Color="#FF5F5F5F" />
-                    <SolidColorBrush x:Key="ReportBarTrackBrush" Color="#12000000" />
                     <!-- Report text hierarchy and indicator tones; contrast checked on the card surface. -->
                     <SolidColorBrush x:Key="ReportToneBlueBrush" Color="#1F5FB0" />
-                    <SolidColorBrush x:Key="ReportToneVioletBrush" Color="#4F3FB0" />
                     <SolidColorBrush x:Key="ReportToneAmberBrush" Color="#8A5A00" />
-                    <SolidColorBrush x:Key="ReportToneTealBrush" Color="#0B7650" />
-                    <SolidColorBrush x:Key="ReportToneRoseBrush" Color="#B02A42" />
-                    <SolidColorBrush x:Key="ReportToneSuccessBrush" Color="#0F7B0F" />
-                    <SolidColorBrush x:Key="ReportToneCautionBrush" Color="#8A5300" />
-                    <SolidColorBrush x:Key="ReportToneOnCautionBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="ReportTextLabelBrush" Color="#5C5C5C" />
-                    <SolidColorBrush x:Key="ReportTextDescriptionBrush" Color="#6B6B6B" />
-                    <SolidColorBrush x:Key="TokenMixCacheReadBrush" Color="#2A78D6" />
-                    <SolidColorBrush x:Key="TokenMixCacheWriteBrush" Color="#EDA100" />
-                    <SolidColorBrush x:Key="TokenMixInputBrush" Color="#1BAF7A" />
-                    <SolidColorBrush x:Key="TokenMixOutputBrush" Color="#EB6834" />
-                    <SolidColorBrush x:Key="TokenMixReasoningBrush" Color="#4A3AA7" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconLight.png" />
                     <!-- Surface materials: App.ApplyCardMaterials swaps each brush between its Solid and Glass color. -->
                     <Color x:Key="TokenUsageShellColor">#FFF5F6F8</Color>
@@ -409,24 +394,9 @@
                     <SolidColorBrush x:Key="ReportSessionResetBrush" Color="#5AD2F2" />
                     <SolidColorBrush x:Key="ReportManualResetBrush" Color="#C4A0FF" />
                     <SolidColorBrush x:Key="ReportResetCreditBrush" Color="#FF8C4A" />
-                    <SolidColorBrush x:Key="ReportBarFillBrush" Color="#FFBDBDBD" />
-                    <SolidColorBrush x:Key="ReportBarTrackBrush" Color="#1AFFFFFF" />
                     <!-- Report text hierarchy and indicator tones; contrast checked on the card surface. -->
                     <SolidColorBrush x:Key="ReportToneBlueBrush" Color="#6CA6F0" />
-                    <SolidColorBrush x:Key="ReportToneVioletBrush" Color="#A99CF4" />
                     <SolidColorBrush x:Key="ReportToneAmberBrush" Color="#E3A93A" />
-                    <SolidColorBrush x:Key="ReportToneTealBrush" Color="#3DC495" />
-                    <SolidColorBrush x:Key="ReportToneRoseBrush" Color="#F0808F" />
-                    <SolidColorBrush x:Key="ReportToneSuccessBrush" Color="#6CCB5F" />
-                    <SolidColorBrush x:Key="ReportToneCautionBrush" Color="#F2C94C" />
-                    <SolidColorBrush x:Key="ReportToneOnCautionBrush" Color="#000000" />
-                    <SolidColorBrush x:Key="ReportTextLabelBrush" Color="#C5C5C5" />
-                    <SolidColorBrush x:Key="ReportTextDescriptionBrush" Color="#9C9C9C" />
-                    <SolidColorBrush x:Key="TokenMixCacheReadBrush" Color="#3987E5" />
-                    <SolidColorBrush x:Key="TokenMixCacheWriteBrush" Color="#C98500" />
-                    <SolidColorBrush x:Key="TokenMixInputBrush" Color="#199E70" />
-                    <SolidColorBrush x:Key="TokenMixOutputBrush" Color="#D95926" />
-                    <SolidColorBrush x:Key="TokenMixReasoningBrush" Color="#9085E9" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
                     <!-- Surface materials: App.ApplyCardMaterials swaps each brush between its Solid and Glass color. -->
                     <Color x:Key="TokenUsageShellColor">#FF030303</Color>
@@ -489,23 +459,8 @@
                     <StaticResource x:Key="ReportSessionResetBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="ReportManualResetBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="ReportResetCreditBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportBarFillBrush" ResourceKey="SystemColorHighlightColorBrush" />
-                    <StaticResource x:Key="ReportBarTrackBrush" ResourceKey="SystemColorGrayTextColorBrush" />
                     <StaticResource x:Key="ReportToneBlueBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneVioletBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="ReportToneAmberBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneTealBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneRoseBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneSuccessBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneCautionBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportToneOnCautionBrush" ResourceKey="SystemColorWindowColorBrush" />
-                    <StaticResource x:Key="ReportTextLabelBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="ReportTextDescriptionBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="TokenMixCacheReadBrush" ResourceKey="SystemColorHighlightColorBrush" />
-                    <StaticResource x:Key="TokenMixCacheWriteBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-                    <StaticResource x:Key="TokenMixInputBrush" ResourceKey="SystemColorGrayTextColorBrush" />
-                    <StaticResource x:Key="TokenMixOutputBrush" ResourceKey="SystemColorHighlightColorBrush" />
-                    <StaticResource x:Key="TokenMixReasoningBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
                     <StaticResource x:Key="TokenUsageShellBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageCardBrush" ResourceKey="SystemColorWindowColorBrush" />

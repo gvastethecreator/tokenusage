@@ -62,7 +62,7 @@ public sealed class DashboardLayoutStoreTests
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
         var json =
             """
-            {"schemaVersion":1,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[{"metricId":"metric-x","isVisible":true,"isHighlighted":false}]},{"providerId":"provider-b","isVisible":false,"isHighlighted":true,"metrics":[{"metricId":"metric-y","isVisible":false,"isHighlighted":true}]}]}
+            {"schemaVersion":2,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[{"metricId":"metric-x","isVisible":true,"isHighlighted":false}]},{"providerId":"provider-b","isVisible":false,"isHighlighted":true,"metrics":[{"metricId":"metric-y","isVisible":false,"isHighlighted":true}]}]}
             """;
         await File.WriteAllTextAsync(path, json, new UTF8Encoding(false));
 
@@ -82,13 +82,13 @@ public sealed class DashboardLayoutStoreTests
     }
 
     [Fact]
-    public async Task LoadAsyncLegacyOverHighlightLimitPreservesVersionOneDocument()
+    public async Task LoadAsyncOverHighlightLimitPreservesDocument()
     {
         using var dir = new TempDirectory();
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
         var json =
             """
-            {"schemaVersion":1,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[{"metricId":"metric-x","isVisible":true,"isHighlighted":true},{"metricId":"metric-y","isVisible":true,"isHighlighted":true},{"metricId":"metric-z","isVisible":true,"isHighlighted":true}]}]}
+            {"schemaVersion":2,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[{"metricId":"metric-x","isVisible":true,"isHighlighted":true},{"metricId":"metric-y","isVisible":true,"isHighlighted":true},{"metricId":"metric-z","isVisible":true,"isHighlighted":true}]}]}
             """;
         await File.WriteAllTextAsync(path, json, new UTF8Encoding(false));
 
@@ -149,7 +149,7 @@ public sealed class DashboardLayoutStoreTests
         using var dir = new TempDirectory();
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
         var original = Encoding.UTF8.GetBytes(
-            "{\"schemaVersion\":1,\"providers\":[],\"pad\":\"" +
+            "{\"schemaVersion\":2,\"providers\":[],\"pad\":\"" +
             new string('x', DashboardLayoutStore.MaxDocumentBytes) +
             "\"}");
         Assert.True(original.Length > DashboardLayoutStore.MaxDocumentBytes);
@@ -189,7 +189,7 @@ public sealed class DashboardLayoutStoreTests
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
         var original = Encoding.UTF8.GetBytes(
             """
-            {"schemaVersion":1,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[]},{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[]}]}
+            {"schemaVersion":2,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[]},{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[]}]}
             """);
         await File.WriteAllBytesAsync(path, original);
 
@@ -224,26 +224,22 @@ public sealed class DashboardLayoutStoreTests
     }
 
     [Fact]
-    public async Task LoadAsyncVersionOneMigratesWithoutProviderColors()
+    public async Task LoadAsyncUnreleasedVersionOneQuarantinesPreservingBytes()
     {
         using var dir = new TempDirectory();
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
-        await File.WriteAllTextAsync(
-            path,
+        var original = Encoding.UTF8.GetBytes(
             """
             {"schemaVersion":1,"providers":[{"providerId":"provider-a","isVisible":true,"isHighlighted":false,"metrics":[{"metricId":"metric-x","isVisible":true,"isHighlighted":false,"isOnDemand":false}]}]}
-            """,
-            new UTF8Encoding(false));
+            """);
+        await File.WriteAllBytesAsync(path, original);
 
         var store = new DashboardLayoutStore(path);
-        var loaded = Assert.IsType<DashboardLayoutLoadResult.Loaded>(await store.LoadAsync());
-        ProviderLayoutPreference provider = Assert.Single(loaded.Layout.Providers);
+        var corrupt = Assert.IsType<DashboardLayoutLoadResult.Corrupt>(await store.LoadAsync());
 
-        Assert.Equal(ProviderA, provider.ProviderId);
-        Assert.Null(provider.ColorHex);
-        Assert.IsType<DashboardLayoutSaveResult.Saved>(await store.SaveAsync(loaded.Layout));
-        using JsonDocument migrated = JsonDocument.Parse(await File.ReadAllTextAsync(path));
-        Assert.Equal(2, migrated.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.False(File.Exists(path));
+        var quarantinePath = Path.Combine(dir.Path, corrupt.QuarantineFileName);
+        Assert.Equal(original, await File.ReadAllBytesAsync(quarantinePath));
     }
 
     [Fact]
@@ -282,13 +278,13 @@ public sealed class DashboardLayoutStoreTests
     }
 
     [Fact]
-    public async Task SaveAsyncCorruptVersionOneDocumentPreservesAllBytes()
+    public async Task SaveAsyncCorruptDocumentPreservesAllBytes()
     {
         using var dir = new TempDirectory();
         var path = Path.Combine(dir.Path, DashboardLayoutStore.DefaultFileName);
         var original = Encoding.UTF8.GetBytes(
             """
-            {"schemaVersion":1,"providers":null}
+            {"schemaVersion":2,"providers":null}
             """);
         await File.WriteAllBytesAsync(path, original);
 

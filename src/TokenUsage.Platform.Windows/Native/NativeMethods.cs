@@ -98,10 +98,6 @@ internal static class NativeMethods
         int height,
         uint flags);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool GetClientRect(nint window, out NativeRect rectangle);
-
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool Shell_NotifyIcon(uint message, ref NotifyIconData data);

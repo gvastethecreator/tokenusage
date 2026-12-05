@@ -13,45 +13,6 @@ public sealed record UsageCollectionState(string AgentId, DateTimeOffset Attempt
 
 public sealed partial class UsageRepository
 {
-    private static async Task ApplyCollectionFreshnessSchemaAsync(SqliteConnection connection,
-        SqliteTransaction transaction, CancellationToken token)
-    {
-        await ExecuteAsync(connection, transaction,
-            "ALTER TABLE usage_collection_state ADD COLUMN last_successful_at_utc TEXT NULL;", token).ConfigureAwait(false);
-        // Complete reads and successfully scanned empty sources are known successes.
-        // Earlier failures do not establish when a successful read last happened.
-        await ExecuteAsync(connection, transaction,
-            "UPDATE usage_collection_state SET last_successful_at_utc = attempted_at_utc WHERE status = 0 OR (status = 2 AND issue = 2);", token).ConfigureAwait(false);
-        await ExecuteAsync(connection, transaction,
-            "INSERT INTO schema_migration(version, applied_at_utc) VALUES (8, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));", token).ConfigureAwait(false);
-    }
-
-    private static Task ApplyMeasurementSchemaAsync(SqliteConnection connection,
-        SqliteTransaction transaction, CancellationToken cancellationToken) =>
-        ExecuteAsync(connection, transaction, """
-            ALTER TABLE usage_event ADD COLUMN time_precision INTEGER NOT NULL DEFAULT 0 CHECK(time_precision BETWEEN 0 AND 3);
-            ALTER TABLE usage_event ADD COLUMN interval_started_at_utc TEXT NULL;
-            ALTER TABLE usage_event ADD COLUMN observed_model_id TEXT NULL;
-            ALTER TABLE usage_event ADD COLUMN reasoning_effort TEXT NULL;
-            ALTER TABLE usage_event ADD COLUMN service_tier TEXT NULL;
-            CREATE INDEX ix_usage_event_model_time ON usage_event(agent_id, model_id, occurred_at_utc);
-            CREATE TABLE account_usage_daily (
-                agent_id TEXT NOT NULL, provider_date TEXT NOT NULL,
-                tokens INTEGER NOT NULL CHECK(tokens >= 0), observed_at_utc TEXT NOT NULL,
-                PRIMARY KEY(agent_id, provider_date));
-            CREATE TABLE usage_collection_state (
-                agent_id TEXT PRIMARY KEY, attempted_at_utc TEXT NOT NULL, status INTEGER NOT NULL, issue INTEGER NOT NULL);
-            INSERT INTO schema_migration(version, applied_at_utc) VALUES (5, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-            """, cancellationToken);
-
-    public async Task<(string[] Pricing, string[] Parsers)> ReadReportVersionsAsync(DateOnly from, DateOnly to,
-        AgentId? agentId, CancellationToken token = default)
-    {
-        await using SqliteConnection connection = await OpenConnectionAsync(token).ConfigureAwait(false);
-        return await ReadReportVersionsOnAsync(connection, transaction: null, from, to, agentId, token)
-            .ConfigureAwait(false);
-    }
-
     public async Task RecordCollectionAsync(UsageCollectionState state, CancellationToken token = default)
     {
         EnsureWritable();
