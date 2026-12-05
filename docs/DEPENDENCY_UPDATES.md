@@ -170,3 +170,6 @@ machine with a newer SDK, such as .NET 11, otherwise builds with it while CI and
 the `net10.0` targets use .NET 10. The app stays on the .NET 10 LTS line until a
 reviewed update moves the targets, CI, and packaging together. Update
 `xunit.runner.visualstudio` to `4.0.2`.
+
+The five test projects use
+[`xunit.v3.mtp-off` `4.0.4`](https://xunit.net/releases/v3/4.0.4) with VSTest.
