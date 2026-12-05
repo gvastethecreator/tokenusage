@@ -73,12 +73,6 @@ public static class LocalLimitsCliAccess
             providerId is null ? null : new ProviderId(providerId),
             cancellationToken);
 
-    // Back-compat for existing tests that call the codex-only selector.
-    internal static Task<IReadOnlyList<ProviderSnapshot>> SelectForceResultAsync(
-        IAsyncEnumerable<CacheFirstEvent> events,
-        CancellationToken cancellationToken) =>
-        SelectForceResultAsync(events, providerId: "codex", cancellationToken);
-
     private static bool IsKnownProvider(string providerId) =>
         WindowsProviderCatalog.Entries.Any(entry =>
             entry.Capabilities.Contains(ProviderCapability.Limits)

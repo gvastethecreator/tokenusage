@@ -54,7 +54,15 @@ internal sealed class CodexUsageCheckpointStore
     private CodexUsageCheckpointState Load(UsageCheckpointDatabase database)
     {
         string? header = database.Read("meta", "header");
-        if (header is null) return LoadLegacy();
+        if (header is null)
+        {
+            // v0.0.1-preview.6 introduced this database; an older JSON checkpoint is never read or changed.
+            return _document.Exists
+                ? throw new NotSupportedException(
+                    "Codex checkpoint predates v0.0.1-preview.6 and cannot be upgraded; the original was preserved.")
+                : new CodexUsageCheckpointState { SourceAuthority = _sourceAuthority };
+        }
+
         DocumentV1 document = JsonSerializer.Deserialize<DocumentV1>(header, SerializerOptions)
             ?? throw new InvalidDataException("Codex checkpoint header is invalid.");
         document.Files.AddRange(database.ReadRecords("file").Select(row =>
@@ -109,48 +117,16 @@ internal sealed class CodexUsageCheckpointStore
         }
     }
 
-    private CodexUsageCheckpointState LoadLegacy()
-    {
-        if (!_document.Exists)
-        {
-            return new CodexUsageCheckpointState { SourceAuthority = _sourceAuthority };
-        }
-
-        try
-        {
-            // Observation replay grows with usage, unlike a bounded preferences document.
-            // Stream the existing schema rather than imposing a total-history byte limit.
-            using var stream = File.OpenRead(_document.DocumentPath);
-            DocumentV1? document = JsonSerializer.Deserialize<DocumentV1>(stream, SerializerOptions);
-            if (document?.SchemaVersion > SchemaVersion)
-                throw new NotSupportedException("Codex checkpoint schema is newer than supported; the original was preserved.");
-            if (document is null
-                // Schema 2 was never written by a tagged build; 3 was.
-                || document.SchemaVersion is not (3 or SchemaVersion)
-                || document.Files is null)
-            {
-                return RejectInvalid();
-            }
-
-            return LoadDocument(document);
-        }
-        catch (Exception exception) when (exception is JsonException
-            or VersionedDocumentFormatException or ArgumentException or InvalidOperationException or OverflowException)
-        {
-            return RejectInvalid();
-        }
-    }
-
     private CodexUsageCheckpointState LoadDocument(DocumentV1 document)
     {
             if (document.SchemaVersion > SchemaVersion)
                 throw new NotSupportedException("Codex checkpoint schema is newer than supported; the original was preserved.");
-            if (document.SchemaVersion is not (3 or SchemaVersion)) return RejectInvalid();
-            UsageSourceInstanceId? boundAuthority = document.SchemaVersion == SchemaVersion && document.SourceAuthority is { } authority
+            if (document.SchemaVersion != SchemaVersion) return RejectInvalid();
+            UsageSourceInstanceId? boundAuthority = document.SourceAuthority is { } authority
                 ? new UsageSourceInstanceId(authority) : null;
             if (boundAuthority is not null && boundAuthority != _sourceAuthority)
                 throw new InvalidDataException("The Codex checkpoint belongs to another profile; the original was preserved.");
-            // Earlier checkpoints did not prove a profile binding. Preserve them as unbound.
+            // Checkpoints imported from before profile binding stay unbound.
             var state = new CodexUsageCheckpointState { SourceAuthority = boundAuthority };
             foreach (FileV1 file in document.Files)
             {
@@ -173,7 +149,7 @@ internal sealed class CodexUsageCheckpointStore
                     file.ChildReplayPending,
                     file.ChildCreatedAtUnixSeconds);
                 checkpoint.PreviousTimestamp = file.PreviousTimestamp;
-                checkpoint.PreviousMeasured = document.SchemaVersion == SchemaVersion ? file.PreviousMeasured : CodexMeasuredComponents.None;
+                checkpoint.PreviousMeasured = file.PreviousMeasured;
                 checkpoint.AuthorityPathHash = file.AuthorityPathHash ?? file.PathHash;
                 checkpoint.ReplayThroughUtc = file.ReplayThroughUtc;
                 checkpoint.ObservedModel = file.ObservedModel;
@@ -186,11 +162,7 @@ internal sealed class CodexUsageCheckpointStore
                 checkpoint.BoundaryHash = file.BoundaryHash;
                 checkpoint.Observations.AddRange(file.Observations.Select(item => new CodexNumericObservation(
                     item.Key, item.Timestamp, item.Model, ToTokens(item.Tokens)!, item.Precision, item.IntervalStart, item.ObservedModel, item.Effort, item.Tier,
-                    document.SchemaVersion == SchemaVersion ? item.Measured : CodexMeasuredComponents.None,
-                    // Match the metadata retained by the usage database migration.
-                    // Older checkpoints did not record a kind, even for timed intervals.
-                    document.SchemaVersion == SchemaVersion ? item.RecordKind : UsageRecordKind.Unknown,
-                    document.SchemaVersion == SchemaVersion ? item.RepresentationRevision : null,
+                    item.Measured, item.RecordKind, item.RepresentationRevision,
                     item.PricingTierUnverified)));
                 if ((checkpoint.PreviousMeasured & ~CodexMeasuredComponents.All) != 0
                     || checkpoint.Observations.Any(item => (item.Measured & ~CodexMeasuredComponents.All) != 0
@@ -205,7 +177,6 @@ internal sealed class CodexUsageCheckpointStore
 
     private void Write(UsageCheckpointDatabase database, CodexUsageCheckpointState state)
     {
-        // The legacy JSON is an immutable recovery copy; only this database advances.
         database.Commit(() =>
         {
             database.Write("meta", "header", JsonSerializer.Serialize(new DocumentV1

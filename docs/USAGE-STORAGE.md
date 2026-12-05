@@ -8,40 +8,34 @@ protect those totals.
 
 ## Database upgrades and recovery
 
-TokenUsage migrates its usage database in a SQLite transaction. Before upgrading
-an existing schema, it creates a separate recovery copy beside that database:
-`<database>.pre-v<target-version>-<unique-id>.db`.
+TokenUsage creates a new usage database at the current schema, 14. Upgrades start
+from v0.0.1-preview.6 or later, which already wrote that schema. A database from an
+earlier release fails to open with a message that names the minimum version.
+TokenUsage does not change, copy, or delete it. To keep that history, run
+v0.0.1-preview.6 once to upgrade it, then install the current release.
 
-The copy uses SQLite's online backup API, including committed WAL content. The
-migration holds the writer lock while a separate private reader creates the copy.
-The copy must pass an integrity check and match the old schema before migration
-continues. A `.pending` suffix means the copy was not fully verified; do not treat
-it as a completed backup. New databases and already-current schemas do not create
-migration backups.
-
-Migration errors roll back the database changes. The migration also checks its
-final schema version before committing. Retrying after the cause is resolved
-creates a new copy and preserves earlier copies. Backup creation failures stop the
-upgrade; they do not reset history or start an empty database.
-
-Recovery copies are retained and are never restored automatically. They represent
-history at the time of the upgrade and may lack later activity. Do not replace a
-working usage database with an older copy, or rename an open SQLite database. Keep
-the current database and its sidecar files for investigation. Inspect a recovery
-copy separately. The CLI can create and upgrade a separate recovered database:
+Earlier releases created a recovery copy beside the database before each upgrade:
+`<database>.pre-v<target-version>-<unique-id>.db`. A `.pending` suffix means the
+copy was not fully verified; do not treat it as a completed backup. Recovery copies
+are retained and are never restored automatically. They represent history at the
+time of the upgrade and may lack later activity. Do not replace a working usage
+database with an older copy, or rename an open SQLite database. Keep the current
+database and its sidecar files for investigation. Inspect a recovery copy
+separately. The CLI can create a separate recovered database from a copy that has
+the current schema:
 
 ```powershell
-tokenusage recover-usage --backup "D:\Recovery\usage.db.pre-v7-example.db" --output "D:\Recovery\recovered.db"
+tokenusage recover-usage --backup "D:\Recovery\usage-copy.db" --output "D:\Recovery\recovered.db"
 ```
 
 The output must be new, with no SQLite sidecar files at that path. Recovery checks
-the source schema and integrity, copies its committed snapshot, migrates the copy,
-and gives the recovered database a new identity. It does not change the configured
+the source schema and integrity, copies its committed snapshot, and gives the
+recovered database a new identity. It does not change the configured
 application data location or merge newer activity. Inspect the recovered copy
 before deciding how to use it. There is no automatic promotion or recovery UI.
 
 Exit code 0 means the copy is ready; 2 means invalid arguments; 4 means recovery
-failed. A failed or cancelled attempt may leave output or migration-copy files.
+failed. A failed or cancelled attempt may leave output files.
 Keep them for inspection, do not treat them as completed recovery, and use a new
 output path for a retry after resolving the cause. The source is opened read-only.
 
@@ -140,10 +134,6 @@ An older success arriving after a newer failed attempt can advance the successfu
 time without replacing the latest failed status. Older duplicate reports change
 neither timestamp nor the data revision.
 
-Migration derives a successful time only when the stored latest result proves one.
-An earlier partial result leaves that time unknown. The migration uses the same
-transaction, backup and writer-version protection as other history upgrades.
-
 ## Reset cycles in reports
 
 The report reads each quota's reset history. A cycle covers its provider schedule:
@@ -161,32 +151,28 @@ account, so a ratio would be invented.
 
 ## Removed attribution (schema 13)
 
-Schema 13 drops `session_attribution`, `project_attribution`, `operation_fact`,
+Schema 13 dropped `session_attribution`, `project_attribution`, `operation_fact`,
 and `saved_usage_comparison`. Optional session, project, and tool attribution and
-saved report comparisons were removed. The upgrade deletes those tables with their
-rows and triggers in the same backed-up transaction as other history upgrades.
-Claude records written by parser `claude-jsonl/4` always held each message's own
-timestamp but stored its precision as unknown; the same upgrade marks them as
-timestamped so reset-cycle totals include them. Token counts, daily rollups,
-prices, and event keys are unchanged. TokenUsage
-also deletes its `attribution-consent.v1.json` and `attribution-aliases.v1.json`
-documents. Earlier versions wrote `<state db>.attribution-admission.v1.json` next
+saved report comparisons were removed. The same upgrade marked Claude records
+written by parser `claude-jsonl/4` as timestamped so reset-cycle totals include
+them. Token counts, daily rollups, prices, and event keys were unchanged. Earlier
+versions wrote `<state db>.attribution-admission.v1.json` next
 to Cursor's local database. It holds only a numeric watermark; TokenUsage no
 longer reads it and does not delete files in another client's directory.
 
 ## Collection checkpoints
 
 Usage schema 14 adopts incremental checkpoint collection without changing stored
-token counts or prices. The normal migration backup and writer-version guards
-apply. Older builds cannot write to the upgraded usage database; do not reuse a
-pre-upgrade copy as the live database to make an older build run.
+token counts or prices. Writer-version guards stop older builds from writing to
+the usage database; do not reuse an older copy as the live database to make an
+older build run.
 
 Codex and Claude collection use an incremental SQLite store at
 `<checkpoint>.sqlite`. It keeps numeric observations, hashed file identities,
-offsets, and collection progress. The first committed collection imports a
-supported existing JSON checkpoint. That original JSON remains unchanged as a
-recovery source; later collections use SQLite and do not update or create a
-parallel JSON checkpoint. Keep the SQLite database and its sidecar files with
+offsets, and collection progress. v0.0.1-preview.6 imported the earlier JSON
+checkpoints into this store. A JSON checkpoint that was never imported stops that
+provider's collection with a message and stays unchanged. Collection does not
+update or create a JSON checkpoint. Keep the SQLite database and its sidecar files with
 the rest of TokenUsage's data. Older `.pre-v4` recovery copies remain useful
 for inspection and are not active progress stores.
 

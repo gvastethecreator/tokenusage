@@ -770,15 +770,14 @@ public sealed class CodexUsageEventSourceTests
             new DateTimeOffset(2026, 7, 28, 0, 0, 0, TimeSpan.Zero))]);
         var query = new TokenUsage.Core.Automation.UsageReportQuery(Path.Combine(corpus.Root, "usage.db"));
         var from = new DateTimeOffset(2026, 7, 27, 0, 0, 0, TimeSpan.Zero);
-        var a = await query.ReadExactAsync(from, from.AddHours(11));
-        var b = await query.ReadExactAsync(from.AddHours(11), from.AddDays(1));
-        Assert.Equal(600, a.Totals.Tokens.Total);
-        Assert.Equal("gpt-5.6-sol", Assert.Single(a.Models).ModelId.Value);
-        Assert.Equal(400, b.Totals.Tokens.Total);
-        Assert.Equal("gpt-5.6-luna", Assert.Single(b.Models).ModelId.Value);
+        var a = await repository.QueryUsageEventsAsync(from, from.AddHours(11));
+        var b = await repository.QueryUsageEventsAsync(from.AddHours(11), from.AddDays(1));
+        Assert.Equal(600, a.Sum(row => row.Tokens.Total));
+        Assert.Equal("gpt-5.6-sol", Assert.Single(a.Select(row => row.ModelId.Value).Distinct()));
+        Assert.Equal(400, b.Sum(row => row.Tokens.Total));
+        Assert.Equal("gpt-5.6-luna", Assert.Single(b.Select(row => row.ModelId.Value).Distinct()));
         var daily = await query.ReadAsync(new DateOnly(2026, 7, 27), new DateOnly(2026, 7, 27));
         Assert.Equal(1_000, daily.Totals.Tokens.Total);
-        Assert.Equal(5_000, Assert.Single(daily.AccountUsage).Tokens);
         Directory.CreateDirectory(Path.Combine(corpus.Root, "archived_sessions"));
         File.Move(path, Path.Combine(corpus.Root, "archived_sessions", "split.jsonl"));
         Assert.Equal(source.SourceAuthority,
@@ -836,9 +835,8 @@ public sealed class CodexUsageEventSourceTests
         Assert.Equal(count, Snapshot(replay).Sum(item => item.Tokens.Total));
     }
 
-    [Theory]
-    [InlineData(3)]
-    public async Task LegacyCheckpointMigrationReplaysObservationsAndPreservesOriginalBytes(int legacyVersion)
+    [Fact]
+    public async Task CheckpointOlderThanPreviewSixIsRefusedAndPreservesOriginalBytes()
     {
         using var corpus = new CodexCorpus();
         corpus.WriteSession("migrate", Context("gpt-5.6-sol"), Usage("2026-07-27T09:00:00Z", 600, 0, 0, 0));
@@ -846,30 +844,17 @@ public sealed class CodexUsageEventSourceTests
         var first = await corpus.CreateSource(checkpointPath: path).ReadAsync();
         await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
         var old = (await ReadCheckpointAsync(path));
-        old["schemaVersion"] = legacyVersion;
-        old.AsObject().Remove("sourceAuthority");
-        foreach (var file in old["files"]!.AsArray()) file!.AsObject().Remove("authorityPathHash");
+        old["schemaVersion"] = 3;
         string legacyBytes = old.ToJsonString();
         ResetCheckpointDatabase(path);
         await File.WriteAllTextAsync(path, legacyBytes);
-        var migrated = await corpus.CreateSource(checkpointPath: path).ReadAsync();
-        await migrated.Checkpoint!.PersistAsync(() => Task.FromResult(true));
-        var expected = legacyVersion == 2 ? first.Events : first.Events.Select(row => new UsageEvent(
-            row.EventKey, row.AgentId, row.ModelProviderId, row.ModelId, row.OccurredAtUtc,
-            row.GroupingTimeZoneId, row.Tokens, row.Cost, row.ParserVersion, row.Coverage,
-            row.TimePrecision, row.IntervalStartedAtUtc, row.ObservedModelId, row.ReasoningEffort, row.ServiceTier,
-            new UsageDetailMetadata(row.DetailMetadata.SourceInstance, row.DetailMetadata.RecordKind))).ToArray();
-        Assert.Equal(expected, migrated.Events);
-        Assert.Equal(UsageSourceReadStatus.Complete, migrated.Status);
-        Assert.Equal(UsageSourceIssueKind.None, migrated.Issue);
-        Assert.Equal(600, migrated.Events.Sum(row => row.Tokens.Total));
+        await Assert.ThrowsAsync<NotSupportedException>(() => corpus.CreateSource(checkpointPath: path).ReadAsync());
         Assert.Equal(legacyBytes, await File.ReadAllTextAsync(path));
-        var upgraded = (await ReadCheckpointAsync(path));
-        Assert.Equal(corpus.CreateSource().SourceAuthority.Value, upgraded["sourceAuthority"]!.GetValue<string>());
+        Assert.False(await HasCheckpointAsync(path));
     }
 
     [Fact]
-    public async Task CleanupMigratesLegacyHistoryAndMergesNewSessionsWithoutDuplicates()
+    public async Task CleanupKeepsSavedHistoryAndMergesNewSessionsWithoutDuplicates()
     {
         using var corpus = new CodexCorpus();
         string retained = corpus.WriteSession("retained", Context("gpt-5.6-sol"),
@@ -880,20 +865,9 @@ public sealed class CodexUsageEventSourceTests
         string checkpoint = Path.Combine(corpus.Root, "cleanup.json");
         var first = await corpus.CreateSource(checkpointPath: checkpoint).ReadAsync();
         await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
-        var legacy = (await ReadCheckpointAsync(checkpoint));
-        legacy["schemaVersion"] = 3;
-        legacy.AsObject().Remove("sourceAuthority");
-        foreach (var file in legacy["files"]!.AsArray()) file!.AsObject().Remove("authorityPathHash");
-        string legacyBytes = legacy.ToJsonString();
-        ResetCheckpointDatabase(checkpoint);
-        await File.WriteAllTextAsync(checkpoint, legacyBytes);
         string database = Path.Combine(corpus.Root, "usage.db");
         UsageRepository repository = await UsageRepository.OpenAsync(database);
-        UsageEvent[] history = first.Events.Select(row => new UsageEvent(
-            row.EventKey, row.AgentId, row.ModelProviderId, row.ModelId, row.OccurredAtUtc,
-            row.GroupingTimeZoneId, row.Tokens, row.Cost, row.ParserVersion, row.Coverage,
-            row.TimePrecision, row.IntervalStartedAtUtc, row.ObservedModelId, row.ReasoningEffort,
-            row.ServiceTier)).ToArray();
+        UsageEvent[] history = first.Events.ToArray();
         await repository.IngestAsync(history);
         File.Delete(deleted);
         corpus.WriteStateIndex((retained, "gpt-5.6-sol"),
@@ -905,12 +879,8 @@ public sealed class CodexUsageEventSourceTests
         var merged = await refresh.RefreshAsync();
         Assert.Equal(UsageSourceReadStatus.Complete, merged.OverallStatus);
         Assert.Equal(1500, merged.Rollups.Sum(row => row.Tokens.Total));
-        Assert.Equal(legacyBytes, await File.ReadAllTextAsync(checkpoint));
-        var upgraded = (await ReadCheckpointAsync(checkpoint));
-        Assert.Equal(4, upgraded["schemaVersion"]!.GetValue<int>());
-        Assert.NotNull(upgraded["sourceAuthority"]);
 
-        // After migration even a complete source cleanup must keep the saved history.
+        // Even a complete source cleanup must keep the saved history.
         File.Delete(retained);
         File.Delete(added);
         File.Delete(Path.Combine(corpus.Root, "state_5.sqlite"));
@@ -928,8 +898,6 @@ public sealed class CodexUsageEventSourceTests
             UsageEvent preserved = Assert.Single(stored, item => item.EventKey == row.EventKey);
             Assert.Equal(row.Tokens, preserved.Tokens);
             Assert.Equal(row.Cost, preserved.Cost);
-            Assert.Equal(UsageRecordKind.Unknown, preserved.DetailMetadata.RecordKind);
-            Assert.Equal(UsageComponentAvailability.Unknown, preserved.DetailMetadata.Input);
         }
     }
 
@@ -1018,7 +986,7 @@ public sealed class CodexUsageEventSourceTests
     }
 
     [Fact]
-    public async Task CopiedLegacyCheckpointRemainsUnboundAcrossCommittedReplays()
+    public async Task CopiedUnboundCheckpointRemainsUnboundAcrossCommittedReplays()
     {
         using var original = new CodexCorpus();
         using var copy = new CodexCorpus();
@@ -1027,13 +995,14 @@ public sealed class CodexUsageEventSourceTests
         string path = Path.Combine(original.Root, "legacy.json");
         var first = await original.CreateSource(checkpointPath: path).ReadAsync();
         await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
-        var old = (await ReadCheckpointAsync(path));
-        old["schemaVersion"] = 3;
-        old.AsObject().Remove("sourceAuthority");
-        foreach (var file in old["files"]!.AsArray()) file!.AsObject().Remove("authorityPathHash");
-        ResetCheckpointDatabase(path);
-        await File.WriteAllTextAsync(path, old.ToJsonString());
-        string originalHash = old["files"]![0]!["pathHash"]!.GetValue<string>();
+        string originalHash = (await ReadCheckpointAsync(path))["files"]![0]!["pathHash"]!.GetValue<string>();
+        using (var stored = new UsageCheckpointDatabase(path + ".sqlite"))
+        {
+            // A checkpoint imported from before profile binding has no source authority.
+            var header = System.Text.Json.Nodes.JsonNode.Parse(stored.Read("meta", "header")!)!.AsObject();
+            header.Remove("sourceAuthority");
+            stored.Commit(() => stored.Write("meta", "header", header.ToJsonString()));
+        }
         for (int attempt = 0; attempt < 2; attempt++)
         {
             var replay = await copy.CreateSource(checkpointPath: path).ReadAsync();

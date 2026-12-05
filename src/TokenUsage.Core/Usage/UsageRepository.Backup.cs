@@ -23,7 +23,7 @@ public sealed partial class UsageRepository
             await source.OpenAsync(cancellationToken).ConfigureAwait(false);
             await using SqliteTransaction snapshot = source.BeginTransaction(deferred: true);
             int version = await ReadSchemaVersionAsync(source, snapshot, cancellationToken).ConfigureAwait(false);
-            if (version < 1 || version > CurrentSchemaVersion)
+            if (version != CurrentSchemaVersion)
                 throw new InvalidDataException("The recovery copy has an unsupported usage schema.");
             await using SqliteCommand check = source.CreateCommand();
             check.Transaction = snapshot;
@@ -53,40 +53,5 @@ public sealed partial class UsageRepository
             "UPDATE usage_data_revision SET database_id = lower(hex(randomblob(16))), sequence = sequence + 1 WHERE singleton = 1;",
             cancellationToken).ConfigureAwait(false);
         return recovered;
-    }
-
-    // Called while the migration transaction owns the writer lock. A separate
-    // private reader sees the committed pre-migration state, including WAL pages.
-    private async Task CreateMigrationBackupAsync(int schemaVersion, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        string path = DatabasePath + $".pre-v{CurrentSchemaVersion}-{Guid.NewGuid():N}.db";
-        string pending = path + ".pending";
-        await using (var reservation = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            await reservation.FlushAsync(token).ConfigureAwait(false);
-        await using (var source = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = DatabasePath, Mode = SqliteOpenMode.ReadOnly,
-            Cache = SqliteCacheMode.Private, Pooling = false, DefaultTimeout = 5,
-        }.ToString()))
-        await using (var destination = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = pending, Mode = SqliteOpenMode.ReadWrite,
-            Cache = SqliteCacheMode.Private, Pooling = false, DefaultTimeout = 5,
-        }.ToString()))
-        {
-            await source.OpenAsync(token).ConfigureAwait(false);
-            await destination.OpenAsync(token).ConfigureAwait(false);
-            source.BackupDatabase(destination);
-            token.ThrowIfCancellationRequested();
-            await using SqliteCommand check = destination.CreateCommand();
-            check.CommandText = "PRAGMA quick_check;";
-            if (!string.Equals((string?)await check.ExecuteScalarAsync(token).ConfigureAwait(false), "ok", StringComparison.Ordinal))
-                throw new InvalidDataException("The pre-migration usage backup failed its integrity check.");
-            if (await ReadSchemaVersionAsync(destination, null, token).ConfigureAwait(false) != schemaVersion)
-                throw new InvalidDataException("The pre-migration usage backup has an unexpected schema.");
-        }
-        token.ThrowIfCancellationRequested();
-        File.Move(pending, path); // Never replace an earlier recovery copy.
     }
 }

@@ -16,8 +16,7 @@ public sealed record UsageEventKey
     public UsageEventKey(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        if (value.Length != 64 || value.Any(character =>
-                character is not (>= '0' and <= '9') and not (>= 'a' and <= 'f')))
+        if (!OpaqueAttributionKey.IsHexSha256(value))
         {
             throw new ArgumentException(
                 "Usage event keys must be lowercase SHA-256 hex values.",

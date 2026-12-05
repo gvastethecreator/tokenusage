@@ -5,14 +5,6 @@ namespace TokenUsage.Core.Usage;
 
 public sealed partial class UsageRepository
 {
-    private static Task ApplyIncrementalCheckpointSchemaAsync(SqliteConnection connection,
-        SqliteTransaction transaction, CancellationToken token) => ExecuteAsync(connection, transaction, """
-            CREATE INDEX IF NOT EXISTS ix_usage_event_source_civil_date
-                ON usage_event(agent_id, source_instance_id, civil_date);
-            INSERT INTO schema_migration(version, applied_at_utc)
-                VALUES (14, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-            """, token);
-
     public async Task<UsageSourceReadResult> ResolveSourceReadAsync(UsageSourceReadResult read,
         CancellationToken token = default)
     {

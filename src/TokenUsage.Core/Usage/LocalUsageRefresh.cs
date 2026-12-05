@@ -208,11 +208,6 @@ public sealed class LocalUsageRefresh
         {
             return null;
         }
-        catch (UsageSchemaTooOldException)
-        {
-            // This is TokenUsage's own durable store. Migrate before reading cached history.
-            return await UsageRepository.OpenAsync(_databasePath, cancellationToken).ConfigureAwait(false);
-        }
     }
 
     public Task<LocalUsageRefreshResult> RefreshAsync(CancellationToken cancellationToken = default) =>

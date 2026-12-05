@@ -44,8 +44,6 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             .Select(kpi => kpi with { IsPlaceholder = true }).ToArray();
     }
 
-    public IReadOnlyList<int> PeriodOptions { get; } = Array.AsReadOnly<int>([7, 30, 90, ReportPeriod.AllHistoryDays]);
-
     [ObservableProperty] public partial int PeriodDays { get; set; } = 30;
     [ObservableProperty] public partial ReportSection Section { get; set; }
     [ObservableProperty] public partial ReportGrouping Grouping { get; set; } = ReportGrouping.Agent;

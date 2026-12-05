@@ -29,9 +29,6 @@ internal sealed class ClaudeMessageMap
 
     public static ClaudeMessageMap Empty() => new(new(StringComparer.Ordinal), persisted: false);
 
-    public static ClaudeMessageMap InMemory(IEnumerable<KeyValuePair<string, Candidate>> messages) =>
-        new(messages.ToDictionary(pair => pair.Key, pair => (Candidate?)pair.Value, StringComparer.Ordinal), persisted: false);
-
     public static ClaudeMessageMap Persisted() => new(new(StringComparer.Ordinal), persisted: true);
 
     public ClaudeMessageMap Clone() => IsPersisted
@@ -129,8 +126,8 @@ internal sealed class ClaudeMessageMap
         }
     }
 
-    public static bool IsValid(string identity, Candidate? candidate) =>
-        IsHash(identity) && candidate is not null && candidate.EventIdentity == identity && candidate.MessageId is null;
+    private static bool IsValid(string identity, Candidate? candidate) =>
+        OpaqueAttributionKey.IsHexSha256(identity) && candidate is not null && candidate.EventIdentity == identity && candidate.MessageId is null;
 
     private UsageCheckpointDatabase Rows => _rows
         ?? throw new InvalidOperationException("The Claude checkpoint database is not open for this read.");
@@ -142,7 +139,4 @@ internal sealed class ClaudeMessageMap
             ? candidate!
             : throw new InvalidDataException("Claude checkpoint message is invalid.");
     }
-
-    private static bool IsHash(string value) => value.Length == 64
-        && value.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 }

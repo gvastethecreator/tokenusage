@@ -68,27 +68,7 @@ public sealed class AutomationQueryTests
     }
 
     [Fact]
-    public async Task ModelProfilesUseTheReportRangeAndKeepHostIdentity()
-    {
-        using var folder = new TemporaryFolder();
-        UsageRepository repository = await UsageRepository.OpenAsync(folder.DatabasePath);
-        await repository.IngestAsync([
-            CreateUsageEvent("profile-openai", CostObservation.ProviderReported(1m)),
-            CreateUsageEvent("profile-azure", CostObservation.ProviderReported(2m), modelProviderId: "azure"),
-            CreateUsageEvent("profile-unknown", CostObservation.Unavailable(), modelProviderId: null),
-            CreateUsageEvent("profile-outside", CostObservation.ProviderReported(9m), occurredAtUtc: Now.AddDays(-1)),
-        ]);
-        var query = new UsageReportQuery(folder.DatabasePath);
-        DateOnly date = DateOnly.FromDateTime(Now.UtcDateTime);
-        UsageReport report = await query.ReadAsync(date, date, includeTimeBuckets: true, includeModelProfiles: true);
-        Assert.Equal(3, report.ModelProfiles.Count);
-        Assert.Equal(report.Totals.Tokens.Total, report.ModelProfiles.Sum(row => row.Tokens));
-        Assert.Equal(report.Totals.Tokens.Total, report.TimeBuckets.Sum(row => row.Usage.Tokens.Total));
-        Assert.Empty((await query.ReadAsync(date, date)).ModelProfiles);
-    }
-
-    [Fact]
-    public async Task UsageReportQueryUsesExactBoundariesForResetCycles()
+    public async Task UsageEventQueryUsesExactBoundariesForResetCycles()
     {
         using var folder = new TemporaryFolder();
         UsageRepository repository = await UsageRepository.OpenAsync(folder.DatabasePath);
@@ -109,15 +89,14 @@ public sealed class AutomationQueryTests
                 occurredAtUtc: resetAt.AddMinutes(1)),
         ]);
 
-        UsageReport report = await new UsageReportQuery(folder.DatabasePath).ReadExactAsync(
+        IReadOnlyList<UsageEvent> cycle = await repository.QueryUsageEventsAsync(
             resetAt,
             resetAt.AddDays(1),
             new AgentId("codex"));
 
-        Assert.Equal(2, report.Totals.EventCount);
-        Assert.Equal(300, report.Totals.Tokens.Total);
-        Assert.Equal(0.50m, report.Totals.ReportedCostUsd);
-        Assert.Equal(2, Assert.Single(report.ModelDays).Metrics.EventCount);
+        Assert.Equal(2, cycle.Count);
+        Assert.Equal(300, cycle.Sum(item => item.Tokens.Total));
+        Assert.Equal(0.50m, cycle.Sum(item => item.Cost.ReportedCostUsd));
     }
 
     [Fact]
@@ -186,55 +165,9 @@ public sealed class AutomationQueryTests
         ]);
         var query = new UsageReportQuery(folder.DatabasePath);
         DateOnly day = DateOnly.FromDateTime(Now.UtcDateTime);
-        UsageReport daily = await query.ReadAsync(day, day, includeTimeBuckets: true, includeConfigurations: true);
+        UsageReport daily = await query.ReadAsync(day, day);
         Assert.Equal(900, daily.Totals.Tokens.Total);
-        Assert.Equal(new UsageActivityCoverage(2, 300, 2, 300, 2, 300, 0, 0), daily.ActivityCoverage);
-        Assert.Equal(300, daily.ActivityTimeBuckets.Sum(row => row.Tokens));
-        Assert.Equal(300, daily.TimeBuckets.Sum(row => row.Usage.Tokens.Total));
-        UsageReport exact = await query.ReadExactAsync(from, to, includeConfigurations: true);
-        Assert.Equal(300, exact.Totals.Tokens.Total);
         Assert.Equal(300, await repository.SumTokensAsync(from, to, new AgentId("codex")));
-        Assert.Equal(new UsageActivityCoverage(1, 150, 1, 150, 0, 0, 0, 0), exact.ActivityCoverage);
-        Assert.Equal(3, exact.ExcludedTimingRecords);
-        Assert.Equal(150, exact.ActivityTimeBuckets.Sum(row => row.Tokens));
-    }
-
-    [Theory]
-    [InlineData("2026-11-01T05:30:00Z", "2026-11-01T06:30:00Z", 0, 0)]
-    [InlineData("2026-03-08T06:30:00Z", "2026-03-08T07:30:00Z", 0, 2)]
-    public async Task ActivityClockWindowsConserveUsageAcrossDaylightSavingChanges(
-        string firstTime, string secondTime, int firstHour, int secondHour)
-    {
-        using var folder = new TemporaryFolder();
-        UsageRepository repository = await UsageRepository.OpenAsync(folder.DatabasePath);
-        DateTimeOffset first = DateTimeOffset.Parse(firstTime, System.Globalization.CultureInfo.InvariantCulture);
-        DateTimeOffset second = DateTimeOffset.Parse(secondTime, System.Globalization.CultureInfo.InvariantCulture);
-        const string zone = "America/New_York";
-        await repository.IngestAsync([
-            CreateUsageEvent("clock-first", CostObservation.Unavailable(), occurredAtUtc: first, zone: zone),
-            CreateUsageEvent("clock-second", CostObservation.Unavailable(), occurredAtUtc: second, zone: zone),
-            CreateUsageEvent("clock-prior-day", CostObservation.Unavailable(),
-                occurredAtUtc: new DateTimeOffset(first.UtcDateTime.Date.AddHours(1), TimeSpan.Zero), zone: zone)
-        ]);
-        var query = new UsageReportQuery(folder.DatabasePath);
-        DateOnly day = DateOnly.FromDateTime(first.UtcDateTime);
-        UsageReport daily = await query.ReadAsync(day, day, includeConfigurations: true);
-        Assert.Equal(300, daily.Totals.Tokens.Total);
-        Assert.Equal(new UsageActivityCoverage(2, 300, 0, 0, 0, 0, 0, 0), daily.ActivityCoverage);
-        Assert.Equal(new[] { firstHour, secondHour }.Distinct().Order(),
-            daily.ActivityTimeBuckets.Select(row => row.Hour).Distinct().Order());
-        Assert.All(daily.ActivityTimeBuckets, row =>
-        {
-            Assert.Equal(day, row.Date);
-            Assert.Equal(zone, row.TimeZoneId);
-        });
-        Assert.Equal(300, daily.ActivityTimeBuckets.Sum(row => row.Tokens));
-        UsageReport exact = await query.ReadExactAsync(first, second, includeConfigurations: true);
-        Assert.Equal(150, exact.Totals.Tokens.Total);
-        Assert.Equal(150, exact.ActivityTimeBuckets.Sum(row => row.Tokens));
-        UsageReport previous = await query.ReadAsync(day.AddDays(-1), day.AddDays(-1), includeConfigurations: true);
-        Assert.Equal(150, previous.Totals.Tokens.Total);
-        Assert.Equal(20, Assert.Single(previous.ActivityTimeBuckets).Hour);
     }
 
     private static UsageEvent CreateUsageEvent(

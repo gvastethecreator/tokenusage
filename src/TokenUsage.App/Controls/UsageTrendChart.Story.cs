@@ -96,19 +96,6 @@ public sealed partial class UsageTrendChart
         }
     }
 
-    /// <summary>Moves the chart's day focus to <paramref name="date"/> and shows its hover card.</summary>
-    internal bool RevealDay(DateOnly date)
-    {
-        int index = Data.Days.ToList().FindIndex(day => day.Date == date);
-        if (index < 0 || Visibility != Visibility.Visible) return false;
-        CancelPendingHover();
-        _hoverIndex = index;
-        StartBringIntoView(new BringIntoViewOptions { AnimationDesired = MotionSettings.AreAnimationsEnabled(), VerticalAlignmentRatio = 0.3 });
-        if (FocusState == FocusState.Unfocused) Focus(FocusState.Programmatic);
-        ShowHover(index, animate: false);
-        return true;
-    }
-
     // Moving between days only changes the day left and the day entered; entering or leaving
     // the chart changes every column. Skipping the rest keeps two-hour charts (360 columns) cheap.
     private void EmphasizeDay(int? day)

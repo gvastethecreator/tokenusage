@@ -18,23 +18,12 @@ public sealed class UsageSchemaTooNewException(int actualVersion, int supportedV
 
 public sealed class UsageSchemaTooOldException(int actualVersion, int supportedVersion)
     : InvalidOperationException(
-        $"Usage database schema {actualVersion} is older than supported schema {supportedVersion}.")
+        $"Usage database schema {actualVersion} is older than supported schema {supportedVersion}. "
+        + "Stores from before v0.0.1-preview.6 cannot be upgraded; the original was preserved.")
 {
     public int ActualVersion { get; } = actualVersion;
 
     public int SupportedVersion { get; } = supportedVersion;
-}
-
-public sealed record UsageReportReadSnapshot(
-    IReadOnlyList<DailyUsageRollup> Rollups,
-    IReadOnlyList<UsageEvent> Events,
-    string[] PricingVersions,
-    string[] ParserVersions,
-    IReadOnlyList<AccountUsageAggregate> AccountUsage,
-    IReadOnlyList<UsageCollectionState> CollectionState)
-{
-    public IReadOnlyList<UsageTimeRollup> TimeBuckets { get; init; } = [];
-    public UsageDataRevision? DataRevision { get; init; }
 }
 
 public sealed partial class UsageRepository
@@ -252,42 +241,6 @@ public sealed partial class UsageRepository
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<(DateOnly From, DateOnly To)?> QueryDailyRollupRangeAsync(
-        DateOnly fromInclusive,
-        DateOnly toInclusive,
-        CancellationToken cancellationToken = default)
-    {
-        if (toInclusive < fromInclusive)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(toInclusive),
-                "The end date cannot precede the start date.");
-        }
-
-        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken)
-            .ConfigureAwait(false);
-        await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT MIN(civil_date), MAX(civil_date)
-            FROM daily_usage_rollup
-            WHERE civil_date >= $from AND civil_date <= $to;
-            """;
-        command.Parameters.AddWithValue("$from", FormatDate(fromInclusive));
-        command.Parameters.AddWithValue("$to", FormatDate(toInclusive));
-        await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)
-            .ConfigureAwait(false);
-        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false)
-            || reader.IsDBNull(0)
-            || reader.IsDBNull(1))
-        {
-            return null;
-        }
-
-        return (
-            DateOnly.ParseExact(reader.GetString(0), "yyyy-MM-dd", CultureInfo.InvariantCulture),
-            DateOnly.ParseExact(reader.GetString(1), "yyyy-MM-dd", CultureInfo.InvariantCulture));
-    }
-
     public async Task<IReadOnlyList<UsageEvent>> QueryUsageEventsAsync(
         DateTimeOffset fromInclusiveUtc,
         DateTimeOffset toExclusiveUtc,
@@ -314,120 +267,6 @@ public sealed partial class UsageRepository
             agentId,
             includeOverlappingIntervals,
             cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task<UsageReportReadSnapshot> ReadReportSnapshotAsync(
-        DateOnly fromInclusive,
-        DateOnly toInclusive,
-        DateTimeOffset eventsFromInclusiveUtc,
-        DateTimeOffset eventsToExclusiveUtc,
-        AgentId? agentId = null,
-        bool includeOverlappingIntervals = false,
-        bool includeTimeBuckets = false,
-        CancellationToken cancellationToken = default)
-    {
-        if (toInclusive < fromInclusive)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(toInclusive),
-                "The end date cannot precede the start date.");
-        }
-
-        UtcTimestamp.Require(eventsFromInclusiveUtc, nameof(eventsFromInclusiveUtc));
-        UtcTimestamp.Require(eventsToExclusiveUtc, nameof(eventsToExclusiveUtc));
-        if (eventsToExclusiveUtc <= eventsFromInclusiveUtc)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(eventsToExclusiveUtc),
-                "The exclusive end of an event range must follow its start.");
-        }
-
-        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken)
-            .ConfigureAwait(false);
-        await using SqliteTransaction transaction = connection.BeginTransaction(deferred: true);
-        UsageReportReadSnapshot snapshot = await ReadDailyReportSnapshotOnAsync(
-            connection, transaction, fromInclusive, toInclusive, agentId, includeTimeBuckets, cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<UsageEvent> events = await QueryUsageEventsOnAsync(
-            connection, transaction, eventsFromInclusiveUtc, eventsToExclusiveUtc, agentId,
-            includeOverlappingIntervals, cancellationToken: cancellationToken).ConfigureAwait(false);
-        return snapshot with { Events = events };
-    }
-
-    public async Task<UsageReportReadSnapshot> ReadDailyReportSnapshotAsync(
-        DateOnly fromInclusive, DateOnly toInclusive, AgentId? agentId = null,
-        bool includeTimeBuckets = false, CancellationToken cancellationToken = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(toInclusive, fromInclusive);
-        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        await using SqliteTransaction transaction = connection.BeginTransaction(deferred: true);
-        return await ReadDailyReportSnapshotOnAsync(connection, transaction, fromInclusive,
-            toInclusive, agentId, includeTimeBuckets, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task<UsageReportReadSnapshot> ReadDailyReportSnapshotOnAsync(
-        SqliteConnection connection, SqliteTransaction transaction,
-        DateOnly fromInclusive, DateOnly toInclusive, AgentId? agentId,
-        bool includeTimeBuckets, CancellationToken cancellationToken)
-    {
-        IReadOnlyList<DailyUsageRollup> rollups = await QueryDailyRollupsOnAsync(
-            connection, transaction, fromInclusive, toInclusive, agentId, cancellationToken).ConfigureAwait(false);
-        (string[] pricing, string[] parsers) = await ReadReportVersionsOnAsync(
-            connection, transaction, fromInclusive, toInclusive, agentId, cancellationToken)
-            .ConfigureAwait(false);
-        IReadOnlyList<AccountUsageAggregate> account = await ReadAccountUsageOnAsync(
-            connection, transaction, fromInclusive, toInclusive, agentId, cancellationToken)
-            .ConfigureAwait(false);
-        IReadOnlyList<UsageCollectionState> collection = await ReadCollectionStateOnAsync(
-            connection, transaction, cancellationToken).ConfigureAwait(false);
-        return new(rollups, [], pricing, parsers, account, collection)
-        {
-            DataRevision = await ReadDataRevisionOnAsync(connection, transaction, cancellationToken).ConfigureAwait(false),
-            TimeBuckets = includeTimeBuckets ? await QueryTwoHourRollupsOnAsync(connection,
-                transaction, fromInclusive, toInclusive, agentId, cancellationToken).ConfigureAwait(false) : [],
-        };
-    }
-
-    private static async Task<IReadOnlyList<UsageTimeRollup>> QueryTwoHourRollupsOnAsync(
-        SqliteConnection connection, SqliteTransaction? transaction,
-        DateOnly fromInclusive, DateOnly toInclusive, AgentId? agentId, CancellationToken cancellationToken)
-    {
-        var zones = new Dictionary<string, TimeZoneInfo>(StringComparer.Ordinal);
-        connection.CreateFunction<string, string, int>("two_hour_bucket", (timestamp, zoneId) =>
-        {
-            if (!zones.TryGetValue(zoneId, out TimeZoneInfo? zone))
-                zones[zoneId] = zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
-            return TimeZoneInfo.ConvertTime(DateTimeOffset.Parse(timestamp, CultureInfo.InvariantCulture), zone).Hour / 2 * 2;
-        }, isDeterministic: true);
-        await using SqliteCommand command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            SELECT civil_date, grouping_time_zone_id, agent_id, COALESCE(model_provider_id, ''), model_id,
-                   SUM(input_tokens), SUM(output_tokens), SUM(reasoning_tokens),
-                   SUM(cache_read_tokens), SUM(cache_write_tokens),
-                   CASE WHEN SUM(CASE WHEN cost_kind = 0 THEN 1 ELSE 0 END) > 0
-                        THEN SUM(CASE WHEN cost_kind = 0 THEN reported_cost_micros ELSE 0 END) END,
-                   CASE WHEN SUM(CASE WHEN cost_kind = 1 THEN 1 ELSE 0 END) > 0
-                        THEN SUM(CASE WHEN cost_kind = 1 THEN estimated_cost_micros ELSE 0 END) END,
-                   SUM(CASE WHEN cost_kind = 2 THEN input_tokens + output_tokens + reasoning_tokens
-                            + cache_read_tokens + cache_write_tokens ELSE 0 END),
-                   SUM(CASE WHEN cost_kind = 2 THEN 1 ELSE 0 END), COUNT(*), MAX(coverage_kind),
-                   two_hour_bucket(occurred_at_utc, grouping_time_zone_id) AS bucket_hour
-            FROM usage_event
-            WHERE civil_date >= $from AND civil_date <= $to
-              AND ($agent IS NULL OR agent_id = $agent)
-              AND time_precision = 1
-              AND record_kind NOT IN (3, 4)
-            GROUP BY civil_date, bucket_hour, agent_id, model_id, grouping_time_zone_id, COALESCE(model_provider_id, '')
-            ORDER BY civil_date, bucket_hour, agent_id, model_id, grouping_time_zone_id, COALESCE(model_provider_id, '');
-            """;
-        command.Parameters.AddWithValue("$from", FormatDate(fromInclusive));
-        command.Parameters.AddWithValue("$to", FormatDate(toInclusive));
-        command.Parameters.AddWithValue("$agent", (object?)agentId?.Value ?? DBNull.Value);
-        var result = new List<UsageTimeRollup>();
-        await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-            result.Add(new UsageTimeRollup(ReadRollup(reader), reader.GetInt32(16)));
-        return result;
     }
 
     public async Task<long> SumTokensAsync(
@@ -629,26 +468,6 @@ public sealed partial class UsageRepository
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Versions 9 through 12 stored opt-in session, project, and tool attribution, and versions 5
-    /// through 12 stored saved report comparisons. Those features were removed; dropping the tables
-    /// also removes their rows and triggers. Claude parser 4 always stored each message's own
-    /// timestamp but left its precision unknown, which kept Claude out of reset-cycle totals; the
-    /// same upgrade records it, so no logs need to be read again.
-    /// </summary>
-    private static Task ApplyVersionThirteenAsync(SqliteConnection connection,
-        SqliteTransaction transaction, CancellationToken token) =>
-        ExecuteAsync(connection, transaction, """
-            DROP TABLE IF EXISTS operation_fact;
-            DROP TABLE IF EXISTS project_attribution;
-            DROP TABLE IF EXISTS session_attribution;
-            DROP TABLE IF EXISTS saved_usage_comparison;
-            UPDATE usage_event SET time_precision = 1
-                WHERE agent_id = 'claude' AND parser_version = 'claude-jsonl/4' AND time_precision = 0;
-            INSERT INTO schema_migration(version, applied_at_utc)
-                VALUES (13, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-            """, token);
-
     private async Task EnsureMigratedAsync(CancellationToken cancellationToken)
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken)
@@ -677,70 +496,17 @@ public sealed partial class UsageRepository
             throw new UsageSchemaTooNewException(currentVersion, CurrentSchemaVersion);
         }
 
+        // v0.0.1-preview.6 is the oldest release that can upgrade, and it already wrote this
+        // schema. An older store is left unchanged.
         if (currentVersion > 0 && currentVersion < CurrentSchemaVersion)
-            await CreateMigrationBackupAsync(currentVersion, cancellationToken).ConfigureAwait(false);
+        {
+            throw new UsageSchemaTooOldException(currentVersion, CurrentSchemaVersion);
+        }
 
         if (currentVersion == 0)
         {
-            await ApplyVersionOneAsync(connection, transaction, cancellationToken)
-                .ConfigureAwait(false);
-            currentVersion = 1;
+            await CreateSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
         }
-
-        if (currentVersion == 1)
-        {
-            await ApplyVersionTwoAsync(connection, transaction, cancellationToken)
-                .ConfigureAwait(false);
-            currentVersion = 2;
-        }
-
-        if (currentVersion == 2)
-        {
-            await ApplyVersionThreeAsync(connection, transaction, cancellationToken)
-                .ConfigureAwait(false);
-            currentVersion = 3;
-        }
-
-        if (currentVersion == 3)
-        {
-            await ApplyVersionFourAsync(connection, transaction, cancellationToken)
-                .ConfigureAwait(false);
-            currentVersion = 4;
-        }
-
-        if (currentVersion == 4)
-        {
-            await ApplyMeasurementSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 5;
-        }
-
-        if (currentVersion == 5)
-        {
-            await ApplyRevisionSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 6;
-        }
-        if (currentVersion == 6)
-        {
-            await ApplyDetailSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 7;
-        }
-        if (currentVersion == 7)
-        {
-            await ApplyCollectionFreshnessSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 8;
-        }
-        if (currentVersion is >= 8 and < 13)
-        {
-            await ApplyVersionThirteenAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 13;
-        }
-        if (currentVersion == 13)
-        {
-            await ApplyIncrementalCheckpointSchemaAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
-            currentVersion = 14;
-        }
-        if (await ReadSchemaVersionAsync(connection, transaction, cancellationToken).ConfigureAwait(false) != CurrentSchemaVersion)
-            throw new InvalidDataException("The usage migration did not reach the required schema version.");
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -828,7 +594,11 @@ public sealed partial class UsageRepository
         }
     }
 
-    private static async Task ApplyVersionOneAsync(
+    /// <summary>
+    /// Creates the schema v0.0.1-preview.6 shipped. Columns keep the order that the earlier
+    /// migrations gave them, so new and upgraded stores match.
+    /// </summary>
+    private static async Task CreateSchemaAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
         CancellationToken cancellationToken)
@@ -836,8 +606,8 @@ public sealed partial class UsageRepository
         await ExecuteAsync(
             connection,
             transaction,
-            """
-            CREATE TABLE IF NOT EXISTS usage_event (
+            $"""
+            CREATE TABLE usage_event (
                 event_key TEXT NOT NULL PRIMARY KEY,
                 agent_id TEXT NOT NULL,
                 model_provider_id TEXT NULL,
@@ -857,16 +627,49 @@ public sealed partial class UsageRepository
                 exact_price_match TEXT NULL,
                 parser_version TEXT NOT NULL,
                 coverage_kind INTEGER NOT NULL,
+                time_precision INTEGER NOT NULL DEFAULT 0 CHECK(time_precision BETWEEN 0 AND 3),
+                interval_started_at_utc TEXT NULL,
+                observed_model_id TEXT NULL,
+                reasoning_effort TEXT NULL,
+                service_tier TEXT NULL,
+                source_instance_id TEXT
+                    CHECK(source_instance_id IS NULL OR (length(source_instance_id) = 64 AND source_instance_id NOT GLOB '*[^0-9a-f]*')),
+                record_kind INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(record_kind) = 'integer' AND record_kind BETWEEN 0 AND 4),
+                representation_revision INTEGER
+                    CHECK(representation_revision IS NULL OR (typeof(representation_revision) = 'integer' AND representation_revision > 0)),
+                input_availability INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(input_availability) = 'integer' AND input_availability BETWEEN 0 AND 2),
+                output_availability INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(output_availability) = 'integer' AND output_availability BETWEEN 0 AND 2),
+                reasoning_availability INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(reasoning_availability) = 'integer' AND reasoning_availability BETWEEN 0 AND 2),
+                cache_read_availability INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(cache_read_availability) = 'integer' AND cache_read_availability BETWEEN 0 AND 2),
+                cache_write_availability INTEGER NOT NULL DEFAULT 0
+                    CHECK(typeof(cache_write_availability) = 'integer' AND cache_write_availability BETWEEN 0 AND 2),
                 CHECK (
                     (cost_kind = 0 AND reported_cost_micros IS NOT NULL AND estimated_cost_micros IS NULL)
                     OR (cost_kind = 1 AND reported_cost_micros IS NULL AND estimated_cost_micros IS NOT NULL)
                     OR (cost_kind = 2 AND reported_cost_micros IS NULL AND estimated_cost_micros IS NULL)
                 )
             );
-            CREATE INDEX IF NOT EXISTS ix_usage_event_civil_date
+            CREATE INDEX ix_usage_event_civil_date
                 ON usage_event(civil_date);
+            CREATE INDEX ix_usage_event_agent_civil_date
+                ON usage_event(agent_id, civil_date);
+            CREATE INDEX ix_usage_event_occurred_at_utc
+                ON usage_event(occurred_at_utc);
+            CREATE INDEX ix_usage_event_model_time ON usage_event(agent_id, model_id, occurred_at_utc);
+            CREATE INDEX ix_usage_event_source_civil_date
+                ON usage_event(agent_id, source_instance_id, civil_date);
 
-            CREATE TABLE IF NOT EXISTS daily_usage_rollup (
+            CREATE TABLE usage_event_tombstone (
+                event_key TEXT NOT NULL PRIMARY KEY,
+                retired_at_utc TEXT NOT NULL
+            );
+
+            CREATE TABLE daily_usage_rollup (
                 civil_date TEXT NOT NULL,
                 grouping_time_zone_id TEXT NOT NULL,
                 agent_id TEXT NOT NULL,
@@ -885,31 +688,41 @@ public sealed partial class UsageRepository
                 coverage_kind INTEGER NOT NULL,
                 PRIMARY KEY(civil_date, grouping_time_zone_id, agent_id, model_provider_id, model_id)
             );
+            CREATE INDEX ix_daily_usage_rollup_agent_civil_date
+                ON daily_usage_rollup(agent_id, civil_date);
 
-            CREATE TABLE IF NOT EXISTS source_cursor (
+            CREATE TABLE source_cursor (
                 source_id TEXT NOT NULL PRIMARY KEY,
                 cursor_value TEXT NOT NULL,
                 updated_at_utc TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS pricing_catalog (
+            CREATE TABLE pricing_catalog (
                 catalog_key TEXT NOT NULL PRIMARY KEY,
                 catalog_version TEXT NOT NULL,
                 model_provider_id TEXT NOT NULL,
                 model_id TEXT NOT NULL,
                 exact_price_match TEXT NOT NULL
             );
+
+            CREATE TABLE account_usage_daily (
+                agent_id TEXT NOT NULL, provider_date TEXT NOT NULL,
+                tokens INTEGER NOT NULL CHECK(tokens >= 0), observed_at_utc TEXT NOT NULL,
+                PRIMARY KEY(agent_id, provider_date));
+            CREATE TABLE usage_collection_state (
+                agent_id TEXT PRIMARY KEY, attempted_at_utc TEXT NOT NULL, status INTEGER NOT NULL, issue INTEGER NOT NULL,
+                last_successful_at_utc TEXT NULL);
+
+            CREATE TABLE usage_data_revision (
+                singleton INTEGER NOT NULL PRIMARY KEY CHECK(singleton = 1),
+                database_id TEXT NOT NULL CHECK(length(database_id) = 32),
+                sequence INTEGER NOT NULL CHECK(typeof(sequence) = 'integer' AND sequence >= 0));
+            INSERT INTO usage_data_revision VALUES (1, lower(hex(randomblob(16))), 0);
+            INSERT INTO schema_migration(version, applied_at_utc)
+                VALUES ({CurrentSchemaVersion}, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
             """,
             cancellationToken).ConfigureAwait(false);
-
-        await using SqliteCommand versionCommand = connection.CreateCommand();
-        versionCommand.Transaction = transaction;
-        versionCommand.CommandText =
-            "INSERT INTO schema_migration(version, applied_at_utc) VALUES (1, $appliedAt);";
-        versionCommand.Parameters.AddWithValue(
-            "$appliedAt",
-            DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        await versionCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        await CreateWriterGuardsAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<int> ReadSchemaVersionAsync(
@@ -923,129 +736,6 @@ public sealed partial class UsageRepository
         object? result = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
         return Convert.ToInt32(result, CultureInfo.InvariantCulture);
     }
-
-    private static async Task ApplyVersionTwoAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        CancellationToken cancellationToken)
-    {
-        await ExecuteAsync(
-            connection,
-            transaction,
-            """
-            CREATE TABLE IF NOT EXISTS usage_event_tombstone (
-                event_key TEXT NOT NULL PRIMARY KEY,
-                retired_at_utc TEXT NOT NULL
-            );
-            """,
-            cancellationToken).ConfigureAwait(false);
-
-        await using SqliteCommand versionCommand = connection.CreateCommand();
-        versionCommand.Transaction = transaction;
-        versionCommand.CommandText =
-            "INSERT INTO schema_migration(version, applied_at_utc) VALUES (2, $appliedAt);";
-        versionCommand.Parameters.AddWithValue(
-            "$appliedAt",
-            DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        await versionCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task ApplyVersionThreeAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        CancellationToken cancellationToken)
-    {
-        await ExecuteAsync(
-            connection,
-            transaction,
-            """
-            DELETE FROM usage_event WHERE parser_version = 'fixture/1';
-            """,
-            cancellationToken).ConfigureAwait(false);
-        await RebuildRollupsAsync(connection, transaction, cancellationToken)
-            .ConfigureAwait(false);
-
-        await using SqliteCommand versionCommand = connection.CreateCommand();
-        versionCommand.Transaction = transaction;
-        versionCommand.CommandText =
-            "INSERT INTO schema_migration(version, applied_at_utc) VALUES (3, $appliedAt);";
-        versionCommand.Parameters.AddWithValue(
-            "$appliedAt",
-            DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        await versionCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task ApplyVersionFourAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        CancellationToken cancellationToken)
-    {
-        await ExecuteAsync(
-            connection,
-            transaction,
-            """
-            CREATE INDEX IF NOT EXISTS ix_usage_event_agent_civil_date
-                ON usage_event(agent_id, civil_date);
-            CREATE INDEX IF NOT EXISTS ix_usage_event_occurred_at_utc
-                ON usage_event(occurred_at_utc);
-            CREATE INDEX IF NOT EXISTS ix_daily_usage_rollup_agent_civil_date
-                ON daily_usage_rollup(agent_id, civil_date);
-            """,
-            cancellationToken).ConfigureAwait(false);
-
-        await using SqliteCommand versionCommand = connection.CreateCommand();
-        versionCommand.Transaction = transaction;
-        versionCommand.CommandText =
-            "INSERT INTO schema_migration(version, applied_at_utc) VALUES (4, $appliedAt);";
-        versionCommand.Parameters.AddWithValue(
-            "$appliedAt",
-            DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        await versionCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task RebuildRollupsAsync(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        CancellationToken cancellationToken) =>
-        await ExecuteAsync(
-            connection,
-            transaction,
-            """
-            DELETE FROM daily_usage_rollup;
-            INSERT INTO daily_usage_rollup (
-                civil_date, grouping_time_zone_id, agent_id, model_provider_id, model_id,
-                input_tokens, output_tokens, reasoning_tokens, cache_read_tokens,
-                cache_write_tokens, reported_cost_micros, estimated_cost_micros,
-                unpriced_tokens, unavailable_cost_event_count, event_count, coverage_kind)
-            SELECT
-                civil_date,
-                grouping_time_zone_id,
-                agent_id,
-                COALESCE(model_provider_id, ''),
-                model_id,
-                SUM(input_tokens),
-                SUM(output_tokens),
-                SUM(reasoning_tokens),
-                SUM(cache_read_tokens),
-                SUM(cache_write_tokens),
-                CASE WHEN SUM(CASE WHEN cost_kind = 0 THEN 1 ELSE 0 END) > 0
-                     THEN SUM(CASE WHEN cost_kind = 0 THEN reported_cost_micros ELSE 0 END)
-                     ELSE NULL END,
-                CASE WHEN SUM(CASE WHEN cost_kind = 1 THEN 1 ELSE 0 END) > 0
-                     THEN SUM(CASE WHEN cost_kind = 1 THEN estimated_cost_micros ELSE 0 END)
-                     ELSE NULL END,
-                SUM(CASE WHEN cost_kind = 2
-                         THEN input_tokens + output_tokens + reasoning_tokens
-                              + cache_read_tokens + cache_write_tokens
-                         ELSE 0 END),
-                SUM(CASE WHEN cost_kind = 2 THEN 1 ELSE 0 END),
-                COUNT(*),
-                MAX(coverage_kind)
-            FROM usage_event
-            GROUP BY civil_date, grouping_time_zone_id, agent_id,
-                     COALESCE(model_provider_id, ''), model_id;
-            """,
-            cancellationToken).ConfigureAwait(false);
 
     private static Task RebuildAgentRollupsInRangeAsync(
         SqliteConnection connection,
@@ -1719,69 +1409,6 @@ public sealed partial class UsageRepository
         }
 
         return events;
-    }
-
-    private static async Task<(string[] Pricing, string[] Parsers)> ReadReportVersionsOnAsync(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        DateOnly fromInclusive,
-        DateOnly toInclusive,
-        AgentId? agentId,
-        CancellationToken cancellationToken)
-    {
-        await using SqliteCommand command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            SELECT DISTINCT catalog_version, parser_version FROM usage_event
-            WHERE civil_date BETWEEN $from AND $to AND ($agent IS NULL OR agent_id = $agent);
-            """;
-        command.Parameters.AddWithValue("$from", FormatDate(fromInclusive));
-        command.Parameters.AddWithValue("$to", FormatDate(toInclusive));
-        command.Parameters.AddWithValue("$agent", (object?)agentId?.Value ?? DBNull.Value);
-        var pricing = new HashSet<string>(StringComparer.Ordinal);
-        var parsers = new HashSet<string>(StringComparer.Ordinal);
-        await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)
-            .ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-        {
-            if (!reader.IsDBNull(0)) pricing.Add(reader.GetString(0));
-            parsers.Add(reader.GetString(1));
-        }
-
-        return (pricing.Order().ToArray(), parsers.Order().ToArray());
-    }
-
-    private static async Task<IReadOnlyList<AccountUsageAggregate>> ReadAccountUsageOnAsync(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        DateOnly fromInclusive,
-        DateOnly toInclusive,
-        AgentId? agentId,
-        CancellationToken cancellationToken)
-    {
-        await using SqliteCommand command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            SELECT agent_id, provider_date, tokens, observed_at_utc FROM account_usage_daily
-            WHERE provider_date BETWEEN $from AND $to AND ($agent IS NULL OR agent_id = $agent)
-            ORDER BY provider_date, agent_id;
-            """;
-        command.Parameters.AddWithValue("$from", FormatDate(fromInclusive));
-        command.Parameters.AddWithValue("$to", FormatDate(toInclusive));
-        command.Parameters.AddWithValue("$agent", (object?)agentId?.Value ?? DBNull.Value);
-        var result = new List<AccountUsageAggregate>();
-        await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)
-            .ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-        {
-            result.Add(new(
-                new AgentId(reader.GetString(0)),
-                DateOnly.ParseExact(reader.GetString(1), "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                reader.GetInt64(2),
-                DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture)));
-        }
-
-        return result;
     }
 
     private static async Task<IReadOnlyList<UsageCollectionState>> ReadCollectionStateOnAsync(

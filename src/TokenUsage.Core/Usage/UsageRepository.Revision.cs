@@ -6,19 +6,9 @@ public sealed record UsageDataRevision(string DatabaseId, long Sequence);
 
 public sealed partial class UsageRepository
 {
-    private static async Task ApplyRevisionSchemaAsync(SqliteConnection connection,
+    private static async Task CreateWriterGuardsAsync(SqliteConnection connection,
         SqliteTransaction transaction, CancellationToken token)
     {
-        await ExecuteAsync(connection, transaction, """
-            CREATE TABLE usage_data_revision (
-                singleton INTEGER NOT NULL PRIMARY KEY CHECK(singleton = 1),
-                database_id TEXT NOT NULL CHECK(length(database_id) = 32),
-                sequence INTEGER NOT NULL CHECK(typeof(sequence) = 'integer' AND sequence >= 0));
-            INSERT INTO usage_data_revision VALUES (1, lower(hex(randomblob(16))), 0);
-            INSERT INTO schema_migration(version, applied_at_utc)
-                VALUES (6, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-            """, token).ConfigureAwait(false);
-
         string[] tables = ["schema_migration", "usage_event", "daily_usage_rollup", "source_cursor",
             "pricing_catalog", "usage_event_tombstone", "account_usage_daily", "usage_collection_state",
             "usage_data_revision"];
