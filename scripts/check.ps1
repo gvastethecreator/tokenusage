@@ -98,6 +98,7 @@ try {
     Invoke-DotNetStep 'Provider tests' @(
         'test',
         $providerTests,
+        '--filter', 'Category!=OptIn',
         '--configuration', $Configuration,
         '-p:Platform=x64',
         '--verbosity', 'minimal'

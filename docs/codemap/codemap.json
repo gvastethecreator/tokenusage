@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T04:41:00Z",
-  "generated_from_commit": "5e9bfc1fd7c003f3396ce13b0b75c035c14d4b0a",
+  "generated_at": "2026-12-05T04:52:39Z",
+  "generated_from_commit": "f44d34be36fca09bd184164b29554ad595429875",
   "scope": [
     "BuildAndRun.ps1",
     "Directory.Build.props",
@@ -71,8 +71,8 @@
         "path": "scripts/check.ps1",
         "origin": "tracked",
         "state": "present",
-        "digest": "e7739885321b34151e80c7465e972fd4aa0fd774b38cc19966ed69d785a83a09",
-        "size": 3531
+        "digest": "a7140c03c4175c3e4781e29293aaeb36b4278f5d6f12f88f71bdf2d64a052faf",
+        "size": 3570
       },
       {
         "path": "scripts/deps-check.ps1",
@@ -234,13 +234,6 @@
         "state": "present",
         "digest": "37b5aac8465832af96e261bf46c8a26bf71536d38689fe894f85b9e2a0bf73ab",
         "size": 7375
-      },
-      {
-        "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
       },
       {
         "path": "src/TokenUsage.App/Controls/SpendDonutChart.xaml",
@@ -1284,13 +1277,6 @@
         "state": "present",
         "digest": "a0225ace572e9348be04f61e1157484adfca315fc77e3a697b25397716ad614f",
         "size": 3767
-      },
-      {
-        "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
       },
       {
         "path": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
@@ -2514,8 +2500,8 @@
         "path": "tests/TokenUsage.Architecture.Tests/ArchitectureRulesTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
-        "size": 39066
+        "digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
+        "size": 34143
       },
       {
         "path": "tests/TokenUsage.Architecture.Tests/CompactDashboardProjectorTests.cs",
@@ -2549,8 +2535,8 @@
         "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
-        "size": 1985
+        "digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
+        "size": 2065
       },
       {
         "path": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
@@ -3305,8 +3291,8 @@
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
-        "size": 34555
+        "digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
+        "size": 34588
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Pricing/KnownModelPricingCatalogTests.cs",
@@ -3400,11 +3386,11 @@
         "size": 326
       }
     ],
-    "digest": "26654b0c648e96095a0ddca586b59c936e75029052cbbca9c22fbfffc24f3171"
+    "digest": "3178fac55b17ad442e9ce06194e9497d76e4d06d57ec28b90444a1dabd9d888e"
   },
   "coverage": {
-    "discovered_files": 592,
-    "included_files": 478,
+    "discovered_files": 590,
+    "included_files": 476,
     "analyzed_files": 444,
     "configuration_files": 0,
     "file_statuses": [
@@ -3511,10 +3497,6 @@
       {
         "path": "src/TokenUsage.App/Controls/ReportShareBar.cs",
         "status": "analyzed"
-      },
-      {
-        "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "status": "missing"
       },
       {
         "path": "src/TokenUsage.App/Controls/SpendDonutChart.xaml",
@@ -4111,10 +4093,6 @@
       {
         "path": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
         "status": "analyzed"
-      },
-      {
-        "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "status": "missing"
       },
       {
         "path": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
@@ -13673,25 +13651,25 @@
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-        "line": 540,
+        "line": 541,
         "reference": "Stored",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-        "line": 554,
+        "line": 555,
         "reference": "Stored",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-        "line": 568,
+        "line": 569,
         "reference": "Stored",
         "reason": "call-target-symbol-not-resolved"
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-        "line": 586,
+        "line": 587,
         "reference": "Stored",
         "reason": "call-target-symbol-not-resolved"
       },
@@ -14300,7 +14278,7 @@
             "start_line": 5,
             "end_line": 5,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:Microsoft"
           }
@@ -14771,6 +14749,7 @@
         "tests/TokenUsage.Architecture.Tests/CompactDashboardProjectorTests.cs",
         "tests/TokenUsage.Architecture.Tests/LocalizationContractTests.cs",
         "tests/TokenUsage.Architecture.Tests/PackagingContractTests.cs",
+        "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
         "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
         "tests/TokenUsage.Architecture.Tests/ProviderPaletteTests.cs",
         "tests/TokenUsage.Cli.Tests/ClaudeCommandTests.cs",
@@ -14852,7 +14831,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -14909,6 +14888,20 @@
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
             "source_digest": "4ac3d2d1d14d50434b80a1d791e43abda912c761d3d98f2ee2e4d287c846aad9",
+            "kind": "import",
+            "resolved_target": "external:csharp:System"
+          }
+        },
+        {
+          "test": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+          "type": "imports",
+          "location": {
+            "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+            "symbol": "using System.Text.RegularExpressions;",
+            "start_line": 1,
+            "end_line": 1,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -16126,7 +16119,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -16140,7 +16133,7 @@
             "start_line": 2,
             "end_line": 2,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -16154,7 +16147,7 @@
             "start_line": 3,
             "end_line": 3,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -16168,7 +16161,7 @@
             "start_line": 4,
             "end_line": 4,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -17156,6 +17149,11 @@
           "type_only": true
         },
         {
+          "id": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+          "type": "imports",
+          "type_only": true
+        },
+        {
           "id": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
           "type": "imports",
           "type_only": true
@@ -17887,7 +17885,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "inventory",
-            "source_digest": "e7739885321b34151e80c7465e972fd4aa0fd774b38cc19966ed69d785a83a09",
+            "source_digest": "a7140c03c4175c3e4781e29293aaeb36b4278f5d6f12f88f71bdf2d64a052faf",
             "kind": "file"
           }
         ]
@@ -43933,10 +43931,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "SourceKind",
-            "start_line": 142,
-            "end_line": 142,
+            "start_line": 143,
+            "end_line": 143,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           }
@@ -43947,10 +43945,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "CoverageKind",
-            "start_line": 167,
-            "end_line": 167,
+            "start_line": 168,
+            "end_line": 168,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           }
@@ -45552,10 +45550,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "Success",
-            "start_line": 614,
-            "end_line": 614,
+            "start_line": 615,
+            "end_line": 615,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           }
@@ -51703,10 +51701,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceReadResult",
-            "start_line": 47,
-            "end_line": 47,
+            "start_line": 48,
+            "end_line": 48,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           }
@@ -51717,10 +51715,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceReadStatus",
-            "start_line": 48,
-            "end_line": 48,
+            "start_line": 49,
+            "end_line": 49,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           }
@@ -51731,10 +51729,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceIssueKind",
-            "start_line": 145,
-            "end_line": 145,
+            "start_line": 146,
+            "end_line": 146,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           }
@@ -52830,27 +52828,12 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "LocalUsageRefresh",
-            "start_line": 539,
-            "end_line": 539,
+            "start_line": 540,
+            "end_line": 540,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs"
-          }
-        },
-        {
-          "test": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-          "type": "calls",
-          "location": {
-            "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-            "symbol": "refresh.RefreshAsync()",
-            "start_line": 552,
-            "end_line": 552,
-            "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
-            "kind": "call",
-            "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-            "target_symbol": "LocalUsageRefresh.RefreshAsync"
           }
         },
         {
@@ -52862,7 +52845,7 @@
             "start_line": 553,
             "end_line": 553,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
             "target_symbol": "LocalUsageRefresh.RefreshAsync"
@@ -52874,10 +52857,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "refresh.RefreshAsync()",
-            "start_line": 567,
-            "end_line": 567,
+            "start_line": 554,
+            "end_line": 554,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
             "target_symbol": "LocalUsageRefresh.RefreshAsync"
@@ -52889,10 +52872,25 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "refresh.RefreshAsync()",
-            "start_line": 585,
-            "end_line": 585,
+            "start_line": 568,
+            "end_line": 568,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
+            "kind": "call",
+            "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
+            "target_symbol": "LocalUsageRefresh.RefreshAsync"
+          }
+        },
+        {
+          "test": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
+          "type": "calls",
+          "location": {
+            "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
+            "symbol": "refresh.RefreshAsync()",
+            "start_line": 586,
+            "end_line": 586,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
             "target_symbol": "LocalUsageRefresh.RefreshAsync"
@@ -58657,10 +58655,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageEvent",
-            "start_line": 96,
-            "end_line": 96,
+            "start_line": 97,
+            "end_line": 97,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -58671,10 +58669,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "TokenBreakdown",
-            "start_line": 127,
-            "end_line": 127,
+            "start_line": 128,
+            "end_line": 128,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -58685,10 +58683,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "ModelProviderId",
-            "start_line": 128,
-            "end_line": 128,
+            "start_line": 129,
+            "end_line": 129,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -58699,10 +58697,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "ModelId",
-            "start_line": 129,
-            "end_line": 129,
+            "start_line": 130,
+            "end_line": 130,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -58713,10 +58711,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "AgentId",
-            "start_line": 141,
-            "end_line": 141,
+            "start_line": 142,
+            "end_line": 142,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -58727,10 +58725,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "CostKind",
-            "start_line": 164,
-            "end_line": 164,
+            "start_line": 165,
+            "end_line": 165,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -60248,10 +60246,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs"
           }
@@ -60807,10 +60805,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs"
           }
@@ -61223,10 +61221,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs"
           }
@@ -61682,10 +61680,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs"
           }
@@ -62611,10 +62609,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs"
           }
@@ -63216,10 +63214,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs"
           }
@@ -66453,10 +66451,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs"
           }
@@ -66467,10 +66465,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository.OpenAsync(destination)",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.OpenAsync"
@@ -66482,10 +66480,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "repository.IngestAsync([aggregate])",
-            "start_line": 531,
-            "end_line": 531,
+            "start_line": 532,
+            "end_line": 532,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.IngestAsync"
@@ -66497,10 +66495,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "repository.QueryUsageEventsAsync(\n            DateTimeOffset.FromUnixTimeMilliseconds(earlier).AddDays(-1), DateTimeOffset.UtcNow.AddDays(1), new AgentId(\"opencode\"))",
-            "start_line": 588,
-            "end_line": 589,
+            "start_line": 589,
+            "end_line": 590,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.QueryUsageEventsAsync"
@@ -97411,7 +97409,7 @@
             "start_line": 26,
             "end_line": 26,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs"
           }
@@ -97422,10 +97420,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 96,
-            "end_line": 96,
+            "start_line": 97,
+            "end_line": 97,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -97437,10 +97435,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 120,
-            "end_line": 120,
+            "start_line": 121,
+            "end_line": 121,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -97452,10 +97450,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 138,
-            "end_line": 138,
+            "start_line": 139,
+            "end_line": 139,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -97467,10 +97465,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 156,
-            "end_line": 156,
+            "start_line": 157,
+            "end_line": 157,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -97482,10 +97480,10 @@
           "location": {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 338,
-            "end_line": 338,
+            "start_line": 339,
+            "end_line": 339,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -106795,7 +106793,7 @@
             "start_line": 5,
             "end_line": 5,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "definition"
           },
           {
@@ -106804,7 +106802,7 @@
             "start_line": 8,
             "end_line": 8,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "definition"
           },
           {
@@ -106813,7 +106811,7 @@
             "start_line": 63,
             "end_line": 63,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "definition"
           }
         ]
@@ -107269,34 +107267,39 @@
           {
             "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
             "symbol": "PricingWorkflowContractTests",
-            "start_line": 3,
-            "end_line": 3,
+            "start_line": 5,
+            "end_line": 5,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "definition"
           },
           {
             "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
             "symbol": "WeeklyPricingWorkflowIsPinnedDraftOnlyAndLeastPrivilege",
-            "start_line": 6,
-            "end_line": 6,
+            "start_line": 8,
+            "end_line": 8,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "definition"
           },
           {
             "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
             "symbol": "WeeklyPricingWorkflowIsPinnedDraftOnlyAndLeastPrivilege",
-            "start_line": 6,
-            "end_line": 6,
+            "start_line": 8,
+            "end_line": 8,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "definition"
           }
         ]
       },
       "callers": [],
       "callees": [
+        {
+          "id": "external:csharp:System",
+          "type": "imports",
+          "type_only": true
+        },
         {
           "id": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
           "type": "calls",
@@ -120235,7 +120238,7 @@
             "start_line": 12,
             "end_line": 12,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "definition"
           },
           {
@@ -120244,16 +120247,16 @@
             "start_line": 15,
             "end_line": 15,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "definition"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "OptInSmokeMatchesOpenCodeStatsWithoutPersistingCliOutput",
-            "start_line": 37,
-            "end_line": 37,
+            "start_line": 38,
+            "end_line": 38,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "definition"
           }
         ]
@@ -178735,7 +178738,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -178758,7 +178761,7 @@
             "start_line": 12,
             "end_line": 12,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ArchitectureRules.cs",
             "target_symbol": "ArchitectureRules.FindForbiddenEdges"
@@ -178769,7 +178772,7 @@
             "start_line": 23,
             "end_line": 23,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ArchitectureRules.cs",
             "target_symbol": "ArchitectureRules.FindCoreIsolationViolations"
@@ -178780,7 +178783,7 @@
             "start_line": 34,
             "end_line": 35,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ArchitectureRules.cs",
             "target_symbol": "ArchitectureRules.FindPresentationIsolationViolations"
@@ -178804,7 +178807,7 @@
             "start_line": 12,
             "end_line": 12,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "type-reference",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ArchitectureRules.cs"
           }
@@ -178827,7 +178830,7 @@
             "start_line": 10,
             "end_line": 10,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
             "target_symbol": "ProjectReferenceGraph.FindRepoRoot"
@@ -178838,7 +178841,7 @@
             "start_line": 11,
             "end_line": 11,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
             "target_symbol": "ProjectReferenceGraph.LoadProductProjects"
@@ -178849,7 +178852,7 @@
             "start_line": 102,
             "end_line": 102,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
             "target_symbol": "ProjectReferenceGraph.FindRepoRoot"
@@ -178873,7 +178876,7 @@
             "start_line": 10,
             "end_line": 10,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
+            "source_digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
             "kind": "type-reference",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs"
           }
@@ -179641,6 +179644,29 @@
       }
     },
     {
+      "id": "edge:cf75cdd4a606e0998069",
+      "from": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+      "to": "external:csharp:System",
+      "type": "imports",
+      "type_only": true,
+      "evidence_count": 1,
+      "evidence": {
+        "status": "verified",
+        "locations": [
+          {
+            "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+            "symbol": "using System.Text.RegularExpressions;",
+            "start_line": 1,
+            "end_line": 1,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
+            "kind": "import",
+            "resolved_target": "external:csharp:System"
+          }
+        ]
+      }
+    },
+    {
       "id": "edge:9f54b2c3e57199c64c5b",
       "from": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
       "to": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
@@ -179653,10 +179679,10 @@
           {
             "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
             "symbol": "ProjectReferenceGraph.FindRepoRoot()",
-            "start_line": 8,
-            "end_line": 8,
+            "start_line": 10,
+            "end_line": 10,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "call",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
             "target_symbol": "ProjectReferenceGraph.FindRepoRoot"
@@ -179677,10 +179703,10 @@
           {
             "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
             "symbol": "ProjectReferenceGraph",
-            "start_line": 8,
-            "end_line": 8,
+            "start_line": 10,
+            "end_line": 10,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
+            "source_digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
             "kind": "type-reference",
             "resolved_target": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs"
           }
@@ -208349,7 +208375,7 @@
             "start_line": 5,
             "end_line": 5,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:Microsoft"
           }
@@ -208372,7 +208398,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           },
@@ -208382,7 +208408,7 @@
             "start_line": 2,
             "end_line": 2,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           },
@@ -208392,7 +208418,7 @@
             "start_line": 3,
             "end_line": 3,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "import",
             "resolved_target": "external:csharp:System"
           }
@@ -208412,20 +208438,20 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "SourceKind",
-            "start_line": 142,
-            "end_line": 142,
+            "start_line": 143,
+            "end_line": 143,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "CoverageKind",
-            "start_line": 167,
-            "end_line": 167,
+            "start_line": 168,
+            "end_line": 168,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderMetrics.cs"
           }
@@ -208445,10 +208471,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "Success",
-            "start_line": 614,
-            "end_line": 614,
+            "start_line": 615,
+            "end_line": 615,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Providers/ProviderOutcome.cs"
           }
@@ -208468,30 +208494,30 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceReadResult",
-            "start_line": 47,
-            "end_line": 47,
+            "start_line": 48,
+            "end_line": 48,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceReadStatus",
-            "start_line": 48,
-            "end_line": 48,
+            "start_line": 49,
+            "end_line": 49,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageSourceIssueKind",
-            "start_line": 145,
-            "end_line": 145,
+            "start_line": 146,
+            "end_line": 146,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/IUsageEventSource.cs"
           }
@@ -208511,21 +208537,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "refresh.RefreshAsync()",
-            "start_line": 552,
-            "end_line": 552,
-            "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
-            "kind": "call",
-            "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-            "target_symbol": "LocalUsageRefresh.RefreshAsync"
-          },
-          {
-            "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-            "symbol": "refresh.RefreshAsync()",
             "start_line": 553,
             "end_line": 553,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
             "target_symbol": "LocalUsageRefresh.RefreshAsync"
@@ -208533,10 +208548,21 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "refresh.RefreshAsync()",
-            "start_line": 567,
-            "end_line": 567,
+            "start_line": 554,
+            "end_line": 554,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
+            "kind": "call",
+            "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
+            "target_symbol": "LocalUsageRefresh.RefreshAsync"
+          },
+          {
+            "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
+            "symbol": "refresh.RefreshAsync()",
+            "start_line": 568,
+            "end_line": 568,
+            "extractor": "tree-sitter-c_sharp",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
             "target_symbol": "LocalUsageRefresh.RefreshAsync"
@@ -208557,10 +208583,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "LocalUsageRefresh",
-            "start_line": 539,
-            "end_line": 539,
+            "start_line": 540,
+            "end_line": 540,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs"
           }
@@ -208580,30 +208606,30 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageEvent",
-            "start_line": 96,
-            "end_line": 96,
+            "start_line": 97,
+            "end_line": 97,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "TokenBreakdown",
-            "start_line": 127,
-            "end_line": 127,
+            "start_line": 128,
+            "end_line": 128,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           },
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "ModelProviderId",
-            "start_line": 128,
-            "end_line": 128,
+            "start_line": 129,
+            "end_line": 129,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageEvent.cs"
           }
@@ -208623,10 +208649,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs"
           }
@@ -208646,10 +208672,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs"
           }
@@ -208669,10 +208695,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs"
           }
@@ -208692,10 +208718,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs"
           }
@@ -208715,10 +208741,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs"
           }
@@ -208738,10 +208764,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs"
           }
@@ -208761,10 +208787,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository.OpenAsync(destination)",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.OpenAsync"
@@ -208772,10 +208798,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "repository.IngestAsync([aggregate])",
-            "start_line": 531,
-            "end_line": 531,
+            "start_line": 532,
+            "end_line": 532,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.IngestAsync"
@@ -208783,10 +208809,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "repository.QueryUsageEventsAsync(\n            DateTimeOffset.FromUnixTimeMilliseconds(earlier).AddDays(-1), DateTimeOffset.UtcNow.AddDays(1), new AgentId(\"opencode\"))",
-            "start_line": 588,
-            "end_line": 589,
+            "start_line": 589,
+            "end_line": 590,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
             "target_symbol": "UsageRepository.QueryUsageEventsAsync"
@@ -208807,10 +208833,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "UsageRepository",
-            "start_line": 530,
-            "end_line": 530,
+            "start_line": 531,
+            "end_line": 531,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs"
           }
@@ -208830,10 +208856,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 96,
-            "end_line": 96,
+            "start_line": 97,
+            "end_line": 97,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -208841,10 +208867,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 120,
-            "end_line": 120,
+            "start_line": 121,
+            "end_line": 121,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -208852,10 +208878,10 @@
           {
             "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
             "symbol": "source.ReadAsync()",
-            "start_line": 138,
-            "end_line": 138,
+            "start_line": 139,
+            "end_line": 139,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "call",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs",
             "target_symbol": "OpenCodeUsageEventSource.ReadAsync"
@@ -208879,7 +208905,7 @@
             "start_line": 26,
             "end_line": 26,
             "extractor": "tree-sitter-c_sharp",
-            "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
+            "source_digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
             "kind": "type-reference",
             "resolved_target": "src/TokenUsage.Providers/OpenCode/OpenCodeUsageEventSource.cs"
           }
@@ -217094,1255 +217120,26 @@
     }
   ],
   "triggers": [],
-  "source_digest": "002e235e96c61337ab14b3f10ec48d17234a46f2df8a8e9ef9779748573dd8f6",
+  "source_digest": "98bab4764e2a6c6a545b3fd434e408fa812386c688a391de465f4069b25d6492",
   "changes": {
     "added_nodes": [],
-    "removed_nodes": [
-      {
-        "id": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "type": "module",
-        "boundary": "Repository",
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "ReportToneIcon",
-              "start_line": 17,
-              "end_line": 17,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "definition"
-            },
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "OnKindChanged",
-              "start_line": 96,
-              "end_line": 96,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "definition"
-            },
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "OnToneChanged",
-              "start_line": 105,
-              "end_line": 105,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "definition"
-            }
-          ]
-        }
-      },
-      {
-        "id": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "module",
-        "boundary": "Repository",
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "symbol": "UsageRepository",
-              "start_line": 5,
-              "end_line": 5,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "d0696834ee0c896582cb3d825ffb59e9291a3aa1092b756b90cf933446173f76",
-              "kind": "definition"
-            },
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "symbol": "ApplyDetailSchemaAsync",
-              "start_line": 7,
-              "end_line": 7,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "d0696834ee0c896582cb3d825ffb59e9291a3aa1092b756b90cf933446173f76",
-              "kind": "definition"
-            },
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "symbol": "ApplyDetailSchemaAsync",
-              "start_line": 7,
-              "end_line": 7,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "d0696834ee0c896582cb3d825ffb59e9291a3aa1092b756b90cf933446173f76",
-              "kind": "definition"
-            }
-          ]
-        }
-      }
-    ],
+    "removed_nodes": [],
     "added_edges": [
       {
-        "from": "src/TokenUsage.Core/Providers/ProviderInstanceKey.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Core/Providers/ProviderInstanceKey.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageEvent.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageEvent.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Claude/ClaudeMessageMap.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Claude/ClaudeMessageMap.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Providers/Claude/ClaudeUsageCheckpointStore.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Providers/Claude/ClaudeUsageCheckpointStore.cs",
-        "to": "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
+        "from": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
+        "to": "external:csharp:System",
         "type": "imports",
         "type_only": true
       }
     ],
-    "removed_edges": [
-      {
-        "from": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "to": "external:csharp:Microsoft",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "using Microsoft.UI.Xaml;",
-              "start_line": 1,
-              "end_line": 1,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "import",
-              "resolved_target": "external:csharp:Microsoft"
-            },
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "using Microsoft.UI.Xaml.Automation;",
-              "start_line": 2,
-              "end_line": 2,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "import",
-              "resolved_target": "external:csharp:Microsoft"
-            },
-            {
-              "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-              "symbol": "using Microsoft.UI.Xaml.Automation.Peers;",
-              "start_line": 3,
-              "end_line": 3,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8089c197904c866392f9a68503d64d2f593ce1390194bf665d548de24fe1bbe7",
-              "kind": "import",
-              "resolved_target": "external:csharp:Microsoft"
-            }
-          ]
-        },
-        "evidence_count": 7
-      },
-      {
-        "from": "src/TokenUsage.App/Controls/UsageTrendChart.Story.cs",
-        "to": "src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.App/Controls/UsageTrendChart.Story.cs",
-              "symbol": "CancelPendingHover()",
-              "start_line": 104,
-              "end_line": 104,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "02255bea842d18801a4ee2d346127e5eff261d4f8c6a2d155cc3a6d3fb194620",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs",
-              "target_symbol": "UsageTrendChart.CancelPendingHover"
-            },
-            {
-              "path": "src/TokenUsage.App/Controls/UsageTrendChart.Story.cs",
-              "symbol": "ShowHover(index, animate: false)",
-              "start_line": 108,
-              "end_line": 108,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "02255bea842d18801a4ee2d346127e5eff261d4f8c6a2d155cc3a6d3fb194620",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs",
-              "target_symbol": "UsageTrendChart.ShowHover"
-            }
-          ]
-        },
-        "evidence_count": 2
-      },
-      {
-        "from": "src/TokenUsage.App/ViewModels/FlyoutViewModel.Claude.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.App/ViewModels/FlyoutViewModel.Claude.cs",
-              "symbol": "UsageRepository",
-              "start_line": 38,
-              "end_line": 38,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "2d46973f5c4f239a056971b82ac8c0594e6ddf7d5d0fa065b6252ed8d236cc55",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs",
-              "symbol": "UsageRepository",
-              "start_line": 218,
-              "end_line": 218,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "e3cdabf73d7b6a219a80497c3af7c53f4d7993c20d9ddf1f740961181f20cb39",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Cli/RecoverUsageCommand.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Cli/RecoverUsageCommand.cs",
-              "symbol": "UsageRepository",
-              "start_line": 23,
-              "end_line": 23,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "9c738a54b4947110d8a58672c0621c12cf22182dae86b0cf9d1ef0f0ac93f9a6",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-        "to": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageRollupAggregator.Aggregate(group)",
-              "start_line": 311,
-              "end_line": 311,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs",
-              "target_symbol": "UsageRollupAggregator.Aggregate"
-            },
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageRollupAggregator.Aggregate(events)",
-              "start_line": 320,
-              "end_line": 320,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs",
-              "target_symbol": "UsageRollupAggregator.Aggregate"
-            },
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageRollupAggregator.Aggregate(group)",
-              "start_line": 350,
-              "end_line": 350,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/DailyUsageRollup.cs",
-              "target_symbol": "UsageRollupAggregator.Aggregate"
-            }
-          ]
-        },
-        "evidence_count": 4
-      },
-      {
-        "from": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageRecordKind",
-              "start_line": 272,
-              "end_line": 272,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs"
-            },
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageDetailMetadata",
-              "start_line": 408,
-              "end_line": 408,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs"
-            },
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageComponentAvailability",
-              "start_line": 414,
-              "end_line": 414,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs"
-            }
-          ]
-        },
-        "evidence_count": 3
-      },
-      {
-        "from": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-              "symbol": "UsageRepository",
-              "start_line": 210,
-              "end_line": 210,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "8b755248379040c1b5f933a9f8e15ad1cf33dbccb0cec283892bb188fad612ff",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-              "symbol": "UsageRepository",
-              "start_line": 135,
-              "end_line": 135,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "301201a443d7d26f39b861abda594d7c472e87fe97515af160472954d54e438e",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-              "symbol": "UsageRepository",
-              "start_line": 7,
-              "end_line": 7,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "4874b0477489ab6a372366eab9e3066291cb8292cbec45772085eb558e0e84ef",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "to": "external:csharp:Microsoft",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "symbol": "using Microsoft.Data.Sqlite;",
-              "start_line": 1,
-              "end_line": 1,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "d0696834ee0c896582cb3d825ffb59e9291a3aa1092b756b90cf933446173f76",
-              "kind": "import",
-              "resolved_target": "external:csharp:Microsoft"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "symbol": "ExecuteAsync(connection, transaction, statement, token)",
-              "start_line": 34,
-              "end_line": 34,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "d0696834ee0c896582cb3d825ffb59e9291a3aa1092b756b90cf933446173f76",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "target_symbol": "UsageRepository.ExecuteAsync"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "CreateMigrationBackupAsync(currentVersion, cancellationToken)",
-              "start_line": 681,
-              "end_line": 681,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-              "target_symbol": "UsageRepository.CreateMigrationBackupAsync"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "ApplyDetailSchemaAsync(connection, transaction, cancellationToken)",
-              "start_line": 724,
-              "end_line": 724,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-              "target_symbol": "UsageRepository.ApplyDetailSchemaAsync"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "UsageRepository",
-              "start_line": 49,
-              "end_line": 49,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "ApplyMeasurementSchemaAsync(connection, transaction, cancellationToken)",
-              "start_line": 713,
-              "end_line": 713,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-              "target_symbol": "UsageRepository.ApplyMeasurementSchemaAsync"
-            },
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "ApplyCollectionFreshnessSchemaAsync(connection, transaction, cancellationToken)",
-              "start_line": 729,
-              "end_line": 729,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-              "target_symbol": "UsageRepository.ApplyCollectionFreshnessSchemaAsync"
-            }
-          ]
-        },
-        "evidence_count": 2
-      },
-      {
-        "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-              "symbol": "ApplyIncrementalCheckpointSchemaAsync(connection, transaction, cancellationToken)",
-              "start_line": 739,
-              "end_line": 739,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f047962ccc7d75c1a1130df5bb64cbfe24549cbacd9e109fac203841b4a2601d",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-              "target_symbol": "UsageRepository.ApplyIncrementalCheckpointSchemaAsync"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Reports/ReportUsageReader.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Presentation/ViewModels/Reports/ReportUsageReader.cs",
-              "symbol": "UsageRepository",
-              "start_line": 28,
-              "end_line": 28,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "02827a63a4fb1353c76a6668db7c90103d5c17a7856d10d315a452756e05cdcd",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Runtime.Windows/Automation/WindowsProviderDiagnosticsQuery.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Runtime.Windows/Automation/WindowsProviderDiagnosticsQuery.cs",
-              "symbol": "UsageRepository",
-              "start_line": 204,
-              "end_line": 204,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "5fb57c8aac84248b30e3c81d2994f0472242367e6aa04846cc92b972a2dcc2c2",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Architecture.Tests/ReportProjectionTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Architecture.Tests/ReportProjectionTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 109,
-              "end_line": 109,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "9471050c5c34bb6b103cef8c477afded91e2a6fd6a95fa190d98874c6c82d2be",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Cli.Tests/LocalProviderDiagnosticsAccessTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Cli.Tests/LocalProviderDiagnosticsAccessTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 48,
-              "end_line": 48,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "5c8995832d19a0c1557074473245dd60e937a89301e82b922222c360e16ad9c3",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Cli.Tests/RecoverUsageCommandTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Cli.Tests/RecoverUsageCommandTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 16,
-              "end_line": 16,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "bfa421181de4818dd68e8b408b82f97ad0d11549e763a9002fe3b07574496daf",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Automation/AutomationQueryTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Automation/AutomationQueryTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 19,
-              "end_line": 19,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "caae7149182427b3cd19580971344d150ae451236125ed5df3d076a6f1f91ddb",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Usage/LocalUsageRefreshTests.cs",
-        "to": "external:csharp:Microsoft",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/LocalUsageRefreshTests.cs",
-              "symbol": "using Microsoft.Data.Sqlite;",
-              "start_line": 3,
-              "end_line": 3,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f92396cbe0088b047635562b65f49eb8ce28ea521af73f0d883905073b03f77b",
-              "kind": "import",
-              "resolved_target": "external:csharp:Microsoft"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Usage/LocalUsageRefreshTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/LocalUsageRefreshTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 199,
-              "end_line": 199,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "f92396cbe0088b047635562b65f49eb8ce28ea521af73f0d883905073b03f77b",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Usage/QuotaResetHistoryStoreTests.cs",
-        "to": "src/TokenUsage.Core/Usage/QuotaObservationJournal.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/QuotaResetHistoryStoreTests.cs",
-              "symbol": "QuotaWindowSemantics",
-              "start_line": 566,
-              "end_line": 566,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "c2b896e4b84d86de8fd5ae3b7cbf18838c5e87c0c02aff9532b9ee6a10b50937",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/QuotaObservationJournal.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-              "symbol": "UsageRepository.RecoverCopyAsync(cleanBackup, recoveredPath)",
-              "start_line": 993,
-              "end_line": 993,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "9b1cf0b097d5a1e8f05ceb436071de50c3889ff2ec46615ecad61a9616e0775b",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-              "target_symbol": "UsageRepository.RecoverCopyAsync"
-            },
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-              "symbol": "UsageRepository.RecoverCopyAsync(cleanBackup, folder.DatabasePath)",
-              "start_line": 996,
-              "end_line": 996,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "9b1cf0b097d5a1e8f05ceb436071de50c3889ff2ec46615ecad61a9616e0775b",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-              "target_symbol": "UsageRepository.RecoverCopyAsync"
-            }
-          ]
-        },
-        "evidence_count": 2
-      },
-      {
-        "from": "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 16,
-              "end_line": 16,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "9b1cf0b097d5a1e8f05ceb436071de50c3889ff2ec46615ecad61a9616e0775b",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Platform.Windows.Tests/Claude/ClaudeHistoryRecoveryTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Platform.Windows.Tests/Claude/ClaudeHistoryRecoveryTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 35,
-              "end_line": 35,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "58ec7442110068b306740beb4399792731d2e19dcd923a5e754bc223df1dc18e",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Codex/CodexUsageEventSourceTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Providers.Tests/Codex/CodexUsageEventSourceTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 750,
-              "end_line": 750,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "1d1c0fb37cdb554d5d758c52d46db405bd449017b389d59a067cd2a3a132c967",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Hermes/HermesUsageEventSourceTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Providers.Tests/Hermes/HermesUsageEventSourceTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 120,
-              "end_line": 120,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "e1ef86fbce7de383a2de6570ffbbbd12234919b38bac491c9e64ce2a65d08927",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Mux/MuxUsageEventSourceTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Providers.Tests/Mux/MuxUsageEventSourceTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 124,
-              "end_line": 124,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "4f23239db73ef05f47f81f56396ae250cc53249d0e99ad3dd631944275408b44",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 530,
-              "end_line": 530,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Usage/LocalUsageCoordinatorTests.cs",
-        "to": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "tests/TokenUsage.Providers.Tests/Usage/LocalUsageCoordinatorTests.cs",
-              "symbol": "UsageRepository",
-              "start_line": 61,
-              "end_line": 61,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "ba2cd51e88427e5a65dc600032b0f767ca416f06a402ce34431a59cfa52c732c",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      }
-    ],
+    "removed_edges": [],
     "boundary_changes": [],
-    "new_cycles": [
-      {
-        "nodes": [
-          "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-          "src/TokenUsage.Core/Usage/UsageRepository.cs"
-        ],
-        "edges": [
-          {
-            "from": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-            "to": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "to": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "to": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "to": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-            "type": "imports",
-            "type_only": true
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "type": "calls",
-            "type_only": false
-          },
-          {
-            "from": "src/TokenUsage.Core/Usage/UsageRepository.cs",
-            "to": "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-            "type": "imports",
-            "type_only": true
-          }
-        ]
-      }
-    ],
+    "new_cycles": [],
     "changed": true,
     "changed_node_ids": [
-      "external:csharp:Microsoft",
-      "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-      "src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs",
-      "src/TokenUsage.App/Controls/UsageTrendChart.Story.cs",
-      "src/TokenUsage.App/ViewModels/FlyoutViewModel.Claude.cs",
-      "src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs",
-      "src/TokenUsage.Cli/RecoverUsageCommand.cs",
-      "src/TokenUsage.Core/Automation/UsageReportQuery.cs",
-      "src/TokenUsage.Core/Providers/ProviderInstanceKey.cs",
-      "src/TokenUsage.Core/Usage/DailyUsageRollup.cs",
-      "src/TokenUsage.Core/Usage/IUsageEventSource.cs",
-      "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-      "src/TokenUsage.Core/Usage/OpaqueKeys.cs",
-      "src/TokenUsage.Core/Usage/QuotaObservationJournal.cs",
-      "src/TokenUsage.Core/Usage/UsageDetailMetadata.cs",
-      "src/TokenUsage.Core/Usage/UsageEvent.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Backup.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Progress.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Recovery.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.Revision.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.SourceScope.cs",
-      "src/TokenUsage.Core/Usage/UsageRepository.cs",
-      "src/TokenUsage.Presentation/ViewModels/Reports/ReportUsageReader.cs",
-      "src/TokenUsage.Providers/Claude/ClaudeMessageMap.cs",
-      "src/TokenUsage.Providers/Claude/ClaudeUsageCheckpointStore.cs",
-      "src/TokenUsage.Runtime.Windows/Automation/WindowsProviderDiagnosticsQuery.cs",
-      "tests/TokenUsage.Architecture.Tests/ReportProjectionTests.cs",
-      "tests/TokenUsage.Cli.Tests/LocalProviderDiagnosticsAccessTests.cs",
-      "tests/TokenUsage.Cli.Tests/RecoverUsageCommandTests.cs",
-      "tests/TokenUsage.Core.Tests/Automation/AutomationQueryTests.cs",
-      "tests/TokenUsage.Core.Tests/Usage/LocalUsageRefreshTests.cs",
-      "tests/TokenUsage.Core.Tests/Usage/QuotaResetHistoryStoreTests.cs",
-      "tests/TokenUsage.Core.Tests/Usage/UsageRepositoryTests.cs",
-      "tests/TokenUsage.Platform.Windows.Tests/Claude/ClaudeHistoryRecoveryTests.cs",
-      "tests/TokenUsage.Providers.Tests/Codex/CodexUsageEventSourceTests.cs",
-      "tests/TokenUsage.Providers.Tests/Hermes/HermesUsageEventSourceTests.cs",
-      "tests/TokenUsage.Providers.Tests/Mux/MuxUsageEventSourceTests.cs",
-      "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
-      "tests/TokenUsage.Providers.Tests/Usage/LocalUsageCoordinatorTests.cs"
+      "external:csharp:System",
+      "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs"
     ]
   },
-  "generation_id": "10008e701bd98dd8f6a1a494696f9e6fa673cde76b2a40bc8950b21a23dbed84"
+  "generation_id": "8151232f319cc73dc2435a2ec0477c0b0ffee2890a624a261d780e7c50fa8ede"
 }

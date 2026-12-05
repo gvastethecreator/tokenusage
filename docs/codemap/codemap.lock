@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "5e9bfc1fd7c003f3396ce13b0b75c035c14d4b0a",
+  "source_commit": "f44d34be36fca09bd184164b29554ad595429875",
   "working_tree_dirty": true,
-  "generated_at": "2026-12-05T04:41:00Z",
-  "generation_id": "10008e701bd98dd8f6a1a494696f9e6fa673cde76b2a40bc8950b21a23dbed84",
+  "generated_at": "2026-12-05T04:52:39Z",
+  "generation_id": "8151232f319cc73dc2435a2ec0477c0b0ffee2890a624a261d780e7c50fa8ede",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -65,8 +65,8 @@
         "path": "scripts/check.ps1",
         "origin": "tracked",
         "state": "present",
-        "digest": "e7739885321b34151e80c7465e972fd4aa0fd774b38cc19966ed69d785a83a09",
-        "size": 3531
+        "digest": "a7140c03c4175c3e4781e29293aaeb36b4278f5d6f12f88f71bdf2d64a052faf",
+        "size": 3570
       },
       {
         "path": "scripts/deps-check.ps1",
@@ -228,13 +228,6 @@
         "state": "present",
         "digest": "37b5aac8465832af96e261bf46c8a26bf71536d38689fe894f85b9e2a0bf73ab",
         "size": 7375
-      },
-      {
-        "path": "src/TokenUsage.App/Controls/ReportToneIcon.cs",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
       },
       {
         "path": "src/TokenUsage.App/Controls/SpendDonutChart.xaml",
@@ -1278,13 +1271,6 @@
         "state": "present",
         "digest": "a0225ace572e9348be04f61e1157484adfca315fc77e3a697b25397716ad614f",
         "size": 3767
-      },
-      {
-        "path": "src/TokenUsage.Core/Usage/UsageRepository.Detail.cs",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
       },
       {
         "path": "src/TokenUsage.Core/Usage/UsageRepository.Measurement.cs",
@@ -2508,8 +2494,8 @@
         "path": "tests/TokenUsage.Architecture.Tests/ArchitectureRulesTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "839a912063da07ef4b2472e54c9f41a748c89cca986b9a8901e2c8ba56b55f39",
-        "size": 39066
+        "digest": "cabfddff5959c3fc680c530b51043cd0c65b3aceeca84540d5d1d846c18bb347",
+        "size": 34143
       },
       {
         "path": "tests/TokenUsage.Architecture.Tests/CompactDashboardProjectorTests.cs",
@@ -2543,8 +2529,8 @@
         "path": "tests/TokenUsage.Architecture.Tests/PricingWorkflowContractTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "738ed913a8c2d08d585bdd3c25776b38690e146a92f4f223e3daa04eba8465b3",
-        "size": 1985
+        "digest": "7c34d0adc23926b12859b28c8f281cd99ccf4d049c9492afe23d00e7f4500cf0",
+        "size": 2065
       },
       {
         "path": "tests/TokenUsage.Architecture.Tests/ProjectReferenceGraph.cs",
@@ -3299,8 +3285,8 @@
         "path": "tests/TokenUsage.Providers.Tests/OpenCode/OpenCodeUsageEventSourceTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "b8c938540b083ab7cb8da727163783327df521453569457bada5ac3f4a5a1b2f",
-        "size": 34555
+        "digest": "56de10d3f5e68b5df12d3e298c76471c0f35803ba28e52e5fae9b1f127173dc3",
+        "size": 34588
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Pricing/KnownModelPricingCatalogTests.cs",
@@ -3394,12 +3380,12 @@
         "size": 326
       }
     ],
-    "digest": "26654b0c648e96095a0ddca586b59c936e75029052cbbca9c22fbfffc24f3171"
+    "digest": "3178fac55b17ad442e9ce06194e9497d76e4d06d57ec28b90444a1dabd9d888e"
   },
-  "source_digest": "002e235e96c61337ab14b3f10ec48d17234a46f2df8a8e9ef9779748573dd8f6",
+  "source_digest": "98bab4764e2a6c6a545b3fd434e408fa812386c688a391de465f4069b25d6492",
   "artifact_hashes": {
-    "codemap.json": "fd7e16696145426c217f645fdb6176659c249a08c3631e1f4a13c6bfaf21ea32",
-    "codemap.md": "622fe965ddaea4d9b30d9e15a058fd1db4212fde86714e8ae7f875fa4bf65f22",
-    "codemap.html": "19b8bb09a0f5b63528a3631e7f808b61a2427af3a8b70f4ce9e7933933059a80"
+    "codemap.json": "0979c2d7338ba351d323a21ade69bc5c828a99899e957d01ae92d5d944863d43",
+    "codemap.md": "7e4b30cff3a664b3d2ae47839c55f4356badf4e5f5481e41e754f5d0d8d53708",
+    "codemap.html": "53ff4ced3937bcb19483dc80f0d8b1c66574ef0edc121dee0f783558b18b568b"
   }
 }
