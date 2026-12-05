@@ -338,8 +338,11 @@ public sealed class AntigravityUsageEventSource :
     {
         public static DatabaseStamp Of(FileInfo database)
         {
+            // A read-only open leaves an empty write-ahead log behind, and a later writer removes
+            // it again. An empty log holds no pages, so it stamps like a missing one; otherwise
+            // most refreshes decoded every conversation again.
             var wal = new FileInfo(database.FullName + "-wal");
-            return wal.Exists
+            return wal.Exists && wal.Length > 0
                 ? new(database.Length, database.LastWriteTimeUtc.Ticks, wal.Length, wal.LastWriteTimeUtc.Ticks)
                 : new(database.Length, database.LastWriteTimeUtc.Ticks, -1, 0);
         }
