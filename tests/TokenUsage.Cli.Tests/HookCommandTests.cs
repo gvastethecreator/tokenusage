@@ -144,4 +144,30 @@ public sealed class HookCommandTests
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task HookHandsItsRefreshToAListeningAppAndOtherwiseRefreshesItself()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "tokenusage-handoff-" + Guid.NewGuid().ToString("N"));
+        string database = Path.Combine(folder, "usage.db");
+        try
+        {
+            Assert.False(await LocalUsageRefreshGate.TryHandOffAsync(database, TimeSpan.FromSeconds(1)));
+            Assert.False(File.Exists(database + ".refresh-pending"));
+
+            var requested = new TaskCompletionSource();
+            using (LocalUsageRefreshGate.ListenForRequests(database, () => requested.TrySetResult()))
+            {
+                Assert.True(await LocalUsageRefreshGate.TryHandOffAsync(database, TimeSpan.FromSeconds(5)));
+                await requested.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                Assert.False(File.Exists(database + ".refresh-pending"));
+            }
+
+            Assert.False(await LocalUsageRefreshGate.TryHandOffAsync(database, TimeSpan.FromSeconds(1)));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
 }

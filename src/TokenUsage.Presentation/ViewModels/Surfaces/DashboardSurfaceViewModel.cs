@@ -28,6 +28,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     private readonly AlertNotificationDispatcher _alertNotifications;
     private AppearanceSettings _lastAppearanceSettings;
     private CancellationTokenSource? _refreshCancellation;
+    private Task _sessionRefresh = Task.CompletedTask;
     private int _projectionBatchDepth;
     private bool _compactProjectionIsStale;
     private bool _compactVisualizationsAreStale;
@@ -477,6 +478,23 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public Task RefreshLocalQuotaAsync() => _disposed || IsSampleModeEnabled || IsSessionRefreshing
         ? Task.CompletedTask : _liveSession.RefreshLocalQuotaAsync();
 
+    /// <summary>
+    /// The local scan a provider hook asked for. A full refresh in flight may have scanned
+    /// before the hook's turn ended, so this waits for it and then scans once more.
+    /// </summary>
+    public async Task RefreshLocalUsageAsync()
+    {
+        while (!_disposed && IsSessionRefreshing)
+        {
+            await _sessionRefresh.ConfigureAwait(true);
+        }
+
+        if (!_disposed && !IsSampleModeEnabled)
+        {
+            await _liveSession.RefreshLocalUsageAsync().ConfigureAwait(true);
+        }
+    }
+
     public void ShowGlobal() => Scope = DashboardScopeMode.Global;
 
     public void SelectCompactPeriod(int days)
@@ -655,6 +673,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         var cancellation = new CancellationTokenSource();
         _refreshCancellation = cancellation;
         IsSessionRefreshing = true;
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _sessionRefresh = finished.Task;
 
         if (!_hasPublishedDashboard)
         {
@@ -691,6 +711,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             }
 
             cancellation.Dispose();
+            finished.TrySetResult();
         }
     }
 

@@ -309,7 +309,7 @@ public sealed class CodexAppServerProcess : IAsyncDisposable
         }
     }
 
-    internal bool IsRunning =>
+    public bool IsRunning =>
         !_processHandle.IsClosed
         && NativeMethods.WaitForSingleObject(_processHandle, 0) == NativeMethods.WaitTimeout;
 

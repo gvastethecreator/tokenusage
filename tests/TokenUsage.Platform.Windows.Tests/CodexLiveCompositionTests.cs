@@ -205,6 +205,62 @@ public sealed class CodexLiveCompositionTests
     }
 
     [Fact]
+    public async Task CycleLeasesShareOneProcessUntilTheCycleEndsOrACallFails()
+    {
+        using var folder = new TemporaryFolder();
+        string marker = Path.Combine(folder.Path, "started-path.txt");
+        string? previousExecutable = Environment.GetEnvironmentVariable(
+            CodexExecutableResolver.OverrideEnvironmentVariable);
+        string? previousMode = Environment.GetEnvironmentVariable(FakeModeEnvironmentVariable);
+        string? previousMarker = Environment.GetEnvironmentVariable(FakePathMarkerEnvironmentVariable);
+        Environment.SetEnvironmentVariable(
+            CodexExecutableResolver.OverrideEnvironmentVariable,
+            GetFakeCodexPath());
+        Environment.SetEnvironmentVariable(FakeModeEnvironmentVariable, "quota");
+        Environment.SetEnvironmentVariable(FakePathMarkerEnvironmentVariable, marker);
+        var factory = new CodexAppServerQuotaClientFactory(
+            TimeProvider.System,
+            new CodexClientOptions("tokenusage-cycle-test", "0.1.0", requestTimeout: TimeSpan.FromSeconds(5)),
+            cycleSessionLifetime: TimeSpan.FromMinutes(1));
+
+        // Each fake process writes the marker on start, so its presence counts process starts.
+        async Task<bool> ReadStartsProcessAsync()
+        {
+            File.Delete(marker);
+            await using ICodexQuotaClient lease = await factory.CreateAsync(CancellationToken.None);
+            await lease.HandshakeAsync(CancellationToken.None);
+            await lease.ReadRateLimitsAsync(CancellationToken.None);
+            return File.Exists(marker);
+        }
+
+        try
+        {
+            Assert.True(await ReadStartsProcessAsync());
+            Assert.False(await ReadStartsProcessAsync());
+
+            await factory.EndCycleAsync();
+            Assert.True(await ReadStartsProcessAsync());
+
+            await using (ICodexQuotaClient failing = await factory.CreateAsync(CancellationToken.None))
+            {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => failing.ReadRateLimitsAsync(new CancellationToken(canceled: true)));
+            }
+
+            Assert.True(await ReadStartsProcessAsync());
+        }
+        finally
+        {
+            await factory.EndCycleAsync();
+            Environment.SetEnvironmentVariable(
+                CodexExecutableResolver.OverrideEnvironmentVariable,
+                previousExecutable);
+            Environment.SetEnvironmentVariable(FakeModeEnvironmentVariable, previousMode);
+            Environment.SetEnvironmentVariable(FakePathMarkerEnvironmentVariable, previousMarker);
+        }
+    }
+
+    [Fact]
     public async Task FakeProcessFailuresKeepLastGoodAndRecoverAfterBinaryPathChanges()
     {
         using var folder = new TemporaryFolder();

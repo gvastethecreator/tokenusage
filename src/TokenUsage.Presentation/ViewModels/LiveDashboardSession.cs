@@ -34,6 +34,8 @@ public sealed class LiveDashboardSession : IDisposable
     private readonly SemaphoreSlim _claudeQuotaGate = new(1, 1);
     private bool _claudeQuotaIsStale;
     private CancellationTokenSource? _localRefreshCancellation;
+    private Task? _startupLocalRefresh;
+    private int _startupLocalRefreshVersion;
     private Task _pendingUpdates = Task.CompletedTask;
     private Func<string, string>? _getString;
     private Func<AppSessionUpdateEventArgs, Task>? _onProviderUpdate;
@@ -194,6 +196,16 @@ public sealed class LiveDashboardSession : IDisposable
 
             if (!_host.IsStarted)
             {
+                // The first local scan needs nothing from the live providers, so it runs beside
+                // the host start; the start's final update waits for it. Later refreshes keep
+                // their order: the providers first, then the local scan.
+                Task startupScan = RunLocalRefreshAsync(version, _getString);
+                lock (_updateSync)
+                {
+                    _startupLocalRefresh = startupScan;
+                    _startupLocalRefreshVersion = version;
+                }
+
                 await _host.StartAsync(cancellationToken).ConfigureAwait(true);
             }
             else
@@ -233,6 +245,8 @@ public sealed class LiveDashboardSession : IDisposable
         {
             _localRefreshCancellation?.Cancel();
         }
+
+        _ = _localUsage.EndRefreshCycleAsync().AsTask();
     }
 
     public void Dispose()
@@ -253,6 +267,7 @@ public sealed class LiveDashboardSession : IDisposable
             _localRefreshCancellation = null;
         }
 
+        _ = _localUsage.EndRefreshCycleAsync().AsTask();
         _getString = null;
         _onProviderUpdate = null;
         _onChanged = null;
@@ -388,33 +403,31 @@ public sealed class LiveDashboardSession : IDisposable
                 break;
 
             case null when update.IsFinal:
-                CancellationTokenSource localCancellation = BeginLocalRefresh();
                 try
                 {
-                    await RefreshLocalUsageAsync(
-                        version,
-                        _getString,
-                        _ => PublishChanged(version),
-                        localCancellation.Token).ConfigureAwait(true);
-                    // The local scan just added the latest Claude events, so each window's
-                    // observed token count can move even when the reading itself did not.
-                    if (await RefreshClaudeQuotaAsync(recountTokens: true).ConfigureAwait(true))
-                    {
-                        PublishChanged(version);
-                    }
-
-                    if (version == Volatile.Read(ref _refreshVersion)
-                        && HasLocalUsage
-                        && !HasPublished
-                        && GetQuota(CodexProviderId).Snapshot is null)
-                    {
-                        HasPublished = true;
-                        PublishChanged(version);
-                    }
+                    await (TakeStartupLocalRefresh(version) ?? RunLocalRefreshAsync(version, _getString))
+                        .ConfigureAwait(true);
                 }
                 finally
                 {
-                    EndLocalRefresh(localCancellation);
+                    // The local scan holds the cycle's last provider read.
+                    await _localUsage.EndRefreshCycleAsync().ConfigureAwait(true);
+                }
+
+                // The local scan just added the latest Claude events, so each window's
+                // observed token count can move even when the reading itself did not.
+                if (await RefreshClaudeQuotaAsync(recountTokens: true).ConfigureAwait(true))
+                {
+                    PublishChanged(version);
+                }
+
+                if (version == Volatile.Read(ref _refreshVersion)
+                    && HasLocalUsage
+                    && !HasPublished
+                    && GetQuota(CodexProviderId).Snapshot is null)
+                {
+                    HasPublished = true;
+                    PublishChanged(version);
                 }
 
                 break;
@@ -518,6 +531,37 @@ public sealed class LiveDashboardSession : IDisposable
         }
 
         PublishChanged(version);
+    }
+
+    private async Task RunLocalRefreshAsync(int version, Func<string, string> getString)
+    {
+        CancellationTokenSource cancellation = BeginLocalRefresh();
+        try
+        {
+            await RefreshLocalUsageAsync(
+                version,
+                getString,
+                _ => PublishChanged(version),
+                cancellation.Token).ConfigureAwait(true);
+        }
+        finally
+        {
+            EndLocalRefresh(cancellation);
+        }
+    }
+
+    /// <summary>
+    /// The scan the host start runs beside, for the refresh that started it; any later
+    /// final update scans on its own.
+    /// </summary>
+    private Task? TakeStartupLocalRefresh(int version)
+    {
+        lock (_updateSync)
+        {
+            Task? startup = _startupLocalRefreshVersion == version ? _startupLocalRefresh : null;
+            _startupLocalRefresh = null;
+            return startup;
+        }
     }
 
     private CancellationTokenSource BeginLocalRefresh()
@@ -664,6 +708,26 @@ public sealed class LiveDashboardSession : IDisposable
         if (_disposed || !_publishingEnabled) return;
         int version = Volatile.Read(ref _refreshVersion);
         if (await RefreshClaudeQuotaAsync().ConfigureAwait(true)) PublishChanged(version);
+    }
+
+    /// <summary>
+    /// A local scan without the live providers, for a provider hook that handed its refresh to
+    /// the app. The scan holds the cycle's only provider read, so the cycle ends with it.
+    /// </summary>
+    public async Task RefreshLocalUsageAsync()
+    {
+        if (_disposed || !_publishingEnabled || _getString is null) return;
+        int version = Volatile.Read(ref _refreshVersion);
+        try
+        {
+            await RunLocalRefreshAsync(version, _getString).ConfigureAwait(true);
+        }
+        finally
+        {
+            await _localUsage.EndRefreshCycleAsync().ConfigureAwait(true);
+        }
+
+        if (await RefreshClaudeQuotaAsync(recountTokens: true).ConfigureAwait(true)) PublishChanged(version);
     }
 
     private async Task<bool> RefreshClaudeQuotaAsync(bool recountTokens = false)

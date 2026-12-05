@@ -211,6 +211,12 @@ arrives during collection leaves one pending refresh request and exits. The
 active collector drains the request. The operating system releases ownership if
 the collecting process exits; a later collector can service pending work.
 
+When the app is running, a hook hands its request to the app and exits. The app
+takes the pending request within 1 second and waits 3 seconds so that agents
+that finish together cause one refresh. At most one refresh runs and one more
+waits. If no app takes the request in time, the hook collects on its own, as
+before.
+
 ### Numeric admission and retained history
 
 Source range reconciliation checks that stored daily totals still have all their

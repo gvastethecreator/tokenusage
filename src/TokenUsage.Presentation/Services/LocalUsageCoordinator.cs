@@ -15,6 +15,7 @@ public sealed record LocalUsageDashboardResult(
 public sealed class LocalUsageCoordinator
 {
     private readonly LocalUsageRefresh _refresh;
+    private readonly Func<ValueTask>? _endRefreshCycle;
 
     public LocalUsageCoordinator(
         string databasePath,
@@ -24,12 +25,18 @@ public sealed class LocalUsageCoordinator
     {
     }
 
+    /// <param name="endRefreshCycle">
+    /// Releases what provider reads kept open for one refresh cycle. The local scan is the last
+    /// step of every cycle, so the live session calls it after the scan.
+    /// </param>
     public LocalUsageCoordinator(
         string databasePath,
         IReadOnlyList<IUsageEventSource> sources,
-        TimeProvider clock)
+        TimeProvider clock,
+        Func<ValueTask>? endRefreshCycle = null)
     {
         _refresh = new LocalUsageRefresh(databasePath, sources, clock);
+        _endRefreshCycle = endRefreshCycle;
     }
 
     public LocalUsageCoordinator(LocalUsageRefresh refresh)
@@ -38,6 +45,8 @@ public sealed class LocalUsageCoordinator
     }
 
     public SourceKind SourceKind => _refresh.SourceKind;
+
+    public ValueTask EndRefreshCycleAsync() => _endRefreshCycle?.Invoke() ?? ValueTask.CompletedTask;
 
     /// <summary>
     /// Presence-only provider card. This answers "which tools are installed" before the
