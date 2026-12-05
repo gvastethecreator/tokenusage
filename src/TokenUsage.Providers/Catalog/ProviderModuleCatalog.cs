@@ -60,6 +60,12 @@ public sealed record ProviderModuleDefinition
     /// See <c>docs/PROVIDER-MATRIX.md</c>.
     /// </summary>
     public bool IsQuotaBlocked { get; }
+
+    /// <summary>Position in provider lists; a lower rank comes first.</summary>
+    public int Rank { get; init; } = int.MaxValue;
+
+    /// <summary>The provider's mark file in the app's provider asset folder.</summary>
+    public string? MarkFileName { get; init; }
 }
 
 /// <summary>
@@ -73,18 +79,18 @@ public static class ProviderModuleCatalog
     private static readonly IReadOnlyList<ProviderModuleDefinition> Catalog =
         Array.AsReadOnly<ProviderModuleDefinition>(
         [
-            new("claude", "Claude", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["claude-code"]),
-            new("codex", "Codex", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend]),
-            new("cursor", "Grok Build (ex Cursor)", LocalSpend),
-            new("antigravity", "Antigravity", LocalSpend, isQuotaBlocked: true),
-            new("grok", "Grok Build", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["grok-build"]),
-            new("opencode", "OpenCode", LocalSpend),
-            new("copilot", "GitHub Copilot", [ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]),
-            new("amp", "Amp", LocalSpend),
-            new("goose", "Goose", LocalSpend),
-            new("hermes", "Hermes", LocalSpend),
-            new("mux", "Mux", LocalSpend),
-            new("zcode", "ZCode", LocalSpend),
+            new("claude", "Claude", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["claude-code"]) { Rank = 6, MarkFileName = "claude.svg" },
+            new("codex", "Codex", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 0, MarkFileName = "codex.svg" },
+            new("cursor", "Grok Build (ex Cursor)", LocalSpend) { Rank = 4, MarkFileName = "cursor.svg" },
+            new("antigravity", "Antigravity", LocalSpend, isQuotaBlocked: true) { Rank = 2, MarkFileName = "antigravity.svg" },
+            new("grok", "Grok Build", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["grok-build"]) { Rank = 3, MarkFileName = "grok.svg" },
+            new("opencode", "OpenCode", LocalSpend) { Rank = 1, MarkFileName = "opencode.svg" },
+            new("copilot", "GitHub Copilot", [ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 5, MarkFileName = "copilot.svg" },
+            new("amp", "Amp", LocalSpend) { Rank = 7, MarkFileName = "amp.svg" },
+            new("goose", "Goose", LocalSpend) { Rank = 9, MarkFileName = "goose.svg" },
+            new("hermes", "Hermes", LocalSpend) { Rank = 10, MarkFileName = "hermes.svg" },
+            new("mux", "Mux", LocalSpend) { Rank = 8, MarkFileName = "mux.svg" },
+            new("zcode", "ZCode", LocalSpend) { Rank = 11, MarkFileName = "zcode.svg" },
         ]);
 
     public static IReadOnlyList<ProviderModuleDefinition> Entries { get; } = Catalog;

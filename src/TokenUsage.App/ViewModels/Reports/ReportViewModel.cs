@@ -1,14 +1,8 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TokenUsage.Core.Automation;
-using TokenUsage.Core.Providers;
-using TokenUsage.Core.Usage;
 
 namespace TokenUsage.App.ViewModels.Reports;
-
-/// <summary>One quota history to show: the panel's own (one reading per provider) or a selected switcher account.</summary>
-public sealed record ReportQuotaSource(string Prefix, string HistoryPath, ProviderInstanceKey? Scope,
-    IReadOnlySet<string> Providers, bool TokensAttributable);
 
 /// <summary>
 /// The usage report: how much was used against the previous period and why it changed, whether
@@ -136,7 +130,8 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             try
             {
                 usage = await ReportUsageReader.ReadAsync(_databasePath, period, token);
-                quotas = await ReadQuotasAsync(usage.IsRecorded, now, token);
+                quotas = await ReportQuotaReader.ReadAsync(_getQuotaSources(), _databasePath, usage.IsRecorded, now,
+                    Cycles, _clock, _text, token);
             }
             finally
             {
@@ -207,69 +202,6 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     {
         if (_current is not null)
             Rows = ReportProjection.Rows(_current, _previous, Grouping, _text);
-    }
-
-    private async Task<IReadOnlyList<ReportQuotaInput>> ReadQuotasAsync(bool hasDatabase, DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        var inputs = new List<ReportQuotaInput>();
-        UsageRepository? repository = null;
-        var windowTokens = new Dictionary<(string ProviderId, DateTimeOffset From, DateTimeOffset To), long>();
-        foreach (ReportQuotaSource source in _getQuotaSources())
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var store = new QuotaResetHistoryStore(source.HistoryPath, _clock, source.Scope);
-            QuotaHistoryReadResult read = await store.ReadAsync(cancellationToken);
-            if (read.Availability != QuotaHistoryAvailability.Available || read.History is null) continue;
-            foreach (string providerId in read.History.Windows.Select(window => window.ProviderId).Distinct()
-                         .Where(source.Providers.Contains))
-            {
-                foreach (IGrouping<string, QuotaResetCycle> metric in QuotaResetCycleQuery.Build(read.History, providerId, now)
-                             .GroupBy(cycle => cycle.MetricId))
-                {
-                    QuotaResetCycle[] cycles = metric.OrderBy(cycle => cycle.FromUtc).ToArray();
-                    QuotaResetCycle? current = cycles.LastOrDefault(cycle => cycle.IsCurrent);
-                    // Day-long and longer windows decide whether work can continue; five-hour
-                    // windows refill within a session and would crowd the page.
-                    if (current is null || ReportProjection.Duration(current) < TimeSpan.FromDays(1)) continue;
-                    bool scoped = metric.Key.Contains(".scoped.", StringComparison.Ordinal);
-                    if (scoped && current.UsedPercent < 1m) continue;
-                    var observations = new Dictionary<DateTimeOffset, IReadOnlyList<QuotaObservation>>();
-                    Dictionary<DateTimeOffset, long>? tokens = source.TokensAttributable && hasDatabase ? [] : null;
-                    foreach (QuotaResetCycle cycle in cycles.TakeLast(Cycles))
-                    {
-                        (DateTimeOffset from, DateTimeOffset to) = ReportProjection.Window(cycle, now);
-                        if (to <= from) continue;
-                        observations[cycle.FromUtc] = (await store.Journal.ReadAsync(providerId, metric.Key, from, to,
-                            cancellationToken)).Observations;
-                        if (tokens is null) continue;
-                        var key = (providerId, from, to);
-                        if (!windowTokens.TryGetValue(key, out long total))
-                        {
-                            repository ??= await Task.Run(() => UsageRepository.OpenReadOnlyAsync(_databasePath, cancellationToken),
-                                cancellationToken);
-                            UsageRepository usage = repository;
-                            total = await Task.Run(() => usage.SumTokensAsync(from, to, new AgentId(providerId),
-                                cancellationToken), cancellationToken);
-                            windowTokens.Add(key, total);
-                        }
-                        tokens.Add(cycle.FromUtc, total);
-                    }
-                    inputs.Add(new ReportQuotaInput(Title(source.Prefix, providerId, current, scoped), providerId,
-                        cycles, observations, tokens));
-                }
-            }
-        }
-        return inputs;
-    }
-
-    private string Title(string prefix, string providerId, QuotaResetCycle cycle, bool scoped)
-    {
-        double days = Math.Round(ReportProjection.Duration(cycle).TotalDays);
-        string window = days == 7 ? _text(scoped ? "ReportWindowWeeklyScoped" : "ReportWindowWeekly")
-            : string.Format(CultureInfo.CurrentCulture, _text("ReportWindowDaysFormat"), days);
-        string name = prefix.Length > 0 ? prefix : ReportProjection.AgentName(providerId);
-        return name + " · " + window;
     }
 
     private static string Range(ReportPeriod period)

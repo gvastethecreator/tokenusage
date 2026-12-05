@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using TokenUsage.Core.Usage;
-using Candidate = TokenUsage.Providers.Claude.ClaudeUsageEventSource.Candidate;
 
 namespace TokenUsage.Providers.Claude;
 

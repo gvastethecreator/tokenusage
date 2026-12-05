@@ -31,6 +31,8 @@ public sealed class ClaudeSettingsInstaller
     public const string StatusLineCommand = "tokenusage claude statusline";
     public const int HookTimeoutSeconds = 30;
 
+    private const string FileLabel = "The Claude Code setting";
+
     private readonly string _configDirectory;
 
     public ClaudeSettingsInstaller(
@@ -52,14 +54,14 @@ public sealed class ClaudeSettingsInstaller
     public bool IsProviderDetected => Directory.Exists(_configDirectory);
 
     public ClaudeIntegrationStatus GetHookStatus() =>
-        TryReadDocument(out JsonObject? document)
+        JsonConfigDocument.TryRead(ReadDocumentForUpdate, out JsonObject? document)
         && document is not null
         && FindHookRegistration(document) is not null
             ? ClaudeIntegrationStatus.Installed
             : ClaudeIntegrationStatus.NotInstalled;
 
     public ClaudeIntegrationStatus GetStatusLineStatus() =>
-        TryReadDocument(out JsonObject? document)
+        JsonConfigDocument.TryRead(ReadDocumentForUpdate, out JsonObject? document)
         && document is not null
         && IsOwnStatusLine(document["statusLine"])
             ? ClaudeIntegrationStatus.Installed
@@ -73,8 +75,8 @@ public sealed class ClaudeSettingsInstaller
             return;
         }
 
-        JsonObject hooks = GetOrCreateObject(document, "hooks");
-        JsonArray stop = GetOrCreateArray(hooks, "Stop");
+        JsonObject hooks = JsonConfigDocument.GetOrCreateObject(document, "hooks", FileLabel);
+        JsonArray stop = JsonConfigDocument.GetOrCreateArray(hooks, "Stop", FileLabel);
         stop.Add(new JsonObject
         {
             ["hooks"] = new JsonArray(new JsonObject
@@ -84,7 +86,7 @@ public sealed class ClaudeSettingsInstaller
                 ["timeout"] = HookTimeoutSeconds,
             }),
         });
-        WriteAtomically(SettingsPath, Serialize(document));
+        JsonConfigDocument.WriteAtomically(SettingsPath, JsonConfigDocument.Serialize(document));
     }
 
     public void UninstallHook()
@@ -126,7 +128,7 @@ public sealed class ClaudeSettingsInstaller
             }
         }
 
-        WriteAtomically(SettingsPath, Serialize(document));
+        JsonConfigDocument.WriteAtomically(SettingsPath, JsonConfigDocument.Serialize(document));
     }
 
     /// <summary>
@@ -145,9 +147,9 @@ public sealed class ClaudeSettingsInstaller
         JsonObject statusLine;
         if (current is JsonObject existing)
         {
-            WriteAtomically(
+            JsonConfigDocument.WriteAtomically(
                 PreviousStatusLinePath,
-                Serialize(new JsonObject { ["statusLine"] = existing.DeepClone() }));
+                JsonConfigDocument.Serialize(new JsonObject { ["statusLine"] = existing.DeepClone() }));
             statusLine = (JsonObject)existing.DeepClone();
         }
         else
@@ -164,7 +166,7 @@ public sealed class ClaudeSettingsInstaller
         statusLine["type"] = "command";
         statusLine["command"] = StatusLineCommand;
         document["statusLine"] = statusLine;
-        WriteAtomically(SettingsPath, Serialize(document));
+        JsonConfigDocument.WriteAtomically(SettingsPath, JsonConfigDocument.Serialize(document));
     }
 
     public void UninstallStatusLine()
@@ -193,7 +195,7 @@ public sealed class ClaudeSettingsInstaller
             document["statusLine"] = previous;
         }
 
-        WriteAtomically(SettingsPath, Serialize(document));
+        JsonConfigDocument.WriteAtomically(SettingsPath, JsonConfigDocument.Serialize(document));
         DeletePreviousStatusLine();
     }
 
@@ -301,99 +303,15 @@ public sealed class ClaudeSettingsInstaller
         return ToolHomePath.Resolve(raw, home, defaultDirectory);
     }
 
-    private JsonObject ReadDocumentForUpdate()
-    {
-        if (!File.Exists(SettingsPath))
-        {
-            return new JsonObject();
-        }
-
-        string json = File.ReadAllText(SettingsPath, Encoding.UTF8);
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return new JsonObject();
-        }
-
-        return JsonNode.Parse(
-                json,
-                documentOptions: new JsonDocumentOptions
-                {
-                    AllowTrailingCommas = true,
-                    CommentHandling = JsonCommentHandling.Skip,
-                }) as JsonObject
-            ?? throw new InvalidDataException("The Claude Code settings file must contain a JSON object.");
-    }
-
-    private bool TryReadDocument(out JsonObject? document)
-    {
-        document = null;
-        try
-        {
-            document = ReadDocumentForUpdate();
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException
-                                           or UnauthorizedAccessException
-                                           or JsonException
-                                           or InvalidDataException)
-        {
-            return false;
-        }
-    }
-
-    private static string Serialize(JsonObject document) =>
-        document.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
-        + Environment.NewLine;
-
-    private static JsonObject GetOrCreateObject(JsonObject owner, string name)
-    {
-        if (owner[name] is JsonObject existing)
-        {
-            return existing;
-        }
-
-        if (owner[name] is not null)
-        {
-            throw new InvalidDataException($"The Claude Code setting '{name}' must be an object.");
-        }
-
-        var created = new JsonObject();
-        owner[name] = created;
-        return created;
-    }
-
-    private static JsonArray GetOrCreateArray(JsonObject owner, string name)
-    {
-        if (owner[name] is JsonArray existing)
-        {
-            return existing;
-        }
-
-        if (owner[name] is not null)
-        {
-            throw new InvalidDataException($"The Claude Code setting '{name}' must be an array.");
-        }
-
-        var created = new JsonArray();
-        owner[name] = created;
-        return created;
-    }
-
-    private static void WriteAtomically(string path, string content)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        string temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporaryPath, content, new UTF8Encoding(false));
-            File.Move(temporaryPath, path, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(temporaryPath))
+    private JsonObject ReadDocumentForUpdate() =>
+        JsonConfigDocument.ReadForUpdate(
+            SettingsPath,
+            () => new JsonObject(),
+            "The Claude Code settings file must contain a JSON object.",
+            blankIsMissing: true,
+            documentOptions: new JsonDocumentOptions
             {
-                File.Delete(temporaryPath);
-            }
-        }
-    }
+                AllowTrailingCommas = true,
+                CommentHandling = JsonCommentHandling.Skip,
+            });
 }

@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using TokenUsage.Providers.Cursor;
 
@@ -14,6 +13,7 @@ public enum CursorHookInstallationStatus
 
 public sealed class CursorHookInstaller
 {
+    private const string FileLabel = "Cursor hooks.json";
     private const string ScriptFileName = "tokenusage-stop.ps1";
     private const string ResourceName =
         "TokenUsage.Runtime.Windows.Cursor.CursorStopHook.ps1";
@@ -38,7 +38,7 @@ public sealed class CursorHookInstaller
     public CursorHookInstallationStatus GetStatus()
     {
         bool hasScript = File.Exists(_scriptPath);
-        bool hasRegistration = TryReadDocument(out JsonObject? document)
+        bool hasRegistration = JsonConfigDocument.TryRead(ReadDocumentForUpdate, out JsonObject? document)
             && FindRegistration(document!) is not null;
         return (hasScript, hasRegistration) switch
         {
@@ -51,8 +51,8 @@ public sealed class CursorHookInstaller
     public void Install()
     {
         JsonObject document = ReadDocumentForUpdate();
-        JsonObject hooks = GetOrCreateObject(document, "hooks");
-        JsonArray stop = GetOrCreateArray(hooks, "stop");
+        JsonObject hooks = JsonConfigDocument.GetOrCreateObject(document, "hooks", FileLabel);
+        JsonArray stop = JsonConfigDocument.GetOrCreateArray(hooks, "stop", FileLabel);
         if (FindRegistration(document) is null)
         {
             stop.Add(new JsonObject
@@ -67,11 +67,10 @@ public sealed class CursorHookInstaller
             .GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException("The Cursor hook resource is missing.");
         using var reader = new StreamReader(resource, Encoding.UTF8, true);
-        WriteAtomically(_scriptPath, reader.ReadToEnd());
-        WriteAtomically(
+        JsonConfigDocument.WriteAtomically(_scriptPath, reader.ReadToEnd());
+        JsonConfigDocument.WriteAtomically(
             _hooksPath,
-            document.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
-            + Environment.NewLine);
+            JsonConfigDocument.Serialize(document));
     }
 
     public void Uninstall()
@@ -99,10 +98,9 @@ public sealed class CursorHookInstaller
 
         if (changed)
         {
-            WriteAtomically(
+            JsonConfigDocument.WriteAtomically(
                 _hooksPath,
-                document.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
-                + Environment.NewLine);
+                JsonConfigDocument.Serialize(document));
         }
 
         if (File.Exists(_scriptPath))
@@ -118,8 +116,8 @@ public sealed class CursorHookInstaller
     public void InstallRefreshHook()
     {
         JsonObject document = ReadDocumentForUpdate();
-        JsonObject hooks = GetOrCreateObject(document, "hooks");
-        JsonArray stop = GetOrCreateArray(hooks, "stop");
+        JsonObject hooks = JsonConfigDocument.GetOrCreateObject(document, "hooks", FileLabel);
+        JsonArray stop = JsonConfigDocument.GetOrCreateArray(hooks, "stop", FileLabel);
         if (FindRefreshRegistration(document) is null)
         {
             stop.Add(new JsonObject
@@ -129,15 +127,14 @@ public sealed class CursorHookInstaller
             });
         }
 
-        WriteAtomically(
+        JsonConfigDocument.WriteAtomically(
             _hooksPath,
-            document.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
-            + Environment.NewLine);
+            JsonConfigDocument.Serialize(document));
     }
 
     public CursorHookInstallationStatus GetRefreshStatus()
     {
-        if (!TryReadDocument(out JsonObject? document) || document is null)
+        if (!JsonConfigDocument.TryRead(ReadDocumentForUpdate, out JsonObject? document) || document is null)
         {
             return CursorHookInstallationStatus.NotInstalled;
         }
@@ -163,34 +160,11 @@ public sealed class CursorHookInstaller
             && configuredCommand.Contains("'hook','stop'", StringComparison.Ordinal));
     }
 
-    private JsonObject ReadDocumentForUpdate()
-    {
-        if (!File.Exists(_hooksPath))
-        {
-            return new JsonObject { ["version"] = 1 };
-        }
-
-        string json = File.ReadAllText(_hooksPath, Encoding.UTF8);
-        return JsonNode.Parse(json) as JsonObject
-            ?? throw new InvalidDataException("Cursor hooks.json must contain a JSON object.");
-    }
-
-    private bool TryReadDocument(out JsonObject? document)
-    {
-        document = null;
-        try
-        {
-            document = ReadDocumentForUpdate();
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException
-                                           or UnauthorizedAccessException
-                                           or JsonException
-                                           or InvalidDataException)
-        {
-            return false;
-        }
-    }
+    private JsonObject ReadDocumentForUpdate() =>
+        JsonConfigDocument.ReadForUpdate(
+            _hooksPath,
+            () => new JsonObject { ["version"] = 1 },
+            "Cursor hooks.json must contain a JSON object.");
 
     private JsonNode? FindRegistration(JsonObject document)
     {
@@ -213,56 +187,4 @@ public sealed class CursorHookInstaller
 
     private string CreateCommand() =>
         $"powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{_scriptPath}\"";
-
-    private static JsonObject GetOrCreateObject(JsonObject owner, string name)
-    {
-        if (owner[name] is JsonObject existing)
-        {
-            return existing;
-        }
-
-        if (owner[name] is not null)
-        {
-            throw new InvalidDataException($"Cursor hooks.json '{name}' must be an object.");
-        }
-
-        var created = new JsonObject();
-        owner[name] = created;
-        return created;
-    }
-
-    private static JsonArray GetOrCreateArray(JsonObject owner, string name)
-    {
-        if (owner[name] is JsonArray existing)
-        {
-            return existing;
-        }
-
-        if (owner[name] is not null)
-        {
-            throw new InvalidDataException($"Cursor hooks.json '{name}' must be an array.");
-        }
-
-        var created = new JsonArray();
-        owner[name] = created;
-        return created;
-    }
-
-    private static void WriteAtomically(string path, string content)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        string temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporaryPath, content, new UTF8Encoding(false));
-            File.Move(temporaryPath, path, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(temporaryPath))
-            {
-                File.Delete(temporaryPath);
-            }
-        }
-    }
 }

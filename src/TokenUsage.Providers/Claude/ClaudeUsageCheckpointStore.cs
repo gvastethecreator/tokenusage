@@ -16,8 +16,8 @@ internal sealed class ClaudeUsageCheckpointStore
     private readonly VersionedDocumentFile? _document;
     private readonly string _timeZone;
     private readonly Lock _memoryLock = new();
-    private ClaudeUsageEventSource.CheckpointState? _memory;
-    private ClaudeUsageEventSource.CheckpointState? _cached;
+    private CheckpointState? _memory;
+    private CheckpointState? _cached;
     private string? _cachedAdmission;
     private long _memoryRevision;
 
@@ -30,7 +30,7 @@ internal sealed class ClaudeUsageCheckpointStore
     }
 
     public async Task<(T Result, IUsageReadCheckpoint Checkpoint)> PrepareAsync<T>(
-        Func<ClaudeUsageEventSource.CheckpointState, T> read, CancellationToken token)
+        Func<CheckpointState, T> read, CancellationToken token)
     {
         if (_document is not null)
             return await _document.RunLockedAsync(() =>
@@ -62,16 +62,16 @@ internal sealed class ClaudeUsageCheckpointStore
         }, token).ConfigureAwait(false);
     }
 
-    private ClaudeUsageEventSource.CheckpointState Load(UsageCheckpointDatabase database)
+    private CheckpointState Load(UsageCheckpointDatabase database)
     {
-        ClaudeUsageEventSource.CheckpointState? state;
+        CheckpointState? state;
         string? header = database.Read("meta", "header");
         if (header is not null)
         {
-            state = JsonSerializer.Deserialize<ClaudeUsageEventSource.CheckpointState>(header)
+            state = JsonSerializer.Deserialize<CheckpointState>(header)
                 ?? throw new InvalidDataException("Claude checkpoint is empty; the original was preserved.");
             foreach (var row in database.ReadRecords("file"))
-                state.Files.Add(row.Identity, JsonSerializer.Deserialize<ClaudeUsageEventSource.FileCheckpoint>(row.Value)
+                state.Files.Add(row.Identity, JsonSerializer.Deserialize<FileCheckpoint>(row.Value)
                     ?? throw new InvalidDataException("Claude checkpoint file is invalid."));
             // Messages stay in the database; each one is read and checked when a scan needs it.
             state.Messages = ClaudeMessageMap.Persisted();
@@ -101,7 +101,7 @@ internal sealed class ClaudeUsageCheckpointStore
         return state;
     }
 
-    private static void Write(UsageCheckpointDatabase database, ClaudeUsageEventSource.CheckpointState state)
+    private static void Write(UsageCheckpointDatabase database, CheckpointState state)
     {
         database.Commit(() =>
         {
@@ -110,7 +110,7 @@ internal sealed class ClaudeUsageCheckpointStore
                 foreach (var row in database.ReadRecords("file").ToArray()) database.Write("file", row.Identity, null);
                 foreach (var row in database.ReadRecords("message").ToArray()) database.Write("message", row.Identity, null);
             }
-            database.Write("meta", "header", JsonSerializer.Serialize(new ClaudeUsageEventSource.CheckpointState
+            database.Write("meta", "header", JsonSerializer.Serialize(new CheckpointState
             { TimeZone = state.TimeZone, NextFileHash = state.NextFileHash, PrunedThrough = state.PrunedThrough }));
             database.Write("meta", "progress", state.Progress);
             IEnumerable<string> files = state.Imported ? state.DirtyFiles : state.Files.Keys;
@@ -127,7 +127,7 @@ internal sealed class ClaudeUsageCheckpointStore
     }
 
     private sealed class Pending(ClaudeUsageCheckpointStore owner,
-        ClaudeUsageEventSource.CheckpointState state, string? admission, long revision) : IUsageReadCheckpoint
+        CheckpointState state, string? admission, long revision) : IUsageReadCheckpoint
     {
         private bool _committed;
         public async Task PersistAsync(Func<Task<bool>> persist, CancellationToken cancellationToken = default)
