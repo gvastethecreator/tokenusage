@@ -196,7 +196,7 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
         AppWindow.Title = "TokenUsage";
         _ = WindowBorderStyle.TryRemoveNonClientFrame(_windowHandle);
         _ = WindowBorderStyle.TryHideSystemBorder(_windowHandle);
-        _ = WindowBorderStyle.TryUseSmallRoundedCorners(_windowHandle);
+        _ = WindowBorderStyle.TryUseRoundedCorners(_windowHandle);
         _ = NonActivatingWindowStyle.TryApply(_windowHandle);
     }
 
@@ -256,8 +256,6 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
                 finalBounds.Height));
             AppWindow.Show();
         }
-
-        _ = WindowBorderStyle.TryClipRoundedCorners(_windowHandle, radiusDips: 10);
     }
 
     public void Dispose()

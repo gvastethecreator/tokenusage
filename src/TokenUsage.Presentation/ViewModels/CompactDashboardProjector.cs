@@ -11,6 +11,7 @@ namespace TokenUsage.App.ViewModels;
 
 public sealed record CompactDashboardProjection(
     IReadOnlyList<DashboardProviderSummary> ProviderSummaries,
+    IReadOnlyList<DashboardProviderSummary> PeriodProviderSummaries,
     IReadOnlyList<DashboardProviderOption> ProviderOptions,
     IReadOnlyList<SpendSlice> GlobalSpendSlices,
     UsageHeatmapModel GlobalHeatmap,
@@ -40,7 +41,8 @@ public static class CompactDashboardProjector
         string? selectedProviderId,
         Func<string, string> getString,
         Func<string, IReadOnlyList<QuotaWindow>> getProviderLimits,
-        bool includeVisualizations = true)
+        bool includeVisualizations = true,
+        int periodDays = UsagePeriodPolicy.RollingDisplayDays)
     {
         ArgumentNullException.ThrowIfNull(rollups);
         ArgumentNullException.ThrowIfNull(detectedProviderIds);
@@ -69,12 +71,16 @@ public static class CompactDashboardProjector
         }
 
         DateOnly from = UsagePeriodPolicy.RollingDisplayStart(today);
+        DateOnly periodStart = isSampleMode ? from : today.AddDays(1 - periodDays);
         DailyUsageRollup[] windowed = rollups
             .Where(rollup => rollup.Date >= from && rollup.Date <= today)
             .ToArray();
         DashboardProviderSummary[] summaries = isSampleMode && windowed.Length == 0
             ? CreateFallbackProviderSummaries(activeSample, getString)
-            : CreateProviderSummaries(windowed, detectedProviderIds, today, getString);
+            : CreateProviderSummaries(windowed, detectedProviderIds, today, from, getString);
+        DashboardProviderSummary[] periodSummaries = periodStart == from
+            ? summaries
+            : CreateProviderSummaries(windowed, detectedProviderIds, today, periodStart, getString);
         string? nextSelectedId = summaries.Any(summary => string.Equals(
             summary.ProviderId,
             selectedProviderId,
@@ -95,7 +101,7 @@ public static class CompactDashboardProjector
                     StringComparison.Ordinal)))
             .ToArray();
         string missing = getString("CodexUsageMissing");
-        SpendSlice[] spendSlices = summaries
+        SpendSlice[] spendSlices = periodSummaries
             .Where(summary => summary.CostUsd > 0m)
             .Select(summary => new SpendSlice(
                 summary.ProviderId,
@@ -107,14 +113,15 @@ public static class CompactDashboardProjector
                     ? summary.CostText
                     : $"{summary.TokensText} · {summary.CostText}"))
             .ToArray();
-        decimal totalCost = summaries.Sum(summary => summary.CostUsd);
-        long totalTokens = summaries.Sum(summary => summary.TotalTokens);
-        bool hasCostData = summaries.Any(summary => summary.HasCostData);
+        decimal totalCost = periodSummaries.Sum(summary => summary.CostUsd);
+        long totalTokens = periodSummaries.Sum(summary => summary.TotalTokens);
+        bool hasData = periodSummaries.Any(summary => summary.HasData);
+        bool hasCostData = periodSummaries.Any(summary => summary.HasCostData);
         string globalCostText = isSampleMode && activeSample is not null
             ? activeSample.TotalSpendAmount
             : hasCostData
                 ? UsageValueFormatter.Usd(totalCost, getString)
-                : getString(summaries.Any(summary => summary.HasData)
+                : getString(hasData
                     ? "CompactCostUnavailable"
                     : "CodexUsageMissing");
         // The headline blends provider-reported dollars with catalog estimates;
@@ -122,8 +129,9 @@ public static class CompactDashboardProjector
         string? globalCostBreakdownText = null;
         if (windowed.Length > 0 && totalCost > 0m && activeSample is null)
         {
-            decimal reportedTotal = windowed.Sum(rollup => rollup.ReportedCostUsd ?? 0m);
-            decimal estimatedTotal = windowed.Sum(rollup => rollup.EstimatedCostUsd ?? 0m);
+            var periodRollups = windowed.Where(rollup => rollup.Date >= periodStart);
+            decimal reportedTotal = periodRollups.Sum(rollup => rollup.ReportedCostUsd ?? 0m);
+            decimal estimatedTotal = periodRollups.Sum(rollup => rollup.EstimatedCostUsd ?? 0m);
             globalCostBreakdownText = string.Format(
                 CultureInfo.CurrentCulture,
                 getString("CompactGlobalCostBreakdownFormat"),
@@ -133,7 +141,7 @@ public static class CompactDashboardProjector
 
         string globalTokensText = isSampleMode && activeSample is not null
             ? FormatTokens(activeSample.PeriodTokens, getString)
-            : windowed.Length > 0
+            : hasData
                 ? FormatTokens(totalTokens, getString)
                 : missing;
         UsageHeatmapModel heatmap = !includeVisualizations ? UsageHeatmapModel.Empty : windowed.Length == 0
@@ -152,17 +160,19 @@ public static class CompactDashboardProjector
                 UsageReportTrendDataset.Empty, nextSelectedId is null ? [] : GetLimitsOnce(nextSelectedId));
         return new CompactDashboardProjection(
             summaries,
+            periodSummaries,
             options,
             spendSlices,
             heatmap,
             isSampleMode && windowed.Length == 0 && activeSample is not null
                 ? CreateActivitySummaries(
-                    activeSample.TodayTokens, activeSample.WeeklyTokens, activeSample.PeriodTokens, getString)
+                    activeSample.TodayTokens, activeSample.WeeklyTokens, activeSample.PeriodTokens, getString, false)
                 : CreateActivitySummaries(
                     SumSince(windowed, today, 1) ?? 0,
                     SumSince(windowed, today, 7),
-                    totalTokens,
-                    getString),
+                    summaries.Sum(summary => summary.TotalTokens),
+                    getString,
+                    !isSampleMode),
             GetLimitsOnce("codex"),
             GetLimitsOnce("claude"),
             GetLimitsOnce("zcode"),
@@ -249,13 +259,14 @@ public static class CompactDashboardProjector
         IReadOnlyList<DailyUsageRollup> rollups,
         IReadOnlyList<string> providerIds,
         DateOnly today,
+        DateOnly periodStart,
         Func<string, string> getString)
     {
         var grouped = rollups
             .GroupBy(rollup => rollup.AgentId.Value, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
-        decimal totalCost = grouped.Values
-            .SelectMany(items => items)
+        decimal totalCost = rollups
+            .Where(item => item.Date >= periodStart)
             .Sum(item => (item.ReportedCostUsd ?? 0m) + (item.EstimatedCostUsd ?? 0m));
 
         // Source presence can disappear after cleanup or a failed refresh. Stored
@@ -263,7 +274,8 @@ public static class CompactDashboardProjector
         return providerIds.Concat(grouped.Keys).Distinct(StringComparer.Ordinal)
             .Select(providerId =>
             {
-                DailyUsageRollup[] items = grouped.GetValueOrDefault(providerId) ?? [];
+                DailyUsageRollup[] history = grouped.GetValueOrDefault(providerId) ?? [];
+                DailyUsageRollup[] items = history.Where(item => item.Date >= periodStart).ToArray();
                 bool hasData = items.Length > 0;
                 bool hasCostData = items.Any(item =>
                     item.ReportedCostUsd is not null || item.EstimatedCostUsd is not null);
@@ -291,7 +303,7 @@ public static class CompactDashboardProjector
                     : share is > 0d and < 0.1d ? string.Format(CultureInfo.CurrentCulture, "<{0:0.0}%", 0.1)
                     : string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share);
                 var week = new long?[7];
-                foreach (DailyUsageRollup item in items)
+                foreach (DailyUsageRollup item in history)
                 {
                     int index = item.Date.DayNumber - today.DayNumber + 6;
                     if (index >= 0 && index < week.Length)
@@ -391,22 +403,32 @@ public static class CompactDashboardProjector
         long todayTokens,
         long? weeklyTokens,
         long periodTokens,
-        Func<string, string> getString) =>
+        Func<string, string> getString,
+        bool isEnabled) =>
         [
             new(
+                1,
+                "CompactPeriod.Today",
                 getString("CompactActivityToday"),
                 UsageValueFormatter.CompactTokens(todayTokens),
-                getString("CompactActivityTokens")),
+                getString("CompactActivityTokens"),
+                isEnabled),
             new(
+                7,
+                "CompactPeriod.7Days",
                 getString("LocalUsagePeriod7Days"),
                 weeklyTokens is long observedTokens
                     ? UsageValueFormatter.CompactTokens(observedTokens)
                     : getString("CodexUsageMissing"),
-                weeklyTokens.HasValue ? getString("CompactActivityTokens") : string.Empty),
+                weeklyTokens.HasValue ? getString("CompactActivityTokens") : string.Empty,
+                isEnabled),
             new(
+                UsagePeriodPolicy.RollingDisplayDays,
+                "CompactPeriod.30Days",
                 getString("CompactActivity30Days"),
                 UsageValueFormatter.CompactTokens(periodTokens),
-                getString("CompactActivityTokens")),
+                getString("CompactActivityTokens"),
+                isEnabled),
         ];
 }
 

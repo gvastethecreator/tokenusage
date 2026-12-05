@@ -149,9 +149,7 @@ public sealed partial class MainPage : Page, IDisposable
             ShareCaptureResult result = await ShareCaptureService.CaptureAsync(
                 FlyoutChrome,
                 "compact",
-                FlyoutChrome.ActualTheme == ElementTheme.Light
-                    ? Microsoft.UI.Colors.White
-                    : Microsoft.UI.Colors.Black);
+                App.GetShellColor(FlyoutChrome.ActualTheme));
             if (App.TryShowCaptureNotification(result))
             {
                 _shareStatusToken++;

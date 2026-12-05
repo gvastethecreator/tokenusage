@@ -46,7 +46,10 @@
         "Fit the settings tabs into two rows in a wider tray window. Give the Cost chart more height when the report window can show it.",
         "Show tokens before cost in the compact total and provider rows. Keep recorded usage visible when the price is missing. The donut still measures spend share.",
         "Use the counting mascot without a background plate. Keep a light outline for dark surfaces and use darker provider marks on light surfaces.",
-        "Put the Data sources heading and refresh button on the same row. Render shared PNGs at least two pixels per DIP when they fit the image limit. Keep the compact shell corners transparent."
+        "Put the Data sources heading and refresh button on the same row. Render shared PNGs at least two pixels per DIP when they fit the image limit. Keep the compact shell corners transparent.",
+        "Use the Fluent concept for the compact summary. Today, 7 days, and 30 days select the period for the total, provider list, and cost donut. Keep the seven-day bars labeled and the activity map on its own date range.",
+        "Add measured summary cards to Tokens, Cost, and Limits. Use the actual peak day, active provider count, spend coverage, next reset, and depletion projection. Fit the token and cost cards into four or two columns, and wrap the change summary at narrow widths.",
+        "Place the share logo in the report header's right column. Collapse the live action area during export and restore the native caption inset afterward."
       ],
       "validation": [
         "Passed 31 focused architecture and projection tests and 16 provider session tests.",
@@ -61,11 +64,15 @@
         "The complete x64 Release check passed with 1,252 tests and an MSIX build before the final appearance changes. After those changes, the x64 MSIX built and all 88 architecture tests passed. The tray placement and projection checks passed 28 tests.",
         "Captured 22 native WinUI screenshots in light and dark mode with acrylic over a slate and amber sample backdrop. Both use 2,838 synthetic events across 12 models. The WebP files match the source pixels. The fixture also verified that tray hover dismissal kept the foreground window. Evidence is in .scratch/preview7-release-20261203/screens.",
         "Registered x64 version 0.0.1.44 under the existing package identity. Verified all 459 payload files and eight SQLite databases. Registration preserved all 969,574 event keys and values. The seven-day CLI report passed. The next background collection added 176 events and updated the tokens and estimated cost of one existing Cursor entry. Evidence is in .scratch/preview7-release-20261203/install-glass.",
-        "Passed 10 focused tests and built the x64 fixture. Verified the 1040 by 1514 compact PNG and the 1258 by 3028 full report PNG at 200 percent Windows scaling. The fixture wrote PNGs to a test folder without changing the system clipboard. Verified transparent corners on all 22 light and dark documentation screenshots. Evidence is in .scratch/transparent-mascot-20261204."
+        "Passed 10 focused tests and built the x64 fixture. Verified the 1040 by 1514 compact PNG and the 1258 by 3028 full report PNG at 200 percent Windows scaling. The fixture wrote PNGs to a test folder without changing the system clipboard. Verified transparent corners on all 22 light and dark documentation screenshots. Evidence is in .scratch/transparent-mascot-20261204.",
+        "Passed 21 focused tests for the updated compact projection, report projection, and capture contracts. Built the production x64 MSIX. Rendered the three compact periods and all three report sections in an isolated WinUI build at 100 percent scaling. The compact was 440 and 520 DIPs wide. The report was 630 and 1,248 DIPs wide. Evidence is in .scratch/ui-concepts-20261204.",
+        "The follow-up passed 21 focused tests and built a new production x64 MSIX. The compact and report settled on the last requested view after rapid changes with motion enabled and disabled in the fixture. All six report PNGs placed the brand at the same 60-pixel right inset. Evidence is in .scratch/ui-motion-20261204.",
+        "Installed x64 version 0.0.1.47 under the existing package identity. Verified 513 payload files, eight SQLite databases, normal app startup, and a seven-day report from the registered CLI. All 976,712 historical events kept their tokens and prices after launch. Evidence is in .scratch/ui-motion-20261204/install-0.0.1.47."
       ],
       "limits": [
         "The installed compact capture has file, clipboard, and native notification evidence. The expanded notification preview and a capture of the installed report still need visual verification.",
-        "The updated report was rendered at the desktop width. Its layout at narrow widths still needs visual verification."
+        "The updated report was rendered at 630 and 1,248 DIPs. Real-data visual acceptance, physical keyboard navigation, and additional DPI settings remain unverified.",
+        "The immediate compact capture after a period switch could miss SVG provider marks. The visual check waited for the marks to load."
       ]
     },
     {
@@ -152,6 +159,35 @@
       "limitations": [
         "Grok Build Terminal 2.x and account switching remain unverified. The installed TokenUsage build is 0.0.1.38."
       ]
+    },
+    {
+      "id": "maintenance-2026-12-04",
+      "title": "Read OpenCode 2.4.4 usage and review provider updates",
+      "status": "completed",
+      "objective": "Review provider releases, prices, dependencies, architecture, and resource use.",
+      "model": "Current chat model, as selected for TokenUsage maintenance",
+      "baseline": "Main and origin/main are at 6760fbd. The working tree already contains Codex compressed rollout changes and their code map.",
+      "evidence": ".scratch/maintenance-20261204",
+      "decisions": [
+        "Read the OpenCode 2.4.4 SQLite message projection. Keep V1 event keys and ignore copied activity in forks. Use reported costs and numeric token fields from the read-only database. https://github.com/anomalyco/opencode/releases/tag/v2.4.4",
+        "Keep the existing price catalog. Google's Standard pricing for Gemini 3.6 and 3.8 Flash matches the scheduled January 1 rates. Google routes 3.7 Flash requests to 3.8 Flash. https://aistudio.google.com/docs/pricing",
+        "The Grok 4.7 host and API pages describe different context thresholds. Keep both existing catalog rules until the billed Grok Build surface is confirmed for the applicable records. https://docs.grok.com/build/agents-window/models/grok-4-7 and https://docs.grok.com/developers/pricing",
+        "Skip empty OpenCode sessions with no model and zero recorded usage. Count those rows against the same read limit. A missing model with recorded usage still makes the snapshot partial."
+      ],
+      "validation": [
+        "Checked the latest releases from 16 tracked repositories. Codex 0.174.0 keeps the same account quota schema and numeric token fields. Claude Code 2.1.336 release notes describe no change to transcript counters. Grok Build 2.0.9 notes do not establish a new on-disk usage format.",
+        "The checkout CLI matched the markers in all 22 official pricing sources. Compared published price rows and context rules for the seven flagged evidence sources. The packaged CLI pricing audit passed.",
+        "Both NuGet checks passed across 13 projects. The scan found no newer stable direct dependencies and no known direct or transitive vulnerabilities.",
+        "The x64 Release gate passed 1,256 tests and built the MSIX. Reran all 21 OpenCode tests after adding the fork check. Verified both packaged executables, the CLI alias, and the final OpenCode reader in both payloads.",
+        "Reviewed the seven product layers and the package layout. The reader stays within Providers and reuses the existing snapshot importer. The first candidate includes pre-existing Codex and branding changes, so its size cannot isolate this repair.",
+        "The follow-up passed all 21 OpenCode tests. The extended history test imports valid usage beside an empty session and preserves totals through a partial read. The rebuilt x64 MSIX contains the final reader in both executables' payloads. Evidence is in .scratch/maintenance-20261204/followup.",
+        "Replaced the installed x64 build with version 0.0.1.46 under the existing package identity. Verified 513 payload files, eight databases, app startup, and a seven-day report from the registered CLI. All 975,664 historical rows and all 13 account files survived registration. Startup updated two Codex quota cache files and left every usage row intact. Evidence is in .scratch/maintenance-20261204/install-0.0.1.46."
+      ],
+      "limitations": [
+        "The OpenCode fixture covers migrated messages, fork copies, compaction, reported cost, and cache counters. Real OpenCode 2.4.4 sessions and its account quota meter remain unverified.",
+        "The run did not refresh real data or measure CPU, memory, startup, or refresh duration. The x64 package was built locally. ARM64 and installed Windows behavior remain unverified."
+      ],
+      "nextAction": "Compare a Windows OpenCode 2.4.4 session with the provider's totals when available. Verify the billed context threshold before changing Grok Build estimates."
     },
     {
       "id": "maintenance-2026-12-03",
@@ -1472,6 +1508,30 @@
       "result": "October 7 packages passed the 1,627-test health gate and dependency audit. Registered 0.0.1.19 opens the flyout, Options and reports under WindowsAppSDK 2.5.1; focused native checks and data conservation passed.",
       "nextAction": "No dependency work remains in this scope.",
       "limit": "No ARM64, signed release, or enlarged-text qualification claim."
+    },
+    {
+      "id": "prototype-ui-polish-2026-12-04",
+      "title": "Bring the compact and report views closer to the Fluent prototypes",
+      "status": "in_review",
+      "objective": "Match the A · Fluent compact prototype and the report prototype. Keep glass mode, light and dark themes, motion, and window corners correct.",
+      "evidence": ".scratch/ui-polish-20261204",
+      "decisions": [
+        "Round the tray windows with the DWM round corner preference instead of a window region. Set it once with the borderless frame. The shell radius is 8 to match.",
+        "Glass mode swaps each surface brush between its solid and glass color in both themes. Shared images use the opaque shell color of the current theme.",
+        "The compact view uses a segmented period bar, a large total with a split unit, a provider share bar, and cards with uppercase section labels for local usage, provider share, the activity map, and live quotas. Depleted quotas get a red tint.",
+        "Quota rings and bars ease to new values when Windows animations are on. The report uses segmented tabs, larger KPI values, legend pills, hover rows without dividers, and a share bar in the detail table.",
+        "Icon buttons use an explicit press-release storyboard instead of a generated visual transition."
+      ],
+      "validation": [
+        "Passed all 91 architecture tests and all 179 Platform.Windows tests. The Debug x64 app build passed.",
+        "Rendered the three compact periods, the donut view, and all three report sections in an isolated WinUI build in dark and light themes. The dark run had motion on; the compact settled 945 to 1,067 ms after three rapid view changes. The light report header wraps at 630 DIPs."
+      ],
+      "limits": [
+        "Glass mode and DWM window corners were not captured over a real desktop backdrop; the share capture flattens onto the shell color.",
+        "During startup refresh the fixture UI thread was busy for several seconds on a shared machine, which delays storyboard completion. The rapid-switch check passed, but the margin is small.",
+        "The share capture can miss SVG provider marks in list rows; the earlier build showed the same gap."
+      ],
+      "nextAction": "Review the diff and the captures, then decide on a commit."
     }
   ],
   "changedPaths": [

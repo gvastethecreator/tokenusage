@@ -108,9 +108,7 @@ public sealed class UsageReportWindow : Window, IDisposable
         };
         Windows.UI.Color background = highContrast
             ? _uiSettings.GetColorValue(UIColorType.Background)
-            : dark
-                ? Windows.UI.Color.FromArgb(255, 12, 12, 12)
-                : Windows.UI.Color.FromArgb(255, 243, 243, 243);
+            : App.GetShellColor(dark ? ElementTheme.Dark : ElementTheme.Light);
         Windows.UI.Color foreground = highContrast
             ? _uiSettings.GetColorValue(UIColorType.Foreground)
             : dark
@@ -126,10 +124,13 @@ public sealed class UsageReportWindow : Window, IDisposable
         titleBar.ButtonForegroundColor = foreground;
         titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.ButtonInactiveForegroundColor = foreground;
-        titleBar.ButtonHoverBackgroundColor = foreground;
-        titleBar.ButtonHoverForegroundColor = background;
-        titleBar.ButtonPressedBackgroundColor = foreground;
-        titleBar.ButtonPressedForegroundColor = background;
+        titleBar.ButtonHoverBackgroundColor = highContrast ? foreground : WithAlpha(foreground, 0x17);
+        titleBar.ButtonHoverForegroundColor = highContrast ? background : foreground;
+        titleBar.ButtonPressedBackgroundColor = highContrast ? foreground : WithAlpha(foreground, 0x0F);
+        titleBar.ButtonPressedForegroundColor = highContrast ? background : foreground;
+
+        static Windows.UI.Color WithAlpha(Windows.UI.Color color, byte alpha) =>
+            Windows.UI.Color.FromArgb(alpha, color.R, color.G, color.B);
     }
 
     private void OnClosed(object sender, WindowEventArgs args)

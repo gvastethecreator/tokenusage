@@ -169,7 +169,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial IReadOnlyList<DashboardProviderSummary> ProviderSummaries { get; private set; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasObservedProviders))]
     public partial IReadOnlyList<DashboardProviderSummary> ObservedProviders { get; private set; } = [];
+
+    public bool HasObservedProviders => ObservedProviders.Count > 0;
 
     [ObservableProperty]
     public partial IReadOnlyList<DashboardProviderSummary> SpendProviders { get; private set; } = [];
@@ -182,6 +185,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     public partial IReadOnlyList<DashboardActivitySummary> GlobalActivity { get; private set; } = [];
+
+    private int _compactPeriodDays = UsagePeriodPolicy.RollingDisplayDays;
+
+    public int CompactPeriodDays => IsSampleModeEnabled ? UsagePeriodPolicy.RollingDisplayDays : _compactPeriodDays;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
@@ -474,6 +481,18 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         ? Task.CompletedTask : _liveSession.RefreshLocalQuotaAsync();
 
     public void ShowGlobal() => Scope = DashboardScopeMode.Global;
+
+    public void SelectCompactPeriod(int days)
+    {
+        if (IsSampleModeEnabled || days == _compactPeriodDays
+            || days is not (1 or 7 or UsagePeriodPolicy.RollingDisplayDays))
+        {
+            return;
+        }
+
+        _compactPeriodDays = days;
+        RebuildCompactProjection();
+    }
 
     public void SelectProvider(string providerId)
     {
@@ -1036,10 +1055,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             SelectedProvider?.ProviderId,
             _getString,
             GetProviderLimits,
-            includeVisualizations: materializeVisualizations);
+            includeVisualizations: materializeVisualizations,
+            periodDays: CompactPeriodDays);
         ProviderSummaries = projection.ProviderSummaries;
-        ObservedProviders = projection.ProviderSummaries.Where(summary => summary.HasData).ToArray();
-        SpendProviders = projection.ProviderSummaries.Where(summary => summary.CostUsd > 0).ToArray();
+        ObservedProviders = projection.PeriodProviderSummaries.Where(summary => summary.HasData).ToArray();
+        SpendProviders = projection.PeriodProviderSummaries.Where(summary => summary.CostUsd > 0).ToArray();
         ProviderOptions = projection.ProviderOptions;
         GlobalSpendSlices = projection.GlobalSpendSlices;
         GlobalCostText = projection.GlobalCostText;
@@ -1048,7 +1068,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         GlobalTokensText = projection.GlobalTokensText;
         GlobalCostBreakdownText = projection.GlobalCostBreakdownText;
         if (materializeVisualizations) GlobalHeatmap = projection.GlobalHeatmap;
-        GlobalActivity = projection.GlobalActivity;
+        if (!GlobalActivity.SequenceEqual(projection.GlobalActivity))
+        {
+            GlobalActivity = projection.GlobalActivity;
+        }
         GlobalCodexLimits = StyleWindows(projection.GlobalCodexLimits);
         GlobalClaudeLimits = StyleWindows(projection.GlobalClaudeLimits);
         GlobalZcodeLimits = StyleWindows(projection.GlobalZcodeLimits);

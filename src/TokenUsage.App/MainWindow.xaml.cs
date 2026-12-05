@@ -385,7 +385,6 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         AppWindow.MoveAndResize(
             new RectInt32(bounds.Left, bounds.Top, bounds.Width, bounds.Height));
-        _ = WindowBorderStyle.TryClipRoundedCorners(_windowHandle, radiusDips: 12);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -717,6 +716,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _ = _accessibilitySettings.HighContrast
             ? WindowBorderStyle.TryRestoreAccessibleFrame(_windowHandle)
             : WindowBorderStyle.TryRemoveNonClientFrame(_windowHandle);
+        // DWM keeps the corner preference across moves and resizes, so it is set with the frame.
+        _ = WindowBorderStyle.TryUseRoundedCorners(_windowHandle);
         UpdateSystemBorder();
     }
 

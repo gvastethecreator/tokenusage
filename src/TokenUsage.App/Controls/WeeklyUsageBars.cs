@@ -29,8 +29,9 @@ public sealed class WeeklyUsageBars : Canvas
         AutomationProperties.SetName(this, Data?.WeekDetail ?? string.Empty);
         if (!hasWeek || Data is not { } provider) return;
 
-        Height = 12;
-        Width = provider.WeekTokens.Count * 6 - 2;
+        const double BarWidth = 3.5, Step = 6.5;
+        Height = 16;
+        Width = provider.WeekTokens.Count * Step - (Step - BarWidth);
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         long peak = Math.Max(provider.WeekTokens.Max() ?? 0, 1);
         var fill = new SolidColorBrush(ProviderColorPalette.Parse(provider.ColorHex));
@@ -39,13 +40,13 @@ public sealed class WeeklyUsageBars : Canvas
             long? value = provider.WeekTokens[index];
             var bar = new Border
             {
-                Width = 4,
-                Height = value.HasValue ? Math.Max(2, Height * value.Value / peak) : 1,
+                Width = BarWidth,
+                Height = value.HasValue ? Math.Max(BarWidth, Height * value.Value / peak) : 1.5,
                 Background = fill,
                 Opacity = value.HasValue ? 1 : 0.26,
-                CornerRadius = new CornerRadius(1),
+                CornerRadius = new CornerRadius(BarWidth / 2),
             };
-            SetLeft(bar, index * 6);
+            SetLeft(bar, index * Step);
             SetTop(bar, Height - bar.Height);
             Children.Add(bar);
         }

@@ -43,7 +43,7 @@
   <data name="StatusIdle" xml:space="preserve"><value>No data yet</value></data>
   <data name="StatusLoading" xml:space="preserve"><value>Updating…</value></data>
   <data name="ProviderHeader.Text" xml:space="preserve"><value>TokenUsage</value></data>
-  <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>Processed tokens per day</value></data>
+  <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>TOKENS PER DAY</value></data>
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
   <data name="CompactActivity30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactActivityTokens" xml:space="preserve"><value>tokens</value></data>
@@ -57,10 +57,14 @@
   <data name="CompactWeekdayFriday.Text" xml:space="preserve"><value>F</value></data>
   <data name="CompactWeekdaySaturday.Text" xml:space="preserve"><value>S</value></data>
   <data name="CompactWeekdaySunday.Text" xml:space="preserve"><value>S</value></data>
-  <data name="CompactGlobalSummaryLabel.Text" xml:space="preserve"><value>Observed cost · 30 days</value></data>
+  <data name="CompactGlobalSummaryLabel.Text" xml:space="preserve"><value>Observed cost</value></data>
+  <data name="CompactWeeklyBarsLabel.Text" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>LOCAL USAGE</value></data>
+  <data name="CompactShareLabel.Text" xml:space="preserve"><value>SHARE BY PROVIDER</value></data>
+  <data name="CompactLiveQuotasLabel.Text" xml:space="preserve"><value>LIVE QUOTAS</value></data>
   <data name="CompactHeatmapLegendLow.Text" xml:space="preserve"><value>Very low</value></data>
   <data name="CompactHeatmapLegendHigh.Text" xml:space="preserve"><value>High</value></data>
-  <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>Official limits</value></data>
+  <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>OFFICIAL LIMITS</value></data>
   <data name="HeaderRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Update</value></data>
   <data name="HeaderOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Options</value></data>
   <data name="HeaderOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Options</value></data>
@@ -590,8 +594,18 @@
   <data name="ReportKpiCost" xml:space="preserve"><value>Approximate spend</value></data>
   <data name="ReportCostDetailFormat" xml:space="preserve"><value>{0} · API list price, not an invoice</value></data>
   <data name="ReportKpiDaily" xml:space="preserve"><value>Daily average</value></data>
+  <data name="ReportKpiPeakTokens" xml:space="preserve"><value>Peak token day</value></data>
+  <data name="ReportKpiProviders" xml:space="preserve"><value>Active providers</value></data>
+  <data name="ReportKpiDailyCost" xml:space="preserve"><value>Average daily spend</value></data>
+  <data name="ReportKpiPerCalendarDay" xml:space="preserve"><value>Across calendar days in the period</value></data>
+  <data name="ReportKpiPeakCost" xml:space="preserve"><value>Peak spend day</value></data>
+  <data name="ReportKpiUnpriced" xml:space="preserve"><value>Unpriced tokens</value></data>
+  <data name="ReportKpiUnpricedDetail" xml:space="preserve"><value>Excluded from spend totals</value></data>
   <data name="ReportTodayFormat" xml:space="preserve"><value>today {0}</value></data>
   <data name="ReportKpiRisk" xml:space="preserve"><value>Quotas at risk</value></data>
+  <data name="ReportKpiNextReset" xml:space="preserve"><value>Next reset</value></data>
+  <data name="ReportKpiDepletion" xml:space="preserve"><value>Soonest projected depletion</value></data>
+  <data name="ReportKpiProjectedDurationFormat" xml:space="preserve"><value>~{0}</value></data>
   <data name="ReportRiskValueFormat" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="ReportRiskNone" xml:space="preserve"><value>Every quota lasts to its reset at the current pace</value></data>
   <data name="ReportRiskSome" xml:space="preserve"><value>Run out before reset at the current pace</value></data>
