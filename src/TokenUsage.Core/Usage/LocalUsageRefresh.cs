@@ -129,33 +129,41 @@ public sealed class LocalUsageRefresh
         .ToArray();
 
     /// <summary>
-    /// Exact token total one agent recorded since an arbitrary UTC instant. Quota windows
+    /// Exact token totals one agent recorded since each UTC instant. Quota windows
     /// reset mid-day, so the daily rollups cannot answer "spent this cycle"; this reads the
-    /// stored events instead. A missing store means zero recorded usage, not an error.
+    /// stored events instead. A missing store or a start that has not passed yet means zero
+    /// recorded usage, not an error.
     /// </summary>
-    public async Task<long> SumTokensSinceAsync(
+    public async Task<long[]> SumTokensSinceAsync(
         AgentId agentId,
-        DateTimeOffset fromInclusiveUtc,
+        IReadOnlyList<DateTimeOffset> fromInclusiveUtc,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(agentId);
+        ArgumentNullException.ThrowIfNull(fromInclusiveUtc);
+        var totals = new long[fromInclusiveUtc.Count];
+        DateTimeOffset toExclusiveUtc = _clock.GetUtcNow();
+        int[] started = Enumerable.Range(0, totals.Length)
+            .Where(index => fromInclusiveUtc[index] < toExclusiveUtc).ToArray();
+        if (started.Length == 0)
+        {
+            return totals;
+        }
+
         UsageRepository? repository = await OpenCachedRepositoryAsync(cancellationToken).ConfigureAwait(false);
         if (repository is null)
         {
-            return 0;
+            return totals;
         }
 
-        DateTimeOffset toExclusiveUtc = _clock.GetUtcNow();
-        if (toExclusiveUtc <= fromInclusiveUtc)
-        {
-            return 0;
-        }
-
-        return await repository.SumTokensAsync(
-            fromInclusiveUtc,
+        long[] sums = await repository.SumTokensAsync(
+            started.Select(index => fromInclusiveUtc[index]).ToArray(),
             toExclusiveUtc,
             agentId,
             cancellationToken).ConfigureAwait(false);
+        for (int index = 0; index < started.Length; index++)
+            totals[started[index]] = sums[index];
+        return totals;
     }
 
     public async Task<LocalUsageRefreshResult?> ReadCachedAsync(
@@ -281,9 +289,9 @@ public sealed class LocalUsageRefresh
                         ? UsageSourceReadStatus.Partial
                     : UsageSourceReadStatus.Complete;
 
-        for (int index = 0; index < _sources.Count; index++)
-            await repository.RecordCollectionAsync(new(_sources[index].AgentId.Value, _clock.GetUtcNow().ToUniversalTime(),
-                readResults[index].Status, readResults[index].Issue), cancellationToken).ConfigureAwait(false);
+        await repository.RecordCollectionsAsync(_sources.Select((source, index) => new UsageCollectionState(
+            source.AgentId.Value, _clock.GetUtcNow().ToUniversalTime(),
+            readResults[index].Status, readResults[index].Issue)).ToArray(), cancellationToken).ConfigureAwait(false);
 
         // Only authoritative range reconciliation may replace existing evidence.
         await repository.ApplyRetentionIfDueAsync(

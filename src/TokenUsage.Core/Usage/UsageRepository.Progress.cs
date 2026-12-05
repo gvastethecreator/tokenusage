@@ -32,6 +32,23 @@ public sealed partial class UsageRepository
         SqliteTransaction transaction, UsageSourceProgress? progress, CancellationToken token)
     {
         if (progress is null) return;
+        await WriteCursorOnAsync(connection, transaction, "observations/" + progress.CursorId, progress.Cursor, token)
+            .ConfigureAwait(false);
+    }
+
+    private static async Task<string?> ReadCursorOnAsync(SqliteConnection connection,
+        SqliteTransaction transaction, string sourceId, CancellationToken token)
+    {
+        await using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "SELECT cursor_value FROM source_cursor WHERE source_id = $source;";
+        command.Parameters.AddWithValue("$source", sourceId);
+        return await command.ExecuteScalarAsync(token).ConfigureAwait(false) as string;
+    }
+
+    private static async Task WriteCursorOnAsync(SqliteConnection connection,
+        SqliteTransaction transaction, string sourceId, string value, CancellationToken token)
+    {
         await using SqliteCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
@@ -39,8 +56,8 @@ public sealed partial class UsageRepository
             ON CONFLICT(source_id) DO UPDATE SET cursor_value = excluded.cursor_value,
                 updated_at_utc = excluded.updated_at_utc WHERE source_cursor.cursor_value <> excluded.cursor_value;
             """;
-        command.Parameters.AddWithValue("$source", "observations/" + progress.CursorId);
-        command.Parameters.AddWithValue("$cursor", progress.Cursor);
+        command.Parameters.AddWithValue("$source", sourceId);
+        command.Parameters.AddWithValue("$cursor", value);
         command.Parameters.AddWithValue("$time", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
         await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
     }

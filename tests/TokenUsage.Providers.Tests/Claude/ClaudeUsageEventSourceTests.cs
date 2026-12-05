@@ -497,6 +497,28 @@ public sealed class ClaudeUsageEventSourceTests
     }
 
     [Fact]
+    public async Task ConfigRootsSharingOneCheckpointContinueOneProgressReceipt()
+    {
+        using var corpus = new ClaudeCorpus();
+        corpus.WriteLines(UsageLine("first", "request", 10, 2));
+        string checkpoint = Path.Combine(corpus.ConfigRoot, "progress.json");
+        string otherRoot = Directory.CreateDirectory(Path.Combine(corpus.ConfigRoot, "other", "projects")).Parent!.FullName;
+        var single = new ClaudeUsageEventSource("UTC", configDirectoryOverride: corpus.ConfigRoot, checkpointPath: checkpoint);
+        var combined = new ClaudeUsageEventSource("UTC", configDirectoryOverride: corpus.ConfigRoot + "," + otherRoot,
+            checkpointPath: checkpoint);
+
+        UsageSourceReadResult first = await single.ReadAsync();
+        await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
+        corpus.WriteLines(UsageLine("first", "request", 10, 2), UsageLine("second", "request", 20, 4));
+        UsageSourceReadResult second = await combined.ReadAsync();
+
+        // A receipt per root set would make each process replay all stored messages.
+        Assert.Equal(first.Progress!.CursorId, second.Progress!.CursorId);
+        Assert.Equal(first.Progress.Cursor, second.Progress.PreviousCursor);
+        Assert.Equal(20, Assert.Single(second.Events).Tokens.Input);
+    }
+
+    [Fact]
     public async Task AppendedTailCompletesWithoutDroppingItsRecordAndTruncationResetsOnlyThatFile()
     {
         using var corpus = new ClaudeCorpus();

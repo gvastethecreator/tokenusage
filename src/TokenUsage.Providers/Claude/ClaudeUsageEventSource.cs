@@ -172,8 +172,12 @@ public sealed class ClaudeUsageEventSource :
                 ? UsageSourceReadStatus.NoData : UsageSourceReadStatus.Complete)
         {
             ObservationMode = events.Count > 0 ? UsageObservationMode.Delta : UsageObservationMode.Unchanged,
-            Progress = new UsageSourceProgress("claude/" + Hash(string.Join("\0", roots)) + "/" + ParserVersion + "/" + _groupingTimeZoneId
-                + (_includeHistoricalFiles ? "/history" : "/recent"), state.PreviousProgress, state.Progress,
+            // One checkpoint holds one progress chain for every root set and read mode, so the
+            // receipt is keyed by that chain alone. A key per root set made two processes with
+            // different CLAUDE_CONFIG_DIR values each see the other's receipt as stale and replay
+            // every stored message on each alternation.
+            Progress = new UsageSourceProgress("claude/" + ParserVersion + "/" + _groupingTimeZoneId,
+                state.PreviousProgress, state.Progress,
                 () => CreateEvents(state.Messages.Values.OrderBy(candidate => candidate.OccurredAtUtc)
                     .ThenBy(candidate => candidate.SourceOrdinal, StringComparer.Ordinal))),
         };

@@ -76,7 +76,7 @@ internal sealed class SourceReadPersister(UsageRepository repository, DateOnly t
     {
         if (result.Status != UsageSourceReadStatus.Complete || result.Events.Count == 0)
             return new(result.Events.Count == 0);
-        await repository.UpsertAgentEventsAsync(
+        await repository.UpsertAgentSnapshotAsync(
             agentId,
             result.Events,
             result.SupersededEventKeys,
@@ -90,7 +90,7 @@ internal sealed class SourceReadPersister(UsageRepository repository, DateOnly t
         var (events, canCommitCheckpoint) = await SelectWindowAsync(source, result).ConfigureAwait(false);
         if (events is null)
             return new(result.Events.Count == 0);
-        await repository.UpsertAgentEventsAsync(
+        await repository.UpsertAgentSnapshotAsync(
             source.AgentId,
             events,
             result.Status == UsageSourceReadStatus.Complete

@@ -38,7 +38,7 @@ public sealed partial class CodexUsageEventSource
 
         // Missing source files do not retire numeric observations; the retention horizon does.
         PruneCheckpointDays(checkpoints, recentFrom);
-        if (canBindAuthority && checkpoints.Files.Values.Any(file => file.Observations.Count > 0))
+        if (canBindAuthority && checkpoints.HasObservations)
         {
             checkpoints.SourceAuthority = SourceAuthority;
             checkpoints.ForceSnapshot = true;
@@ -775,6 +775,14 @@ public sealed partial class CodexUsageEventSource
                 return true;
             });
         }
+        // Stored text keeps each timestamp's offset, so a bound two days later covers every
+        // offset; the exact comparison below decides.
+        string bound = recentFrom.AddDays(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        foreach ((string identity, CodexNumericObservation item) in checkpoints.PersistedObservationsBelow(bound))
+        {
+            if (DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(item.Timestamp, timeZone).DateTime) < recentFrom)
+                checkpoints.RemovedObservations.Add(identity);
+        }
         checkpoints.PrunedThrough = recentFrom;
     }
 
@@ -786,7 +794,7 @@ public sealed partial class CodexUsageEventSource
         // failed scan; the repository separately checks unresolved stored history.
         UsageSourceReadStatus status = state.IsPartial
             ? UsageSourceReadStatus.Partial
-            : !checkpoints.Files.Values.Any(file => file.Observations.Count > 0)
+            : !checkpoints.HasObservations
                 ? UsageSourceReadStatus.NoData
                 : UsageSourceReadStatus.Complete;
         UsageSourceIssueKind? issue = status switch
@@ -797,7 +805,7 @@ public sealed partial class CodexUsageEventSource
             UsageSourceReadStatus.NoData => UsageSourceIssueKind.Empty,
             _ => null,
         };
-        IReadOnlyList<UsageEvent> Snapshot() => checkpoints.Files.Values.SelectMany(item => item.Observations)
+        IReadOnlyList<UsageEvent> Snapshot() => checkpoints.AllObservations()
             .Select(item => CreateObservationEvent(item, checkpoints.SourceAuthority))
             .DistinctBy(item => item.EventKey).OrderBy(item => item.OccurredAtUtc).ToArray();
         UsageObservationMode mode = _checkpointStore is null || checkpoints.ForceSnapshot
