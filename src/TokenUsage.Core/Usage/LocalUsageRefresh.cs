@@ -87,6 +87,13 @@ public sealed class LocalUsageRefresh
             throw new ArgumentException("At least one usage source is required.", nameof(sources));
         }
 
+        if (sources.FirstOrDefault(source => !SourceReadPersister.Supports(source)) is { } unsupported)
+        {
+            throw new ArgumentException(
+                $"Usage source '{unsupported.AgentId.Value}' declares a persistence strategy it does not implement.",
+                nameof(sources));
+        }
+
         _databasePath = databasePath;
         _sources = sources;
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -244,119 +251,17 @@ public sealed class LocalUsageRefresh
         DateOnly today = DateOnly.FromDateTime(
             TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), groupingTimeZone).DateTime);
 
+        var persister = new SourceReadPersister(repository, today, groupingTimeZone, _clock, cancellationToken);
         for (int index = 0; index < _sources.Count; index++)
         {
             IUsageEventSource source = _sources[index];
             UsageSourceReadResult result = readResults[index];
             async Task<bool> PersistSourceAsync()
             {
-                result = await repository.ResolveSourceReadAsync(result, cancellationToken).ConfigureAwait(false);
-                bool canCommitCheckpoint = true;
-                UsageSourceInstanceId? sourceInstance = result.SourceInstance;
-                if (sourceInstance is not null && (source is not ISourceScopedUsageEventSource scoped
-                    || scoped.SourceInstance != sourceInstance))
-                    throw new InvalidDataException("Read authority does not match the configured source.");
-                if (result.Events.Any(row => row.DetailMetadata.SourceInstance != sourceInstance))
-                    throw new InvalidDataException("Read events do not belong to the source's declared authority.");
-                await repository.UpsertAccountUsageAsync(result.AccountAggregates, cancellationToken).ConfigureAwait(false);
-                if (source is ISourceScopedUsageEventSource scopedSource)
-                {
-                    if (sourceInstance is null)
-                    {
-                        canCommitCheckpoint = false;
-                        if (result.Events.Count > 0)
-                            readResults[index] = UnresolvedSourceRead(result);
-                    }
-                    else if (result.Status != UsageSourceReadStatus.NoData)
-                    {
-                        DateOnly from = UsagePeriodPolicy.ReconciliationStart(today, scopedSource.ReconciliationWindowDays);
-                        UsageEvent[] admittedWindow = result.Events.Where(row =>
-                        {
-                            DateOnly date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(row.OccurredAtUtc, groupingTimeZone).DateTime);
-                            return date >= from && date <= today;
-                        }).ToArray();
-                        bool allInWindow = admittedWindow.Length == result.Events.Count;
-                        UsageSourceStoreResult stored = await repository.StoreSourceObservationsAsync(source.AgentId,
-                            sourceInstance, scopedSource.EventParserVersion, from, today, admittedWindow,
-                            complete: result.Status == UsageSourceReadStatus.Complete && allInWindow,
-                            observationMode: result.ObservationMode,
-                            progress: allInWindow ? result.Progress : null, token: cancellationToken).ConfigureAwait(false);
-                        canCommitCheckpoint = allInWindow && stored.WithheldCount == 0;
-                        if (stored.HasUnresolvedHistory || !allInWindow)
-                            readResults[index] = UnresolvedSourceRead(result);
-                    }
-                }
-                else if (source is ISnapshotUsageEventSource snapshotSource)
-                {
-                    if (result.Status == UsageSourceReadStatus.Complete && result.Events.Count > 0)
-                    {
-                        await repository.UpsertAgentEventsAsync(
-                            snapshotSource.AgentId,
-                            result.Events,
-                            result.SupersededEventKeys,
-                            cancellationToken).ConfigureAwait(false);
-                    }
-                    else canCommitCheckpoint = result.Events.Count == 0;
-                }
-                else if (source is IWindowedSnapshotUsageEventSource windowedSource)
-                {
-                    DateOnly reconcileFrom = UsagePeriodPolicy.ReconciliationStart(
-                        today,
-                        windowedSource.ReconciliationWindowDays);
-                    DateOnly EventDate(UsageEvent usageEvent) =>
-                        DateOnly.FromDateTime(
-                            TimeZoneInfo.ConvertTime(
-                                usageEvent.OccurredAtUtc,
-                                groupingTimeZone).DateTime);
-                    UsageEvent[] eventsInWindow = result.Events
-                        .Where(usageEvent =>
-                        {
-                            DateOnly eventDate = EventDate(usageEvent);
-                            return eventDate >= reconcileFrom && eventDate <= today;
-                        })
-                        .ToArray();
-                    UsageEvent[] olderEvents = result.Events
-                        .Where(usageEvent =>
-                        {
-                            DateOnly eventDate = EventDate(usageEvent);
-                            return eventDate < reconcileFrom && eventDate <= today;
-                        })
-                        .ToArray();
-                    canCommitCheckpoint = eventsInWindow.Length + olderEvents.Length == result.Events.Count;
-                    if ((eventsInWindow.Length > 0 || olderEvents.Length > 0 || result.Progress is not null)
-                        && (result.Status == UsageSourceReadStatus.Complete || !await repository.HasDifferentParserInRangeAsync(windowedSource.AgentId,
-                            windowedSource.EventParserVersion, reconcileFrom, today, cancellationToken).ConfigureAwait(false)))
-                    {
-                        if (source is IHistoryPreservingUsageEventSource)
-                        {
-                            UsageRecoveryResult recovered = await repository.RecoverAgentEventsAsync(windowedSource.AgentId,
-                                eventsInWindow.Concat(olderEvents).ToArray(),
-                                _clock.GetUtcNow().ToUniversalTime(),
-                                progress: canCommitCheckpoint ? result.Progress : null,
-                                cancellationToken: cancellationToken).ConfigureAwait(false);
-                            if (recovered.Exclusions.ConflictingIdentity > 0 || recovered.Exclusions.ConflictingPriceEvidence > 0)
-                            {
-                                canCommitCheckpoint = false;
-                                readResults[index] = UnresolvedSourceRead(result);
-                            }
-                        }
-                        else
-                            await repository.UpsertAgentEventsAsync(
-                                windowedSource.AgentId,
-                                eventsInWindow.Concat(olderEvents).ToArray(),
-                                result.Status == UsageSourceReadStatus.Complete
-                                    ? result.SupersededEventKeys : [],
-                                cancellationToken).ConfigureAwait(false);
-                    }
-                    else canCommitCheckpoint = result.Events.Count == 0;
-                }
-                else
-                {
-                    await repository.IngestAsync(result.Events, cancellationToken)
-                        .ConfigureAwait(false);
-                }
-
-                return canCommitCheckpoint;
+                SourceReadPersistence persisted = await persister.PersistAsync(source, result).ConfigureAwait(false);
+                if (persisted.Unresolved is { } unresolved)
+                    readResults[index] = unresolved;
+                return persisted.CanCommitCheckpoint;
             }
             if (result.Checkpoint is { } checkpoint)
                 await checkpoint.PersistAsync(PersistSourceAsync, cancellationToken).ConfigureAwait(false);
@@ -405,8 +310,7 @@ public sealed class LocalUsageRefresh
                 source.AgentId,
                 readResults[index].Status,
                 readResults[index].Issue,
-                source is ISnapshotUsageEventSource
-                    or IWindowedSnapshotUsageEventSource)).ToArray();
+                source.PersistenceStrategy != UsagePersistenceStrategy.Ingest)).ToArray();
 
         return new LocalUsageRefreshResult(
             rollups,
@@ -417,11 +321,6 @@ public sealed class LocalUsageRefresh
             diagnostics,
             hasMultipleRealSources: HasMultipleRealSources);
     }
-
-    private static UsageSourceReadResult UnresolvedSourceRead(UsageSourceReadResult result) =>
-        new(result.Events, UsageSourceReadStatus.Partial, UsageSourceIssueKind.UnresolvedHistory)
-        { SourceInstance = result.SourceInstance, AccountAggregates = result.AccountAggregates, Checkpoint = result.Checkpoint,
-            ObservationMode = result.ObservationMode, Progress = result.Progress, GroupingTimeZoneId = result.GroupingTimeZoneId };
 
     /// <summary>
     /// Cached rollups prove past usage, not current presence. The root probe keeps an

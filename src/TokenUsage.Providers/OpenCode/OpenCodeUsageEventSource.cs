@@ -12,7 +12,6 @@ using TokenUsage.Providers.Pricing;
 namespace TokenUsage.Providers.OpenCode;
 
 public sealed class OpenCodeUsageEventSource :
-    ISnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "opencode-local/5";
@@ -44,6 +43,8 @@ public sealed class OpenCodeUsageEventSource :
     }
 
     public SourceKind SourceKind => SourceKind.LocalDatabase;
+
+    public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
     public AgentId AgentId { get; } = new("opencode");
 
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Exposes the source parser version for diagnostics.")]

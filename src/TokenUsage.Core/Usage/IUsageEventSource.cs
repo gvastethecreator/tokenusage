@@ -115,11 +115,35 @@ public sealed record UsageSourceDiagnostic(
     UsageSourceIssueKind Issue,
     bool RetainsLastReliableSnapshot);
 
+/// <summary>How a refresh stores a source's read and decides whether its checkpoint may advance.</summary>
+public enum UsagePersistenceStrategy
+{
+    /// <summary>Events are ingested as read.</summary>
+    Ingest,
+
+    /// <summary>A complete read upserts the agent's events and its superseded keys; an incomplete
+    /// read with events stores nothing and holds the checkpoint.</summary>
+    Snapshot,
+
+    /// <summary>Events through today are upserted when the read is complete or the stored
+    /// reconciliation window has no other parser version.</summary>
+    Windowed,
+
+    /// <summary>As <see cref="Windowed"/>, but events are recovered into stored history, so a
+    /// missing file never retires an event.</summary>
+    HistoryPreserving,
+
+    /// <summary>Window observations are stored under the profile authority the read proved.</summary>
+    SourceScoped,
+}
+
 public interface IUsageEventSource
 {
     AgentId AgentId { get; }
 
     SourceKind SourceKind { get; }
+
+    UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Ingest;
 
     Task<UsageSourceReadResult> ReadAsync(
         CancellationToken cancellationToken = default);
@@ -128,10 +152,6 @@ public interface IUsageEventSource
 public interface IRootDetectingUsageEventSource : IUsageEventSource
 {
     bool IsRootAvailable { get; }
-}
-
-public interface ISnapshotUsageEventSource : IUsageEventSource
-{
 }
 
 /// <summary>
@@ -144,13 +164,13 @@ public interface IWindowedSnapshotUsageEventSource : IUsageEventSource
     string EventParserVersion { get; }
 
     int ReconciliationWindowDays { get; }
-}
 
-public interface IHistoryPreservingUsageEventSource : IWindowedSnapshotUsageEventSource
-{
+    UsagePersistenceStrategy IUsageEventSource.PersistenceStrategy => UsagePersistenceStrategy.Windowed;
 }
 
 public interface ISourceScopedUsageEventSource : IWindowedSnapshotUsageEventSource
 {
     UsageSourceInstanceId SourceInstance { get; }
+
+    UsagePersistenceStrategy IUsageEventSource.PersistenceStrategy => UsagePersistenceStrategy.SourceScoped;
 }

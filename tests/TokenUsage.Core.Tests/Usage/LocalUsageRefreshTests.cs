@@ -727,14 +727,16 @@ public sealed class LocalUsageRefreshTests
 
     private sealed class HistoryPreservingWindowedSource(AgentId agentId, string parser,
         int windowDays, UsageSourceReadResult result) : ScriptedWindowedSource(agentId, parser, windowDays, result),
-        IHistoryPreservingUsageEventSource
+        IWindowedSnapshotUsageEventSource
     {
+        public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.HistoryPreserving;
     }
 
-    private sealed class ScriptedSnapshotSource(AgentId agentId, UsageSourceReadResult result) : ISnapshotUsageEventSource
+    private sealed class ScriptedSnapshotSource(AgentId agentId, UsageSourceReadResult result) : IUsageEventSource
     {
         public AgentId AgentId => agentId;
         public SourceKind SourceKind => SourceKind.LocalLog;
+        public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
         public Task<UsageSourceReadResult> ReadAsync(CancellationToken cancellationToken = default) => Task.FromResult(result);
     }
 

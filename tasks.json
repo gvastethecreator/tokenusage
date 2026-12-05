@@ -18,13 +18,15 @@
       "decisions": [
         "The user selected all proposed items, monthly grouped Dependabot updates, a local-only task archive in .local/tasks-archive.json, and preview.6 as the minimum upgrade-from version.",
         "Run the areas in order: environment, code cleanup, tests and CI, architecture, performance with before and after measurements, UX with rendered proof, local install and proof scripts, then the xunit v3 migration.",
-        "One local commit per area after diff review; no push."
+        "One local commit per area after diff review; no push.",
+        "After every batch lands, replace the local installation (the user asked on 2026-12-05). Then delete the legacy claude-usage.v1.json and codex-usage.v1.json from LocalState once the new build starts cleanly; both checkpoints already have SQLite headers."
       ],
-      "next": "Architecture batch 2 (A2 shared checkpoint store, A7 pricing policy, A5 per-provider quota state, A3 persistence strategy), then performance.",
+      "next": "Architecture batch 2b (A7 pricing policy, A5 per-provider quota state), then performance.",
       "evidence": [
         "Code cleanup: removed dead code, test-only report surface, unreleased schema readers and pre-preview.6 migrations (net -1,750 lines). A fresh usage database matches the real migrated schema-14 database object for object. Core 286, Providers 595, Cli 100, Architecture 91 and Platform.Windows 179 tests passed.",
         "Tests and CI: the OpenCode opt-in smoke is excluded from the gate like the Windows opt-in tests; the pricing workflow test checks SHA pinning instead of fixed SHAs; about 37 implementation-text assertions were removed from the architecture rules with every test kept; CI cancels superseded runs; Dependabot is monthly and grouped. A single solution build in check.ps1 measured slower (67.1 s against 60.3 s) and was not kept. Architecture 91 and Providers 594 tests passed.",
-        "Architecture batch 1: Claude checkpoint types moved out of the event source (cycle removed); one JSON config helper for the four hook installers; report quota rules moved from App to a Presentation ReportQuotaReader with one test; provider rank and mark folded into ProviderModuleDefinition; Presentation tests moved into Providers.Tests. 1,250 tests passed (1,249 plus the new one)."
+        "Architecture batch 1: Claude checkpoint types moved out of the event source (cycle removed); one JSON config helper for the four hook installers; report quota rules moved from App to a Presentation ReportQuotaReader with one test; provider rank and mark folded into ProviderModuleDefinition; Presentation tests moved into Providers.Tests. 1,250 tests passed (1,249 plus the new one).",
+        "Architecture batch 2a: one AdmittedCheckpointStore owns the Claude and Codex admission-fence protocol; LocalUsageRefresh dispatches through an explicit UsagePersistenceStrategy in SourceReadPersister and the empty marker interfaces are gone. Test counts unchanged (Core 286, Providers 656, Platform.Windows 170, Cli 100, Architecture 38). Two isolated refreshes on a frozen copy of real Claude transcripts produced identical usage events, rollups and checkpoint hashes at HEAD and with the change."
       ]
     },
     {

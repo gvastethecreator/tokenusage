@@ -14,7 +14,6 @@ namespace TokenUsage.Providers.Hermes;
 /// query the messages table or retain profile and session identifiers.
 /// </summary>
 public sealed class HermesUsageEventSource :
-    ISnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "hermes-state/4";
@@ -54,6 +53,8 @@ public sealed class HermesUsageEventSource :
     }
 
     public SourceKind SourceKind => SourceKind.LocalDatabase;
+
+    public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
 
     public AgentId AgentId { get; } = new("hermes");
 

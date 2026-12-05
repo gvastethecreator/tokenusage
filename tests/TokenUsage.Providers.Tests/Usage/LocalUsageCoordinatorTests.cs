@@ -807,13 +807,15 @@ public sealed class LocalUsageCoordinatorTests
         status);
 
     private sealed class SequenceSnapshotSource(
-        IReadOnlyList<UsageSourceReadResult> results) : ISnapshotUsageEventSource
+        IReadOnlyList<UsageSourceReadResult> results) : IUsageEventSource
     {
         private int _index;
 
         public AgentId AgentId { get; } = new("grok");
 
         public SourceKind SourceKind => SourceKind.LocalLog;
+
+        public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
 
         public Task<UsageSourceReadResult> ReadAsync(
             CancellationToken cancellationToken = default)

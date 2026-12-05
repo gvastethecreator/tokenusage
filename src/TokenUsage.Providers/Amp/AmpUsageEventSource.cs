@@ -14,7 +14,6 @@ namespace TokenUsage.Providers.Amp;
 /// thread files and never persists message identifiers in clear text.
 /// </summary>
 public sealed class AmpUsageEventSource :
-    ISnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "amp-ledger/2";
@@ -58,6 +57,8 @@ public sealed class AmpUsageEventSource :
     }
 
     public SourceKind SourceKind => SourceKind.LocalLog;
+
+    public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
 
     public AgentId AgentId { get; } = new("amp");
 

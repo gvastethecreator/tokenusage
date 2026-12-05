@@ -1,6 +1,6 @@
 using System.Text.Json;
-using TokenUsage.Core.Storage;
 using TokenUsage.Core.Usage;
+using TokenUsage.Providers.LocalScan;
 
 namespace TokenUsage.Providers.Claude;
 
@@ -11,58 +11,21 @@ public sealed record ClaudeUsageScanProgress(long BytesRead, long BytesAdvanced,
     public int DeferredFutureMessages { get; init; }
 }
 
-internal sealed class ClaudeUsageCheckpointStore
+internal sealed class ClaudeUsageCheckpointStore(string? path, string timeZone)
+    : AdmittedCheckpointStore<CheckpointState>(path is null ? null : new(path, "TokenUsage.ClaudeUsageCheckpoint",
+        TimeProvider.System, "Timed out while waiting for the Claude usage checkpoint lock."), "Claude")
 {
-    private readonly VersionedDocumentFile? _document;
-    private readonly string _timeZone;
-    private readonly Lock _memoryLock = new();
-    private CheckpointState? _memory;
-    private CheckpointState? _cached;
-    private string? _cachedAdmission;
-    private long _memoryRevision;
+    private readonly string _timeZone = timeZone;
 
-    public ClaudeUsageCheckpointStore(string? path, string timeZone)
-    {
-        _timeZone = timeZone;
-        if (path is not null)
-            _document = new(path, "TokenUsage.ClaudeUsageCheckpoint", TimeProvider.System,
-                "Timed out while waiting for the Claude usage checkpoint lock.");
-    }
+    protected override CheckpointState CopyForMemoryRead(CheckpointState? committed) =>
+        committed?.Clone() ?? new() { TimeZone = _timeZone };
 
-    public async Task<(T Result, IUsageReadCheckpoint Checkpoint)> PrepareAsync<T>(
-        Func<CheckpointState, T> read, CancellationToken token)
-    {
-        if (_document is not null)
-            return await _document.RunLockedAsync(() =>
-            {
-                using var database = new UsageCheckpointDatabase(_document.DocumentPath + ".sqlite");
-                string? admission = database.Read("meta", "admission");
-                var state = _cached is not null && _cachedAdmission == admission ? _cached : null;
-                _cached = null;
-                state ??= Load(database);
-                state.Messages.Attach(database);
-                try
-                {
-                    state.BeginRead();
-                    T result = read(state);
-                    return (result, (IUsageReadCheckpoint)new Pending(this, state, admission, 0));
-                }
-                finally { state.Messages.Detach(); }
-            }, token).ConfigureAwait(false);
-        return await Task.Run(() =>
-        {
-            lock (_memoryLock)
-            {
-                token.ThrowIfCancellationRequested();
-                var state = _memory?.Clone() ?? new() { TimeZone = _timeZone };
-                state.BeginRead();
-                T result = read(state);
-                return (result, (IUsageReadCheckpoint)new Pending(this, state, null, _memoryRevision));
-            }
-        }, token).ConfigureAwait(false);
-    }
+    protected override void Attach(CheckpointState state, UsageCheckpointDatabase database) =>
+        state.Messages.Attach(database);
 
-    private CheckpointState Load(UsageCheckpointDatabase database)
+    protected override void Detach(CheckpointState state) => state.Messages.Detach();
+
+    protected override CheckpointState Load(UsageCheckpointDatabase database)
     {
         CheckpointState? state;
         string? header = database.Read("meta", "header");
@@ -78,7 +41,7 @@ internal sealed class ClaudeUsageCheckpointStore
             state.Progress = database.Read("meta", "progress");
             state.Imported = true;
         }
-        else if (_document?.Exists == true)
+        else if (DocumentExists)
             throw new NotSupportedException(
                 "Claude checkpoint predates v0.0.1-preview.6 and cannot be upgraded; the original was preserved.");
         else state = new() { TimeZone = _timeZone };
@@ -101,7 +64,7 @@ internal sealed class ClaudeUsageCheckpointStore
         return state;
     }
 
-    private static void Write(UsageCheckpointDatabase database, CheckpointState state)
+    protected override void Write(UsageCheckpointDatabase database, CheckpointState state)
     {
         database.Commit(() =>
         {
@@ -124,56 +87,5 @@ internal sealed class ClaudeUsageCheckpointStore
         state.Imported = true;
         state.ResetImported = false;
         state.Messages.MarkPersisted();
-    }
-
-    private sealed class Pending(ClaudeUsageCheckpointStore owner,
-        CheckpointState state, string? admission, long revision) : IUsageReadCheckpoint
-    {
-        private bool _committed;
-        public async Task PersistAsync(Func<Task<bool>> persist, CancellationToken cancellationToken = default)
-        {
-            ArgumentNullException.ThrowIfNull(persist);
-            if (owner._document is not null)
-            {
-                await owner._document.RunLockedAsync(() =>
-                {
-                    if (_committed) return true;
-                    using var database = new UsageCheckpointDatabase(owner._document.DocumentPath + ".sqlite");
-                    if (database.Read("meta", "admission") != admission)
-                        throw new IOException("Claude checkpoint changed after this read; retry collection.");
-                    cancellationToken.ThrowIfCancellationRequested();
-                    string fence = Guid.NewGuid().ToString("N");
-                    database.Commit(() => database.Write("meta", "admission", fence));
-                    // A replay inside persist reads every stored message through this connection.
-                    state.Messages.Attach(database);
-                    try
-                    {
-                        if (persist().GetAwaiter().GetResult())
-                        {
-                            Write(database, state);
-                            owner._cached = state;
-                            owner._cachedAdmission = fence;
-                        }
-                    }
-                    finally { state.Messages.Detach(); }
-                    _committed = true;
-                    return true;
-                }, cancellationToken).ConfigureAwait(false);
-                return;
-            }
-            await Task.Run(() =>
-            {
-                lock (owner._memoryLock)
-                {
-                    if (_committed) return;
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if (revision != owner._memoryRevision)
-                        throw new IOException("Claude checkpoint changed after this read; retry collection.");
-                    owner._memoryRevision++;
-                    if (persist().GetAwaiter().GetResult()) owner._memory = state;
-                    _committed = true;
-                }
-            }, cancellationToken).ConfigureAwait(false);
-        }
     }
 }
