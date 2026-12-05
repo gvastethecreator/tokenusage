@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "1ad1e7f0ba34d19b3ac77050aaaa144a7f899d84",
+  "source_commit": "265079c340c7f83cab1fa2be854caa65bd8036c9",
   "working_tree_dirty": true,
-  "generated_at": "2026-12-05T10:11:04Z",
-  "generation_id": "ba0192dcdac4a3e8d86f8260ec9bb998109354658501850846db52b2a39a4548",
+  "generated_at": "2026-12-05T10:24:55Z",
+  "generation_id": "a9a74b179d4d0e57e5e7137cc30495671afe8a7b8edc38b24f96e13cd0fd6ce0",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -76,6 +76,13 @@
         "size": 1971
       },
       {
+        "path": "scripts/install-local.ps1",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "52abf7b5af60df2091e728e3d65000053cf35353564e202f7c92537776633c4d",
+        "size": 27461
+      },
+      {
         "path": "scripts/package.ps1",
         "origin": "tracked",
         "state": "present",
@@ -102,6 +109,13 @@
         "state": "present",
         "digest": "c14ea4bed1b2bd3334b05fae050b7713ee94803fd3fdf885ab85d25559e16db4",
         "size": 10866
+      },
+      {
+        "path": "scripts/ui-proof.ps1",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "2f514c2960c7b029fc1a732e6a49e45c0a9a560b4099786a4ccd0b8353677944",
+        "size": 4069
       },
       {
         "path": "src/TokenUsage.App/App.xaml",
@@ -3443,12 +3457,12 @@
         "size": 326
       }
     ],
-    "digest": "cb25c75c50e5f0f5c39a03190ea5db2cd1b3c6d08c77c08ddc8e296736a9ced0"
+    "digest": "17bea5d33415e08c87d3eee374500cdc0c21178bfd221bb50005607a20aa2a20"
   },
-  "source_digest": "ae1947d54b5bad17bd2753b12b42034508d335c5bd0a8f5c6b75f87246025b67",
+  "source_digest": "e07d3648beccc3c85a2a362698d1543ed79f8845f841ccee9bb4036d4ff434ad",
   "artifact_hashes": {
-    "codemap.json": "1d5eb5bb67aa0436c0e8a2733a17cc30ac4bae7d3e86aa30007c8a0f438eecae",
-    "codemap.md": "aa921572a0dedf9eb145c4e50ff8838f012ea8b4465ae1380ea3064b04a1cb5e",
-    "codemap.html": "583516ae01bde890514100784a8ae6714795b61d44f5b809397b75a0e9c3e914"
+    "codemap.json": "9c266df3ac635af8beff1a447b54edf4536731ec618dfbe9800aaddd49960dcd",
+    "codemap.md": "897ed569cfcf8c239dad289c93a8cc38b03af8857172bfd0838dedcdaf1cddd2",
+    "codemap.html": "53209ee2802d41f22f48ae164bd109ee5d3d6a43818bbea30ecd6f1b6fa0a58c"
   }
 }

@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-12-05T10:11:04Z | Commit: `1ad1e7f0ba34` | Schema: 2
-Generation: `ba0192dcdac4a3e8d86f8260ec9bb998109354658501850846db52b2a39a4548`
+Generated: 2026-12-05T10:24:55Z | Commit: `265079c340c7` | Schema: 2
+Generation: `a9a74b179d4d0e57e5e7137cc30495671afe8a7b8edc38b24f96e13cd0fd6ce0`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 493 | Edges: 3161 | Flows: 0
+Nodes: 495 | Edges: 3161 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 453 analyzed of 485 included files.
+- Analysis: **partial**; 453 analyzed of 487 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1422.
+- Unresolved references and analysis limits: 1424.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -26,15 +26,15 @@ Nodes: 493 | Edges: 3161 | Flows: 0
 - `scripts/audit.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/check.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/deps-check.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `scripts/install-local.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/package.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/release.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/store/Build-StoreUpload.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/store/Test-StoreReadiness.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `scripts/ui-proof.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
-- `src/TokenUsage.App/Composition/AppComposition.cs` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- `src/TokenUsage.App/Controls/AccountQuotaList.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- Showing 20 of 493 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 495 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -96,14 +96,14 @@ Nodes: 493 | Edges: 3161 | Flows: 0
 - `scripts/audit.ps1:1`: unsupported-language (.ps1)
 - `scripts/check.ps1:1`: unsupported-language (.ps1)
 - `scripts/deps-check.ps1:1`: unsupported-language (.ps1)
+- `scripts/install-local.ps1:1`: unsupported-language (.ps1)
 - `scripts/package.ps1:1`: unsupported-language (.ps1)
 - `scripts/release.ps1:1`: unsupported-language (.ps1)
 - `scripts/store/Build-StoreUpload.ps1:1`: unsupported-language (.ps1)
 - `scripts/store/Test-StoreReadiness.ps1:1`: unsupported-language (.ps1)
+- `scripts/ui-proof.ps1:1`: unsupported-language (.ps1)
 - `src/TokenUsage.App/App.xaml:1`: unsupported-language (.xaml)
 - `src/TokenUsage.App/App.xaml.cs:60`: call-target-symbol-not-resolved (notifications)
-- `src/TokenUsage.App/App.xaml.cs:65`: call-target-symbol-not-resolved (InitializeComponent)
-- `src/TokenUsage.App/Composition/AppComposition.cs:90`: syntax-error (,)
 
 ## Flows
 
@@ -111,7 +111,7 @@ Nodes: 493 | Edges: 3161 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +0 / -0; edges: +26 / -3.
+- Nodes: +2 / -0; edges: +0 / -0.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

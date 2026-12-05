@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T10:11:04Z",
-  "generated_from_commit": "1ad1e7f0ba34d19b3ac77050aaaa144a7f899d84",
+  "generated_at": "2026-12-05T10:24:55Z",
+  "generated_from_commit": "265079c340c7f83cab1fa2be854caa65bd8036c9",
   "scope": [
     "BuildAndRun.ps1",
     "Directory.Build.props",
@@ -82,6 +82,13 @@
         "size": 1971
       },
       {
+        "path": "scripts/install-local.ps1",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "52abf7b5af60df2091e728e3d65000053cf35353564e202f7c92537776633c4d",
+        "size": 27461
+      },
+      {
         "path": "scripts/package.ps1",
         "origin": "tracked",
         "state": "present",
@@ -108,6 +115,13 @@
         "state": "present",
         "digest": "c14ea4bed1b2bd3334b05fae050b7713ee94803fd3fdf885ab85d25559e16db4",
         "size": 10866
+      },
+      {
+        "path": "scripts/ui-proof.ps1",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "2f514c2960c7b029fc1a732e6a49e45c0a9a560b4099786a4ccd0b8353677944",
+        "size": 4069
       },
       {
         "path": "src/TokenUsage.App/App.xaml",
@@ -3449,11 +3463,11 @@
         "size": 326
       }
     ],
-    "digest": "cb25c75c50e5f0f5c39a03190ea5db2cd1b3c6d08c77c08ddc8e296736a9ced0"
+    "digest": "17bea5d33415e08c87d3eee374500cdc0c21178bfd221bb50005607a20aa2a20"
   },
   "coverage": {
-    "discovered_files": 599,
-    "included_files": 485,
+    "discovered_files": 601,
+    "included_files": 487,
     "analyzed_files": 453,
     "configuration_files": 0,
     "file_statuses": [
@@ -3474,6 +3488,10 @@
         "status": "unsupported"
       },
       {
+        "path": "scripts/install-local.ps1",
+        "status": "unsupported"
+      },
+      {
         "path": "scripts/package.ps1",
         "status": "unsupported"
       },
@@ -3487,6 +3505,10 @@
       },
       {
         "path": "scripts/store/Test-StoreReadiness.ps1",
+        "status": "unsupported"
+      },
+      {
+        "path": "scripts/ui-proof.ps1",
         "status": "unsupported"
       },
       {
@@ -5883,6 +5905,12 @@
         "reason": "unsupported-language"
       },
       {
+        "path": "scripts/install-local.ps1",
+        "line": 1,
+        "reference": ".ps1",
+        "reason": "unsupported-language"
+      },
+      {
         "path": "scripts/package.ps1",
         "line": 1,
         "reference": ".ps1",
@@ -5902,6 +5930,12 @@
       },
       {
         "path": "scripts/store/Test-StoreReadiness.ps1",
+        "line": 1,
+        "reference": ".ps1",
+        "reason": "unsupported-language"
+      },
+      {
+        "path": "scripts/ui-proof.ps1",
         "line": 1,
         "reference": ".ps1",
         "reason": "unsupported-language"
@@ -18312,6 +18346,36 @@
       "parent": "scripts"
     },
     {
+      "id": "scripts/install-local.ps1",
+      "path": "scripts/install-local.ps1",
+      "label": "install-local.ps1",
+      "type": "module",
+      "boundary": "Repository",
+      "entrypoints": [],
+      "tests": [],
+      "test_evidence": [],
+      "analysis": "unsupported",
+      "is_test": false,
+      "symbols": [],
+      "evidence": {
+        "status": "inventory",
+        "locations": [
+          {
+            "path": "scripts/install-local.ps1",
+            "symbol": "#Requires -Version 7.6",
+            "start_line": 1,
+            "end_line": 1,
+            "extractor": "inventory",
+            "source_digest": "52abf7b5af60df2091e728e3d65000053cf35353564e202f7c92537776633c4d",
+            "kind": "file"
+          }
+        ]
+      },
+      "callers": [],
+      "callees": [],
+      "parent": "scripts"
+    },
+    {
       "id": "scripts/package.ps1",
       "path": "scripts/package.ps1",
       "label": "package.ps1",
@@ -18430,6 +18494,36 @@
       "callers": [],
       "callees": [],
       "parent": "scripts/store"
+    },
+    {
+      "id": "scripts/ui-proof.ps1",
+      "path": "scripts/ui-proof.ps1",
+      "label": "ui-proof.ps1",
+      "type": "module",
+      "boundary": "Repository",
+      "entrypoints": [],
+      "tests": [],
+      "test_evidence": [],
+      "analysis": "unsupported",
+      "is_test": false,
+      "symbols": [],
+      "evidence": {
+        "status": "inventory",
+        "locations": [
+          {
+            "path": "scripts/ui-proof.ps1",
+            "symbol": "#Requires -Version 7.4",
+            "start_line": 1,
+            "end_line": 1,
+            "extractor": "inventory",
+            "source_digest": "2f514c2960c7b029fc1a732e6a49e45c0a9a560b4099786a4ccd0b8353677944",
+            "kind": "file"
+          }
+        ]
+      },
+      "callers": [],
+      "callees": [],
+      "parent": "scripts"
     },
     {
       "id": "src/TokenUsage.App/App.xaml",
@@ -218971,11 +219065,19 @@
         },
         {
           "kind": "node",
+          "id": "scripts/install-local.ps1"
+        },
+        {
+          "kind": "node",
           "id": "scripts/package.ps1"
         },
         {
           "kind": "node",
           "id": "scripts/release.ps1"
+        },
+        {
+          "kind": "node",
+          "id": "scripts/ui-proof.ps1"
         }
       ]
     },
@@ -222075,258 +222177,32 @@
     }
   ],
   "triggers": [],
-  "source_digest": "ae1947d54b5bad17bd2753b12b42034508d335c5bd0a8f5c6b75f87246025b67",
+  "source_digest": "e07d3648beccc3c85a2a362698d1543ed79f8845f841ccee9bb4036d4ff434ad",
   "changes": {
-    "added_nodes": [],
+    "added_nodes": [
+      {
+        "id": "scripts/install-local.ps1",
+        "path": "scripts/install-local.ps1",
+        "type": "module",
+        "boundary": "Repository"
+      },
+      {
+        "id": "scripts/ui-proof.ps1",
+        "path": "scripts/ui-proof.ps1",
+        "type": "module",
+        "boundary": "Repository"
+      }
+    ],
     "removed_nodes": [],
-    "added_edges": [
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "to": "src/TokenUsage.Core/Appearance/AppearanceSettings.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-        "to": "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "to": "external:csharp:System",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Sample/SampleDashboardCatalog.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Sample/SampleDashboardCatalog.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/UsageHeatmapProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/UsageHeatmapProjector.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/AppearanceDashboardProjectorTests.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/AppearanceDashboardProjectorTests.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Presentation/CompactDashboardProjectorTests.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "calls",
-        "type_only": false
-      },
-      {
-        "from": "tests/TokenUsage.Providers.Tests/Presentation/CompactDashboardProjectorTests.cs",
-        "to": "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-        "type": "imports",
-        "type_only": true
-      }
-    ],
-    "removed_edges": [
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-        "to": "external:csharp:System",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-              "symbol": "using System.Globalization;",
-              "start_line": 1,
-              "end_line": 1,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "5ec00010949cf9cf7eda4c0b408f01422a816ea18017b5dca373714a457d8cac",
-              "kind": "import",
-              "resolved_target": "external:csharp:System"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-        "type": "calls",
-        "type_only": false,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-              "symbol": "SnapshotFreshness.IsStale(snapshot, clock, StaleAfter)",
-              "start_line": 72,
-              "end_line": 72,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "5ec00010949cf9cf7eda4c0b408f01422a816ea18017b5dca373714a457d8cac",
-              "kind": "call",
-              "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-              "target_symbol": "SnapshotFreshness.IsStale"
-            }
-          ]
-        },
-        "evidence_count": 1
-      },
-      {
-        "from": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-        "to": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-        "type": "imports",
-        "type_only": true,
-        "evidence": {
-          "status": "verified",
-          "locations": [
-            {
-              "path": "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-              "symbol": "SnapshotFreshness",
-              "start_line": 72,
-              "end_line": 72,
-              "extractor": "tree-sitter-c_sharp",
-              "source_digest": "5ec00010949cf9cf7eda4c0b408f01422a816ea18017b5dca373714a457d8cac",
-              "kind": "type-reference",
-              "resolved_target": "src/TokenUsage.Core/Providers/ProviderSnapshot.cs"
-            }
-          ]
-        },
-        "evidence_count": 1
-      }
-    ],
+    "added_edges": [],
+    "removed_edges": [],
     "boundary_changes": [],
     "new_cycles": [],
     "changed": true,
     "changed_node_ids": [
-      "external:csharp:System",
-      "src/TokenUsage.Core/Appearance/AppearanceSettings.cs",
-      "src/TokenUsage.Core/Providers/ProviderSnapshot.cs",
-      "src/TokenUsage.Core/Usage/LocalUsageRefresh.cs",
-      "src/TokenUsage.Presentation/ViewModels/AccountQuota.cs",
-      "src/TokenUsage.Presentation/ViewModels/AppearanceDashboardProjector.cs",
-      "src/TokenUsage.Presentation/ViewModels/ClaudeDashboardProjector.cs",
-      "src/TokenUsage.Presentation/ViewModels/Dashboard/GrokQuotaCard.cs",
-      "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
-      "src/TokenUsage.Presentation/ViewModels/ProviderQuotaState.cs",
-      "src/TokenUsage.Presentation/ViewModels/Sample/SampleDashboardCatalog.cs",
-      "src/TokenUsage.Presentation/ViewModels/Surfaces/DashboardSurfaceViewModel.cs",
-      "src/TokenUsage.Presentation/ViewModels/UsageHeatmapProjector.cs",
-      "src/TokenUsage.Presentation/ViewModels/UsageValueFormatter.cs",
-      "tests/TokenUsage.Providers.Tests/AppearanceDashboardProjectorTests.cs",
-      "tests/TokenUsage.Providers.Tests/Presentation/CompactDashboardProjectorTests.cs"
+      "scripts/install-local.ps1",
+      "scripts/ui-proof.ps1"
     ]
   },
-  "generation_id": "ba0192dcdac4a3e8d86f8260ec9bb998109354658501850846db52b2a39a4548"
+  "generation_id": "a9a74b179d4d0e57e5e7137cc30495671afe8a7b8edc38b24f96e13cd0fd6ce0"
 }

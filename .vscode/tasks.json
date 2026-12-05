@@ -78,6 +78,38 @@
       "group": "test"
     },
     {
+      "label": "Package",
+      "type": "process",
+      "command": "powershell",
+      "problemMatcher": "$msCompile",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "./scripts/package.ps1",
+        "-Platform",
+        "x64",
+        "-Configuration",
+        "Release"
+      ]
+    },
+    {
+      "label": "Install local build",
+      "type": "process",
+      "command": "pwsh",
+      "problemMatcher": [],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "./scripts/install-local.ps1",
+        "-Msix",
+        "${input:msixPath}"
+      ]
+    },
+    {
       "label": "🛡️ Audit",
       "type": "process",
       "command": "powershell",
@@ -144,6 +176,12 @@
         "TokenUsage.Platform.Windows.Tests",
         "TokenUsage.Architecture.Tests"
       ]
+    },
+    {
+      "id": "msixPath",
+      "type": "promptString",
+      "description": "MSIX to install over the registered local TokenUsage package.",
+      "default": "src/TokenUsage.Package/AppPackages/TokenUsage.Package_0.0.1.0_x64_Test/TokenUsage.Package_0.0.1.0_x64.msix"
     }
   ]
 }
