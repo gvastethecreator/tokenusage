@@ -38,13 +38,10 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         _getQuotaSources = getQuotaSources;
         _text = text;
         _clock = clock ?? TimeProvider.System;
-        Kpis = (ReportKpi[])
-        [
-            EmptyKpi("ReportKpiTokens", ReportSection.Tokens),
-            EmptyKpi("ReportKpiDaily", ReportSection.Tokens),
-            EmptyKpi("ReportKpiCost", ReportSection.Cost),
-            EmptyKpi("ReportKpiRisk", ReportSection.Limits),
-        ];
+        DateTimeOffset now = _clock.GetUtcNow();
+        ReportPeriod period = ReportPeriod.LastDays(DateOnly.FromDateTime(now.ToLocalTime().DateTime), PeriodDays);
+        Kpis = ReportProjection.Kpis(null, null, period, now, [], _text)
+            .Select(kpi => kpi with { IsPlaceholder = true }).ToArray();
     }
 
     public IReadOnlyList<int> PeriodOptions { get; } = Array.AsReadOnly<int>([7, 30, 90, ReportPeriod.AllHistoryDays]);
@@ -84,8 +81,6 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     public IReadOnlyList<ReportKpi> VisibleKpis => Kpis.Where(kpi => kpi.Section == Section).ToArray();
     public bool CanCapture => IsContentReady && !IsLoading;
     public event EventHandler? ContentReplaced;
-
-    private ReportKpi EmptyKpi(string key, ReportSection section) => new(_text(key), "—", "", ReportTone.Neutral, section);
 
     public bool TryBeginCapture()
     {
@@ -159,15 +154,8 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
                 ? string.Format(CultureInfo.CurrentCulture, _text("ReportSubtitleFormat"), Range(period), Range(comparison))
                 : string.Format(CultureInfo.CurrentCulture, _text("ReportHistorySubtitleFormat"), Range(period));
             ReportDaily daily = ReportProjection.Daily(current, previous, period);
-            ReportKpi[] kpis = ReportProjection.Kpis(current, previous, period, today,
-                    paces.Count(pace => pace.Tone is ReportTone.Warning or ReportTone.Critical), paces.Length, _text)
-                .Select(kpi => (kpi.Section switch
-                {
-                    ReportSection.Cost => daily.HasCost,
-                    ReportSection.Limits => paces.Length > 0,
-                    _ => usage.IsRecorded,
-                }) ? kpi : kpi with { Value = "—", Detail = "", Tone = ReportTone.Neutral })
-                .ToArray();
+            IReadOnlyList<ReportKpi> kpis = ReportProjection.Kpis(usage.IsRecorded ? current : null,
+                previous, period, now, paces, _text);
             IReadOnlyList<ReportStep> steps = previous is null ? [] : ReportProjection.Waterfall(current, previous, _text);
             ReportReset[] resets = quotas.SelectMany(quota => ReportProjection.Resets(quota, Cycles, now, _text)).ToArray();
             IReadOnlyList<ReportRow> rows = ReportProjection.Rows(current, previous, Grouping, _text);
@@ -197,6 +185,8 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {
             if (version != _loadVersion) return;
+            if (Kpis.Any(kpi => kpi.IsPlaceholder))
+                Kpis = Kpis.Select(kpi => kpi with { IsPlaceholder = false }).ToArray();
             ErrorText = _text("ReportLoadFailed");
         }
         finally

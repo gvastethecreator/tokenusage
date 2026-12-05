@@ -770,16 +770,21 @@ public sealed class ArchitectureRulesTests
 
         string reportPageXaml = File.ReadAllText(Path.Combine(
             repoRoot, "src", "TokenUsage.App", "Views", "Reports", "ReportPage.xaml"));
-        Assert.Contains("x:Name=\"ReportCaptureBrand\"", reportPageXaml, StringComparison.Ordinal);
+        XElement reportHeader = Assert.Single(XDocument.Parse(reportPageXaml).Descendants(),
+            element => (string?)element.Attribute(xamlKey + "Name") == "ReportHeaderRoot");
+        XElement reportBrand = Assert.Single(reportHeader.Elements(),
+            element => (string?)element.Attribute(xamlKey + "Name") == "ReportCaptureBrand");
+        Assert.Equal("2", (string?)reportBrand.Attribute("Grid.Column"));
+        Assert.Equal("Collapsed", (string?)reportBrand.Attribute("Visibility"));
         Assert.Contains("Text=\"TokenUsage\"", reportPageXaml, StringComparison.Ordinal);
         Assert.Contains("Kind=\"share\"", reportPageXaml, StringComparison.Ordinal);
         string reportPageCode = File.ReadAllText(Path.Combine(
             repoRoot, "src", "TokenUsage.App", "Views", "Reports", "ReportPage.xaml.cs"));
-        Assert.Contains("ReportActions.Opacity = 0", reportPageCode, StringComparison.Ordinal);
-        Assert.Contains("ReportCaptureBrand.Opacity = 1", reportPageCode, StringComparison.Ordinal);
+        Assert.Contains("ReportActionSlot.Visibility = Visibility.Collapsed", reportPageCode, StringComparison.Ordinal);
+        Assert.Contains("ReportCaptureBrand.Visibility = Visibility.Visible", reportPageCode, StringComparison.Ordinal);
         Assert.Contains("new FrameworkElement[] { ReportHeaderRoot, ReportCaptureRoot }", reportPageCode, StringComparison.Ordinal);
-        Assert.Contains("ReportActions.Opacity = actionsOpacity", reportPageCode, StringComparison.Ordinal);
-        Assert.Contains("ReportCaptureBrand.Opacity = captureBrandOpacity", reportPageCode, StringComparison.Ordinal);
+        Assert.Contains("ReportActionSlot.Visibility = actionSlotVisibility", reportPageCode, StringComparison.Ordinal);
+        Assert.Contains("ReportCaptureBrand.Visibility = Visibility.Collapsed", reportPageCode, StringComparison.Ordinal);
 
         string shareCaptureCode = File.ReadAllText(Path.Combine(
             repoRoot,

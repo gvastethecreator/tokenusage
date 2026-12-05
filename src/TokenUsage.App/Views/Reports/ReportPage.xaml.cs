@@ -16,6 +16,7 @@ public sealed partial class ReportPage : Page
 {
     private readonly ResourceLoader _resources = new();
     private bool _capturing;
+    private GridLength _captionInset = new(0);
 
     public ReportPage(ReportViewModel viewModel)
     {
@@ -23,10 +24,12 @@ public sealed partial class ReportPage : Page
         InitializeComponent();
         SizeChanged += (_, args) =>
             CostChart.Height = Math.Clamp(args.NewSize.Height - 340, 230, 390);
+        ReportKpis.SizeChanged += (_, args) => UpdateKpiColumns(args.NewSize.Width);
         Loaded += async (_, _) => await ViewModel.LoadAsync();
         ViewModel.ContentReplaced += (_, _) => AnimateContent();
         ViewModel.PropertyChanged += (_, args) =>
         {
+            if (args.PropertyName == nameof(ViewModel.Section)) UpdateKpiColumns(ReportKpis.ActualWidth);
             if (args.PropertyName == nameof(ViewModel.Grouping)) AnimateContent(ReportDetailCard);
             if (args.PropertyName is nameof(ViewModel.ShowModels) or nameof(ViewModel.ModelFocus))
                 AnimateContent(ReportHistoryCard);
@@ -37,7 +40,21 @@ public sealed partial class ReportPage : Page
 
     public UIElement DragRegion => ReportDragRegion;
 
-    public void SetCaptionInset(double width) => ReportCaptionInset.Width = new GridLength(width);
+    public void SetCaptionInset(double width)
+    {
+        _captionInset = new GridLength(width);
+        if (!_capturing)
+            ReportCaptionInset.Width = _captionInset;
+    }
+
+    private void UpdateKpiColumns(double width)
+    {
+        double itemWidth = ReportKpiLayout.MinItemWidth + ReportKpiLayout.MinColumnSpacing;
+        int capacity = (int)((width + ReportKpiLayout.MinColumnSpacing) / itemWidth);
+        ReportKpiLayout.MaximumRowsOrColumns = ViewModel.Section == ReportSection.Limits
+            ? capacity >= 3 ? 3 : 1
+            : capacity >= 4 ? 4 : capacity >= 2 ? 2 : 1;
+    }
 
     public void ApplyAppearance(AppearanceSettings settings, bool transparencyActive)
     {
@@ -60,6 +77,27 @@ public sealed partial class ReportPage : Page
         ReportTone.Critical => "QuotaCriticalBrush",
         _ => "TextFillColorSecondaryBrush",
     }];
+
+    private static readonly SolidColorBrush RowRestBrush = new(Microsoft.UI.Colors.Transparent);
+
+    private void OnRowPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is Panel row) row.Background = RowHoverBrushProxy.Background;
+    }
+
+    private void OnRowPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is Panel row) row.Background = RowRestBrush;
+    }
+
+    /// <summary>Width of the share mini bar for a "42%"-style share text; unknown text draws nothing.</summary>
+    public static double ShareBarWidth(string? share, double trackWidth)
+    {
+        string digits = new((share ?? "").Where(c => char.IsDigit(c) || c == '.' || c == ',').ToArray());
+        return double.TryParse(digits, NumberStyles.Float, CultureInfo.CurrentCulture, out double percent)
+            ? Math.Clamp(percent, 0, 100) / 100 * trackWidth
+            : 0;
+    }
 
     public static Visibility Show(string? value) => string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -92,11 +130,11 @@ public sealed partial class ReportPage : Page
     private static bool HasTokenData(ReportSection section, ReportDaily? daily) =>
         section == ReportSection.Tokens && daily?.Days.Any(day => day.HasUsage) == true;
     public static Visibility ShowTokensOrCost(ReportSection section) => VisibleWhen(section != ReportSection.Limits);
-    public static int KpiColumns(ReportSection section) => section == ReportSection.Tokens ? 2 : 1;
     public static Visibility ShowTokens(ReportSection section) => VisibleWhen(section == ReportSection.Tokens);
     public static Visibility ShowCost(ReportSection section) => VisibleWhen(section == ReportSection.Cost);
     public static Visibility ShowLimits(ReportSection section) => VisibleWhen(section == ReportSection.Limits);
     public static Visibility ShowWhenEmpty(bool hasRows) => VisibleWhen(!hasRows);
+    public static Visibility ShowPlaceholder(bool isPlaceholder) => VisibleWhen(isPlaceholder);
     public static Visibility ShowNoCost(ReportDaily? daily) => VisibleWhen(daily?.HasCost != true);
     public static Visibility ShowNoTokens(ReportDaily? daily) => VisibleWhen(daily?.Days.Any(day => day.HasUsage) != true);
 
@@ -148,6 +186,8 @@ public sealed partial class ReportPage : Page
     }
 
     public static ReportStep[] ChangeMovers(IReadOnlyList<ReportStep> steps) => steps.Where(step => !step.IsTotal).ToArray();
+
+    public static Visibility ShowChangeSummary(IReadOnlyList<ReportStep> steps) => VisibleWhen(steps.Count >= 2);
 
     public static Visibility ShowMovers(IReadOnlyList<ReportStep> steps) =>
         steps.Any(step => !step.IsTotal) ? Visibility.Visible : Visibility.Collapsed;
@@ -214,7 +254,7 @@ public sealed partial class ReportPage : Page
     {
         if (MotionSettings.IsCapturing || !ViewModel.TryBeginCapture()) return;
         _capturing = true;
-        double actionsOpacity = ReportActions.Opacity, captureBrandOpacity = ReportCaptureBrand.Opacity;
+        Visibility actionSlotVisibility = ReportActionSlot.Visibility;
         bool allowOverflow = ReportScrollViewer.CanContentRenderOutsideBounds;
         double scrollOffset = ReportScrollViewer.VerticalOffset;
         double headerWidth = ReportHeaderRoot.Width;
@@ -223,10 +263,10 @@ public sealed partial class ReportPage : Page
         Layout[] layouts = repeaters.Select(repeater => repeater.Layout).ToArray();
         Brush? headerBackground = ReportHeaderRoot.Background;
         Brush? bodyBackground = ReportCaptureRoot.Background;
-        var background = ActualTheme == ElementTheme.Light ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
-        ReportActions.Opacity = 0;
+        var background = App.GetShellColor(ActualTheme);
+        ReportActionSlot.Visibility = Visibility.Collapsed;
+        ReportCaptionInset.Width = GridLength.Auto;
         ReportCaptureBrand.Visibility = Visibility.Visible;
-        ReportCaptureBrand.Opacity = 1;
         ReportScrollViewer.IsHitTestVisible = false;
         ReportHeaderRoot.IsHitTestVisible = false;
         ShareStatus.IsOpen = false;
@@ -283,9 +323,9 @@ public sealed partial class ReportPage : Page
                 repeaters[index].Layout = layouts[index];
             ReportScrollViewer.IsHitTestVisible = true;
             ReportHeaderRoot.IsHitTestVisible = true;
-            ReportActions.Opacity = actionsOpacity;
-            ReportCaptureBrand.Opacity = captureBrandOpacity;
+            ReportActionSlot.Visibility = actionSlotVisibility;
             ReportCaptureBrand.Visibility = Visibility.Collapsed;
+            ReportCaptionInset.Width = _captionInset;
             ShareStatus.IsOpen = showStatus;
             ReportScrollViewer.UpdateLayout();
             _ = ReportScrollViewer.ChangeView(null, scrollOffset, null, disableAnimation: true);

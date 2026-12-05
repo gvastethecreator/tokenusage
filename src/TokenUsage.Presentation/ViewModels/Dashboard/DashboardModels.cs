@@ -82,9 +82,15 @@ public sealed record DashboardProviderOption(
     bool IsSelected = false);
 
 public sealed record DashboardActivitySummary(
+    int Days,
+    string AutomationId,
     string Label,
     string Value,
-    string Detail);
+    string Detail,
+    bool IsEnabled)
+{
+    public string AccessibleName => $"{Label}, {Value} {Detail}".TrimEnd();
+}
 
 public sealed record UsageHeatmapModel(
     string Title,

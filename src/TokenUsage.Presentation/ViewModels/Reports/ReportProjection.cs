@@ -21,7 +21,10 @@ public sealed record ReportPeriod(DateOnly From, DateOnly To)
         : new(today.AddDays(-(days - 1)), today);
 }
 
-public sealed record ReportKpi(string Label, string Value, string Detail, ReportTone Tone, ReportSection Section = ReportSection.Tokens);
+public sealed record ReportKpi(string Label, string Value, string Detail, ReportTone Tone, ReportSection Section = ReportSection.Tokens)
+{
+    public bool IsPlaceholder { get; init; }
+}
 
 public sealed record ReportSeries(string AgentId, string Name, string ColorHex);
 
@@ -62,6 +65,8 @@ public sealed record ReportPace(string Title, string ProviderId, string Used, st
 {
     public DateTimeOffset? Start { get; init; }
     public DateTimeOffset? End { get; init; }
+    public DateTimeOffset? ExpectedResetAt { get; init; }
+    public TimeSpan? UntilDepletion { get; init; }
 }
 
 public sealed record ReportReset(string Quota, string Cycle, string EndUsed, string Tokens, string TokensPerPercent,
@@ -80,24 +85,58 @@ public static class ReportProjection
 {
     public const int WaterfallMovers = 5;
 
-    public static IReadOnlyList<ReportKpi> Kpis(UsageReport current, UsageReport? previous, ReportPeriod period,
-        DateOnly today, int quotasAtRisk, int quotas, Func<string, string> text)
+    public static IReadOnlyList<ReportKpi> Kpis(UsageReport? current, UsageReport? previous, ReportPeriod period,
+        DateTimeOffset now, IReadOnlyList<ReportPace> paces, Func<string, string> text)
     {
-        long tokens = current.Totals.Tokens.Total, previousTokens = previous?.Totals.Tokens.Total ?? 0;
-        decimal cost = current.Totals.TotalCostUsd, previousCost = previous?.Totals.TotalCostUsd ?? 0;
-        long todayTokens = current.Days.FirstOrDefault(day => day.Date == today)?.Metrics.Tokens.Total ?? 0;
+        long? tokens = current?.Totals.Tokens.Total;
+        long previousTokens = previous?.Totals.Tokens.Total ?? 0;
+        decimal? cost = KnownCost(current?.Totals), previousCost = KnownCost(previous?.Totals);
+        DateOnly today = DateOnly.FromDateTime(now.ToLocalTime().DateTime);
+        long todayTokens = current?.Days.FirstOrDefault(day => day.Date == today)?.Metrics.Tokens.Total ?? 0;
+        UsageDayReport? tokenPeak = current?.Days.MaxBy(day => day.Metrics.Tokens.Total);
+        UsageDayReport? costPeak = current?.Days.Where(day => KnownCost(day.Metrics).HasValue)
+            .MaxBy(day => day.Metrics.TotalCostUsd);
+        int atRisk = paces.Count(pace => pace.Tone is ReportTone.Warning or ReportTone.Critical);
+        ReportPace? nextReset = paces.Where(pace => pace.ExpectedResetAt > now).MinBy(pace => pace.ExpectedResetAt);
+        ReportPace? firstDepletion = paces.Where(pace => pace.UntilDepletion.HasValue).MinBy(pace => pace.UntilDepletion);
+
         return
         [
-            new(text("ReportKpiTokens"), UsageValueFormatter.CompactTokens(tokens),
-                previous is null ? "" : Format(text("ReportVsPreviousFormat"), Change(tokens, previousTokens)), Tone(tokens, previousTokens)),
-            new(text("ReportKpiCost"), UsageValueFormatter.Usd(cost, text),
-                previous is null ? "" : Format(text("ReportCostDetailFormat"), Change(cost, previousCost)), Tone(cost, previousCost), ReportSection.Cost),
-            new(text("ReportKpiDaily"), UsageValueFormatter.CompactTokens(tokens / (double)period.Days),
-                Format(text("ReportTodayFormat"), UsageValueFormatter.CompactTokens(todayTokens)), ReportTone.Neutral),
-            new(text("ReportKpiRisk"), Format(text("ReportRiskValueFormat"), quotasAtRisk, quotas),
-                text(quotasAtRisk == 0 ? "ReportRiskNone" : "ReportRiskSome"),
-                quotasAtRisk == 0 ? ReportTone.Neutral : ReportTone.Warning, ReportSection.Limits),
+            Card("ReportKpiTokens", TokenText(tokens),
+                tokens is long total && previous is not null
+                    ? Format(text("ReportVsPreviousFormat"), Change(total, previousTokens)) : null,
+                Tone(tokens ?? 0, previousTokens)),
+            Card("ReportKpiDaily", TokenText(tokens / (double)period.Days),
+                tokens.HasValue ? Format(text("ReportTodayFormat"), UsageValueFormatter.CompactTokens(todayTokens)) : null),
+            Card("ReportKpiPeakTokens", TokenText(tokenPeak?.Metrics.Tokens.Total),
+                tokenPeak?.Date.ToString("d", CultureInfo.CurrentCulture)),
+            Card("ReportKpiProviders", current?.Agents.Count.ToString("N0", CultureInfo.CurrentCulture)),
+            Card("ReportKpiCost", CostText(cost),
+                cost is decimal spend && previousCost is decimal priorSpend
+                    ? Format(text("ReportCostDetailFormat"), Change(spend, priorSpend)) : null,
+                Tone(cost ?? 0, previousCost ?? 0), ReportSection.Cost),
+            Card("ReportKpiDailyCost", CostText(cost / period.Days),
+                cost.HasValue ? text("ReportKpiPerCalendarDay") : null, section: ReportSection.Cost),
+            Card("ReportKpiPeakCost", CostText(costPeak?.Metrics.TotalCostUsd),
+                costPeak?.Date.ToString("d", CultureInfo.CurrentCulture), section: ReportSection.Cost),
+            Card("ReportKpiUnpriced", TokenText(current?.Totals.UnpricedTokens),
+                current is null ? null : text("ReportKpiUnpricedDetail"), section: ReportSection.Cost),
+            Card("ReportKpiRisk", paces.Count == 0 ? null : Format(text("ReportRiskValueFormat"), atRisk, paces.Count),
+                paces.Count == 0 ? null : text(atRisk == 0 ? "ReportRiskNone" : "ReportRiskSome"),
+                atRisk == 0 ? ReportTone.Neutral : ReportTone.Warning, ReportSection.Limits),
+            Card("ReportKpiNextReset", nextReset?.ExpectedResetAt is { } reset ? DurationText(reset - now) : null,
+                nextReset?.Title, nextReset?.Tone ?? ReportTone.Neutral, ReportSection.Limits),
+            Card("ReportKpiDepletion", firstDepletion?.UntilDepletion is { } depletion
+                    ? Format(text("ReportKpiProjectedDurationFormat"), DurationText(depletion)) : null,
+                firstDepletion?.Title, firstDepletion?.Tone ?? ReportTone.Neutral, ReportSection.Limits),
         ];
+
+        ReportKpi Card(string label, string? value, string? detail = null, ReportTone tone = ReportTone.Neutral,
+            ReportSection section = ReportSection.Tokens) => new(text(label), value ?? "—", detail ?? "", tone, section);
+        static string? TokenText(double? value) => value is double count ? UsageValueFormatter.CompactTokens(count) : null;
+        string? CostText(decimal? value) => value is decimal amount ? UsageValueFormatter.Usd(amount, text) : null;
+        static decimal? KnownCost(UsageReportMetrics? metrics) =>
+            metrics is { ReportedCostUsd: not null } or { EstimatedCostUsd: not null } ? metrics.TotalCostUsd : null;
     }
 
     public static ReportDaily Daily(UsageReport current, UsageReport? previous, ReportPeriod period)
@@ -281,10 +320,11 @@ public static class ReportProjection
         TimeSpan untilReset = (current.ExpectedResetAtUtc ?? start + duration) - nowUtc;
         string resetsIn = Format(text("ReportResetsInFormat"), DurationText(untilReset));
         double? projected = fraction >= 0.02 && used < 100 ? used / fraction : null;
+        TimeSpan? untilDepletion = projected >= 100 ? elapsed * (100 / used) - elapsed : null;
         (string verdict, ReportTone tone) = used >= 100
             ? (Format(text("ReportExhaustedFormat"), resetsIn), ReportTone.Critical)
-            : projected >= 100
-                ? (Format(text("ReportRunsOutFormat"), DurationText(elapsed * (100 / used) - elapsed), resetsIn), ReportTone.Warning)
+            : untilDepletion is { } remaining
+                ? (Format(text("ReportRunsOutFormat"), DurationText(remaining), resetsIn), ReportTone.Warning)
                 : projected is double value
                     ? (Format(text("ReportOnPaceFormat"), Math.Round(value), resetsIn), ReportTone.Neutral)
                     : (resetsIn, ReportTone.Neutral);
@@ -300,6 +340,8 @@ public static class ReportProjection
         {
             Start = start,
             End = current.ExpectedResetAtUtc ?? start + duration,
+            ExpectedResetAt = current.ExpectedResetAtUtc,
+            UntilDepletion = untilDepletion,
         };
     }
 

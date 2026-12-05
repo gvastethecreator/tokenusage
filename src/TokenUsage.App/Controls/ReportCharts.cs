@@ -397,7 +397,7 @@ public abstract class TokenHistoryChart : ReportChart
             Background = new SolidColorBrush(Dark ? Color.FromArgb(255, 30, 30, 32) : Microsoft.UI.Colors.White),
             BorderBrush = new SolidColorBrush(Faint),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(10),
             Padding = new Thickness(10, 7, 10, 7),
             MaxWidth = Math.Min(380, ActualWidth - 8),
             Child = detail,

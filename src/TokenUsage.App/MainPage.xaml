@@ -21,16 +21,16 @@
             <VisualStateGroup x:Name="AppearanceDensityStates">
                 <VisualState x:Name="RegularDensity">
                     <VisualState.Setters>
-                        <Setter Target="FlyoutChrome.Padding" Value="14" />
-                        <Setter Target="RootLayout.RowSpacing" Value="10" />
+                        <Setter Target="FlyoutChrome.Padding" Value="18,16,18,18" />
+                        <Setter Target="RootLayout.RowSpacing" Value="14" />
                         <Setter Target="EmptyStateStack.Spacing" Value="12" />
                         <Setter Target="UnavailableStateStack.Spacing" Value="12" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="CompactDensity">
                     <VisualState.Setters>
-                        <Setter Target="FlyoutChrome.Padding" Value="12" />
-                        <Setter Target="RootLayout.RowSpacing" Value="8" />
+                        <Setter Target="FlyoutChrome.Padding" Value="14,12,14,14" />
+                        <Setter Target="RootLayout.RowSpacing" Value="10" />
                         <Setter Target="EmptyStateStack.Spacing" Value="8" />
                         <Setter Target="UnavailableStateStack.Spacing" Value="8" />
                     </VisualState.Setters>
@@ -40,16 +40,16 @@
         <Border
             x:Name="OpaqueSurface"
             Background="{ThemeResource TokenUsageShellBrush}"
-            CornerRadius="12"
+            CornerRadius="8"
             IsHitTestVisible="False" />
         <Border
             x:Name="FlyoutChrome"
             SizeChanged="OnFlyoutChromeSizeChanged"
-            Padding="14"
+            Padding="18,16,18,18"
             Background="Transparent"
             BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
-            BorderThickness="2"
-            CornerRadius="12">
+            BorderThickness="1"
+            CornerRadius="8">
         <Grid x:Name="RootLayout" RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -65,20 +65,20 @@
                 <StackPanel
                     Grid.Column="0"
                     Orientation="Horizontal"
-                    Spacing="8"
+                    Spacing="6"
                     VerticalAlignment="Center"
                     Visibility="{x:Bind ViewModel.IsUsageSurface, Mode=OneWay}">
                     <controls:ThemeLogoButton x:Uid="ThemeLogoButton" AutomationProperties.AutomationId="CompactThemeLogoButton"
-                        Click="OnThemeLogoClick" Style="{StaticResource SubtleButtonStyle}"
-                        Padding="4" BorderThickness="0" CornerRadius="20"
-                        MinWidth="40" MinHeight="40" Width="40" Height="40">
-                        <Image x:Name="HeaderThemeLogo" Height="32" Width="32"
+                        Click="OnThemeLogoClick" Style="{StaticResource TokenUsageIconButtonStyle}"
+                        CornerRadius="12" Width="42" Height="42">
+                        <Image x:Name="HeaderThemeLogo" Height="34" Width="34"
                             Source="{ThemeResource TokenUsageAppIconSource}" />
                     </controls:ThemeLogoButton>
                     <TextBlock
                         x:Uid="ProviderHeader"
-                        FontSize="16"
-                        LineHeight="20"
+                        CharacterSpacing="-10"
+                        FontSize="17"
+                        LineHeight="22"
                         LineStackingStrategy="BlockLineHeight"
                         FontWeight="SemiBold"
                         VerticalAlignment="Center" />
@@ -99,17 +99,16 @@
                     x:Name="HeaderActionButtons"
                     Grid.Column="1"
                     Orientation="Horizontal"
-                    Spacing="8"
+                    Spacing="2"
+                    VerticalAlignment="Center"
                     Visibility="{x:Bind ViewModel.IsUsageSurface, Mode=OneWay}">
 
                     <Button
                         x:Name="HeaderShareButton"
                         x:Uid="HeaderShareButton"
                         AutomationProperties.AutomationId="HeaderShareButton"
-                        Background="{ThemeResource TokenUsageButtonBrush}"
                         Click="OnShareCaptureClick"
-                        Foreground="{ThemeResource TokenUsageButtonForegroundBrush}"
-                        Padding="8">
+                        Style="{StaticResource TokenUsageIconButtonStyle}">
                         <controls:TablerIcon Kind="share" />
                     </Button>
                     <Button
@@ -117,19 +116,15 @@
                         x:Uid="UsageReportButton"
                         AutomationProperties.AutomationId="UsageReportButton"
                         Click="OnUsageReportButtonClick"
-                        Background="{ThemeResource TokenUsageButtonBrush}"
-                        Foreground="{ThemeResource TokenUsageButtonForegroundBrush}"
-                        Padding="8">
+                        Style="{StaticResource TokenUsageIconButtonStyle}">
                         <controls:TablerIcon Kind="file-analytics" />
                     </Button>
                     <Button
                         x:Name="HeaderVisualizationButton"
                         AutomationProperties.AutomationId="HeaderVisualizationButton"
                         AutomationProperties.Name="{x:Bind ViewModel.Dashboard.VisualizationToggleText, Mode=OneWay}"
-                        Background="{ThemeResource TokenUsageButtonBrush}"
                         Click="OnVisualizationToggleClick"
-                        Foreground="{ThemeResource TokenUsageButtonForegroundBrush}"
-                        Padding="8"
+                        Style="{StaticResource TokenUsageIconButtonStyle}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.Dashboard.VisualizationToggleText, Mode=OneWay}">
                         <controls:TablerIcon Kind="{x:Bind ViewModel.Dashboard.VisualizationToggleIcon, Mode=OneWay}" />
                     </Button>
@@ -138,9 +133,7 @@
                         x:Uid="HeaderRefreshButton"
                         AutomationProperties.AutomationId="HeaderRefreshButton"
                         Command="{x:Bind ViewModel.RefreshCommand}"
-                        Background="{ThemeResource TokenUsageButtonBrush}"
-                        Foreground="{ThemeResource TokenUsageButtonForegroundBrush}"
-                        Padding="8">
+                        Style="{StaticResource TokenUsageIconButtonStyle}">
                         <controls:TablerIcon Kind="refresh" />
                     </Button>
                     <Button
@@ -148,9 +141,7 @@
                         x:Uid="HeaderOptionsButton"
                         AutomationProperties.AutomationId="HeaderOptionsButton"
                         Command="{x:Bind ViewModel.OpenOptionsCommand}"
-                        Background="{ThemeResource TokenUsageButtonBrush}"
-                        Foreground="{ThemeResource TokenUsageButtonForegroundBrush}"
-                        Padding="8">
+                        Style="{StaticResource TokenUsageIconButtonStyle}">
                         <controls:TablerIcon Kind="settings" />
                     </Button>
                 </StackPanel>
@@ -173,11 +164,8 @@
                     Background="Transparent">
                     <Border
                         MinHeight="112"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
-                        BorderThickness="2"
-                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Padding="18"
+                        Style="{StaticResource TokenUsageCardStyle}"
                         Visibility="{x:Bind ViewModel.IsCardSurface, Mode=OneWay}">
                         <Grid>
                             <StackPanel

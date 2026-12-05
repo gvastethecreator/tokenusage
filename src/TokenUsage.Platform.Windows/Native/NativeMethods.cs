@@ -58,7 +58,7 @@ internal static class NativeMethods
     internal const uint SpiGetWorkArea = 0x0030;
     internal const uint DwmWindowAttributeBorderColor = 34;
     internal const uint DwmWindowAttributeCornerPreference = 33;
-    internal const uint DwmWindowCornerPreferenceRoundSmall = 3;
+    internal const uint DwmWindowCornerPreferenceRound = 2;
     internal const uint DwmColorNone = 0xFFFFFFFE;
     internal const int GwlStyle = -16;
     internal const int GwlExtendedStyle = -20;
@@ -101,25 +101,6 @@ internal static class NativeMethods
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool GetClientRect(nint window, out NativeRect rectangle);
-
-    [DllImport("gdi32.dll", SetLastError = true)]
-    internal static extern nint CreateRoundRectRgn(
-        int left,
-        int top,
-        int right,
-        int bottom,
-        int ellipseWidth,
-        int ellipseHeight);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    internal static extern int SetWindowRgn(
-        nint window,
-        nint region,
-        [MarshalAs(UnmanagedType.Bool)] bool redraw);
-
-    [DllImport("gdi32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool DeleteObject(nint value);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

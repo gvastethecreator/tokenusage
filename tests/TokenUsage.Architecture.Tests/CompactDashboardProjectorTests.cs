@@ -1,3 +1,4 @@
+using System.Globalization;
 using TokenUsage.App.Controls;
 using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Dashboard;
@@ -45,11 +46,40 @@ public sealed class CompactDashboardProjectorTests
 
         Assert.Collection(
             Activity(Rollup("codex", today, tokens: 100), Rollup("grok", today.AddDays(-6), tokens: 200)),
-            item => Assert.Equal(new("CompactActivityToday", "100", "CompactActivityTokens"), item),
-            item => Assert.Equal(new("LocalUsagePeriod7Days", "300", "CompactActivityTokens"), item),
-            item => Assert.Equal(new("CompactActivity30Days", "700", "CompactActivityTokens"), item));
+            item => Assert.Equal(new(1, "CompactPeriod.Today", "CompactActivityToday", "100", "CompactActivityTokens", true), item),
+            item => Assert.Equal(new(7, "CompactPeriod.7Days", "LocalUsagePeriod7Days", "300", "CompactActivityTokens", true), item),
+            item => Assert.Equal(new(30, "CompactPeriod.30Days", "CompactActivity30Days", "700", "CompactActivityTokens", true), item));
         Assert.Equal("CodexUsageMissing", Activity()[1].Value);
         Assert.Equal("0", Activity(Rollup("codex", today, tokens: 0))[1].Value);
+    }
+
+    [Theory]
+    [InlineData(1, 100, 1)]
+    [InlineData(7, 300, 3)]
+    [InlineData(30, 700, 7)]
+    public void CompactPeriodFiltersTotalsAndSpendWhileKeepingRecentBarsAndHistory(int days, int tokens, int cost)
+    {
+        var today = new DateOnly(2026, 8, 13);
+        DailyUsageRollup[] rollups =
+        [
+            Rollup("codex", today, reported: 1m, tokens: 100),
+            Rollup("codex", today.AddDays(-6), estimated: 2m, tokens: 200),
+            Rollup("claude", today.AddDays(-7), reported: 4m, tokens: 400),
+        ];
+        CompactDashboardProjection projection = CompactDashboardProjector.Create(
+            today, rollups, ["codex", "claude"], false, null, EmptyLocalUsage(), "codex",
+            key => key == "LocalUsageUsdFormat" ? "{0:0}" : key, _ => [], periodDays: days);
+
+        Assert.Equal($"{tokens} CompactActivityTokens", projection.GlobalTokensText);
+        Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalCostText);
+        Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalDonutCenterText);
+        Assert.Equal((double)cost, projection.GlobalSpendSlices.Sum(slice => slice.Amount));
+        DashboardProviderSummary[] shown = projection.PeriodProviderSummaries.Where(item => item.HasData).ToArray();
+        Assert.Equal(tokens, shown.Sum(item => item.TotalTokens));
+        Assert.Equal((decimal)cost, shown.Sum(item => item.CostUsd));
+        Assert.Equal(200L, shown.Single(item => item.ProviderId == "codex").WeekTokens[0]);
+        Assert.Equal(400, projection.ProviderSummaries.Single(item => item.ProviderId == "claude").TotalTokens);
+        Assert.Contains(projection.GlobalHeatmap.Cells, cell => cell.Date == today.AddDays(-7) && cell.TotalTokens == 400);
     }
 
     [Fact]

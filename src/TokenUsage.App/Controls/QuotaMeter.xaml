@@ -5,24 +5,23 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     AutomationProperties.AccessibilityView="Raw"
     IsTabStop="False">
-    <Grid>
+    <Grid x:Name="MeterRoot" SizeChanged="OnMeterSizeChanged">
         <Grid IsHitTestVisible="False" Visibility="Collapsed">
             <Border x:Name="HealthyBrushProxy" Background="{ThemeResource QuotaHealthyBrush}" />
             <Border x:Name="CautionBrushProxy" Background="{ThemeResource QuotaCautionBrush}" />
             <Border x:Name="WarningBrushProxy" Background="{ThemeResource QuotaWarningBrush}" />
             <Border x:Name="CriticalBrushProxy" Background="{ThemeResource QuotaCriticalBrush}" />
         </Grid>
-        <ProgressRing
-            x:Name="FillRing"
-            Width="{x:Bind Width, Mode=OneWay}"
-            Height="{x:Bind Height, Mode=OneWay}"
-            IsIndeterminate="False"
-            Background="{ThemeResource ControlStrongFillColorDefaultBrush}"
-            AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}"
-            Maximum="100"
-            Value="0" />
-        <ProgressBar x:Name="FillBar" Maximum="100" Minimum="0" IsIndeterminate="False"
-            Height="{x:Bind Height, Mode=OneWay}" Visibility="Collapsed"
-            AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}" />
+        <!-- Ring: a faint full track with a rounded arc that starts at twelve o'clock. -->
+        <Grid x:Name="RingHost">
+            <Ellipse x:Name="RingTrack" Stroke="{ThemeResource TokenUsageTrackBrush}" />
+            <Path x:Name="RingArc" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Ellipse x:Name="RingFull" Visibility="Collapsed" />
+        </Grid>
+        <!-- Bar: a rounded track with a rounded fill. -->
+        <Grid x:Name="BarHost" Visibility="Collapsed">
+            <Border x:Name="BarTrack" Background="{ThemeResource TokenUsageTrackBrush}" />
+            <Border x:Name="BarFill" HorizontalAlignment="Left" />
+        </Grid>
     </Grid>
 </UserControl>

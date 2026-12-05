@@ -204,7 +204,7 @@ public sealed partial class CompactUsageDashboard
         storyboard.Children.Add(opacity);
     }
 
-    private FrameworkElement? GetDominantOutgoingVisualization(FrameworkElement target) =>
+    private Border? GetDominantOutgoingVisualization(FrameworkElement target) =>
         GetVisualizationContents()
             .Where(content => content.Visibility == Visibility.Visible
                 && !ReferenceEquals(content, target))
@@ -251,14 +251,14 @@ public sealed partial class CompactUsageDashboard
         }
     }
 
-    private FrameworkElement GetVisualizationContent(DashboardVisualizationMode mode) => mode switch
+    private Border GetVisualizationContent(DashboardVisualizationMode mode) => mode switch
     {
         DashboardVisualizationMode.List => ListVisualizationContent,
         DashboardVisualizationMode.Donut => DonutVisualizationContent,
         _ => HeatmapVisualizationContent,
     };
 
-    private FrameworkElement[] GetVisualizationContents() =>
+    private Border[] GetVisualizationContents() =>
         [ListVisualizationContent, DonutVisualizationContent, HeatmapVisualizationContent];
 
     private void SynchronizeVisualizationImmediately()
