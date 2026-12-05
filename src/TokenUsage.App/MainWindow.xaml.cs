@@ -248,6 +248,7 @@ public sealed partial class MainWindow : Window, IDisposable
         ApplyAppearance();
         ApplyTextScale();
         PositionFlyout();
+        Controls.ContentMotion.SetActive(Controls.MotionSettings.AreAnimationsEnabled());
         _isFlyoutVisible = true;
         RootPage.ViewModel.SetPanelVisible(true);
         AppWindow.Show();
@@ -260,6 +261,8 @@ public sealed partial class MainWindow : Window, IDisposable
         {
             if (_isFlyoutVisible)
             {
+                // After the first layout, so rows already sit in place and do not glide in.
+                RootPage.EnsureMotionAttached();
                 PositionFlyout();
             }
 
@@ -440,7 +443,8 @@ public sealed partial class MainWindow : Window, IDisposable
         if ((surfaceChanged || optionsSectionChanged || layoutChanged) && _isFlyoutVisible)
         {
             BeginActivationGuard();
-            SchedulePositionAfterLayout(animateNavigation: surfaceChanged || optionsSectionChanged);
+            // A provider, period or data change resizes the flyout as smoothly as navigation.
+            SchedulePositionAfterLayout(animateNavigation: true);
         }
 
         if (layoutChanged || refreshChanged)
@@ -700,6 +704,8 @@ public sealed partial class MainWindow : Window, IDisposable
         Windows.UI.Color background = _uiSettings.GetColorValue(UIColorType.Background);
         Windows.UI.Color foreground = _uiSettings.GetColorValue(UIColorType.Foreground);
         if (highContrast == _lastHighContrast
+        // Follows the Windows animation effects switch while the flyout is open.
+        Controls.ContentMotion.SetActive(_isFlyoutVisible && Controls.MotionSettings.AreAnimationsEnabled());
             && advancedEffects == _lastAdvancedEffects
             && background == _lastSystemBackground
             && foreground == _lastSystemForeground)
@@ -758,6 +764,7 @@ public sealed partial class MainWindow : Window, IDisposable
     }
 
     private void BeginActivationGuard()
+        Controls.ContentMotion.SetActive(false);
     {
         _suppressDeactivateHide = true;
         _activationGuardTimer.Stop();

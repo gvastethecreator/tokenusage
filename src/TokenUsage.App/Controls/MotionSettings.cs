@@ -18,6 +18,20 @@ internal static class MotionSettings
 
     public static readonly TimeSpan ViewTransitionDuration = TimeSpan.FromMilliseconds(260);
 
+    /// <summary>Distance a view, tab or period slides in from, in DIPs, toward its direction.</summary>
+    public const double ViewTransitionOffset = 24;
+
+    /// <summary>Content swapped in place (tab, period, state) slides and fades in this long.</summary>
+    public static readonly TimeSpan ContentEntranceDuration = TimeSpan.FromMilliseconds(240);
+
+    /// <summary>A row that appears fades and slides in; one that leaves fades out faster.</summary>
+    public static readonly TimeSpan RevealDuration = TimeSpan.FromMilliseconds(220);
+
+    public static readonly TimeSpan HideDuration = TimeSpan.FromMilliseconds(150);
+
+    /// <summary>Rows that move because a neighbor appeared or left glide to their new place.</summary>
+    public static readonly TimeSpan LayoutShiftDuration = TimeSpan.FromMilliseconds(250);
+
     public static readonly TimeSpan ReportSwitchExitDuration = TimeSpan.FromMilliseconds(140);
 
     public static readonly TimeSpan ReportSwitchDuration = TimeSpan.FromMilliseconds(240);
