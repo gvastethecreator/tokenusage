@@ -1,0 +1,4 @@
+# Ripgrep-based search skips the generated code map data; read docs/codemap/codemap.md instead.
+docs/codemap/codemap.json
+docs/codemap/codemap.html
+docs/codemap/codemap.lock

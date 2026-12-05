@@ -1,7 +1,7 @@
 # Code map: tokenusage
 
-Generated: 2026-12-05T03:58:11Z | Commit: `9d87c50e2137` | Schema: 2
-Generation: `f80be00ae43aa33078130da3883598800a5420ac77a57aa89b5d1f5d76dc8de2`
+Generated: 2026-12-05T04:16:50Z | Commit: `5eddff2b2f62` | Schema: 2
+Generation: `07dd59d49f802e8fc81406aabe693cbc0bb5e7531000e0ce8328174898c3b289`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
 Nodes: 486 | Edges: 3100 | Flows: 0
 

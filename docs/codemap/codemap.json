@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T03:58:11Z",
-  "generated_from_commit": "9d87c50e2137ab746e0d456a90d3a8ed06005e58",
+  "generated_at": "2026-12-05T04:16:50Z",
+  "generated_from_commit": "5eddff2b2f6233b660bbb2c1b9a2870dc0726dcc",
   "scope": [
     "BuildAndRun.ps1",
     "Directory.Build.props",
@@ -153,7 +153,7 @@
       },
       {
         "path": "src/TokenUsage.App/Controls/OptionRowPanel.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "157d5756975259865f7c5a43ed9c9688703541a1a9551f285111ceb3732cb344",
         "size": 5821
@@ -1945,7 +1945,7 @@
       },
       {
         "path": "src/TokenUsage.Providers/Claude/ClaudeMessageMap.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "81c793c0ee56b78884eaf0bf26f3c6c5bab96fd5385868b4998194d2c0e0f1e7",
         "size": 6383
@@ -2598,7 +2598,7 @@
         "path": "tests/TokenUsage.Architecture.Tests/TokenUsage.Architecture.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "5d533deba9a456c4b95835b4f2ad56d3cd083896a393f527f575be1a06e62d41",
+        "digest": "5eec7151edd02474cecd1a944bc092fe04efa91ad618d90318d6799a0042585f",
         "size": 724
       },
       {
@@ -2710,7 +2710,7 @@
         "path": "tests/TokenUsage.Cli.Tests/TokenUsage.Cli.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "7264d2139dbb2d43b0e29cbcf9e87106c3b0926849ae8bab3616b6f488df5dcb",
+        "digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
         "size": 1405
       },
       {
@@ -2829,7 +2829,7 @@
         "path": "tests/TokenUsage.Core.Tests/TokenUsage.Core.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "3716bf55155bf291343a4dcf847b35d3778a7bac39e4425b835ca15fa2a52eb5",
+        "digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
         "size": 692
       },
       {
@@ -3060,7 +3060,7 @@
         "path": "tests/TokenUsage.Platform.Windows.Tests/TokenUsage.Platform.Windows.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+        "digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
         "size": 1651
       },
       {
@@ -3354,7 +3354,7 @@
         "path": "tests/TokenUsage.Providers.Tests/TokenUsage.Providers.Tests.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+        "digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
         "size": 969
       },
       {
@@ -3400,7 +3400,7 @@
         "size": 326
       }
     ],
-    "digest": "1e1ec280c11f642eb6d3b246580b812091795ad4536511d3f7a06cd8fbb418f0"
+    "digest": "e1fa5bca1529fa54e666c340a30f86c3966ef55e76353cb8a98988b689be588c"
   },
   "coverage": {
     "discovered_files": 592,
@@ -29990,7 +29990,7 @@
             "start_line": 1,
             "end_line": 40,
             "extractor": "xml-project",
-            "source_digest": "7264d2139dbb2d43b0e29cbcf9e87106c3b0926849ae8bab3616b6f488df5dcb",
+            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Cli/TokenUsage.Cli.csproj"
           }
@@ -49384,7 +49384,7 @@
             "start_line": 1,
             "end_line": 24,
             "extractor": "xml-project",
-            "source_digest": "3716bf55155bf291343a4dcf847b35d3778a7bac39e4425b835ca15fa2a52eb5",
+            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -49398,7 +49398,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -71825,7 +71825,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Platform.Windows/TokenUsage.Platform.Windows.csproj"
           }
@@ -75831,7 +75831,7 @@
             "start_line": 1,
             "end_line": 24,
             "extractor": "xml-project",
-            "source_digest": "5d533deba9a456c4b95835b4f2ad56d3cd083896a393f527f575be1a06e62d41",
+            "source_digest": "5eec7151edd02474cecd1a944bc092fe04efa91ad618d90318d6799a0042585f",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -75845,7 +75845,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -75859,7 +75859,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -101795,7 +101795,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -101809,7 +101809,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -107199,7 +107199,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Runtime.Windows/TokenUsage.Runtime.Windows.csproj"
           }
@@ -109325,7 +109325,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "5d533deba9a456c4b95835b4f2ad56d3cd083896a393f527f575be1a06e62d41",
+            "source_digest": "5eec7151edd02474cecd1a944bc092fe04efa91ad618d90318d6799a0042585f",
             "kind": "file"
           }
         ]
@@ -111247,7 +111247,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "7264d2139dbb2d43b0e29cbcf9e87106c3b0926849ae8bab3616b6f488df5dcb",
+            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
             "kind": "file"
           }
         ]
@@ -113538,7 +113538,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "3716bf55155bf291343a4dcf847b35d3778a7bac39e4425b835ca15fa2a52eb5",
+            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
             "kind": "file"
           }
         ]
@@ -117238,7 +117238,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "file"
           }
         ]
@@ -123000,7 +123000,7 @@
             "start_line": 1,
             "end_line": 1,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "file"
           }
         ]
@@ -182671,7 +182671,7 @@
             "start_line": 1,
             "end_line": 24,
             "extractor": "xml-project",
-            "source_digest": "5d533deba9a456c4b95835b4f2ad56d3cd083896a393f527f575be1a06e62d41",
+            "source_digest": "5eec7151edd02474cecd1a944bc092fe04efa91ad618d90318d6799a0042585f",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -187158,7 +187158,7 @@
             "start_line": 1,
             "end_line": 40,
             "extractor": "xml-project",
-            "source_digest": "7264d2139dbb2d43b0e29cbcf9e87106c3b0926849ae8bab3616b6f488df5dcb",
+            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Cli/TokenUsage.Cli.csproj"
           }
@@ -187181,7 +187181,7 @@
             "start_line": 1,
             "end_line": 40,
             "extractor": "xml-project",
-            "source_digest": "7264d2139dbb2d43b0e29cbcf9e87106c3b0926849ae8bab3616b6f488df5dcb",
+            "source_digest": "047fdfa73c83e97df094510401a67a9b567fff42c835dd6ab221646c9dd9bc2b",
             "kind": "project-reference",
             "resolved_target": "tests/TokenUsage.TestSupport.FakeCodex/TokenUsage.TestSupport.FakeCodex.csproj"
           }
@@ -192425,7 +192425,7 @@
             "start_line": 1,
             "end_line": 24,
             "extractor": "xml-project",
-            "source_digest": "3716bf55155bf291343a4dcf847b35d3778a7bac39e4425b835ca15fa2a52eb5",
+            "source_digest": "db91d757a2657a45dc709dad412257e99d27a0e8d621a74b803fb3bf46e4cdfe",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -200537,7 +200537,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Platform.Windows/TokenUsage.Platform.Windows.csproj"
           }
@@ -200560,7 +200560,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -200583,7 +200583,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -200606,7 +200606,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Runtime.Windows/TokenUsage.Runtime.Windows.csproj"
           }
@@ -200629,7 +200629,7 @@
             "start_line": 1,
             "end_line": 39,
             "extractor": "xml-project",
-            "source_digest": "3ef18adb46467525b4675cbd8d2270d91adff26ff2afd1d9a987242ab32fef65",
+            "source_digest": "8ec9b2d9a0336b9dc5583ac412a8a7bef35cbb750b31a13840508f2533500615",
             "kind": "project-reference",
             "resolved_target": "tests/TokenUsage.TestSupport.FakeCodex/TokenUsage.TestSupport.FakeCodex.csproj"
           }
@@ -214255,7 +214255,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Core/TokenUsage.Core.csproj"
           }
@@ -214278,7 +214278,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Presentation/TokenUsage.Presentation.csproj"
           }
@@ -214301,7 +214301,7 @@
             "start_line": 1,
             "end_line": 27,
             "extractor": "xml-project",
-            "source_digest": "9c9c8786a8d7e77e156a24fe8cd420ad4b600d478dbe863a2b81129a5bbfe58e",
+            "source_digest": "c2c510be0187b3517305397bf8784be0b7efba57100bf02241a1fd7e98de7b58",
             "kind": "project-reference",
             "resolved_target": "src/TokenUsage.Providers/TokenUsage.Providers.csproj"
           }
@@ -219409,7 +219409,7 @@
     }
   ],
   "triggers": [],
-  "source_digest": "34db3c8bd36f88de416b4237e98196f2d7ba1653a3a1653e8ef830e7374c2f63",
+  "source_digest": "3802a7ebee2aee77b67be6a54be791ac131385ed008de15728824bcf0e8ea81e",
   "changes": {
     "added_nodes": [],
     "removed_nodes": [],
@@ -219420,5 +219420,5 @@
     "changed": false,
     "changed_node_ids": []
   },
-  "generation_id": "f80be00ae43aa33078130da3883598800a5420ac77a57aa89b5d1f5d76dc8de2"
+  "generation_id": "07dd59d49f802e8fc81406aabe693cbc0bb5e7531000e0ce8328174898c3b289"
 }
