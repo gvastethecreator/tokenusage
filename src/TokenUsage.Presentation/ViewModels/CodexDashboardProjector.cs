@@ -64,6 +64,7 @@ public static class CodexDashboardProjector
                 ref additionalWindow));
         }
         string plan = snapshot.PlanLabel ?? getString("CodexPlanUnknown");
+        string observed = UsageValueFormatter.ShortDateTime(snapshot.SourceObservedAtUtc, clock.GetUtcNow());
         IReadOnlyList<DashboardMetric> usageMetrics = CreateUsageMetrics(scalars, getString);
         var provider = new ProviderCard(
             "codex",
@@ -83,12 +84,12 @@ public static class CodexDashboardProjector
             ObservedValue: Format(
                 getString,
                 "ProviderObservedValueFormat",
-                snapshot.SourceObservedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)),
+                observed),
             DetailsTooltip: Format(
                 getString,
                 "ProviderDetailsTooltipFormat",
                 getString("ProviderSourceOfficialLocalApi"),
-                snapshot.SourceObservedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)),
+                observed),
             DetailsAutomationName: Format(
                 getString,
                 "ProviderDetailsAutomationNameFormat",
@@ -153,7 +154,7 @@ public static class CodexDashboardProjector
                 : Format(
                     text,
                     "CodexResetCreditsExpiryFormat",
-                    nextExpiry.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+                    UsageValueFormatter.ShortDateTime(nextExpiry, observedAtUtc));
         }
         else
         {

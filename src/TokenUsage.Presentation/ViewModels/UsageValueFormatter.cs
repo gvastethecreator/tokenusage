@@ -131,6 +131,29 @@ public static class UsageValueFormatter
     }
 
     /// <summary>
+    /// The one short date every panel and report date uses, such as "4 Dec".
+    /// </summary>
+    public static string ShortDate(DateOnly date) => date.ToString("d MMM", CultureInfo.CurrentCulture);
+
+    /// <summary>
+    /// A local time, with the short date only when it is not today: "2:10 PM" or "4 Dec 2:10 PM".
+    /// </summary>
+    public static string ShortDateTime(DateTime local, DateOnly today)
+    {
+        string time = local.ToString("t", CultureInfo.CurrentCulture);
+        return DateOnly.FromDateTime(local) == today
+            ? time
+            : $"{local.ToString("d MMM", CultureInfo.CurrentCulture)} {time}";
+    }
+
+    /// <summary>
+    /// A UTC instant in the machine's local time, with the short date only when it is not today.
+    /// </summary>
+    public static string ShortDateTime(DateTimeOffset instant, DateTimeOffset now) => ShortDateTime(
+        instant.ToLocalTime().DateTime,
+        DateOnly.FromDateTime(now.ToLocalTime().DateTime));
+
+    /// <summary>
     /// A whole count with digit grouping, for a place with room for every digit.
     /// </summary>
     public static string Count(long value) => value.ToString("N0", CultureInfo.CurrentCulture);

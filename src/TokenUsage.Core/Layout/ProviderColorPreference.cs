@@ -48,7 +48,7 @@ public static class ProviderColorPreference
 
     private static readonly Dictionary<string, string> BrandColors = new(StringComparer.Ordinal)
     {
-        ["antigravity"] = "#4285F4",
+        ["antigravity"] = "#1967D2",
         ["amp"] = "#F34E3F",
         ["claude"] = "#DE7356",
         ["codex"] = "#8AB4F8",

@@ -62,7 +62,7 @@ public sealed class AppearanceDashboardProjectorTests
         Assert.Equal(35, Assert.Single(result.SecondaryWindowItems).RemainingPercent);
         Assert.Equal(65, Assert.Single(result.SecondaryWindowItems).ColorRemainingPercent);
         Assert.Equal("35% used", Assert.Single(result.SecondaryWindowItems).RemainingText);
-        string expectedReset = $"Resets {reset.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)}";
+        string expectedReset = $"Resets {UsageValueFormatter.ShortDateTime(reset, now)}";
         Assert.Equal(expectedReset, Assert.Single(result.Windows).ResetText);
     }
 

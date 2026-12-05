@@ -67,7 +67,7 @@ public static class UsageHeatmapProjector
                 activeDays++;
             }
 
-            string formattedDate = date.ToString("d", CultureInfo.CurrentCulture);
+            string formattedDate = UsageValueFormatter.ShortDate(date);
             string costText = FormatCost(activity, getString);
             string totalTokensText = activity.TotalTokens.ToString(
                 "N0",

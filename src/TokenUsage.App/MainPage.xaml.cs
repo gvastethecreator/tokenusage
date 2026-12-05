@@ -70,6 +70,13 @@ public sealed partial class MainPage : Page, IDisposable
 
     private readonly TokenUsage.App.Controls.ThemeSwitchTransition _themeSwitch = new();
 
+    /// <summary>Hides an element while a condition holds, such as the refresh icon while its ring spins.</summary>
+    public static Visibility CollapsedWhen(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
+
+    // The relative age is read when the tooltip opens, so it never shows a stale "min ago".
+    private void OnRefreshToolTipOpened(object sender, RoutedEventArgs e) =>
+        HeaderRefreshToolTip.Content = ViewModel.Dashboard.LastUpdatedText;
+
     private void OnThemeLogoClick(object sender, RoutedEventArgs e)
     {
         var appearance = ViewModel.Options.Appearance;

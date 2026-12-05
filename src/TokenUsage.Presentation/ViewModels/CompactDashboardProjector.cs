@@ -27,7 +27,8 @@ public sealed record CompactDashboardProjection(
     string? SelectedProviderId,
     UsageHeatmapModel SelectedProviderHeatmap,
     UsageReportTrendDataset SelectedProviderTrend,
-    IReadOnlyList<QuotaWindow> SelectedProviderLimits);
+    IReadOnlyList<QuotaWindow> SelectedProviderLimits,
+    string EmptyPeriodText = "");
 
 public static class CompactDashboardProjector
 {
@@ -117,9 +118,24 @@ public static class CompactDashboardProjector
         long totalTokens = periodSummaries.Sum(summary => summary.TotalTokens);
         bool hasData = periodSummaries.Any(summary => summary.HasData);
         bool hasCostData = periodSummaries.Any(summary => summary.HasCostData);
+        // A quiet period is a measured zero once any usage is stored, not missing data.
+        DateOnly? lastActivity = hasData || isSampleMode || rollups.Count == 0
+            ? null
+            : rollups.Max(rollup => rollup.Date);
+        string emptyPeriodText = lastActivity is DateOnly last
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                getString(periodDays switch
+                {
+                    1 => "CompactEmptyTodayFormat",
+                    7 => "CompactEmpty7DaysFormat",
+                    _ => "CompactEmpty30DaysFormat",
+                }),
+                last.ToString("ddd d MMM", CultureInfo.CurrentCulture))
+            : string.Empty;
         string globalCostText = isSampleMode && activeSample is not null
             ? activeSample.TotalSpendAmount
-            : hasCostData
+            : hasCostData || lastActivity is not null
                 ? UsageValueFormatter.Usd(totalCost, getString)
                 : getString(hasData
                     ? "CompactCostUnavailable"
@@ -141,7 +157,7 @@ public static class CompactDashboardProjector
 
         string globalTokensText = isSampleMode && activeSample is not null
             ? FormatTokens(activeSample.PeriodTokens, getString)
-            : hasData
+            : hasData || lastActivity is not null
                 ? FormatTokens(totalTokens, getString)
                 : missing;
         UsageHeatmapModel heatmap = !includeVisualizations ? UsageHeatmapModel.Empty : windowed.Length == 0
@@ -177,7 +193,7 @@ public static class CompactDashboardProjector
             GetLimitsOnce("claude"),
             GetLimitsOnce("zcode"),
             globalCostText,
-            hasCostData || (isSampleMode && activeSample is not null)
+            hasCostData || lastActivity is not null || (isSampleMode && activeSample is not null)
                 ? globalCostText.Replace(" USD", "\nUSD", StringComparison.Ordinal)
                 : "—",
             string.Format(
@@ -190,7 +206,8 @@ public static class CompactDashboardProjector
             nextSelectedId,
             selected.Heatmap,
             selected.Trend,
-            selected.Limits);
+            selected.Limits,
+            emptyPeriodText);
     }
 
     public static CompactSelectedProviderProjection CreateSelectedProvider(

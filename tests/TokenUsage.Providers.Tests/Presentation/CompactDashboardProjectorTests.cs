@@ -83,6 +83,26 @@ public sealed class CompactDashboardProjectorTests
     }
 
     [Fact]
+    public void QuietPeriodWithOlderUsageIsAMeasuredZero()
+    {
+        var today = new DateOnly(2026, 8, 13);
+        CompactDashboardProjection projection = CompactDashboardProjector.Create(
+            today, [Rollup("codex", today.AddDays(-2), reported: 1m, tokens: 100)], ["codex"], false, null,
+            EmptyLocalUsage(), "codex", key => key switch
+            {
+                "LocalUsageUsdFormat" => "${0:N2} USD",
+                "CompactEmptyTodayFormat" => "No usage yet today · last activity {0}",
+                _ => key,
+            }, _ => [], periodDays: 1);
+
+        Assert.Equal("0 CompactActivityTokens", projection.GlobalTokensText);
+        Assert.Equal(UsageValueFormatter.Usd(0m, key => "${0:N2} USD"), projection.GlobalCostText);
+        Assert.Equal(
+            $"No usage yet today · last activity {today.AddDays(-2).ToString("ddd d MMM", CultureInfo.CurrentCulture)}",
+            projection.EmptyPeriodText);
+    }
+
+    [Fact]
     public void ReportedEstimatedUnpricedAndMissingStayDistinct()
     {
         var today = new DateOnly(2026, 8, 13);
@@ -231,14 +251,14 @@ public sealed class CompactDashboardProjectorTests
         var failure = new ProviderOutcome.TransientFailure(
             new ProviderError(ProviderErrorCode.TransientSourceFailure, failureReason), snapshot);
         ProviderCard failed = ClaudeDashboardProjector.Create(snapshot, new FixedClock(now),
-            key => key == "ClaudeQuotaRefreshFailedNotice" ? "{1} Last reading: {0}." : key,
+            key => key == "QuotaNoticeFailedFormat" ? "Last reading {0} · {1}" : key,
             outcome: failure);
-        Assert.StartsWith(failureReason, failed.NoticeText, StringComparison.Ordinal);
+        Assert.EndsWith(failureReason, failed.NoticeText, StringComparison.Ordinal);
         Assert.Equal(claude.Windows.Select(window => window.RemainingPercent),
             failed.Windows.Select(window => window.RemainingPercent));
         ProviderCard throttled = ClaudeDashboardProjector.Create(snapshot, new FixedClock(now), key => key,
             outcome: new ProviderOutcome.Throttled(now.AddMinutes(5), snapshot));
-        Assert.Equal("ClaudeQuotaThrottledNotice", throttled.NoticeText);
+        Assert.Equal("QuotaNoticeThrottledFormat", throttled.NoticeText);
         Assert.Equal("Session", Assert.Single(projection.GlobalCodexLimits).Title);
         Assert.Collection(
             projection.GlobalClaudeLimits,

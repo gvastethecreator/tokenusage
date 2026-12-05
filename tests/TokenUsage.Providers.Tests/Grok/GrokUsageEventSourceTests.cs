@@ -36,7 +36,13 @@ public sealed class GrokUsageEventSourceTests
         Assert.Equal("76", card.Window.CompactRemainingText);
         Assert.True(card.Window.ShowRing);
         Assert.True(GrokQuotaCard.Create(snapshot, GrokCorpus.FixtureClock, Translate,
-            TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars)?.Window.ShowBar);
+            new TokenUsage.Core.Appearance.AppearanceSettings(
+                TokenUsage.Core.Appearance.AppThemeMode.System,
+                TokenUsage.Core.Appearance.AppDensityMode.Regular,
+                increaseTransparency: false,
+                TokenUsage.Core.Appearance.UsageDisplayMode.Remaining,
+                TokenUsage.Core.Appearance.ResetTimeDisplayMode.Relative,
+                quotaDisplay: TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars))?.Window.ShowBar);
         Assert.True(card.HasPrepaid);
         Assert.False(card.IsStale);
 
