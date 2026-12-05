@@ -34,6 +34,7 @@ public sealed class OpenCodeUsageEventSourceTests
     }
 
     [Fact]
+    [Trait("Category", "OptIn")]
     public async Task OptInSmokeMatchesOpenCodeStatsWithoutPersistingCliOutput()
     {
         if (!string.Equals(

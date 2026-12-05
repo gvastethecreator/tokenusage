@@ -48,8 +48,8 @@ Use `-Platform ARM64` for the ARM64 package path. Tests still run on the `x64` h
 The gate runs the architecture, core, CLI, provider, and Windows platform test
 projects, then calls `scripts/package.ps1` to publish both executables and build
 the MSIX with native SDK tools.
-Windows platform tests marked `Category=OptIn` need their documented environment
-and are excluded from this gate.
+Provider and Windows platform tests marked `Category=OptIn` need their
+documented environment and are excluded from this gate.
 
 ## Provider publication gate
 
