@@ -13,7 +13,6 @@ public static class ZcodePricingCatalog
     public const string Version = "zai-api-2026-11-07";
 
     // The Z.ai promo ends at 24:00 on 2026-09-09 in Singapore (UTC+8).
-    // A resolve without a timestamp prices at the rate valid now.
     private static readonly Dictionary<string, DatedRates> ListRatesFromUtc =
         new(StringComparer.Ordinal)
         {
@@ -46,27 +45,22 @@ public static class ZcodePricingCatalog
             ["glm-4.5-flash"] = new(0m, 0m, 0m),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
         TokenBreakdown tokens,
-        DateTimeOffset? occurredAtUtc = null)
+        DateTimeOffset occurredAtUtc)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = KnownModelPricingCatalog.Canonicalize(model);
-        if (!RatesByModel.TryGetValue(normalized, out Rates? rates))
+        if (!Schedule.TryResolve(Version, normalized, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
-        }
-
-        if (ListRatesFromUtc.TryGetValue(normalized, out DatedRates? dated)
-            && (occurredAtUtc ?? DateTimeOffset.UtcNow) >= dated.ListEffectiveFromUtc)
-        {
-            rates = dated.ListRates;
         }
 
         return CostObservation.CatalogEstimated(
@@ -84,35 +78,35 @@ public static class ZcodePricingCatalog
         DateTimeOffset ListEffectiveFromUtc,
         Rates ListRates);
 
-    private static List<PricingRateEvidence> BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = RatesByModel.Keys.ToArray();
-        var evidence = new List<PricingRateEvidence>();
-        foreach (string priceMatch in priceMatches)
+        var entries = new List<(PricingRateEvidence, Rates)>();
+        foreach ((string priceMatch, Rates rates) in RatesByModel)
         {
             if (ListRatesFromUtc.TryGetValue(priceMatch, out DatedRates? dated))
             {
-                evidence.Add(PricingEvidence.Promotion(
+                entries.Add((PricingEvidence.Promotion(
                     Version,
                     priceMatch,
                     PricingOfficialSources.Zai,
-                    dated.ListEffectiveFromUtc));
-                evidence.Add(PricingEvidence.FollowOn(
+                    dated.ListEffectiveFromUtc), rates));
+                entries.Add((PricingEvidence.FollowOn(
                     Version,
                     priceMatch,
                     PricingOfficialSources.Zai,
-                    dated.ListEffectiveFromUtc));
+                    dated.ListEffectiveFromUtc), dated.ListRates));
             }
             else
             {
-                evidence.Add(PricingEvidence.Ongoing(
+                entries.Add((PricingEvidence.Ongoing(
                     Version,
                     priceMatch,
-                    PricingOfficialSources.Zai));
+                    PricingOfficialSources.Zai), rates));
             }
         }
 
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+        var schedule = new PricingSchedule<Rates>(entries);
+        PricingCatalogAudit.ValidateCoverage(Version, RatesByModel.Keys, schedule.Evidence);
+        return schedule;
     }
 }

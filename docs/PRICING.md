@@ -123,6 +123,10 @@ Every active rate has typed evidence with:
 - an effective start and, when applicable, an explicit inclusive or exclusive end;
 - the catalog version and exact price match stored with the event.
 
+Every catalog applies the same effective-date rule. An estimate uses only the
+rate whose evidence is effective at the event's UTC timestamp. No catalog reads
+the current clock, so pricing the same event again gives the same rate.
+
 Host-specific rates are separate catalog entries. For example, Cursor's Gemini
 3.8 Flash output rate does not replace the direct Google API rate.
 

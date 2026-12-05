@@ -22,16 +22,17 @@ public static class MoonshotPricingCatalog
             ["kimi-k2.6"] = new(0.95m, 0.16m, 4m),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
 
-    public static CostObservation Resolve(string model, TokenBreakdown tokens)
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
+
+    public static CostObservation Resolve(string model, TokenBreakdown tokens, DateTimeOffset occurredAtUtc)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = KnownModelPricingCatalog.Canonicalize(model);
-        if (!RatesByModel.TryGetValue(normalized, out Rates? rates))
+        if (!Schedule.TryResolve(Version, normalized, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
         }
@@ -52,16 +53,12 @@ public static class MoonshotPricingCatalog
         decimal CacheRead,
         decimal Output);
 
-    private static PricingRateEvidence[] BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = RatesByModel.Keys.ToArray();
-        PricingRateEvidence[] evidence = priceMatches
-            .Select(priceMatch => PricingEvidence.Ongoing(
-                Version,
-                priceMatch,
-                PricingOfficialSources.Moonshot))
-            .ToArray();
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+        var schedule = new PricingSchedule<Rates>(RatesByModel.Select(pair => (
+            PricingEvidence.Ongoing(Version, pair.Key, PricingOfficialSources.Moonshot),
+            pair.Value)));
+        PricingCatalogAudit.ValidateCoverage(Version, RatesByModel.Keys, schedule.Evidence);
+        return schedule;
     }
 }

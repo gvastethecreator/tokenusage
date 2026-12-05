@@ -11,7 +11,6 @@ public static class GooglePricingCatalog
     public const string Version = "google-api-2026-11-19";
     private const long LongContextThreshold = 200_000;
 
-    // A resolve without a timestamp prices at the rate valid now.
     private static readonly Dictionary<string, DatedRates> ListRatesFromUtc =
         new(StringComparer.Ordinal)
         {
@@ -81,26 +80,22 @@ public static class GooglePricingCatalog
             ["gemini-4-neon"] = new("gemini-4-neon", 3m, 0.15m, 15m),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
         TokenBreakdown tokens,
-        DateTimeOffset? occurredAtUtc = null,
+        DateTimeOffset occurredAtUtc,
         bool perRequestTokenCounters = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = model.Trim().ToLowerInvariant();
-        if (!RatesByModel.TryGetValue(normalized, out Rates? rates))
-        {
-            return CostObservation.Unavailable();
-        }
-
-        DateTimeOffset effectiveAtUtc = occurredAtUtc ?? DateTimeOffset.UtcNow;
-        if (normalized == "gemini-4-neon" && effectiveAtUtc < PricingOfficialSources.GeminiNeonLaunchUtc)
+        if (!RatesByModel.TryGetValue(normalized, out Rates? matched)
+            || !Schedule.TryResolve(Version, matched.PriceMatch, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
         }
@@ -110,12 +105,6 @@ public static class GooglePricingCatalog
             && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
         {
             return CostObservation.Unavailable();
-        }
-
-        if (ListRatesFromUtc.TryGetValue(rates.PriceMatch, out DatedRates? dated)
-            && effectiveAtUtc >= dated.ListEffectiveFromUtc)
-        {
-            rates = dated.ListRates;
         }
 
         // Google publishes higher pro rates for prompts over 200k tokens; the
@@ -155,39 +144,41 @@ public static class GooglePricingCatalog
         DateTimeOffset ListEffectiveFromUtc,
         Rates ListRates);
 
-    private static List<PricingRateEvidence> BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = RatesByModel.Values
-            .Select(rate => rate.PriceMatch)
-            .Distinct(StringComparer.Ordinal)
+        Rates[] priced = RatesByModel.Values
+            .DistinctBy(rate => rate.PriceMatch, StringComparer.Ordinal)
             .ToArray();
-        var evidence = new List<PricingRateEvidence>();
-        foreach (string priceMatch in priceMatches)
+        var entries = new List<(PricingRateEvidence, Rates)>();
+        foreach (Rates rates in priced)
         {
+            string priceMatch = rates.PriceMatch;
             if (ListRatesFromUtc.TryGetValue(priceMatch, out DatedRates? dated))
             {
-                evidence.Add(PricingEvidence.Promotion(
+                entries.Add((PricingEvidence.Promotion(
                     Version,
                     priceMatch,
                     PricingOfficialSources.Google,
-                    dated.ListEffectiveFromUtc));
-                evidence.Add(PricingEvidence.FollowOn(
+                    dated.ListEffectiveFromUtc), rates));
+                entries.Add((PricingEvidence.FollowOn(
                     Version,
                     priceMatch,
                     PricingOfficialSources.Google,
-                    dated.ListEffectiveFromUtc));
+                    dated.ListEffectiveFromUtc), dated.ListRates));
             }
             else
             {
-                evidence.Add(PricingEvidence.Ongoing(
+                entries.Add((PricingEvidence.Ongoing(
                     Version,
                     priceMatch,
                     PricingOfficialSources.Google,
-                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null));
+                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null), rates));
             }
         }
 
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+        var schedule = new PricingSchedule<Rates>(entries);
+        PricingCatalogAudit.ValidateCoverage(
+            Version, priced.Select(rate => rate.PriceMatch), schedule.Evidence);
+        return schedule;
     }
 }

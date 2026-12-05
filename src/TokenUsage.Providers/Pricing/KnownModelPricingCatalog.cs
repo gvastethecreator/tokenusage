@@ -98,7 +98,7 @@ public static class KnownModelPricingCatalog
         if (normalized.Contains("grok", StringComparison.Ordinal)
             || normalized.StartsWith("composer-", StringComparison.Ordinal))
         {
-            return GrokPricingCatalog.Resolve(normalized, tokens, perRequestTokenCounters);
+            return GrokPricingCatalog.Resolve(normalized, tokens, occurredAtUtc, perRequestTokenCounters);
         }
 
         if (normalized.Contains("glm", StringComparison.Ordinal))
@@ -108,7 +108,7 @@ public static class KnownModelPricingCatalog
 
         if (normalized.Contains("kimi", StringComparison.Ordinal))
         {
-            return MoonshotPricingCatalog.Resolve(normalized, tokens);
+            return MoonshotPricingCatalog.Resolve(normalized, tokens, occurredAtUtc);
         }
 
         return CostObservation.Unavailable();

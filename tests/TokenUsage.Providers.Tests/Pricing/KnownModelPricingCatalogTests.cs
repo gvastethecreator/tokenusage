@@ -169,10 +169,12 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation cursorName = GrokPricingCatalog.Resolve(
             "composer-2.5",
-            MillionInHundredKOut);
+            MillionInHundredKOut,
+            OccurredAtUtc);
         CostObservation grokName = GrokPricingCatalog.Resolve(
             "grok-composer-2.5",
-            MillionInHundredKOut);
+            MillionInHundredKOut,
+            OccurredAtUtc);
 
         Assert.Equal(cursorName.EstimatedCostUsd, grokName.EstimatedCostUsd);
         Assert.Equal("composer-2.5", cursorName.ExactPriceMatch);
@@ -211,7 +213,8 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation cost = GrokPricingCatalog.Resolve(
             "grok-4.5",
-            new TokenBreakdown(0, 0, 0, 100_000, 0));
+            new TokenBreakdown(0, 0, 0, 100_000, 0),
+            OccurredAtUtc);
 
         Assert.Equal(0.03m, cost.EstimatedCostUsd);
         Assert.Equal(GrokPricingCatalog.Version, cost.CatalogVersion);
@@ -222,10 +225,12 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation shortContext = GrokPricingCatalog.Resolve(
             "grok-4.5",
-            new TokenBreakdown(199_999, 0, 0, 0, 0));
+            new TokenBreakdown(199_999, 0, 0, 0, 0),
+            OccurredAtUtc);
         CostObservation longContext = GrokPricingCatalog.Resolve(
             "grok-4.5",
-            new TokenBreakdown(200_000, 0, 0, 0, 0));
+            new TokenBreakdown(200_000, 0, 0, 0, 0),
+            OccurredAtUtc);
 
         Assert.Equal(0.399998m, shortContext.EstimatedCostUsd);
         Assert.Equal(0.8m, longContext.EstimatedCostUsd);
@@ -254,7 +259,8 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation cost = GrokPricingCatalog.Resolve(
             "grok-4.5-fast",
-            MillionInHundredKOut);
+            MillionInHundredKOut,
+            OccurredAtUtc);
 
         Assert.Equal(5.8m, cost.EstimatedCostUsd);
         Assert.Equal("grok-4.5-fast", cost.ExactPriceMatch);
@@ -268,7 +274,8 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation cost = GrokPricingCatalog.Resolve(
             "grok-4.7-fast",
-            new TokenBreakdown(promptTokens, 0, 0, 0, 0));
+            new TokenBreakdown(promptTokens, 0, 0, 0, 0),
+            OccurredAtUtc);
 
         Assert.Equal(expectedUsd, cost.EstimatedCostUsd);
         Assert.Contains(PricingEvidenceCatalog.AllRates, rate =>
@@ -350,13 +357,16 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation atTheLine = GooglePricingCatalog.Resolve(
             "gemini-3.1-pro",
-            new TokenBreakdown(200_000, 0, 0, 0, 0));
+            new TokenBreakdown(200_000, 0, 0, 0, 0),
+            OccurredAtUtc);
         CostObservation justAbove = GooglePricingCatalog.Resolve(
             "gemini-3.1-pro",
-            new TokenBreakdown(200_001, 0, 0, 0, 0));
+            new TokenBreakdown(200_001, 0, 0, 0, 0),
+            OccurredAtUtc);
         CostObservation longCached = GooglePricingCatalog.Resolve(
             "gemini-3-pro",
-            new TokenBreakdown(0, 0, 0, 200_001, 0));
+            new TokenBreakdown(0, 0, 0, 200_001, 0),
+            OccurredAtUtc);
 
         Assert.Equal(0.4m, atTheLine.EstimatedCostUsd);
         Assert.Equal(0.800004m, justAbove.EstimatedCostUsd);
@@ -368,10 +378,12 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation baseTier = GooglePricingCatalog.Resolve(
             "gemini-2.5-pro",
-            new TokenBreakdown(200_000, 0, 0, 0, 0));
+            new TokenBreakdown(200_000, 0, 0, 0, 0),
+            OccurredAtUtc);
         CostObservation longTier = GooglePricingCatalog.Resolve(
             "gemini-2.5-pro",
-            new TokenBreakdown(200_001, 0, 0, 0, 0));
+            new TokenBreakdown(200_001, 0, 0, 0, 0),
+            OccurredAtUtc);
 
         Assert.Equal(0.25m, baseTier.EstimatedCostUsd);
         Assert.Equal(0.500003m, longTier.EstimatedCostUsd);
@@ -382,7 +394,8 @@ public sealed class KnownModelPricingCatalogTests
     {
         CostObservation huge = GooglePricingCatalog.Resolve(
             "gemini-3.6-flash",
-            new TokenBreakdown(1_000_000, 0, 0, 0, 0));
+            new TokenBreakdown(1_000_000, 0, 0, 0, 0),
+            OccurredAtUtc);
 
         Assert.Equal(0.75m, huge.EstimatedCostUsd);
     }

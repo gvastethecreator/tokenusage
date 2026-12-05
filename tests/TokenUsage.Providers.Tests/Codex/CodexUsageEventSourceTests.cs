@@ -703,7 +703,8 @@ public sealed class CodexUsageEventSourceTests
     {
         CostObservation cost = CodexPricingCatalog.Resolve(
             "gpt-5.5",
-            new TokenBreakdown(272_001, 100, 0, 0, 0));
+            new TokenBreakdown(272_001, 100, 0, 0, 0),
+            new DateTimeOffset(2026, 11, 7, 0, 0, 0, TimeSpan.Zero));
 
         Assert.Equal(CostKind.CatalogEstimated, cost.Kind);
         Assert.Equal(2.72451m, cost.EstimatedCostUsd);
@@ -714,7 +715,8 @@ public sealed class CodexUsageEventSourceTests
     {
         CostObservation cost = CodexPricingCatalog.Resolve(
             "gpt-5.4",
-            new TokenBreakdown(272_001, 100, 0, 0, 0));
+            new TokenBreakdown(272_001, 100, 0, 0, 0),
+            new DateTimeOffset(2026, 11, 7, 0, 0, 0, TimeSpan.Zero));
 
         Assert.Equal(CostKind.CatalogEstimated, cost.Kind);
         Assert.Equal(1.362255m, cost.EstimatedCostUsd);
@@ -725,7 +727,8 @@ public sealed class CodexUsageEventSourceTests
     {
         CostObservation cost = CodexPricingCatalog.Resolve(
             "gpt-5.4-mini",
-            new TokenBreakdown(80, 8, 2, 20, 0));
+            new TokenBreakdown(80, 8, 2, 20, 0),
+            new DateTimeOffset(2026, 11, 7, 0, 0, 0, TimeSpan.Zero));
 
         Assert.Equal(CostKind.CatalogEstimated, cost.Kind);
         Assert.Equal(0.000107m, cost.EstimatedCostUsd);

@@ -41,8 +41,9 @@ public static class ClaudePricingCatalog
             ["claude-sonnet-5-5"] = new(2m, 10m, 2.5m, 4m, 0.1m),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
@@ -69,13 +70,11 @@ public static class ClaudePricingCatalog
             return CostObservation.ProviderReported(RoundUsd(reported));
         }
 
-        if (!TryResolveRates(model, isFast, out Rates rates, out string priceMatch))
+        if (!TryResolvePriceMatch(model, isFast, out string priceMatch)
+            || !Schedule.TryResolve(Version, priceMatch, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
         }
-
-        if (occurredAtUtc < EffectiveFromUtc(priceMatch))
-            return CostObservation.Unavailable();
 
         decimal multiplier = 1m;
         if (priceMatch == "claude-haiku-5-5")
@@ -97,49 +96,31 @@ public static class ClaudePricingCatalog
         return CostObservation.CatalogEstimated(RoundUsd(amount), Version, priceMatch);
     }
 
-    private static bool TryResolveRates(
+    private static bool TryResolvePriceMatch(
         string model,
         bool isFast,
-        out Rates rates,
         out string priceMatch)
     {
         string matchedKey = model;
-        if (!RatesByModel.TryGetValue(model, out Rates? matched) || matched is null)
+        if (!RatesByModel.ContainsKey(model))
         {
             // Anthropic ships dated snapshot ids beyond the hardcoded pair; a
             // snapshot prices like its base model.
-            if (IsDatedSnapshot(model)
-                && RatesByModel.TryGetValue(model[..^9], out Rates? baseModel)
-                && baseModel is not null)
+            if (IsDatedSnapshot(model) && RatesByModel.ContainsKey(model[..^9]))
             {
-                matched = baseModel;
                 matchedKey = model[..^9];
             }
             else
             {
-                rates = null!;
                 priceMatch = string.Empty;
                 return false;
             }
         }
 
-        if (!isFast)
-        {
-            rates = matched;
-            priceMatch = matchedKey;
-            return true;
-        }
-
-        if (RatesByModel.TryGetValue(matchedKey + "-fast", out Rates? fast) && fast is not null)
-        {
-            rates = fast;
-            priceMatch = matchedKey + "-fast";
-            return true;
-        }
-
         // A fast flag on a model without a published fast rate keeps its base rate.
-        rates = matched;
-        priceMatch = matchedKey;
+        priceMatch = isFast && RatesByModel.ContainsKey(matchedKey + "-fast")
+            ? matchedKey + "-fast"
+            : matchedKey;
         return true;
     }
 
@@ -179,20 +160,16 @@ public static class ClaudePricingCatalog
         decimal CacheWrite1Hour,
         decimal CacheRead);
 
-    private static List<PricingRateEvidence> BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = RatesByModel.Keys.ToArray();
-        var evidence = new List<PricingRateEvidence>();
-        foreach (string priceMatch in priceMatches)
-        {
-            evidence.Add(PricingEvidence.Ongoing(
+        var schedule = new PricingSchedule<Rates>(RatesByModel.Select(pair => (
+            PricingEvidence.Ongoing(
                 Version,
-                priceMatch,
+                pair.Key,
                 PricingOfficialSources.Anthropic,
-                EffectiveFromUtc(priceMatch)));
-        }
-
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+                EffectiveFromUtc(pair.Key)),
+            pair.Value)));
+        PricingCatalogAudit.ValidateCoverage(Version, RatesByModel.Keys, schedule.Evidence);
+        return schedule;
     }
 }

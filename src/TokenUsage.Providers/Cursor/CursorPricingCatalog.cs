@@ -10,10 +10,11 @@ namespace TokenUsage.Providers.Cursor;
 /// </summary>
 public static class CursorPricingCatalog
 {
-    public const string Version = "cursor-models-2026-11-19";
+    public const string Version = PricingCatalogVersions.CursorModels;
     private const long GrokFourSevenLongContextThreshold = 256_000;
     private static readonly DateTimeOffset GeminiFourListEffectiveFromUtc =
         new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly Rates GeminiFourListRates = new(4m, 0.2m, 20m);
 
     private static readonly Dictionary<string, Rates> FirstPartyRatesByModel =
         new(StringComparer.Ordinal)
@@ -35,8 +36,9 @@ public static class CursorPricingCatalog
             ["muse-wonder-1.0"] = new(4m, 0.2m, 20m, CacheWrite: 0m),
         };
 
-    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries { get; } =
-        BuildEvidence();
+    private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
+
+    public static IReadOnlyList<PricingRateEvidence> EvidenceEntries => Schedule.Evidence;
 
     public static CostObservation Resolve(
         string model,
@@ -47,12 +49,12 @@ public static class CursorPricingCatalog
         ArgumentNullException.ThrowIfNull(tokens);
 
         string normalized = KnownModelPricingCatalog.Canonicalize(model);
-        if (!FirstPartyRatesByModel.TryGetValue(normalized, out Rates? rates))
+        if (!FirstPartyRatesByModel.ContainsKey(normalized))
         {
             return KnownModelPricingCatalog.Resolve(model, occurredAtUtc, tokens);
         }
 
-        if (normalized == "gemini-4-neon" && occurredAtUtc < PricingOfficialSources.GeminiNeonLaunchUtc)
+        if (!Schedule.TryResolve(Version, normalized, occurredAtUtc, out Rates? rates))
         {
             return CostObservation.Unavailable();
         }
@@ -62,12 +64,6 @@ public static class CursorPricingCatalog
             && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
         {
             return CostObservation.Unavailable();
-        }
-
-        if (normalized is ("gemini-4-argon" or "gemini-4-carbon")
-            && occurredAtUtc >= GeminiFourListEffectiveFromUtc)
-        {
-            rates = new(4m, 0.2m, 20m);
         }
 
         // Cursor publishes a 256k input threshold, distinct from the xAI API's 200k tier.
@@ -92,25 +88,24 @@ public static class CursorPricingCatalog
         decimal Output,
         decimal? CacheWrite = null);
 
-    private static List<PricingRateEvidence> BuildEvidence()
+    private static PricingSchedule<Rates> BuildSchedule()
     {
-        string[] priceMatches = FirstPartyRatesByModel.Keys.ToArray();
-        var evidence = new List<PricingRateEvidence>();
-        foreach (string priceMatch in priceMatches)
+        var entries = new List<(PricingRateEvidence, Rates)>();
+        foreach ((string priceMatch, Rates rates) in FirstPartyRatesByModel)
         {
             if (priceMatch is "gemini-4-argon" or "gemini-4-carbon")
             {
                 PricingSourceEvidence source = priceMatch == "gemini-4-argon"
                     ? PricingOfficialSources.CursorArgon
                     : PricingOfficialSources.CursorCarbon;
-                evidence.Add(PricingEvidence.Promotion(
-                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc));
-                evidence.Add(PricingEvidence.FollowOn(
-                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc));
+                entries.Add((PricingEvidence.Promotion(
+                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc), rates));
+                entries.Add((PricingEvidence.FollowOn(
+                    Version, priceMatch, source, GeminiFourListEffectiveFromUtc), GeminiFourListRates));
             }
             else
             {
-                evidence.Add(PricingEvidence.Ongoing(
+                entries.Add((PricingEvidence.Ongoing(
                     Version,
                     priceMatch,
                     priceMatch switch
@@ -122,11 +117,12 @@ public static class CursorPricingCatalog
                         "muse-wonder-1.0" => PricingOfficialSources.CursorWonder,
                         _ => PricingOfficialSources.Cursor,
                     },
-                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null));
+                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null), rates));
             }
         }
 
-        PricingCatalogAudit.ValidateCoverage(Version, priceMatches, evidence);
-        return evidence;
+        var schedule = new PricingSchedule<Rates>(entries);
+        PricingCatalogAudit.ValidateCoverage(Version, FirstPartyRatesByModel.Keys, schedule.Evidence);
+        return schedule;
     }
 }

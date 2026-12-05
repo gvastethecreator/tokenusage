@@ -190,6 +190,15 @@ public static class PricingEvidence
         Ongoing(catalogVersion, exactPriceMatch, source, effectiveFromUtc);
 }
 
+/// <summary>
+/// Catalog versions that more than one catalog prices under. Cursor's host catalog also covers
+/// the Composer and Fast rates in the Grok catalog, so neither catalog type depends on the other.
+/// </summary>
+internal static class PricingCatalogVersions
+{
+    public const string CursorModels = "cursor-models-2026-11-19";
+}
+
 public static class PricingOfficialSources
 {
     private static readonly DateOnly ReviewDate = new(2026, 10, 19);

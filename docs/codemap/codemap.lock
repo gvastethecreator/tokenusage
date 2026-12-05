@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "5b49101aa960748158d4c40d248c80e86ac65213",
+  "source_commit": "fb86b6431c671d5c1e8f2131f1a3d952d5d25562",
   "working_tree_dirty": true,
-  "generated_at": "2026-12-05T05:26:45Z",
-  "generation_id": "f330e9c6e04d403df9cbcb8bf126b6dd4df8b7abadc20f069f0cbef6f748a9f9",
+  "generated_at": "2026-12-05T05:42:00Z",
+  "generation_id": "8fcf0acdce69ee88e8922155483620b724268c93a74d38cf6b639bcda4f67f71",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -1239,7 +1239,7 @@
       },
       {
         "path": "src/TokenUsage.Core/Usage/SourceReadPersister.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "ddea9163a30cf189f0084c996d0d83650c87ec644bed25f1827f500bc7a5c21a",
         "size": 9016
@@ -1955,8 +1955,8 @@
         "path": "src/TokenUsage.Providers/Claude/ClaudePricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "8aa1c1cfe3df89c941713576c097077a3cc97b53f7f821840acd150522815fe8",
-        "size": 7448
+        "digest": "2f7aea3c58869469084e89bdfc3cd0aa210a1c5e4c0772ffae240546977e631d",
+        "size": 6919
       },
       {
         "path": "src/TokenUsage.Providers/Claude/ClaudeRateLimits.cs",
@@ -2032,8 +2032,8 @@
         "path": "src/TokenUsage.Providers/Codex/CodexPricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "51b15af58774ca7c8858145aa0fae40183a82b8fe8da21624d3906117f9210da",
-        "size": 8298
+        "digest": "d91f8795f4dd16fca94807d573f0f0292421e2acf6069ec7e8043d20f350e5d3",
+        "size": 8249
       },
       {
         "path": "src/TokenUsage.Providers/Codex/CodexProtocolException.cs",
@@ -2151,8 +2151,8 @@
         "path": "src/TokenUsage.Providers/Cursor/CursorPricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "99fa205cf46f69efc9a8e1c9147cc80214757d16d218ae22724e630739ed6206",
-        "size": 5507
+        "digest": "f7da4958cb1e4b3d175a22b1d873d3573605e5e700dc2042001f20084925cefe",
+        "size": 5513
       },
       {
         "path": "src/TokenUsage.Providers/Cursor/CursorUsageEventSource.cs",
@@ -2193,8 +2193,8 @@
         "path": "src/TokenUsage.Providers/Grok/GrokPricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "a1ba02aec3911b664026f55bdd041086965bd36c0d0e5b47a6ed8b22ba649902",
-        "size": 6726
+        "digest": "c361789fa7afebaf29a543329e6d49fd0d6911832d1164c09032db297b9049ad",
+        "size": 6963
       },
       {
         "path": "src/TokenUsage.Providers/Grok/GrokQuotaRuntime.cs",
@@ -2214,8 +2214,8 @@
         "path": "src/TokenUsage.Providers/Grok/GrokUsageEventSource.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "2cb6928ef182b9c4b0d8211502d59c59f0bdc313d7f794836d0c4e2a54258275",
-        "size": 41516
+        "digest": "4929230ec0765df2b97ecb7348e13ffb86fc23c2bdc4b3b40b564a23585d02f4",
+        "size": 41527
       },
       {
         "path": "src/TokenUsage.Providers/Hermes/HermesUsageEventSource.cs",
@@ -2226,7 +2226,7 @@
       },
       {
         "path": "src/TokenUsage.Providers/LocalScan/AdmittedCheckpointStore.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "d15ca5d879d8552f2b7ba9d7a3814f8f5c3179cb0e3de9ac1ece240eb57c5be3",
         "size": 6186
@@ -2263,15 +2263,15 @@
         "path": "src/TokenUsage.Providers/Pricing/GooglePricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "c2ab5878c654fecad268bd91b35af4e1b9f9be925e844066794492a1f55c2565",
-        "size": 7842
+        "digest": "8c228f4617e26da646ddf155afaaf2ac58b7a2886b9908bd033bb9dacd7342c8",
+        "size": 7635
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/KnownModelPricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "7dcae709b586aa807a4212721907f81c046dffaece1fe5f7b594d7ee36757ec8",
-        "size": 7291
+        "digest": "e7415ba878aba603c35fca0ff8d81f05e8e6b74c6d40769613f2897ef5e23999",
+        "size": 7321
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/LinearTokenPrice.cs",
@@ -2291,15 +2291,15 @@
         "path": "src/TokenUsage.Providers/Pricing/MoonshotPricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "888e8ab3110be72a80025bf9e41c2dac2438e8327f867847d35de06f1cc992fc",
-        "size": 2556
+        "digest": "96f82d12d9df411015126984b8418b5386686bab6a49b4bbf8a50d1a6ef4975b",
+        "size": 2514
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/PricingEvidence.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "21bc897c5094558399a1817d34719b596d66b060cc02d17dee8bd9635a19e871",
-        "size": 16734
+        "digest": "686056cf616826c0aae42b7adce463ba71e1b908437111967b2cc0503428e327",
+        "size": 16620
       },
       {
         "path": "src/TokenUsage.Providers/Pricing/PricingEvidenceCatalog.cs",
@@ -2314,6 +2314,13 @@
         "state": "present",
         "digest": "6f1fb035157492f3066bebf91c42da4288c2a6480816cbf7d3c2c577ed8d7f15",
         "size": 14448
+      },
+      {
+        "path": "src/TokenUsage.Providers/Pricing/PricingSchedule.cs",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "ec8166c2e2e64c96a75c4950a667bab5917f28c3230edada8b0b69e908e4a04d",
+        "size": 3263
       },
       {
         "path": "src/TokenUsage.Providers/TokenUsage.Providers.csproj",
@@ -2333,8 +2340,8 @@
         "path": "src/TokenUsage.Providers/Zcode/ZcodePricingCatalog.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "b652ab166979811944ab4a57ad96cf97b6b445cfd2b181c11dc363dc1bd04723",
-        "size": 4370
+        "digest": "dfd14f3b27b388e763114aa39abcbd562a0ca7d4a079dcb7c2139797d063c27e",
+        "size": 4226
       },
       {
         "path": "src/TokenUsage.Providers/Zcode/ZcodeUsageEventSource.cs",
@@ -3180,8 +3187,8 @@
         "path": "tests/TokenUsage.Providers.Tests/Codex/CodexUsageEventSourceTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "de8199a13f44fff959cc7d476719d15efdd1d5908d35fe4e151f2e2be3757ae4",
-        "size": 62244
+        "digest": "73bf5564b316309f1e0d81c5b5bac2f1a30d50618d2ba317878923e71e90d3dd",
+        "size": 62451
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Codex/ScriptedCodexJsonlPeer.cs",
@@ -3243,8 +3250,8 @@
         "path": "tests/TokenUsage.Providers.Tests/Grok/GrokUsageEventSourceTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "6d39ba49d4875a80fb79885fcf8e8de4f404cc00e913ae612794349cf9f5e541",
-        "size": 31742
+        "digest": "f87c3345256d9f91691a42f108e48c89a940c855ab49681d230cf7f292895b54",
+        "size": 31813
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Hermes/HermesUsageEventSourceTests.cs",
@@ -3334,8 +3341,8 @@
         "path": "tests/TokenUsage.Providers.Tests/Pricing/KnownModelPricingCatalogTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "286695326fd850725062020cdba45e716996d6994550c4eedab0e6a3a5bd2107",
-        "size": 31077
+        "digest": "0e47b618123d5f479228e1bf2077f8898949bb78051cc466dd40be4ddebe8753",
+        "size": 31428
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Pricing/PricingEvidenceCatalogTests.cs",
@@ -3422,12 +3429,12 @@
         "size": 326
       }
     ],
-    "digest": "f666ae550871513b8ba152f1ffb28a41a2a552a2cec4891859c7b3785e065c67"
+    "digest": "6179181daa1dc0abe13e92907f1b7e45700189b394589cfeacaca4ff0aafb295"
   },
-  "source_digest": "b85f4fb1962dacfdc40336afdb514550e88cc62ca7cd9867523981edbd83594a",
+  "source_digest": "f9f4a6c2d26f69d4c8f6c61df592ac7d48e6e2419505ed6c487e403b87db43ca",
   "artifact_hashes": {
-    "codemap.json": "c33b516ee3e152fa89eb120a357c4e2b4123b02991174aadab53831864e32ac4",
-    "codemap.md": "5b4d6efab7e9af58d0642bf3325e2f189c443090887afd0795076b768071785e",
-    "codemap.html": "ef6e9018704cc07709a8d0bbf1e9948706b8f62ea2e406ed3c7bda715427ba8d"
+    "codemap.json": "9311d034c878f9e168ed0d8285e3486610841ee6430d680e916f3d699be3d33f",
+    "codemap.md": "7a54f6e7f13b34a19d1a9c1e4ab093da4a51a18e55537f8153d4cacc0e4ef1c3",
+    "codemap.html": "923fa4d5a068ac0e22653b57c82996b5ecc3380c405157c7e4bf1821b031a71a"
   }
 }
