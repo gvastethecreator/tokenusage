@@ -1,5 +1,5 @@
 using Microsoft.UI.Windowing;
-using Microsoft.UI.Composition.SystemBackdrops;
+using TokenUsage.App.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -22,7 +22,6 @@ public sealed class UsageReportWindow : Window, IDisposable
     private readonly ReportPage _page;
     private bool _disposed;
     private bool _reloadQueued;
-    private bool _isTransparencyActive;
 
     public UsageReportWindow(
         string databasePath,
@@ -56,14 +55,15 @@ public sealed class UsageReportWindow : Window, IDisposable
 
     public void ApplyAppearance(AppearanceSettings settings)
     {
-        bool transparencyActive = settings.IncreaseTransparency && !_accessibilitySettings.HighContrast
-            && _uiSettings.AdvancedEffectsEnabled && DesktopAcrylicController.IsSupported();
-        if (transparencyActive != _isTransparencyActive)
-        {
-            SystemBackdrop = transparencyActive ? new DesktopAcrylicBackdrop() : null;
-            _isTransparencyActive = transparencyActive;
-        }
-        _page.ApplyAppearance(settings, transparencyActive);
+        int amount = TransparencyMaterial.EffectiveAmount(
+            settings, _accessibilitySettings.HighContrast, _uiSettings.AdvancedEffectsEnabled);
+        if (amount == 0)
+            SystemBackdrop = null;
+        else if (SystemBackdrop is TunableAcrylicBackdrop backdrop)
+            backdrop.Amount = amount;
+        else
+            SystemBackdrop = new TunableAcrylicBackdrop(amount);
+        _page.ApplyAppearance(settings, amount > 0);
         ApplyTitleBarAppearance(settings);
     }
 
@@ -116,7 +116,7 @@ public sealed class UsageReportWindow : Window, IDisposable
                 : Microsoft.UI.Colors.Black;
 
         AppWindowTitleBar titleBar = AppWindow.TitleBar;
-        titleBar.BackgroundColor = _isTransparencyActive ? Microsoft.UI.Colors.Transparent : background;
+        titleBar.BackgroundColor = SystemBackdrop is not null ? Microsoft.UI.Colors.Transparent : background;
         titleBar.ForegroundColor = foreground;
         titleBar.InactiveBackgroundColor = titleBar.BackgroundColor;
         titleBar.InactiveForegroundColor = foreground;

@@ -46,7 +46,7 @@ public sealed class AppearanceDashboardProjectorTests
         var settings = new AppearanceSettings(
             AppThemeMode.Dark,
             AppDensityMode.Compact,
-            true,
+            AppearanceSettings.DefaultTransparencyAmount,
             UsageDisplayMode.Used,
             ResetTimeDisplayMode.Exact);
 
@@ -76,7 +76,7 @@ public sealed class AppearanceDashboardProjectorTests
         var exact = new AppearanceSettings(
             AppThemeMode.System,
             AppDensityMode.Regular,
-            false,
+            0,
             UsageDisplayMode.Remaining,
             ResetTimeDisplayMode.Exact);
 

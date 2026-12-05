@@ -12,20 +12,22 @@ public partial class App : Application
     private static readonly string[] SurfaceMaterials = ["Card", "CardHover", "Pill", "Subtle"];
 
     /// <summary>
-    /// Switches the shared surface brushes between their opaque colors and the translucent
-    /// colors used over the acrylic backdrop. Every window reads the same brushes.
+    /// Moves the shared surface brushes from their opaque colors (amount 0) toward the
+    /// translucent colors used over the acrylic backdrop. Every window reads the same brushes.
     /// </summary>
-    internal static void ApplyCardMaterials(bool transparencyActive)
+    internal static void ApplyCardMaterials(int transparencyAmount)
     {
         var themes = Current.Resources.ThemeDictionaries;
-        string variant = transparencyActive ? "Glass" : "Solid";
         foreach (string theme in (string[])["Light", "Dark"])
         {
             var resources = (ResourceDictionary)themes[theme];
             foreach (string material in SurfaceMaterials)
             {
                 var brush = (Microsoft.UI.Xaml.Media.SolidColorBrush)resources[$"TokenUsage{material}Brush"];
-                var color = (Windows.UI.Color)resources[$"TokenUsage{material}{variant}Color"];
+                var color = Controls.TransparencyMaterial.CardColor(
+                    (Windows.UI.Color)resources[$"TokenUsage{material}SolidColor"],
+                    (Windows.UI.Color)resources[$"TokenUsage{material}GlassColor"],
+                    transparencyAmount);
                 if (brush.Color != color)
                     brush.Color = color;
             }

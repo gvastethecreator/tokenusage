@@ -48,12 +48,9 @@
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE81C;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock x:Uid="ClaudeRecoveryTitle" Style="{StaticResource OptionsRowTitleStyle}" />
-                            <TextBlock x:Uid="ClaudeRecoveryDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" x:Uid="ClaudeRecoveryTitle" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     </Grid>
-                    <Button x:Uid="ClaudeRecoveryPreview" AutomationProperties.AutomationId="ClaudeRecoveryPreview"
+                    <Button x:Uid="ClaudeRecoveryPreview" controls:OptionHelp.Key="ClaudeRecoveryDescription" AutomationProperties.AutomationId="ClaudeRecoveryPreview"
                         Command="{x:Bind General.PreviewClaudeRecoveryCommand}" Padding="12,5" VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="30,0,0,0">
                         <Button x:Uid="ClaudeRecoveryStart" AutomationProperties.AutomationId="ClaudeRecoveryStart"

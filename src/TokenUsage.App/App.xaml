@@ -333,7 +333,7 @@
                     <SolidColorBrush x:Key="ReportToneBlueBrush" Color="#1F5FB0" />
                     <SolidColorBrush x:Key="ReportToneAmberBrush" Color="#8A5A00" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconLight.png" />
-                    <!-- Surface materials: App.ApplyCardMaterials swaps each brush between its Solid and Glass color. -->
+                    <!-- Surface materials: App.ApplyCardMaterials blends each brush from its Solid color toward its Glass color by the transparency amount. -->
                     <Color x:Key="TokenUsageShellColor">#FFF5F6F8</Color>
                     <Color x:Key="TokenUsageCardSolidColor">#FFFFFFFF</Color>
                     <Color x:Key="TokenUsageCardGlassColor">#A6FFFFFF</Color>
@@ -398,7 +398,7 @@
                     <SolidColorBrush x:Key="ReportToneBlueBrush" Color="#6CA6F0" />
                     <SolidColorBrush x:Key="ReportToneAmberBrush" Color="#E3A93A" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
-                    <!-- Surface materials: App.ApplyCardMaterials swaps each brush between its Solid and Glass color. -->
+                    <!-- Surface materials: App.ApplyCardMaterials blends each brush from its Solid color toward its Glass color by the transparency amount. -->
                     <Color x:Key="TokenUsageShellColor">#FF030303</Color>
                     <Color x:Key="TokenUsageCardSolidColor">#FF0E0F12</Color>
                     <Color x:Key="TokenUsageCardGlassColor">#0FFFFFFF</Color>

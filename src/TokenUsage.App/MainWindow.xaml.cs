@@ -38,7 +38,6 @@ public sealed partial class MainWindow : Window, IDisposable
     private TraySummaryWindow? _traySummaryWindow;
     private UsageReportWindow? _reportWindow;
     private bool _isFlyoutVisible;
-    private bool _isTransparencyActive;
     private bool _suppressDeactivateHide;
     private bool _layoutAnimationPositionPending;
     private PlatformRect? _resizeTarget;
@@ -248,8 +247,8 @@ public sealed partial class MainWindow : Window, IDisposable
         ApplyAppearance();
         ApplyTextScale();
         PositionFlyout();
-        Controls.ContentMotion.SetActive(Controls.MotionSettings.AreAnimationsEnabled());
         _isFlyoutVisible = true;
+        Controls.ContentMotion.SetActive(Controls.MotionSettings.AreAnimationsEnabled());
         RootPage.ViewModel.SetPanelVisible(true);
         AppWindow.Show();
         ApplyBorderlessChrome();
@@ -261,9 +260,9 @@ public sealed partial class MainWindow : Window, IDisposable
         {
             if (_isFlyoutVisible)
             {
+                PositionFlyout();
                 // After the first layout, so rows already sit in place and do not glide in.
                 RootPage.EnsureMotionAttached();
-                PositionFlyout();
             }
 
             if (focusPrimaryAction && _isFlyoutVisible)
@@ -421,6 +420,7 @@ public sealed partial class MainWindow : Window, IDisposable
             bool shellAppearanceChanged = HasShellAppearanceChanged(
                 _appliedAppearance,
                 settings);
+            bool materialChanged = _appliedAppearance?.TransparencyAmount != settings.TransparencyAmount;
             _appliedAppearance = settings;
             _reportWindow?.ApplyAppearance(settings);
             if (shellAppearanceChanged)
@@ -432,6 +432,11 @@ public sealed partial class MainWindow : Window, IDisposable
                 {
                     SchedulePositionAfterLayout();
                 }
+            }
+            else if (materialChanged)
+            {
+                // A transparency drag only retints the backdrop and the cards; nothing moves.
+                ApplyAppearance();
             }
         }
 
@@ -457,21 +462,26 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         AppearanceSettings settings = RootPage.ViewModel.Appearance;
         _appliedAppearance = settings;
-        bool transparencyActive = settings.IncreaseTransparency
-            && !_accessibilitySettings.HighContrast
-            && _uiSettings.AdvancedEffectsEnabled
-            && Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController.IsSupported();
+        int amount = Controls.TransparencyMaterial.EffectiveAmount(
+            settings,
+            _accessibilitySettings.HighContrast,
+            _uiSettings.AdvancedEffectsEnabled);
 
-        if (transparencyActive != _isTransparencyActive)
+        if (amount == 0)
         {
-            SystemBackdrop = transparencyActive
-                ? new DesktopAcrylicBackdrop()
-                : null;
-            _isTransparencyActive = transparencyActive;
+            SystemBackdrop = null;
+        }
+        else if (SystemBackdrop is Controls.TunableAcrylicBackdrop backdrop)
+        {
+            backdrop.Amount = amount;
+        }
+        else
+        {
+            SystemBackdrop = new Controls.TunableAcrylicBackdrop(amount);
         }
 
-        App.ApplyCardMaterials(transparencyActive);
-        RootPage.ApplyAppearance(settings, transparencyActive);
+        App.ApplyCardMaterials(amount);
+        RootPage.ApplyAppearance(settings, amount > 0);
     }
 
     private void ShowTraySummary(PlatformRect iconBounds)
@@ -561,7 +571,7 @@ public sealed partial class MainWindow : Window, IDisposable
         AppearanceSettings current) => previous is null
         || previous.Theme != current.Theme
         || previous.Density != current.Density
-        || previous.IncreaseTransparency != current.IncreaseTransparency
+        || (previous.TransparencyAmount > 0) != (current.TransparencyAmount > 0)
         || previous.TrayPopover != current.TrayPopover;
 
     private void SchedulePositionAfterLayout(bool animateNavigation = false)
@@ -694,6 +704,8 @@ public sealed partial class MainWindow : Window, IDisposable
         Microsoft.UI.Dispatching.DispatcherQueueTimer sender,
         object args)
     {
+        // Follows the Windows animation effects switch while the flyout is open.
+        Controls.ContentMotion.SetActive(_isFlyoutVisible && Controls.MotionSettings.AreAnimationsEnabled());
         if (ApplyTextScale() && _isFlyoutVisible)
         {
             PositionFlyout(animateLayout: true);
@@ -704,8 +716,6 @@ public sealed partial class MainWindow : Window, IDisposable
         Windows.UI.Color background = _uiSettings.GetColorValue(UIColorType.Background);
         Windows.UI.Color foreground = _uiSettings.GetColorValue(UIColorType.Foreground);
         if (highContrast == _lastHighContrast
-        // Follows the Windows animation effects switch while the flyout is open.
-        Controls.ContentMotion.SetActive(_isFlyoutVisible && Controls.MotionSettings.AreAnimationsEnabled());
             && advancedEffects == _lastAdvancedEffects
             && background == _lastSystemBackground
             && foreground == _lastSystemForeground)
@@ -754,6 +764,7 @@ public sealed partial class MainWindow : Window, IDisposable
         }
 
         StopWindowResize();
+        Controls.ContentMotion.SetActive(false);
         AppWindow.Hide();
         _isFlyoutVisible = false;
         RootPage.ViewModel.SetPanelVisible(false);
@@ -764,7 +775,6 @@ public sealed partial class MainWindow : Window, IDisposable
     }
 
     private void BeginActivationGuard()
-        Controls.ContentMotion.SetActive(false);
     {
         _suppressDeactivateHide = true;
         _activationGuardTimer.Stop();

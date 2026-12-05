@@ -383,7 +383,6 @@ public sealed class ArchitectureRulesTests
             "ExhaustionForecastAlertToggle",
             "StaleDataAlertToggle",
             "CredentialFailureAlertToggle",
-            "AppearanceTransparencyToggle",
             "AppearanceTrayPopoverEnabledToggle",
             "AppearanceTrayProviderNameToggle",
         ];
