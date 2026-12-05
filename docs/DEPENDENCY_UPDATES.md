@@ -162,3 +162,11 @@ Update Windows SDK BuildTools to
 [`10.0.28000.3231`](https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools/10.0.28000.3231).
 The package builder resolves MakeAppx and MakePri from the app's restored
 BuildTools package.
+
+## December 5 maintenance
+
+`global.json` pins .NET SDK `10.0.404` with `latestPatch` roll-forward. A
+machine with a newer SDK, such as .NET 11, otherwise builds with it while CI and
+the `net10.0` targets use .NET 10. The app stays on the .NET 10 LTS line until a
+reviewed update moves the targets, CI, and packaging together. Update
+`xunit.runner.visualstudio` to `4.0.2`.
