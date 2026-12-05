@@ -97,13 +97,20 @@ public sealed partial class CodexUsageEventSource
                     break;
                 }
 
-                string rawPath = reader.GetString(0);
-                string? path = ResolveIndexedPath(rawPath, roots);
+                string? path = NormalizeIndexedRollout(reader.GetString(0));
                 if (path is null)
                 {
                     state.MarkPartial();
                     continue;
                 }
+
+                // The index can retain paths from another Codex profile after a switch.
+                // These paths are outside this source's local usage scope.
+                if (!roots.Any(root => IsWithinRoot(path, root))) continue;
+
+                // Codex keeps the logical .jsonl path in the index after compression.
+                if (!IsCompressedRollout(path) && !File.Exists(path) && File.Exists(path + ".zst"))
+                    path += ".zst";
 
                 string? model = reader.IsDBNull(1) ? null : reader.GetString(1);
                 AddSessionFile(bySession, new SessionFile(
@@ -132,17 +139,20 @@ public sealed partial class CodexUsageEventSource
         }
     }
 
-    private static string? ResolveIndexedPath(string rawPath, string[] roots)
+    private static string? NormalizeIndexedRollout(string rawPath)
     {
         if (string.IsNullOrWhiteSpace(rawPath))
         {
             return null;
         }
 
-        string path;
         try
         {
-            path = Path.GetFullPath(RemoveExtendedPathPrefix(rawPath));
+            string normalized = RemoveExtendedPathPrefix(rawPath);
+            if (!Path.IsPathFullyQualified(normalized)) return null;
+
+            string path = Path.GetFullPath(normalized);
+            return IsRollout(path) ? path : null;
         }
         catch (Exception exception) when (exception is ArgumentException
                                            or NotSupportedException
@@ -150,11 +160,6 @@ public sealed partial class CodexUsageEventSource
         {
             return null;
         }
-
-        return string.Equals(Path.GetExtension(path), ".jsonl", StringComparison.OrdinalIgnoreCase)
-               && roots.Any(root => IsWithinRoot(path, root))
-            ? path
-            : null;
     }
 
     private static string RemoveExtendedPathPrefix(string path)
@@ -192,6 +197,12 @@ public sealed partial class CodexUsageEventSource
 
         long currentLength = TryGetLength(current.Path);
         long candidateLength = TryGetLength(candidate.Path);
+        if (currentLength >= 0 && candidateLength >= 0
+            && IsCompressedRollout(current.Path) != IsCompressedRollout(candidate.Path))
+        {
+            if (!IsCompressedRollout(candidate.Path)) files[candidate.SessionIdentity] = candidate;
+            return;
+        }
         if (candidateLength > currentLength
             || (candidateLength == currentLength
                 && current.Model is null
@@ -253,7 +264,8 @@ public sealed partial class CodexUsageEventSource
             string[] children;
             try
             {
-                files = Directory.EnumerateFiles(directory, "*.jsonl", SearchOption.TopDirectoryOnly)
+                files = Directory.EnumerateFiles(directory, "*.jsonl*", SearchOption.TopDirectoryOnly)
+                    .Where(IsRollout)
                     .Order(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
                 children = Directory.EnumerateDirectories(directory)
@@ -324,6 +336,12 @@ public sealed partial class CodexUsageEventSource
     private static string ResolveHome(string? configured, string userHome) =>
         ToolHomePath.Resolve(configured, userHome, Path.Combine(userHome, ".codex"));
 
+    private static bool IsCompressedRollout(string path) =>
+        path.EndsWith(".jsonl.zst", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsRollout(string path) =>
+        IsCompressedRollout(path) || path.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase);
+
     private static string SessionIdentity(string path) =>
-        Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+        Path.GetFileNameWithoutExtension(IsCompressedRollout(path) ? path[..^4] : path).ToLowerInvariant();
 }

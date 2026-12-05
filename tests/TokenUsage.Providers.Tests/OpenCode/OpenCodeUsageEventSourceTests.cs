@@ -86,6 +86,50 @@ public sealed class OpenCodeUsageEventSourceTests
     }
 
     [Fact]
+    public async Task ReadsProjectedV2UsageWithoutDuplicatingMigratedOrForkedMessages()
+    {
+        using var corpus = new OpenCodeCorpus();
+        corpus.CreateLegacyDatabase(("msg_origin", "session-a", RecentMs, """
+            {"role":"assistant","modelID":"gpt-5","providerID":"openai","cost":0.04,"tokens":{"input":10,"output":2}}
+            """));
+        OpenCodeUsageEventSource source = corpus.CreateSource();
+        UsageEvent beforeMigration = Assert.Single((await source.ReadAsync()).Events);
+
+        using (var connection = new SqliteConnection($"Data Source={Path.Combine(corpus.Root, "opencode.db")};Pooling=False"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE session_message (
+                    id TEXT PRIMARY KEY, session_id TEXT, type TEXT, seq INTEGER, time_created INTEGER, data TEXT);
+                INSERT INTO session_message VALUES
+                    ('msg_origin','session-a','assistant',1,$old,
+                     '{"model":{"providerID":"openai","id":"gpt-5"},"cost":0.04,"tokens":{"input":10,"output":2}}'),
+                    ('msg_native','session-a','assistant',2,$new,
+                     '{"model":{"providerID":"openai","id":"gpt-5"},"cost":0.12,"tokens":{"input":100,"output":20,"reasoning":5,"cache":{"read":30,"write":7}}}'),
+                    ('msg_forkEvent_2','session-fork','assistant',2,$new,
+                     '{"model":{"providerID":"openai","id":"gpt-5"},"cost":0.12,"tokens":{"input":100,"output":20,"reasoning":5,"cache":{"read":30,"write":7}}}'),
+                    ('msg_newCompaction','session-fork','compaction',4,$new,
+                     '{"status":"completed","model":{"providerID":"openai","id":"gpt-5"},"cost":0.01,"tokens":{"input":8,"output":3}}');
+                """;
+            command.Parameters.AddWithValue("$old", RecentMs);
+            command.Parameters.AddWithValue("$new", RecentMs + 1_000);
+            command.ExecuteNonQuery();
+        }
+
+        UsageSourceReadResult result = await source.ReadAsync();
+
+        Assert.Equal(UsageSourceReadStatus.Complete, result.Status);
+        Assert.Equal(3, result.Events.Count);
+        Assert.Contains(result.Events, item => item.EventKey == beforeMigration.EventKey);
+        Assert.Equal(0.17m, result.Events.Sum(item => item.Cost.ReportedCostUsd));
+        UsageEvent projected = Assert.Single(result.Events, item => item.Tokens.Input == 100);
+        Assert.Equal(new TokenBreakdown(100, 20, 5, 30, 7), projected.Tokens);
+        Assert.Equal("openai", projected.ModelProviderId?.Value);
+        Assert.Equal("gpt-5", projected.ModelId.Value);
+    }
+
+    [Fact]
     public async Task MissingRootReturnsNoData()
     {
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
@@ -475,7 +519,9 @@ public sealed class OpenCodeUsageEventSourceTests
     {
         using var corpus = new OpenCodeCorpus();
         long earlier = DateTimeOffset.UtcNow.AddDays(-40).ToUnixTimeMilliseconds();
-        corpus.CreateCurrentDatabase(("session-a", RecentMs, "openai/gpt-5", 1m, 300L, 30L, 0L, 0L, 0L));
+        corpus.CreateCurrentDatabase(
+            ("empty-session", RecentMs, null, 0m, 0L, 0L, 0L, 0L, 0L),
+            ("session-a", RecentMs, "openai/gpt-5", 1m, 300L, 30L, 0L, 0L, 0L));
         UsageEvent readAggregate = Assert.Single((await corpus.CreateSource().ReadAsync()).Events);
         var aggregate = new UsageEvent(readAggregate.EventKey, readAggregate.AgentId, readAggregate.ModelProviderId,
             readAggregate.ModelId, readAggregate.OccurredAtUtc, "UTC", readAggregate.Tokens, readAggregate.Cost,
@@ -601,7 +647,7 @@ public sealed class OpenCodeUsageEventSourceTests
                 maximumFileBytes: maximumFileBytes,
                 maximumRows: maximumRows);
 
-        public void CreateCurrentDatabase(params (string Id, long Updated, string Model, decimal? Cost, long Input, long Output, long Reasoning, long CacheRead, long CacheWrite)[] rows)
+        public void CreateCurrentDatabase(params (string Id, long Updated, string? Model, decimal? Cost, long Input, long Output, long Reasoning, long CacheRead, long CacheWrite)[] rows)
         {
             using var connection = new SqliteConnection($"Data Source={Path.Combine(_root, "opencode.db")};Pooling=False");
             connection.Open();
@@ -614,7 +660,7 @@ public sealed class OpenCodeUsageEventSourceTests
                 insert.CommandText = "INSERT INTO session VALUES ($id,$time,$model,$cost,$input,$output,$reasoning,$read,$write)";
                 insert.Parameters.AddWithValue("$id", row.Id);
                 insert.Parameters.AddWithValue("$time", row.Updated);
-                insert.Parameters.AddWithValue("$model", row.Model);
+                insert.Parameters.AddWithValue("$model", (object?)row.Model ?? DBNull.Value);
                 insert.Parameters.AddWithValue("$cost", row.Cost is null ? DBNull.Value : row.Cost.Value);
                 insert.Parameters.AddWithValue("$input", row.Input);
                 insert.Parameters.AddWithValue("$output", row.Output);

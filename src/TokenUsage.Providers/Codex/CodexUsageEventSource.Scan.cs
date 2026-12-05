@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using TokenUsage.Core.Usage;
 using TokenUsage.Providers.LocalScan;
+using ZstdSharp;
 
 namespace TokenUsage.Providers.Codex;
 
@@ -99,11 +100,12 @@ public sealed partial class CodexUsageEventSource
             }
 
             checkpoint.ObservationIdentity = file.SessionIdentity;
+            bool compressed = IsCompressedRollout(file.Path);
             using var stream = new FileStream(
                 file.Path,
                 FileMode.Open,
                 FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete,
+                compressed ? FileShare.Read : FileShare.ReadWrite | FileShare.Delete,
                 1024 * 1024,
                 FileOptions.SequentialScan);
             if (checkpoint.PrefixHash is not null
@@ -134,11 +136,32 @@ public sealed partial class CodexUsageEventSource
             stream.Seek(checkpoint.Offset, SeekOrigin.Begin);
             checkpoints.DirtyFiles.Add(file.SessionIdentity);
             int previousObservations = checkpoint.Observations.Count;
-            try { ScanRecentLines(stream, checkpoint, recentFrom, state, cancellationToken); }
+            bool compressedComplete = false;
+            try
+            {
+                if (compressed)
+                {
+                    // Compressed checkpoints mark a whole physical file. Resume a failed
+                    // read from the first frame and reconcile previously observed usage.
+                    checkpoint.Offset = 0;
+                    checkpoint.ReplayThroughUtc = checkpoint.PreviousTimestamp;
+                    var fileState = new LocalScanState(_budget);
+                    using var decoded = new DecompressionStream(stream, leaveOpen: true);
+                    ScanRecentLines(decoded, checkpoint, recentFrom, fileState, cancellationToken, finalized: true);
+                    compressedComplete = !fileState.IsPartial;
+                    if (fileState.IsPartial) state.MarkPartial();
+                    state.UnsupportedSchema |= fileState.UnsupportedSchema;
+                }
+                else
+                {
+                    ScanRecentLines(stream, checkpoint, recentFrom, state, cancellationToken);
+                }
+            }
             finally
             {
                 foreach (CodexNumericObservation observation in checkpoint.Observations.Skip(previousObservations))
                     checkpoints.AddedObservations.Add((file.SessionIdentity, observation));
+                if (compressed) checkpoint.Offset = compressedComplete ? stream.Length : 0;
                 checkpoint.BoundaryHash = ReadBoundaryHash(stream, checkpoint.Offset);
             }
         }
@@ -156,6 +179,7 @@ public sealed partial class CodexUsageEventSource
                                            or NotSupportedException
                                            or ArgumentException
                                            or OverflowException
+                                           or ZstdException
                                            or System.Security.SecurityException)
         {
             state.MarkPartial();
@@ -171,16 +195,17 @@ public sealed partial class CodexUsageEventSource
     }
 
     private void ScanRecentLines(
-        FileStream stream,
+        Stream stream,
         CodexUsageFileCheckpoint checkpoint,
         DateOnly recentFrom,
         LocalScanState state,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool finalized = false)
     {
         byte[] buffer = new byte[1024 * 1024];
         using var line = new MemoryStream(capacity: Math.Min(state.MaximumLineBytes, 64 * 1024));
         bool oversized = false;
-        long absoluteOffset = stream.Position;
+        long absoluteOffset = checkpoint.Offset;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -227,6 +252,13 @@ public sealed partial class CodexUsageEventSource
             }
 
             absoluteOffset = checked(absoluteOffset + bytesRead);
+        }
+        if (finalized && line.Length > 0)
+        {
+            if (!oversized)
+                ProcessRecentLine(line.GetBuffer().AsMemory(0, checked((int)line.Length)), checkpoint, recentFrom, state);
+            else if (!IsNonUsageRecord(line.GetBuffer().AsSpan(0, checked((int)line.Length))))
+                state.MarkPartial();
         }
     }
 

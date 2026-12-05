@@ -216,8 +216,37 @@ public sealed class CodexUsageEventSourceTests
         Assert.Equal("unknown", usageEvent.ModelId.Value);
     }
 
-    [Fact]
-    public async Task StateIndexDoesNotHideARecentlyCreatedSession()
+    [Theory]
+    [InlineData(false, UsageSourceReadStatus.Complete, UsageSourceIssueKind.None)]
+    [InlineData(true, UsageSourceReadStatus.Partial, UsageSourceIssueKind.PartialScan)]
+    public async Task StateIndexExcludesOtherProfilesAndReportsMalformedPaths(
+        bool includeMalformedPath,
+        UsageSourceReadStatus expectedStatus,
+        UsageSourceIssueKind expectedIssue)
+    {
+        using var corpus = new CodexCorpus();
+        using var otherProfile = new CodexCorpus();
+        string local = corpus.WriteSession(
+            "local-session",
+            Usage("2026-07-27T12:01:00Z", 100, 20, 10, 2));
+        string external = otherProfile.WriteSession(
+            "other-session",
+            Usage("2026-07-27T12:02:00Z", 200, 40, 20, 4));
+        corpus.WriteStateIndex(includeMalformedPath
+            ? [(local, null), (external, null), ("relative.jsonl", null)]
+            : [(local, null), (external, null)]);
+
+        UsageSourceReadResult result = await corpus.CreateSource().ReadAsync();
+
+        Assert.Equal(110, Assert.Single(result.Events).Tokens.Total);
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Equal(expectedIssue, result.Issue);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StateIndexDoesNotHideARecentlyCreatedSession(bool compressedIndexEntry)
     {
         using var corpus = new CodexCorpus();
         string indexed = corpus.WriteSession(
@@ -229,6 +258,12 @@ public sealed class CodexUsageEventSourceTests
             Context("gpt-5.6-luna"),
             Usage("2026-07-27T12:02:00Z", 200, 40, 20, 4));
         corpus.WriteStateIndex((indexed, "gpt-5.6-sol"));
+        if (compressedIndexEntry)
+        {
+            using var compressor = new ZstdSharp.Compressor();
+            File.WriteAllBytes(indexed + ".zst", compressor.Wrap(File.ReadAllBytes(indexed)).ToArray());
+            File.Delete(indexed);
+        }
 
         UsageEvent[] events = (await corpus.CreateSource().ReadAsync()).Events
             .OrderBy(usageEvent => usageEvent.ModelId.Value, StringComparer.Ordinal)
