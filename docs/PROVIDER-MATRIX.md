@@ -108,6 +108,10 @@ stay unpriced. API-rate estimates are not subscription invoices. See
 
 ## Codex
 
+Local detail reads both JSONL rollouts and Zstandard-compressed
+rollouts. Both representations share the same usage identity and the
+35-day reconciliation window. An incomplete compressed read remains partial.
+
 Settings → Providers → Accounts can show quotas for selected code-swap
 profiles. Use **Find accounts**, select the profiles, then **Save selection**.
 With no saved selection, TokenUsage reads the active xswap profile when it can
@@ -336,6 +340,17 @@ message detail supplies the model, provider, and date instead of assigning all
 session usage to the last activity day. The bounded full read must complete
 before replacing saved session aggregates; a partial read retains the last
 accepted snapshot.
+
+[OpenCode 2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4)
+stores assistant and compaction usage in the
+[`session_message` projection](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/session/sql.ts).
+TokenUsage reads the model, tokens, and recorded cost from that projection.
+The [migration](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/database/v1-migration.bun.ts)
+keeps the original session and message IDs, so an imported message keeps its
+previous usage identity. Copied messages in a fork do not add usage again.
+The reader skips legacy sessions with no model and zero recorded usage.
+The new reader was checked with a synthetic SQLite database. The OpenCode
+account quota meter still has no validated local source.
 
 **ZCode** reads only numeric usage columns from
 `%USERPROFILE%\.zcode\cli\db\db.sqlite`. Input includes read-cache tokens;

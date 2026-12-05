@@ -15,7 +15,7 @@ public sealed class OpenCodeUsageEventSource :
     ISnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
-    public const string ParserVersion = "opencode-local/4";
+    public const string ParserVersion = "opencode-local/5";
     private readonly string _dataRoot;
     private readonly string _groupingTimeZoneId;
     private readonly LocalScanBudget _budget;
@@ -66,6 +66,7 @@ public sealed class OpenCodeUsageEventSource :
 
         var state = new LocalScanState(_budget);
         var databaseEvents = new Dictionary<string, Candidate>(StringComparer.Ordinal);
+        var projectedEvents = new Dictionary<string, Candidate>(StringComparer.Ordinal);
         var aggregateEvents = new Dictionary<string, Candidate>(StringComparer.Ordinal);
         var incompleteDatabaseSessions = new HashSet<string>(StringComparer.Ordinal);
         foreach (string path in EnumerateDatabaseFiles(state, cancellationToken))
@@ -79,6 +80,7 @@ public sealed class OpenCodeUsageEventSource :
             ReadDatabase(
                 path,
                 databaseEvents,
+                projectedEvents,
                 aggregateEvents,
                 incompleteDatabaseSessions,
                 state,
@@ -106,6 +108,21 @@ public sealed class OpenCodeUsageEventSource :
                 }
             }
             databaseEvents.TryAdd(Key(sessionId, aggregate.MessageId), retained);
+        }
+
+        foreach ((string key, Candidate candidate) in projectedEvents)
+        {
+            // V2 imports V1 messages under their original IDs. Preserve the prior
+            // ledger and avoid adding an imported message over a retained total.
+            if (databaseEvents.TryGetValue(Key(candidate.SessionId, "aggregate"), out Candidate? aggregate)
+                && (aggregate.Tokens.Total > 0 || aggregate.Cost > 0)
+                && candidate.Timestamp <= aggregate.Timestamp)
+            {
+                state.IsPartial = true;
+                continue;
+            }
+
+            databaseEvents.TryAdd(key, candidate);
         }
 
         HashSet<string> databaseSessions = databaseEvents.Values
@@ -187,6 +204,7 @@ public sealed class OpenCodeUsageEventSource :
     private static bool ReadDatabase(
         string path,
         Dictionary<string, Candidate> messages,
+        Dictionary<string, Candidate> projectedMessages,
         Dictionary<string, Candidate> aggregates,
         HashSet<string> incompleteSessions,
         LocalScanState state,
@@ -216,8 +234,10 @@ public sealed class OpenCodeUsageEventSource :
             LocalUsageSqlite.ExecuteControl(connection, "BEGIN", cancellationToken);
 
             HashSet<string> messageColumns = LocalUsageSqlite.GetColumns(connection, "message", cancellationToken);
+            HashSet<string> projectedColumns = LocalUsageSqlite.GetColumns(connection, "session_message", cancellationToken);
             HashSet<string> sessionColumns = LocalUsageSqlite.GetColumns(connection, "session", cancellationToken);
             bool hasMessages = HasColumns(messageColumns, "id", "session_id", "time_created", "data");
+            bool hasProjectedMessages = HasColumns(projectedColumns, "id", "session_id", "type", "seq", "time_created", "data");
             bool hasAggregates = HasColumns(sessionColumns, "id", "time_updated", "model", "cost", "tokens_input", "tokens_output", "tokens_reasoning", "tokens_cache_read", "tokens_cache_write");
             if (hasMessages)
             {
@@ -229,7 +249,13 @@ public sealed class OpenCodeUsageEventSource :
                     state,
                     maximumRows,
                     HasColumns(partColumns, "id", "message_id", "time_created", "data"),
+                    projected: false,
                     cancellationToken);
+            }
+            if (hasProjectedMessages)
+            {
+                ReadMessageRows(connection, projectedMessages, incompleteSessions, state,
+                    maximumRows, hasPartFallback: false, projected: true, cancellationToken);
             }
             if (hasAggregates)
             {
@@ -242,7 +268,7 @@ public sealed class OpenCodeUsageEventSource :
                     maximumRows,
                     cancellationToken);
             }
-            if (!hasMessages && !hasAggregates)
+            if (!hasMessages && !hasAggregates && !hasProjectedMessages)
             {
                 state.IsPartial = true;
                 state.UnsupportedSchema = true;
@@ -273,11 +299,13 @@ public sealed class OpenCodeUsageEventSource :
         LocalScanState state,
         int maximumRows,
         bool hasPartFallback,
+        bool projected,
         CancellationToken cancellationToken)
     {
+        string table = projected ? "session_message" : "message";
         using (SqliteCommand invalid = connection.CreateCommand())
         {
-            invalid.CommandText = "SELECT EXISTS(SELECT 1 FROM message WHERE NOT json_valid(data))";
+            invalid.CommandText = $"SELECT EXISTS(SELECT 1 FROM {table} WHERE NOT json_valid(data))";
             using CancellationTokenRegistration invalidRegistration = cancellationToken.Register(invalid.Cancel);
             if (Convert.ToInt64(invalid.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
                 state.IsPartial = true;
@@ -300,9 +328,14 @@ public sealed class OpenCodeUsageEventSource :
             ? $"json_extract(p.data, '$.{path}')"
             : "NULL";
         string partCostType = hasPartFallback ? "json_type(p.data, '$.cost')" : "NULL";
+        string role = projected ? "'assistant'" : "json_extract(m.data, '$.role')";
+        // A fork copies settled messages under msg_<fork event>_<original seq>.
+        string usageMessageFilter = projected
+            ? "AND m.type IN ('assistant', 'compaction') AND m.id NOT GLOB ('msg_?*_' || m.seq)"
+            : string.Empty;
         command.CommandText = $"""
             SELECT m.id, m.session_id, m.time_created,
-              json_extract(m.data, '$.role'),
+              {role},
               COALESCE(json_extract(m.data, '$.modelID'), json_extract(m.data, '$.model.modelID'), json_extract(m.data, '$.model.id'), json_extract(m.data, '$.model')),
               COALESCE(json_extract(m.data, '$.providerID'), json_extract(m.data, '$.model.providerID')),
               COALESCE(json_extract(m.data, '$.cost'), {PartValue("cost")}),
@@ -313,9 +346,10 @@ public sealed class OpenCodeUsageEventSource :
               json_extract(m.data, '$.tokens.cache.read'),
               COALESCE(json_extract(m.data, '$.tokens.cache.write'), json_extract(m.data, '$.usage.cache_creation_input_tokens'), {PartValue("tokens.cache.write")}),
               COALESCE(json_extract(m.data, '$.tokens.cache.read'), json_extract(m.data, '$.usage.cache_read_input_tokens'), {PartValue("tokens.cache.read")})
-            FROM message m
+            FROM {table} m
             {partJoin}
             WHERE json_valid(m.data)
+              {usageMessageFilter}
             LIMIT $limit
             """;
         command.Parameters.AddWithValue("$limit", checked(maximumRows + 1L));
@@ -390,7 +424,16 @@ public sealed class OpenCodeUsageEventSource :
         CancellationToken cancellationToken)
     {
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT id,time_updated,model,cost,tokens_input,tokens_output,tokens_reasoning,tokens_cache_read,tokens_cache_write FROM session LIMIT $limit";
+        // OpenCode can create an empty session before it assigns a model.
+        command.CommandText = """
+            SELECT id,time_updated,model,cost,tokens_input,tokens_output,
+                   tokens_reasoning,tokens_cache_read,tokens_cache_write,
+                   model IS NULL AND COALESCE(cost, 0) = 0
+                       AND tokens_input IS 0 AND tokens_output IS 0 AND tokens_reasoning IS 0
+                       AND tokens_cache_read IS 0 AND tokens_cache_write IS 0 AS empty_session
+            FROM session
+            LIMIT $limit
+            """;
         command.Parameters.AddWithValue("$limit", checked(maximumRows + 1L));
         using CancellationTokenRegistration registration = cancellationToken.Register(command.Cancel);
         using SqliteDataReader reader = command.ExecuteReader();
@@ -399,6 +442,7 @@ public sealed class OpenCodeUsageEventSource :
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (++rowsRead > maximumRows) { state.IsPartial = true; break; }
+            if (reader.GetBoolean(9)) continue;
             string sessionId = reader.IsDBNull(0) ? "" : reader.GetString(0);
             if (string.IsNullOrWhiteSpace(sessionId) || reader.IsDBNull(1) || reader.IsDBNull(2)
                 || !TryTimestamp(reader.GetValue(1), out DateTimeOffset timestamp)

@@ -1,5 +1,9 @@
 # Third-party notices
 
+TokenUsage uses [ZstdSharp.Port](https://github.com/oleg-st/ZstdSharp)
+to read compressed Codex rollouts. Copyright Oleg Stepanischev 2026.
+Licensed under the [MIT license](https://licenses.nuget.org/MIT).
+
 ## OpenUsage provider marks
 
 TokenUsage includes adapted provider-mark SVG files copied from

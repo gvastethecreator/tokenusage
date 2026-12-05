@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TokenUsage.Core\TokenUsage.Core.csproj" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
   </ItemGroup>
 
 </Project>
