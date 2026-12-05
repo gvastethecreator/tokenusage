@@ -2,61 +2,74 @@
 <UserControl
     x:Class="TokenUsage.App.Views.Options.UpdateOptionsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TokenUsage.App.Controls">
     <Border AutomationProperties.AutomationId="UpdateSection" Style="{StaticResource OptionsCategoryCardStyle}">
-        <StackPanel Spacing="12">
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <TextBlock x:Uid="UpdateSectionTitle" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.CurrentVersionText, Mode=OneWay}"
-                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    VerticalAlignment="Center" />
-            </Grid>
-            <StackPanel Spacing="4">
-                <Grid ColumnSpacing="12" MinHeight="32">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock x:Uid="UpdateAutomaticLabel" Style="{StaticResource BodyStrongTextBlockStyle}"
-                        TextWrapping="WrapWholeWords" VerticalAlignment="Center" />
-                    <ToggleSwitch x:Name="AutomaticUpdatesToggle" x:Uid="AutomaticUpdatesToggle" Grid.Column="1"
+        <StackPanel>
+            <Border Style="{StaticResource OptionsRowStyle}">
+                <controls:OptionRowPanel>
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE895;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Uid="UpdateSectionTitle" Style="{StaticResource OptionsRowTitleStyle}" />
+                            <TextBlock x:Name="UpdateStatus" AutomationProperties.AutomationId="UpdateStatus"
+                                AutomationProperties.LiveSetting="Polite" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                                Style="{StaticResource OptionsRowDescriptionStyle}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{x:Bind ViewModel.CurrentVersionText, Mode=OneWay}"
+                        FontFamily="Consolas" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        VerticalAlignment="Center" />
+                    <ProgressBar x:Uid="UpdateDownloadProgress" AutomationProperties.AutomationId="UpdateDownloadProgress"
+                        Margin="30,0,0,0"
+                        Minimum="0" Maximum="100" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                        IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind ViewModel.LastCheckText, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasLastCheck, Mode=OneWay}"
+                        Margin="30,0,0,0" Style="{StaticResource OptionsRowDescriptionStyle}" />
+                    <TextBlock x:Uid="UpdateSettingsError" Visibility="{x:Bind ViewModel.HasSettingsError, Mode=OneWay}"
+                        Margin="30,0,0,0" Style="{StaticResource OptionsRowDescriptionStyle}"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="30,2,0,0">
+                        <Button x:Uid="CheckAppUpdatesButton" AutomationProperties.AutomationId="CheckAppUpdatesButton"
+                            Padding="12,5" Command="{x:Bind ViewModel.CheckUpdatesCommand, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.ShowCheckAction, Mode=OneWay}" />
+                        <Button x:Uid="DownloadAppUpdateButton" AutomationProperties.AutomationId="DownloadAppUpdateButton"
+                            Padding="12,5" Command="{x:Bind ViewModel.DownloadAndInstallCommand, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Visibility="{x:Bind ViewModel.ShowDownloadAction, Mode=OneWay}" />
+                        <Button x:Uid="RetryAppUpdateButton" AutomationProperties.AutomationId="RetryAppUpdateButton"
+                            Padding="12,5" Command="{x:Bind ViewModel.RetryInstallationCommand, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.ShowRetryAction, Mode=OneWay}" />
+                        <Button AutomationProperties.AutomationId="FinishAppUpdateButton"
+                            Padding="12,5" Content="{x:Bind ViewModel.FinishActionText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.RestartAndInstallCommand, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay}" />
+                        <Button x:Uid="CancelAppUpdateButton" AutomationProperties.AutomationId="CancelAppUpdateButton"
+                            Padding="12,5" Command="{x:Bind ViewModel.CancelUpdateCommand, Mode=OneWay}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            Visibility="{x:Bind ViewModel.CanCancel, Mode=OneWay}" />
+                    </StackPanel>
+                </controls:OptionRowPanel>
+            </Border>
+            <Border Style="{StaticResource OptionsDividedRowStyle}">
+                <controls:OptionRowPanel>
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE896;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Uid="UpdateAutomaticLabel" Style="{StaticResource OptionsRowTitleStyle}" />
+                            <TextBlock x:Uid="UpdateAutomaticDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
+                        </StackPanel>
+                    </Grid>
+                    <ToggleSwitch x:Name="AutomaticUpdatesToggle" x:Uid="AutomaticUpdatesToggle"
                         AutomationProperties.AutomationId="AutomaticUpdatesToggle" Style="{StaticResource OptionsInlineToggleStyle}"
                         IsEnabled="{x:Bind ViewModel.CanChangePreference, Mode=OneWay}"
                         IsOn="{x:Bind ViewModel.AutomaticUpdatesEnabled, Mode=TwoWay}" />
-                </Grid>
-                <TextBlock x:Uid="UpdateAutomaticDescription" Style="{StaticResource CaptionTextBlockStyle}"
-                    TextWrapping="WrapWholeWords" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-            <StackPanel Spacing="5">
-                <TextBlock x:Name="UpdateStatus" AutomationProperties.AutomationId="UpdateStatus"
-                    AutomationProperties.LiveSetting="Polite" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
-                    TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}" />
-                <ProgressBar x:Uid="UpdateDownloadProgress" AutomationProperties.AutomationId="UpdateDownloadProgress"
-                    Minimum="0" Maximum="100" Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                    IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
-                <TextBlock Text="{x:Bind ViewModel.LastCheckText, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasLastCheck, Mode=OneWay}"
-                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock x:Uid="UpdateSettingsError" Visibility="{x:Bind ViewModel.HasSettingsError, Mode=OneWay}"
-                    TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}"
-                    Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Polite" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="CheckAppUpdatesButton" AutomationProperties.AutomationId="CheckAppUpdatesButton"
-                    Padding="10,6" Command="{x:Bind ViewModel.CheckUpdatesCommand, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.ShowCheckAction, Mode=OneWay}" />
-                <Button x:Uid="DownloadAppUpdateButton" AutomationProperties.AutomationId="DownloadAppUpdateButton"
-                    Padding="10,6" Command="{x:Bind ViewModel.DownloadAndInstallCommand, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.ShowDownloadAction, Mode=OneWay}" />
-                <Button x:Uid="RetryAppUpdateButton" AutomationProperties.AutomationId="RetryAppUpdateButton"
-                    Padding="10,6" Command="{x:Bind ViewModel.RetryInstallationCommand, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.ShowRetryAction, Mode=OneWay}" />
-                <Button AutomationProperties.AutomationId="FinishAppUpdateButton"
-                    Padding="10,6" Content="{x:Bind ViewModel.FinishActionText, Mode=OneWay}"
-                    Command="{x:Bind ViewModel.RestartAndInstallCommand, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay}" />
-                <Button x:Uid="CancelAppUpdateButton" AutomationProperties.AutomationId="CancelAppUpdateButton"
-                    Padding="10,6" Command="{x:Bind ViewModel.CancelUpdateCommand, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.CanCancel, Mode=OneWay}" />
-            </StackPanel>
+                </controls:OptionRowPanel>
+            </Border>
         </StackPanel>
     </Border>
 </UserControl>

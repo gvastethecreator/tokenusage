@@ -43,7 +43,7 @@ public sealed partial class AdvancedOptionsView : UserControl
         }
     }
 
-    public UIElement PrimaryAction => ScreenshotsExpander;
+    public UIElement PrimaryAction => ShareCaptureFolderBrowseButton;
 
     public UIElement PersonalizationPrimaryAction => PersonalizationView.PrimaryAction;
 

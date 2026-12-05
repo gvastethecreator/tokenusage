@@ -71,8 +71,6 @@
   <data name="HeaderVisualizationToDonut" xml:space="preserve"><value>Switch to donut view</value></data>
   <data name="HeaderVisualizationToHeatmap" xml:space="preserve"><value>Switch to calendar view</value></data>
   <data name="HeaderVisualizationToList" xml:space="preserve"><value>Switch to list view</value></data>
-  <data name="GeneralCollectionGroupTitle.Text" xml:space="preserve"><value>Collection</value></data>
-  <data name="GeneralScreenshotGroupTitle.Text" xml:space="preserve"><value>Screenshots</value></data>
   <data name="OptionsBackButton.AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
   <data name="LoadingProgressRing.AutomationProperties.Name" xml:space="preserve"><value>Updating usage</value></data>
   <data name="LoadingLabel.Text" xml:space="preserve"><value>Looking for local usage data…</value></data>
@@ -238,7 +236,7 @@
   <data name="LocalUsageAgentZcode" xml:space="preserve"><value>ZCode</value></data>
   <data name="LocalUsageUsdFormat" xml:space="preserve"><value>${0:N2} USD</value></data>
   <data name="LocalUsageUsdTinyFormat" xml:space="preserve"><value>{0} USD</value></data>
-  <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>Data sources</value></data>
+  <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>DATA SOURCES</value></data>
   <data name="ProviderStatusRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh provider status</value></data>
   <data name="ProviderStatusQuota" xml:space="preserve"><value>Quota</value></data>
   <data name="ProviderStatusUsage" xml:space="preserve"><value>Local usage</value></data>
@@ -568,7 +566,6 @@
   <data name="ClaudeOpenFailed" xml:space="preserve"><value>Claude Code could not be opened. Start Claude Code, sign in, then retry limits.</value></data>
   <data name="ClaudeRecoveryExclusionsFormat" xml:space="preserve"><value>Retention {0:N0} · retired detail {1:N0} · retired IDs {2:N0} · identity {3:N0} · pricing {4:N0} · future {5:N0} · unreadable {6:N0}.</value></data>
   <data name="OptionsTitle.Text" xml:space="preserve"><value>Options</value></data>
-  <data name="GeneralClaudeGroupTitle.Text" xml:space="preserve"><value>Claude</value></data>
   <data name="QuotaDisplayLabel.Text" xml:space="preserve"><value>Compact limits</value></data>
   <data name="QuotaDisplaySelector.AutomationProperties.Name" xml:space="preserve"><value>Compact limit design</value></data>
   <data name="QuotaDisplayRings" xml:space="preserve"><value>Rings</value></data>
@@ -677,4 +674,11 @@
   <data name="ReportNew" xml:space="preserve"><value>new</value></data>
   <data name="ReportNoUsageYet" xml:space="preserve"><value>No usage recorded yet. The report fills in after TokenUsage reads your tools for the first time.</value></data>
   <data name="ReportLoadFailed" xml:space="preserve"><value>The report could not read local usage. Try again after the next refresh.</value></data>
+  <data name="CloseWhenInactiveDescription.Text" xml:space="preserve"><value>Close the panel when you click outside it.</value></data>
+  <data name="AppearanceTransparencyDescription.Text" xml:space="preserve"><value>Let the desktop show through the panel.</value></data>
+  <data name="AppearanceTrayPopoverDescription.Text" xml:space="preserve"><value>Show a short summary when you hover over the tray icon.</value></data>
+  <data name="OptionsGroupCollection.Text" xml:space="preserve"><value>COLLECTION</value></data>
+  <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>
+  <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>ALERT TYPES</value></data>
+  <data name="OptionsGroupDashboard.Text" xml:space="preserve"><value>DASHBOARD</value></data>
 </root>

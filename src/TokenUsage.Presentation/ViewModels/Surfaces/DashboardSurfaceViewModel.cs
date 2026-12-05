@@ -1072,9 +1072,9 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         {
             GlobalActivity = projection.GlobalActivity;
         }
-        GlobalCodexLimits = StyleWindows(projection.GlobalCodexLimits);
-        GlobalClaudeLimits = StyleWindows(projection.GlobalClaudeLimits);
-        GlobalZcodeLimits = StyleWindows(projection.GlobalZcodeLimits);
+        GlobalCodexLimits = KeepIfUnchanged(GlobalCodexLimits, StyleWindows(projection.GlobalCodexLimits));
+        GlobalClaudeLimits = KeepIfUnchanged(GlobalClaudeLimits, StyleWindows(projection.GlobalClaudeLimits));
+        GlobalZcodeLimits = KeepIfUnchanged(GlobalZcodeLimits, StyleWindows(projection.GlobalZcodeLimits));
 
         DashboardProviderOption? nextSelection = ProviderOptions.FirstOrDefault(option =>
             string.Equals(option.ProviderId, projection.SelectedProviderId, StringComparison.Ordinal))
@@ -1094,11 +1094,25 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
         else
         {
-            SelectedProviderLimits = StyleWindows(projection.SelectedProviderLimits);
+            SelectedProviderLimits = KeepIfUnchanged(SelectedProviderLimits, StyleWindows(projection.SelectedProviderLimits));
         }
         _compactVisualizationsAreStale = !materializeVisualizations;
 
         OnPropertyChanged(nameof(CoverageHintText));
+    }
+
+    // A new list makes the repeaters rebuild every quota element, so an unchanged reading keeps its list.
+    // The tray reads the same instance through GetProviderLimits, so its cache follows the kept list.
+    private IReadOnlyList<QuotaWindow> KeepIfUnchanged(IReadOnlyList<QuotaWindow> current, IReadOnlyList<QuotaWindow> next)
+    {
+        if (ReferenceEquals(current, next) || !current.SequenceEqual(next)) return next;
+        lock (_providerLimitsGate)
+        {
+            foreach (string providerId in _providerLimitsById.Keys.ToArray())
+                if (ReferenceEquals(_providerLimitsById[providerId], next)) _providerLimitsById[providerId] = current;
+        }
+
+        return current;
     }
 
     private IReadOnlyList<QuotaWindow> StyleWindows(IReadOnlyList<QuotaWindow> windows) =>
@@ -1113,7 +1127,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     {
         SelectedProviderHeatmap = projection.Heatmap;
         SelectedProviderTrend = projection.Trend;
-        SelectedProviderLimits = StyleWindows(projection.Limits);
+        SelectedProviderLimits = KeepIfUnchanged(SelectedProviderLimits, StyleWindows(projection.Limits));
         OnPropertyChanged(nameof(SelectedProviderSummary));
         OnPropertyChanged(nameof(SelectedProviderName));
         OnPropertyChanged(nameof(SelectedProviderCostText));

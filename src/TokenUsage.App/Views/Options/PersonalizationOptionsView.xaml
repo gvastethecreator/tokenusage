@@ -23,6 +23,15 @@
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 IsExpanded="False">
+                <Expander.HeaderTemplate>
+                    <DataTemplate>
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8A9;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="1" FontSize="14" Text="{Binding}" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </Expander.HeaderTemplate>
                 <StackPanel Spacing="8">
                     <TextBlock
                         x:Uid="DashboardLayoutDescription"

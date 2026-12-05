@@ -355,11 +355,12 @@ public static class SampleDashboardCatalog
     {
         DateOnly today = new(2026, 7, 23);
         int seed = providerId.Aggregate(0, (value, character) => value + character);
-        var cells = new UsageHeatmapCell[35];
+        DateOnly firstDay = UsageHeatmapProjector.FirstCalendarDay(today);
+        var cells = new UsageHeatmapCell[today.DayNumber - firstDay.DayNumber + 1];
         int activeDays = 0;
         for (int index = 0; index < cells.Length; index++)
         {
-            DateOnly date = today.AddDays(index - (cells.Length - 1));
+            DateOnly date = firstDay.AddDays(index);
             int level = (seed + (index * 3)) % 7 == 0
                 ? 0
                 : ((seed + index) % 4) + 1;

@@ -208,14 +208,12 @@ public sealed partial class MainPage : Page, IDisposable
                 ? "CompactDensity"
                 : "RegularDensity",
             useTransitions: false);
-        OptionsSurfaceView.ApplyAppearance(settings, FlyoutChrome.ActualWidth);
+        OptionsSurfaceView.ApplyAppearance(settings);
         DashboardSurfaceView.ApplyAppearance(settings);
     }
 
-    private void OnFlyoutChromeSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        OptionsSurfaceView.ApplyAppearance(ViewModel.Appearance, e.NewSize.Width);
-    }
+    /// <summary>Switches the panel views to their stacked layouts for a large Windows text size.</summary>
+    public void ApplyTextScale(bool isLargeText) => DashboardSurfaceView.ApplyTextScale(isLargeText);
 
     public void FocusPrimaryAction() => FocusPrimaryAction(remainingAttempts: 2);
 

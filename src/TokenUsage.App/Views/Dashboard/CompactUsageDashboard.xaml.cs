@@ -32,6 +32,7 @@ public sealed partial class CompactUsageDashboard : UserControl
     private bool _isProviderLimitsHeightAnimating;
     private bool _suppressProviderLimitsPropertyTransition;
     private bool _suppressVisualizationPropertyTransition;
+    private object? _regularProviderRowTemplate;
 
     public CompactUsageDashboard()
     {
@@ -80,6 +81,16 @@ public sealed partial class CompactUsageDashboard : UserControl
         ProviderDetailStack.Spacing = isCompact ? 8 : 10;
     }
 
+    /// <summary>Switches to the stacked layouts that keep a large Windows text size readable.</summary>
+    public void ApplyTextScale(bool isLargeText)
+    {
+        _regularProviderRowTemplate ??= ProviderListRepeater.ItemTemplate;
+        ProviderListRepeater.ItemTemplate = isLargeText
+            ? (DataTemplate)Resources["CompactProviderRowLargeTemplate"]
+            : _regularProviderRowTemplate;
+        _ = VisualStateManager.GoToState(this, isLargeText ? "LargeText" : "RegularText", useTransitions: false);
+    }
+
     // The live session can publish before this view receives its view model. Throwing here
     // aborted that refresh before it read Claude's limits, so an early reveal is a no-op.
     public void ScheduleReveal()
@@ -93,6 +104,18 @@ public sealed partial class CompactUsageDashboard : UserControl
         SynchronizeVisualizationImmediately();
         SynchronizeProviderLimitsImmediately();
         CancelProviderTabsTransition();
+        SettleQuotaMeters(this);
+    }
+
+    private static void SettleQuotaMeters(DependencyObject parent)
+    {
+        int count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent);
+        for (int index = 0; index < count; index++)
+        {
+            DependencyObject child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, index);
+            if (child is TokenUsage.App.Controls.QuotaMeter meter) meter.Settle();
+            else SettleQuotaMeters(child);
+        }
     }
 
     private void OnGlobalClick(object sender, RoutedEventArgs e) => ShowGlobalWithTransition();

@@ -37,11 +37,17 @@ internal sealed class ClaudeUsageCheckpointStore
             {
                 using var database = new UsageCheckpointDatabase(_document.DocumentPath + ".sqlite");
                 string? admission = database.Read("meta", "admission");
-                var state = _cached is not null && _cachedAdmission == admission ? _cached : Load(database);
+                var state = _cached is not null && _cachedAdmission == admission ? _cached : null;
                 _cached = null;
-                state.BeginRead();
-                T result = read(state);
-                return (result, (IUsageReadCheckpoint)new Pending(this, state, admission, 0));
+                state ??= Load(database);
+                state.Messages.Attach(database);
+                try
+                {
+                    state.BeginRead();
+                    T result = read(state);
+                    return (result, (IUsageReadCheckpoint)new Pending(this, state, admission, 0));
+                }
+                finally { state.Messages.Detach(); }
             }, token).ConfigureAwait(false);
         return await Task.Run(() =>
         {
@@ -67,9 +73,8 @@ internal sealed class ClaudeUsageCheckpointStore
             foreach (var row in database.ReadRecords("file"))
                 state.Files.Add(row.Identity, JsonSerializer.Deserialize<ClaudeUsageEventSource.FileCheckpoint>(row.Value)
                     ?? throw new InvalidDataException("Claude checkpoint file is invalid."));
-            foreach (var row in database.ReadRecords("message"))
-                state.Messages.Add(row.Identity, JsonSerializer.Deserialize<ClaudeUsageEventSource.Candidate>(row.Value)
-                    ?? throw new InvalidDataException("Claude checkpoint message is invalid."));
+            // Messages stay in the database; each one is read and checked when a scan needs it.
+            state.Messages = ClaudeMessageMap.Persisted();
             state.Progress = database.Read("meta", "progress");
             state.Imported = true;
         }
@@ -78,21 +83,29 @@ internal sealed class ClaudeUsageCheckpointStore
             using var stream = File.OpenRead(_document.DocumentPath);
             state = JsonSerializer.Deserialize<ClaudeUsageEventSource.CheckpointState>(stream)
                 ?? throw new InvalidDataException("Claude checkpoint is empty; the original was preserved.");
+            if (state.DocumentMessages is null
+                || state.DocumentMessages.Any(pair => !ClaudeMessageMap.IsValid(pair.Key, pair.Value)))
+                throw new InvalidDataException("Claude checkpoint is invalid; the original was preserved.");
+            state.Messages = ClaudeMessageMap.InMemory(state.DocumentMessages);
+            state.DocumentMessages = new(StringComparer.Ordinal);
         }
         else state = new() { TimeZone = _timeZone };
         if (state.SchemaVersion != 1)
             throw new NotSupportedException("Claude checkpoint schema is unsupported; the original was preserved.");
-        if (state.Files is null || state.Messages is null
+        if (state.Files is null
             || state.Files.Any(pair => !IsHash(pair.Key) || pair.Value is null || pair.Value.Offset < 0
                 || pair.Value.ObservedLength < 0 || pair.Value.LineNumber < 0 || pair.Value.UnreadableRecords < 0
-                || pair.Value.PrefixLength is < 0 or > 64)
-            || state.Messages.Any(pair => !IsHash(pair.Key) || pair.Value is null || pair.Value.EventIdentity != pair.Key
-                || pair.Value.MessageId is not null))
+                || pair.Value.PrefixLength is < 0 or > 64))
             throw new InvalidDataException("Claude checkpoint is invalid; the original was preserved.");
         if (state.Parser != ClaudeUsageEventSource.ParserVersion || state.TimeZone != _timeZone)
             return new() { TimeZone = _timeZone, ResetImported = state.Imported };
-        foreach (var pair in state.Messages.Where(pair => pair.Value.AwaitingClock))
-            state.AwaitingMessages.Add(pair.Key, pair.Value);
+        state.Messages.Attach(database);
+        try
+        {
+            foreach (var pair in state.Messages.AwaitingClock())
+                state.AwaitingMessages.Add(pair.Key, pair.Value);
+        }
+        finally { state.Messages.Detach(); }
         return state;
     }
 
@@ -111,13 +124,14 @@ internal sealed class ClaudeUsageCheckpointStore
             IEnumerable<string> files = state.Imported ? state.DirtyFiles : state.Files.Keys;
             foreach (string key in files)
                 database.Write("file", key, JsonSerializer.Serialize(state.Files[key]));
-            IEnumerable<string> messages = state.Imported ? state.DirtyMessages : state.Messages.Keys;
+            IEnumerable<string> messages = state.Imported ? state.DirtyMessages : state.Messages.UnpersistedKeys.ToArray();
             foreach (string key in messages)
-                database.Write("message", key, JsonSerializer.Serialize(state.Messages[key]));
-            foreach (string key in state.RemovedMessages) database.Write("message", key, null);
+                database.Write(ClaudeMessageMap.Kind, key, JsonSerializer.Serialize(state.Messages[key]));
+            foreach (string key in state.RemovedMessages) database.Write(ClaudeMessageMap.Kind, key, null);
         });
         state.Imported = true;
         state.ResetImported = false;
+        state.Messages.MarkPersisted();
     }
 
     private static bool IsHash(string value) => value.Length == 64
@@ -141,12 +155,18 @@ internal sealed class ClaudeUsageCheckpointStore
                     cancellationToken.ThrowIfCancellationRequested();
                     string fence = Guid.NewGuid().ToString("N");
                     database.Commit(() => database.Write("meta", "admission", fence));
-                    if (persist().GetAwaiter().GetResult())
+                    // A replay inside persist reads every stored message through this connection.
+                    state.Messages.Attach(database);
+                    try
                     {
-                        Write(database, state);
-                        owner._cached = state;
-                        owner._cachedAdmission = fence;
+                        if (persist().GetAwaiter().GetResult())
+                        {
+                            Write(database, state);
+                            owner._cached = state;
+                            owner._cachedAdmission = fence;
+                        }
                     }
+                    finally { state.Messages.Detach(); }
                     _committed = true;
                     return true;
                 }, cancellationToken).ConfigureAwait(false);

@@ -3,12 +3,20 @@
     x:Class="TokenUsage.App.Views.Options.AppearanceOptionsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:options="using:TokenUsage.App.Views.Options">
+    xmlns:controls="using:TokenUsage.App.Controls">
+
+    <UserControl.Resources>
+        <!-- Settings that only apply while the tray popover is on sit indented under its switch. -->
+        <Style x:Key="AppearanceDependentRowStyle" TargetType="Border" BasedOn="{StaticResource OptionsDividedRowStyle}">
+            <Setter Property="Padding" Value="46,10,16,10" />
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+    </UserControl.Resources>
 
     <Border
         AutomationProperties.AutomationId="AppearanceSection"
         Style="{StaticResource OptionsCategoryCardStyle}">
-        <StackPanel Spacing="12">
+        <StackPanel>
             <ContentControl
                 HorizontalContentAlignment="Stretch"
                 IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
@@ -19,229 +27,187 @@
                         <ContentPresenter Content="{TemplateBinding Content}" />
                     </ControlTemplate>
                 </ContentControl.Template>
-                <StackPanel Spacing="12">
-                    <Grid
-                        x:Name="AppearanceSettingsGrid"
-                        ColumnSpacing="10"
-                        RowSpacing="0"
-                        VerticalAlignment="Top">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource OptionsRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE790;" Style="{StaticResource OptionsRowIconStyle}" VerticalAlignment="Center" Margin="0" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" x:Uid="AppearanceThemeLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                            <ComboBox
+                                x:Name="AppearanceThemeSelector"
+                                x:Uid="AppearanceThemeSelector"
+                                AutomationProperties.AutomationId="AppearanceThemeSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE8FD;" Style="{StaticResource OptionsRowIconStyle}" VerticalAlignment="Center" Margin="0" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" x:Uid="AppearanceDensityLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                            <ComboBox
+                                x:Name="AppearanceDensitySelector"
+                                x:Uid="AppearanceDensitySelector"
+                                AutomationProperties.AutomationId="AppearanceDensitySelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.DensityOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedDensity, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE771;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock x:Uid="AppearanceTransparencyLabel" Style="{StaticResource OptionsRowTitleStyle}" />
+                                    <TextBlock x:Uid="AppearanceTransparencyDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
+                                </StackPanel>
+                            </Grid>
+                            <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
+                                x:Name="AppearanceTransparencyToggle"
+                                x:Uid="AppearanceTransparencyToggle"
+                                AutomationProperties.AutomationId="AppearanceTransparencyToggle"
+                                IsOn="{x:Bind ViewModel.IncreaseTransparency, Mode=TwoWay}" />
+                        </controls:OptionRowPanel>
+                    </Border>
 
-                    <StackPanel x:Name="AppearanceThemeGroup" Grid.ColumnSpan="2" Spacing="4">
-                        <TextBlock x:Uid="AppearanceThemeLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceThemeSelector"
-                            x:Uid="AppearanceThemeSelector"
-                            AutomationProperties.AutomationId="AppearanceThemeSelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.ThemeOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}" />
-                    </StackPanel>
+                    <Border Style="{StaticResource OptionsGroupHeaderStyle}">
+                        <TextBlock x:Uid="OptionsGroupDashboard" Style="{StaticResource TokenUsageSectionLabelStyle}" />
+                    </Border>
+                    <Border Style="{StaticResource OptionsRowStyle}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceUsageLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceUsageSelector"
+                                x:Uid="AppearanceUsageSelector"
+                                AutomationProperties.AutomationId="AppearanceUsageSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.UsageDisplayOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedUsageDisplay, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceResetTimeLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceResetTimeSelector"
+                                x:Uid="AppearanceResetTimeSelector"
+                                AutomationProperties.AutomationId="AppearanceResetTimeSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.ResetTimeDisplayOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedResetTimeDisplay, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceVisualizationLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceVisualizationSelector"
+                                x:Uid="AppearanceVisualizationSelector"
+                                AutomationProperties.AutomationId="AppearanceVisualizationSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.DashboardVisualizationOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedDashboardVisualization, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="QuotaDisplayLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox x:Uid="QuotaDisplaySelector" AutomationProperties.AutomationId="QuotaDisplaySelector"
+                                HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName"
+                                ItemsSource="{x:Bind ViewModel.QuotaDisplayOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedQuotaDisplay, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
 
-                    <StackPanel x:Name="AppearanceDensityGroup" Grid.Row="1" Grid.ColumnSpan="2" Spacing="4">
-                        <TextBlock x:Uid="AppearanceDensityLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceDensitySelector"
-                            x:Uid="AppearanceDensitySelector"
-                            AutomationProperties.AutomationId="AppearanceDensitySelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.DensityOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedDensity, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <Grid x:Name="AppearanceTransparencyGroup" Grid.Row="2" Grid.ColumnSpan="2" ColumnSpacing="10" MinHeight="32">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            x:Uid="AppearanceTransparencyLabel"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            TextWrapping="WrapWholeWords"
-                            VerticalAlignment="Center" />
-                        <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
-                            x:Name="AppearanceTransparencyToggle"
-                            x:Uid="AppearanceTransparencyToggle"
-                            Grid.Column="1"
-                            AutomationProperties.AutomationId="AppearanceTransparencyToggle"
-                            HorizontalAlignment="Right"
-                            IsOn="{x:Bind ViewModel.IncreaseTransparency, Mode=TwoWay}" MinWidth="0"
-                            VerticalAlignment="Center" />
-                    </Grid>
-
-                    <StackPanel x:Name="AppearanceUsageGroup" Grid.Row="3" Grid.ColumnSpan="2" Spacing="4">
-                        <TextBlock x:Uid="AppearanceUsageLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceUsageSelector"
-                            x:Uid="AppearanceUsageSelector"
-                            AutomationProperties.AutomationId="AppearanceUsageSelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.UsageDisplayOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedUsageDisplay, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <StackPanel x:Name="AppearanceResetGroup" Grid.Row="4" Grid.ColumnSpan="2" Spacing="4">
-                        <TextBlock x:Uid="AppearanceResetTimeLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceResetTimeSelector"
-                            x:Uid="AppearanceResetTimeSelector"
-                            AutomationProperties.AutomationId="AppearanceResetTimeSelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.ResetTimeDisplayOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedResetTimeDisplay, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <StackPanel x:Name="AppearanceVisualizationGroup" Grid.Row="5" Grid.ColumnSpan="2" Spacing="4">
-                        <TextBlock x:Uid="AppearanceVisualizationLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceVisualizationSelector"
-                            x:Uid="AppearanceVisualizationSelector"
-                            AutomationProperties.AutomationId="AppearanceVisualizationSelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.DashboardVisualizationOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedDashboardVisualization, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    </Grid>
-
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="QuotaDisplayLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox x:Uid="QuotaDisplaySelector" AutomationProperties.AutomationId="QuotaDisplaySelector"
-                            HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName"
-                            ItemsSource="{x:Bind ViewModel.QuotaDisplayOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedQuotaDisplay, Mode=TwoWay}" />
-                    </StackPanel>
-                    <Border Height="1" Background="{ThemeResource TokenUsageStrokeBrush}" />
-
-                    <Grid
-                        x:Name="AppearanceTraySettingsGrid"
-                        ColumnSpacing="10"
-                        RowSpacing="0"
-                        VerticalAlignment="Top">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <Grid x:Name="AppearanceTrayPopoverGroup" Grid.ColumnSpan="2" ColumnSpacing="12" MinHeight="32">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock
-                                x:Uid="AppearanceTrayPopoverHeading"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                TextWrapping="WrapWholeWords"
-                                VerticalAlignment="Center" />
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE946;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock x:Uid="AppearanceTrayPopoverHeading" Style="{StaticResource OptionsRowTitleStyle}" />
+                                    <TextBlock x:Uid="AppearanceTrayPopoverDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
+                                </StackPanel>
+                            </Grid>
                             <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
                                 x:Name="AppearanceTrayPopoverEnabledToggle"
                                 x:Uid="AppearanceTrayPopoverEnabledToggle"
-                                Grid.Column="1"
                                 AutomationProperties.AutomationId="AppearanceTrayPopoverEnabledToggle"
-                                HorizontalAlignment="Right"
-                                IsOn="{x:Bind ViewModel.ShowTrayPopover, Mode=TwoWay}" MinWidth="0"
-                                VerticalAlignment="Center" />
-                        </Grid>
-
-                    <StackPanel
-                        x:Name="AppearanceTrayPrimaryGroup"
-                        Grid.Row="1"
-                        Spacing="4"
-                        Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
-                        <TextBlock x:Uid="AppearanceTrayPrimaryLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceTrayPrimarySelector"
-                            x:Uid="AppearanceTrayPrimarySelector"
-                            AutomationProperties.AutomationId="AppearanceTrayPrimarySelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.TrayPopoverPrimaryOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverPrimary, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <StackPanel
-                        x:Name="AppearanceTraySecondaryGroup"
-                        Grid.Row="1"
-                        Grid.Column="1"
-                        Spacing="4"
-                        Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
-                        <TextBlock x:Uid="AppearanceTraySecondaryLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceTraySecondarySelector"
-                            x:Uid="AppearanceTraySecondarySelector"
-                            AutomationProperties.AutomationId="AppearanceTraySecondarySelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.TrayPopoverSecondaryOptions}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.SelectedTrayPopoverSecondary.DisplayName, Mode=OneWay}"
-                            SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverSecondary, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <StackPanel
-                        x:Name="AppearanceTrayCountGroup"
-                        Grid.Row="2"
-                        Spacing="4"
-                        Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
-                        <TextBlock x:Uid="AppearanceTrayProviderCountLabel" Style="{StaticResource CaptionTextBlockStyle}" />
-                        <ComboBox
-                            x:Name="AppearanceTrayProviderCountSelector"
-                            x:Uid="AppearanceTrayProviderCountSelector"
-                            AutomationProperties.AutomationId="AppearanceTrayProviderCountSelector"
-                            DisplayMemberPath="DisplayName"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.TrayPopoverProviderCountOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverProviderCount, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <Grid
-                        x:Name="AppearanceTrayNameGroup"
-                        Grid.Row="2"
-                        Grid.Column="1"
-                        ColumnSpacing="10"
-                        MinHeight="32"
-                        Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            x:Uid="AppearanceTrayProviderNameLabel"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            TextWrapping="WrapWholeWords"
-                            VerticalAlignment="Center" />
-                        <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
-                            x:Name="AppearanceTrayProviderNameToggle"
-                            x:Uid="AppearanceTrayProviderNameToggle"
-                            Grid.Column="1"
-                            AutomationProperties.AutomationId="AppearanceTrayProviderNameToggle"
-                            HorizontalAlignment="Right"
-                            IsOn="{x:Bind ViewModel.ShowTrayPopoverProviderName, Mode=TwoWay}" MinWidth="0"
-                            VerticalAlignment="Center" />
-                    </Grid>
-                    </Grid>
+                                IsOn="{x:Bind ViewModel.ShowTrayPopover, Mode=TwoWay}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceTrayPrimaryLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceTrayPrimarySelector"
+                                x:Uid="AppearanceTrayPrimarySelector"
+                                AutomationProperties.AutomationId="AppearanceTrayPrimarySelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.TrayPopoverPrimaryOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverPrimary, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceTraySecondaryLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceTraySecondarySelector"
+                                x:Uid="AppearanceTraySecondarySelector"
+                                AutomationProperties.AutomationId="AppearanceTraySecondarySelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.TrayPopoverSecondaryOptions}"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.SelectedTrayPopoverSecondary.DisplayName, Mode=OneWay}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverSecondary, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceTrayProviderCountLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceTrayProviderCountSelector"
+                                x:Uid="AppearanceTrayProviderCountSelector"
+                                AutomationProperties.AutomationId="AppearanceTrayProviderCountSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.TrayPopoverProviderCountOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverProviderCount, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceTrayProviderNameLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}"
+                                x:Name="AppearanceTrayProviderNameToggle"
+                                x:Uid="AppearanceTrayProviderNameToggle"
+                                AutomationProperties.AutomationId="AppearanceTrayProviderNameToggle"
+                                IsOn="{x:Bind ViewModel.ShowTrayPopoverProviderName, Mode=TwoWay}" />
+                        </controls:OptionRowPanel>
+                    </Border>
                 </StackPanel>
             </ContentControl>
             <InfoBar
@@ -250,6 +216,7 @@
                 AutomationProperties.LiveSetting="Polite"
                 IsClosable="False"
                 IsOpen="{x:Bind ViewModel.IsStatusVisible, Mode=OneWay}"
+                Margin="12,0,12,12"
                 Message="{x:Bind ViewModel.StatusText, Mode=OneWay}"
                 Severity="Warning"
                 Visibility="{x:Bind ViewModel.IsStatusVisible, Mode=OneWay}" />
