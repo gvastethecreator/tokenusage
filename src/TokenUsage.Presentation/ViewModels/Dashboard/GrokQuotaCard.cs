@@ -39,6 +39,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
         };
         decimal? prepaid = snapshot.Metrics.OfType<ScalarMetricSnapshot>()
             .FirstOrDefault(metric => metric.Id.Value == GrokQuotaRuntime.PrepaidMetricId)?.Value;
-        return new GrokQuotaCard(window, observed, prepaid is { } usd ? UsageValueFormatter.Usd(usd, getString) : null, stale);
+        // An empty prepaid balance is noise in the compact view, so only a positive credit is shown.
+        return new GrokQuotaCard(window, observed, prepaid is { } usd and > 0m ? UsageValueFormatter.Usd(usd, getString) : null, stale);
     }
 }

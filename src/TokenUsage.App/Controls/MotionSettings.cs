@@ -12,7 +12,7 @@ internal static class MotionSettings
     /// </summary>
     public static bool IsCapturing { get; set; }
 
-    public static readonly TimeSpan QuotaRevealDuration = TimeSpan.FromMilliseconds(360);
+    public static readonly TimeSpan QuotaRevealDuration = TimeSpan.FromMilliseconds(560);
 
     public static readonly TimeSpan DonutRevealDuration = TimeSpan.FromMilliseconds(480);
 

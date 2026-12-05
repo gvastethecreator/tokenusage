@@ -26,6 +26,8 @@ public sealed class AntigravityUsageEventSource :
     private readonly LocalScanBudget _budget;
     private readonly int _maximumRows;
     private readonly int _maximumBlobBytes;
+    private readonly Lock _readsLock = new();
+    private Dictionary<string, DatabaseRead> _reads = new(StringComparer.OrdinalIgnoreCase);
 
     public AntigravityUsageEventSource(
         string groupingTimeZoneId,
@@ -79,6 +81,9 @@ public sealed class AntigravityUsageEventSource :
         var events = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
         int rowsRead = 0;
         bool accessBlocked = false;
+        Dictionary<string, DatabaseRead> previousReads;
+        lock (_readsLock) previousReads = _reads;
+        var reads = new Dictionary<string, DatabaseRead>(StringComparer.OrdinalIgnoreCase);
 
         foreach ((string rootName, string path) in EnumerateDatabases(state, cancellationToken))
         {
@@ -97,13 +102,31 @@ public sealed class AntigravityUsageEventSource :
                     continue;
                 }
 
-                ReadDatabase(
-                    rootName,
-                    path,
-                    events,
-                    state,
-                    ref rowsRead,
-                    cancellationToken);
+                // A conversation database whose file and write-ahead log have not changed
+                // decodes to the same rows, so the previous decode is reused.
+                DatabaseStamp stamp = DatabaseStamp.Of(info);
+                if (previousReads.TryGetValue(path, out DatabaseRead? read) && read.Stamp == stamp
+                    && rowsRead + read.Rows <= _maximumRows)
+                {
+                    rowsRead += read.Rows;
+                    reads[path] = read;
+                }
+                else
+                {
+                    var fileEvents = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
+                    var fileState = new LocalScanState(_budget);
+                    int rowsBefore = rowsRead;
+                    ReadDatabase(rootName, path, fileEvents, fileState, ref rowsRead, cancellationToken);
+                    read = new DatabaseRead(stamp, fileEvents.Values.ToArray(), rowsRead - rowsBefore,
+                        fileState.IsPartial, fileState.UnsupportedSchema);
+                    // A decode cut short by the shared row budget is not the file's full content.
+                    if (rowsRead <= _maximumRows) reads[path] = read;
+                }
+
+                if (read.Partial) state.MarkPartial();
+                if (read.UnsupportedSchema) state.UnsupportedSchema = true;
+                foreach (UsageEvent usageEvent in read.Events)
+                    events.TryAdd(usageEvent.EventKey.Value, usageEvent);
             }
             catch (OperationCanceledException)
             {
@@ -116,6 +139,8 @@ public sealed class AntigravityUsageEventSource :
                 accessBlocked = true;
             }
         }
+
+        lock (_readsLock) _reads = reads;
 
         UsageSourceReadStatus status = state.IsPartial
             ? UsageSourceReadStatus.Partial
@@ -303,6 +328,20 @@ public sealed class AntigravityUsageEventSource :
                     ? CoverageKind.Unpriced
                     : CoverageKind.Partial);
             output.TryAdd(usageEvent.EventKey.Value, usageEvent);
+        }
+    }
+
+    private sealed record DatabaseRead(
+        DatabaseStamp Stamp, UsageEvent[] Events, int Rows, bool Partial, bool UnsupportedSchema);
+
+    private readonly record struct DatabaseStamp(long Length, long LastWriteTicks, long WalLength, long WalLastWriteTicks)
+    {
+        public static DatabaseStamp Of(FileInfo database)
+        {
+            var wal = new FileInfo(database.FullName + "-wal");
+            return wal.Exists
+                ? new(database.Length, database.LastWriteTimeUtc.Ticks, wal.Length, wal.LastWriteTimeUtc.Ticks)
+                : new(database.Length, database.LastWriteTimeUtc.Ticks, -1, 0);
         }
     }
 

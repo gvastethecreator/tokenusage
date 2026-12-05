@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-04",
+  "updatedOn": "2026-12-05",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "9fb59937227970dc9e55b60067aef21e222ea3e8",
@@ -10,6 +10,38 @@
     "releaseCheckedOn": "2026-12-04"
   },
   "tasks": [
+    {
+      "id": "startup-options-quota-polish-2026-12-05",
+      "title": "Speed up startup and refresh, rework the settings, and polish quota meters",
+      "status": "in_review",
+      "objective": "Open faster, use less CPU and memory on each refresh, and make settings, quota meters, and large text easier to use.",
+      "evidence": ".scratch/ui-polish-20261204",
+      "decisions": [
+        "Keep Claude checkpoint messages in SQLite. Read one message by identity when a scan needs it, and keep only the messages this process read or changed in memory.",
+        "Find expired and future-dated Claude messages through partial indexes on the checkpoint table. The first run builds them once.",
+        "Skip a Claude transcript that was read to its last newline when its size, creation time, and last write time are unchanged. Take those values from the directory listing.",
+        "Reuse the decoded Antigravity events of a conversation database while the database and its write-ahead log keep their size and write time.",
+        "Rebuild the settings as Windows 11 style rows with group headers, descriptions, and a row panel that stacks the control under its label when the row is narrow.",
+        "Keep each quota meter's last value by provider, profile, and window. A refresh, recycled row, or ring and bar switch continues from that value instead of restarting.",
+        "Use larger compact layouts when Windows text size is at least 120 percent. Widen the tray window with the text size, stack the totals and the donut, and use two-line provider rows.",
+        "Start the compact activity map on the Monday four weeks before the current week, so each day sits under its own weekday and the calendar keeps five rows. Its seven columns share the card width.",
+        "Hide the Grok prepaid credit row when the balance is zero."
+      ],
+      "validation": [
+        "Measured a portable Release build against a copy of the installed data. The first refresh after start fell from 17.6 to 8.0 seconds. CPU in that refresh fell from 26 to about 14 seconds. Memory after it fell from about 860 to about 450 MB.",
+        "A later refresh in the same process fell from about 9.3 to about 5 seconds of CPU. Antigravity reading fell from 3.3 seconds to 64 ms. Claude scanning fell from 2 seconds to 0.55 seconds.",
+        "The Release x64 solution built, and all 1,257 tests passed: 91 architecture, 100 CLI, 292 core, 179 Windows platform, and 595 provider tests.",
+        "The isolated WinUI fixture captured the settings in light and dark mode at 480 DIPs. It also captured the large text layout with the compact list, donut, and quota list.",
+        "The fixture sampled every quota meter for 800 ms after a refresh and a ring and bar switch. No meter dropped below 100 percent of its reading across 640 samples.",
+        "Rendered the compact activity map at 440 px in dark and light themes. It fits the card, and 2 Nov 2026 sits under Monday. The affected provider and architecture tests passed."
+      ],
+      "limits": [
+        "High contrast was not tested, by request.",
+        "The large text proof forced the layout state. Real 150 percent Windows text was not rendered, because that changes a system setting.",
+        "Saving the unchanged Antigravity snapshot still takes about 1.2 seconds on each refresh. The live provider pass still finishes before the local scan starts.",
+        "The usage database keeps every pre-migration backup. The installed data has about 960 MB of them."
+      ]
+    },
     {
       "id": "release-2026-12-04",
       "title": "Publish TokenUsage 0.0.1 Preview 7",

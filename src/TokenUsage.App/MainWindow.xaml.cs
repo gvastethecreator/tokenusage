@@ -31,7 +31,9 @@ public sealed partial class MainWindow : Window, IDisposable
     private readonly AccessibilitySettings _accessibilitySettings = new();
     private readonly UISettings _uiSettings = new();
     private readonly nint _windowHandle;
-    private readonly double _preferredWidthDips;
+    private readonly double? _preferredWidthDipsForTest;
+    private double _preferredWidthDips;
+    private double _appliedTextScale = double.NaN;
     private AppearanceSettings? _appliedAppearance;
     private TrayIconHost? _trayIcon;
     private TraySummaryWindow? _traySummaryWindow;
@@ -60,6 +62,7 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         InitializeComponent();
 
+        _preferredWidthDipsForTest = preferredWidthDipsForTest;
         _preferredWidthDips = preferredWidthDipsForTest ?? FlyoutSizePolicy.WidthDips;
         _traySummaryPinnedForTest = showTraySummaryForTest;
 
@@ -244,6 +247,7 @@ public sealed partial class MainWindow : Window, IDisposable
         HideTraySummary(force: true);
         BeginActivationGuard();
         ApplyAppearance();
+        ApplyTextScale();
         PositionFlyout();
         _isFlyoutVisible = true;
         RootPage.ViewModel.SetPanelVisible(true);
@@ -742,6 +746,11 @@ public sealed partial class MainWindow : Window, IDisposable
         Microsoft.UI.Dispatching.DispatcherQueueTimer sender,
         object args)
     {
+        if (ApplyTextScale() && _isFlyoutVisible)
+        {
+            PositionFlyout(animateLayout: true);
+        }
+
         bool highContrast = _accessibilitySettings.HighContrast;
         bool advancedEffects = _uiSettings.AdvancedEffectsEnabled;
         Windows.UI.Color background = _uiSettings.GetColorValue(UIColorType.Background);
@@ -762,6 +771,21 @@ public sealed partial class MainWindow : Window, IDisposable
         _reportWindow?.ApplyAppearance(RootPage.ViewModel.Appearance);
         UpdateVisibleTraySummary();
         ApplyBorderlessChrome();
+    }
+
+    /// <summary>
+    /// Follows the Windows text size: the flyout widens with it and, past
+    /// <see cref="FlyoutSizePolicy.LargeTextScale"/>, the views switch to their stacked layouts.
+    /// Returns true when the scale changed since the last call.
+    /// </summary>
+    private bool ApplyTextScale()
+    {
+        double textScale = _uiSettings.TextScaleFactor;
+        if (textScale == _appliedTextScale) return false;
+        _appliedTextScale = textScale;
+        _preferredWidthDips = _preferredWidthDipsForTest ?? FlyoutSizePolicy.WidthForTextScale(textScale);
+        RootPage.ApplyTextScale(textScale >= FlyoutSizePolicy.LargeTextScale);
+        return true;
     }
 
     private void CaptureSystemVisualSettings()

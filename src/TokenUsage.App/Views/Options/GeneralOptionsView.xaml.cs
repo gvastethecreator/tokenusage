@@ -21,14 +21,8 @@ public sealed partial class GeneralOptionsView : UserControl
             (ClaudeLimitsToggle, "ClaudeLimitsDescription.Text"),
         })
         {
-            string description = resources.GetString(key.Replace('.', '/'));
-            AutomationProperties.SetHelpText(toggle, description);
-            ToolTipService.SetToolTip(toggle, new TextBlock
-            {
-                Text = description,
-                TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 300,
-            });
+            // The description is printed under each label; screen readers get it with the switch.
+            AutomationProperties.SetHelpText(toggle, resources.GetString(key.Replace('.', '/')));
         }
 
         _isInitialized = true;

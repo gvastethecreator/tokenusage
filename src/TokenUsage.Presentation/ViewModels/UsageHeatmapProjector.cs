@@ -10,7 +10,11 @@ namespace TokenUsage.App.ViewModels;
 
 public static class UsageHeatmapProjector
 {
-    public const int DayCount = 35;
+    private const int PreviousWeeks = 4;
+
+    /// <summary>Monday four weeks before the current week, so the Monday-first calendar keeps five whole rows.</summary>
+    public static DateOnly FirstCalendarDay(DateOnly today) =>
+        today.AddDays(-(((int)today.DayOfWeek + 6) % 7) - PreviousWeeks * 7);
 
     public static UsageHeatmapModel Create(
         IReadOnlyList<DailyUsageRollup> rollups,
@@ -22,7 +26,8 @@ public static class UsageHeatmapProjector
         ArgumentNullException.ThrowIfNull(getString);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
 
-        DateOnly firstDay = today.AddDays(-(DayCount - 1));
+        DateOnly firstDay = FirstCalendarDay(today);
+        int dayCount = today.DayNumber - firstDay.DayNumber + 1;
         Dictionary<DateOnly, DailyActivity> activityByDay = rollups
             .Where(rollup => rollup.Date >= firstDay && rollup.Date <= today)
             .GroupBy(rollup => rollup.Date)
@@ -49,9 +54,9 @@ public static class UsageHeatmapProjector
         long maximumTokens = activityByDay.Count == 0
             ? 0
             : activityByDay.Values.Max(day => day.TotalTokens);
-        var cells = new UsageHeatmapCell[DayCount];
+        var cells = new UsageHeatmapCell[dayCount];
         int activeDays = 0;
-        for (int index = 0; index < DayCount; index++)
+        for (int index = 0; index < dayCount; index++)
         {
             DateOnly date = firstDay.AddDays(index);
             activityByDay.TryGetValue(date, out DailyActivity? activity);
@@ -132,7 +137,7 @@ public static class UsageHeatmapProjector
             CultureInfo.CurrentCulture,
             getString("UsageHeatmapSummaryFormat"),
             activeDays,
-            DayCount);
+            dayCount);
         return new UsageHeatmapModel(
             title,
             summary,

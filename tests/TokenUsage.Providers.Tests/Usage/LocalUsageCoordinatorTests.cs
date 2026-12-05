@@ -183,21 +183,22 @@ public sealed class LocalUsageCoordinatorTests
     }
 
     [Fact]
-    public void HeatmapBuildsThirtyFiveCivilDaysAndCombinesDailyAgents()
+    public void HeatmapBuildsWeekAlignedCalendarAndCombinesDailyAgents()
     {
         DateOnly today = new(2026, 7, 22);
-        DateOnly firstDay = today.AddDays(-34);
+        DateOnly firstDay = new(2026, 6, 22);
         LocalUsageCard card = LocalUsageCardProjector.Create(
             [
                 Rollup(firstDay, "claude", "oldest", 100, null, null, 100),
                 Rollup(today, "claude", "reported", 1_000, 1m, null, 0),
                 Rollup(today, "grok", "estimated", 500, null, 2m, 0),
-                Rollup(today.AddDays(-35), "opencode", "outside", 9_999, 9m, null, 0),
+                Rollup(firstDay.AddDays(-1), "opencode", "outside", 9_999, 9m, null, 0),
             ],
             today,
             Strings);
 
-        Assert.Equal(35, card.Heatmap.Cells.Count);
+        Assert.Equal(DayOfWeek.Monday, firstDay.DayOfWeek);
+        Assert.Equal(31, card.Heatmap.Cells.Count);
         Assert.Equal(firstDay, card.Heatmap.Cells[0].Date);
         Assert.Equal(today, card.Heatmap.Cells[^1].Date);
         Assert.Contains("2026", card.Heatmap.DateRangeText, StringComparison.Ordinal);

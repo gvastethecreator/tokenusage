@@ -173,12 +173,20 @@ public sealed partial class UsageHeatmap : UserControl
         CellGrid.Children.Clear();
         CellGrid.ColumnDefinitions.Clear();
         CellGrid.RowDefinitions.Clear();
+        // NaN cell width shares the available width, so the grid never overflows its card.
+        bool stretch = double.IsNaN(CellWidth);
+        CellGrid.HorizontalAlignment = stretch ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
         for (int column = 0; column < ColumnCount; column++)
         {
-            CellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(CellWidth) });
+            CellGrid.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = stretch ? new GridLength(1, GridUnitType.Star) : new GridLength(CellWidth),
+            });
         }
 
-        int rowCount = (int)Math.Ceiling(Data.Cells.Count / (double)ColumnCount);
+        // Columns are Monday-first, so each day lands under its own weekday.
+        int offset = Data.Cells.Count == 0 ? 0 : ((int)Data.Cells[0].Date.DayOfWeek + 6) % 7;
+        int rowCount = (int)Math.Ceiling((Data.Cells.Count + offset) / (double)ColumnCount);
         for (int row = 0; row < rowCount; row++)
         {
             CellGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(CellHeight) });
@@ -191,7 +199,7 @@ public sealed partial class UsageHeatmap : UserControl
             bool providerColor = !highContrast && cell.DominantProviderId is not null;
             var swatch = new Border
             {
-                Width = Math.Max(6, CellWidth - 4),
+                Width = stretch ? double.NaN : Math.Max(6, CellWidth - 4),
                 Height = Math.Max(6, CellHeight - 4),
                 CornerRadius = new CornerRadius(5),
                 Background = cell.HasActivity
@@ -218,9 +226,10 @@ public sealed partial class UsageHeatmap : UserControl
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(7, 5, 4, 3),
-                    FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
+                    Margin = new Thickness(6, 4, 4, 3),
                     FontSize = 11,
+                    TextTrimming = TextTrimming.Clip,
+                    TextWrapping = TextWrapping.NoWrap,
                     Foreground = cell.HasActivity && highContrast
                         ? ActiveTextBrushProxy.Background
                         : EmptyTextBrushProxy.Background,
@@ -237,7 +246,7 @@ public sealed partial class UsageHeatmap : UserControl
                         Spacing = 3,
                         HorizontalAlignment = HorizontalAlignment.Left,
                         VerticalAlignment = VerticalAlignment.Bottom,
-                        Margin = new Thickness(7, 0, 4, 5),
+                        Margin = new Thickness(6, 0, 4, 5),
                     };
                     foreach (string providerId in cell.ActiveProviderIds.Take(4))
                     {
@@ -258,6 +267,8 @@ public sealed partial class UsageHeatmap : UserControl
             {
                 Width = CellWidth,
                 Height = CellHeight,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(2),
                 Background = null,
                 BorderThickness = new Thickness(0),
@@ -326,8 +337,8 @@ public sealed partial class UsageHeatmap : UserControl
             };
             element.Click += (_, _) =>
                 DayInvoked?.Invoke(this, new UsageHeatmapDayInvokedEventArgs(cell));
-            Grid.SetColumn(element, index % ColumnCount);
-            Grid.SetRow(element, index / ColumnCount);
+            Grid.SetColumn(element, (index + offset) % ColumnCount);
+            Grid.SetRow(element, (index + offset) / ColumnCount);
             CellGrid.Children.Add(element);
             _visuals.Add(element);
         }

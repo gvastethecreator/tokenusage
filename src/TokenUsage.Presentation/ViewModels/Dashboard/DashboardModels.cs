@@ -188,6 +188,14 @@ public sealed record QuotaWindow(
     }
 
     public double ColorRemainingPercent => QuotaRemainingPercent ?? RemainingPercent;
+
+    /// <summary>Stable identity of this window across refreshes, for a meter that shows its used share.</summary>
+    public string UsedMeterKey => "used|" + MeterKey;
+
+    /// <summary>Stable identity of this window across refreshes, for a meter that shows its remaining share.</summary>
+    public string RemainingMeterKey => "left|" + MeterKey;
+
+    private string MeterKey => $"{ProviderId}|{ProfileLabel}|{LayoutMetricId}|{Title}";
 }
 
 public sealed record DashboardMetric(

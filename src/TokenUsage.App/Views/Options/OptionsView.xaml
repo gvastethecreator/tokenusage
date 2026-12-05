@@ -9,85 +9,98 @@
     xmlns:controls="using:TokenUsage.App.Controls"
     mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <!-- Expanders inside a category card read as plain rows: no second card, a soft hover. -->
+        <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="Transparent" />
+        <Thickness x:Key="ExpanderHeaderBorderThickness">0</Thickness>
+        <Thickness x:Key="ExpanderContentDownBorderThickness">0</Thickness>
+        <Thickness x:Key="ExpanderContentUpBorderThickness">0</Thickness>
+        <Thickness x:Key="ExpanderContentPadding">16,0,16,14</Thickness>
+        <Thickness x:Key="ExpanderHeaderPadding">16,0,8,0</Thickness>
+        <x:Double x:Key="ExpanderMinHeight">56</x:Double>
+        <CornerRadius x:Key="ExpanderCornerRadius">0</CornerRadius>
+    </UserControl.Resources>
+
     <Grid AutomationProperties.AutomationId="UnifiedOptionsView" RowSpacing="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <TextBlock x:Uid="OptionsTitle" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
-            <Button x:Name="OptionsBackButton" x:Uid="OptionsBackButton" Grid.Column="1"
+        <Grid Grid.Row="0" ColumnSpacing="6">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Button x:Name="OptionsBackButton" x:Uid="OptionsBackButton"
                 AutomationProperties.AutomationId="OptionsBackButton"
                 Command="{x:Bind ViewModel.Navigation.NavigateBackCommand, Mode=OneWay}"
-                Width="32" Height="32" MinWidth="0" Padding="8" Margin="4,0,0,0"
-                VerticalAlignment="Center" HorizontalAlignment="Right">
+                Style="{StaticResource TokenUsageIconButtonStyle}">
                 <FontIcon Glyph="&#xE72B;" FontSize="14" IsTextScaleFactorEnabled="False"
                     AutomationProperties.AccessibilityView="Raw" />
             </Button>
+            <TextBlock x:Uid="OptionsTitle" Grid.Column="1" FontSize="20" FontWeight="SemiBold"
+                AutomationProperties.HeadingLevel="Level1" VerticalAlignment="Center" />
         </Grid>
-        <Grid Grid.Row="1" ColumnSpacing="8" RowSpacing="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <RadioButton x:Name="GeneralTab" Grid.Column="0" Grid.ColumnSpan="3"
-                AutomationProperties.AutomationId="OptionsGeneralTab"
-                AutomationProperties.LabeledBy="{Binding ElementName=GeneralTabLabel}"
-                GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
-                Padding="10,8" Height="Auto" MinHeight="40" MinWidth="0" HorizontalAlignment="Stretch"
-                Tag="0" IsChecked="True" Checked="OnOptionTabChecked">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE713;" FontSize="13" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="GeneralTabLabel" x:Uid="OptionsGeneralTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </StackPanel>
-            </RadioButton>
-            <RadioButton x:Name="NotificationsTab" Grid.Column="3" Grid.ColumnSpan="3"
-                AutomationProperties.AutomationId="OptionsNotificationsTab"
-                AutomationProperties.LabeledBy="{Binding ElementName=NotificationsTabLabel}"
-                GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
-                Padding="10,8" Height="Auto" MinHeight="40" MinWidth="0" HorizontalAlignment="Stretch"
-                Tag="1" IsChecked="False" Checked="OnOptionTabChecked">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <controls:TablerIcon Kind="bell" Width="13" Height="13" Foreground="{Binding Foreground, ElementName=NotificationsTabLabel}" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="NotificationsTabLabel" x:Uid="OptionsNotificationsTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </StackPanel>
-            </RadioButton>
-            <RadioButton x:Name="AppearanceTab" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                AutomationProperties.AutomationId="OptionsAppearanceTab"
-                AutomationProperties.LabeledBy="{Binding ElementName=AppearanceTabLabel}"
-                GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
-                Padding="10,8" Height="Auto" MinHeight="40" MinWidth="0" HorizontalAlignment="Stretch"
-                Tag="2" IsChecked="False" Checked="OnOptionTabChecked">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE790;" FontSize="13" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="AppearanceTabLabel" x:Uid="OptionsAppearanceTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </StackPanel>
-            </RadioButton>
-            <RadioButton x:Name="ProvidersTab" Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3"
-                AutomationProperties.AutomationId="OptionsProvidersTab"
-                AutomationProperties.LabeledBy="{Binding ElementName=ProvidersTabLabel}"
-                GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
-                Padding="10,8" Height="Auto" MinHeight="40" MinWidth="0" HorizontalAlignment="Stretch"
-                Tag="3" IsChecked="False" Checked="OnOptionTabChecked">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE774;" FontSize="13" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="ProvidersTabLabel" x:Uid="OptionsProvidersTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </StackPanel>
-            </RadioButton>
-
-            <RadioButton x:Name="AdvancedTab" Grid.Row="2" Grid.ColumnSpan="6"
-                AutomationProperties.AutomationId="OptionsAdvancedTab" AutomationProperties.LabeledBy="{Binding ElementName=AdvancedTabLabel}" GroupName="OptionsSections"
-                Style="{StaticResource SectionTabRadioButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8"
-                Height="Auto" MinHeight="40"
-                Tag="4" Checked="OnOptionTabChecked">
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE9E9;" FontSize="13" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="AdvancedTabLabel" x:Uid="OptionsAdvancedTabLabel" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </StackPanel>
-            </RadioButton>
-        </Grid>
+        <Border Grid.Row="1" Style="{StaticResource TokenUsageSegmentHostStyle}">
+            <Grid ColumnSpacing="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <RadioButton x:Name="GeneralTab"
+                    AutomationProperties.AutomationId="OptionsGeneralTab"
+                    AutomationProperties.LabeledBy="{Binding ElementName=GeneralTabLabel}"
+                    GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
+                    Tag="0" IsChecked="True" Checked="OnOptionTabChecked">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE713;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="GeneralTabLabel" x:Uid="OptionsGeneralTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="NotificationsTab" Grid.Column="1"
+                    AutomationProperties.AutomationId="OptionsNotificationsTab"
+                    AutomationProperties.LabeledBy="{Binding ElementName=NotificationsTabLabel}"
+                    GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
+                    Tag="1" Checked="OnOptionTabChecked">
+                    <StackPanel Spacing="4">
+                        <controls:TablerIcon Kind="bell" Width="16" Height="16" HorizontalAlignment="Center" Foreground="{Binding Foreground, ElementName=NotificationsTabLabel}" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="NotificationsTabLabel" x:Uid="OptionsNotificationsTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="AppearanceTab" Grid.Column="2"
+                    AutomationProperties.AutomationId="OptionsAppearanceTab"
+                    AutomationProperties.LabeledBy="{Binding ElementName=AppearanceTabLabel}"
+                    GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
+                    Tag="2" Checked="OnOptionTabChecked">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE790;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="AppearanceTabLabel" x:Uid="OptionsAppearanceTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ProvidersTab" Grid.Column="3"
+                    AutomationProperties.AutomationId="OptionsProvidersTab"
+                    AutomationProperties.LabeledBy="{Binding ElementName=ProvidersTabLabel}"
+                    GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
+                    Tag="3" Checked="OnOptionTabChecked">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE774;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="ProvidersTabLabel" x:Uid="OptionsProvidersTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="AdvancedTab" Grid.Column="4"
+                    AutomationProperties.AutomationId="OptionsAdvancedTab"
+                    AutomationProperties.LabeledBy="{Binding ElementName=AdvancedTabLabel}"
+                    GroupName="OptionsSections" Style="{StaticResource SectionTabRadioButtonStyle}"
+                    Tag="4" Checked="OnOptionTabChecked">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE9E9;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="AdvancedTabLabel" x:Uid="OptionsAdvancedTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
+            </Grid>
+        </Border>
         <Grid x:Name="OptionsContentHost" Grid.Row="2" Height="440" SizeChanged="OnOptionsHostSizeChanged">
             <Grid.Clip><RectangleGeometry x:Name="OptionsContentClip" /></Grid.Clip>
-            <ScrollViewer x:Name="GeneralScroll" Visibility="Visible" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer x:Name="GeneralScroll" Visibility="Visible" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="OptionsStack" Spacing="12" Margin="0">
                     <options:GeneralOptionsView x:Name="GeneralView"
                         ViewModel="{x:Bind ViewModel.General, Mode=OneWay}" />
@@ -95,16 +108,16 @@
                     <Border
                         AutomationProperties.AutomationId="AboutSection"
                         Style="{StaticResource OptionsCategoryCardStyle}">
-                        <Grid ColumnSpacing="10">
+                        <Grid ColumnSpacing="12" Padding="16,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Image Height="28" Source="{ThemeResource TokenUsageAppIconSource}" Width="28" />
+                            <Image Height="32" Source="{ThemeResource TokenUsageAppIconSource}" Width="32" />
                             <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                                 <TextBlock x:Uid="AboutProjectTitle" FontWeight="SemiBold" />
-                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind VersionText, Mode=OneTime}" />
+                                <TextBlock Style="{StaticResource OptionsRowDescriptionStyle}" Margin="0" Text="{x:Bind VersionText, Mode=OneTime}" />
                             </StackPanel>
                             <HyperlinkButton
                                 x:Uid="AboutGitHubLink"
@@ -116,19 +129,19 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
-            <ScrollViewer x:Name="NotificationsScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer x:Name="NotificationsScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <options:NotificationsOptionsView x:Name="NotificationsView" Margin="0"
                     ViewModel="{x:Bind ViewModel.Notifications, Mode=OneWay}" />
             </ScrollViewer>
-            <ScrollViewer x:Name="AppearanceScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer x:Name="AppearanceScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <options:AppearanceOptionsView x:Name="AppearanceView" Margin="0"
                     ViewModel="{x:Bind ViewModel.Appearance, Mode=OneWay}" />
             </ScrollViewer>
-            <ScrollViewer x:Name="ProvidersScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer x:Name="ProvidersScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <options:ProviderStatusView x:Name="ProviderStatusView" Margin="0"
                     ViewModel="{x:Bind ViewModel.ProviderStatus, Mode=OneWay}" />
             </ScrollViewer>
-            <ScrollViewer x:Name="AdvancedScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer x:Name="AdvancedScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <options:AdvancedOptionsView x:Name="AdvancedView" Margin="0"
                     General="{x:Bind ViewModel.General, Mode=OneWay}"
                     Personalization="{x:Bind ViewModel.Personalization, Mode=OneWay}" />

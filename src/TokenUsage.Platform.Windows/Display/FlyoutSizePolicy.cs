@@ -9,6 +9,19 @@ public static class FlyoutSizePolicy
     public const double WorkAreaHeightFraction = 0.85d;
     private const double DefaultDpi = 96d;
 
+    /// <summary>Windows text size at which the views switch to their roomier, stacked layouts.</summary>
+    public const double LargeTextScale = 1.2d;
+
+    /// <summary>
+    /// Flyout width for the Windows text size. Text grows faster than the frame needs, so the
+    /// width follows 60% of the extra scale: 480 DIPs at 100%, 624 at 150%, 840 at 225%.
+    /// </summary>
+    public static double WidthForTextScale(double textScale)
+    {
+        double extra = double.IsFinite(textScale) ? Math.Clamp(textScale - 1d, 0d, 1.25d) : 0d;
+        return Math.Round(WidthDips * (1d + extra * 0.6d));
+    }
+
     public static double ClampWidthDips(
         double desiredWidthDips,
         PlatformRect workArea,

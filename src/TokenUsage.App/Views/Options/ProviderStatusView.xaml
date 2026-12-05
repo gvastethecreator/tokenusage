@@ -21,25 +21,25 @@
             <Border
                 AutomationProperties.AutomationId="{x:Bind AutomationId, Mode=OneTime}"
                 AutomationProperties.Name="{x:Bind AutomationName, Mode=OneTime}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
                 BorderThickness="0,1,0,0"
                 MinHeight="40"
-                Padding="0,4">
-                <Grid ColumnSpacing="8">
+                Padding="16,6,10,6">
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="28" />
                     </Grid.ColumnDefinitions>
                     <controls:ProviderMarkImage
-                        Height="18"
+                        Height="20"
                         ProviderId="{x:Bind ProviderId, Mode=OneTime}"
                         VerticalAlignment="Center"
-                        Width="18" />
+                        Width="20" />
                     <TextBlock
                         Grid.Column="1"
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Style="{StaticResource OptionsRowTitleStyle}"
                         Text="{x:Bind Name, Mode=OneTime}"
                         TextTrimming="CharacterEllipsis"
                         VerticalAlignment="Center" />
@@ -54,10 +54,7 @@
                         Grid.Column="3"
                         AutomationProperties.AutomationId="{x:Bind DetailsAutomationId, Mode=OneTime}"
                         AutomationProperties.Name="{x:Bind AutomationName, Mode=OneTime}"
-                        MinHeight="28"
-                        MinWidth="28"
-                        Padding="6"
-                        Style="{StaticResource SubtleButtonStyle}">
+                        Style="{StaticResource TokenUsageIconButtonStyle}">
                         <ToolTipService.ToolTip>
                             <ToolTip
                                 MaxWidth="332"
@@ -143,8 +140,8 @@
     <Border
         AutomationProperties.AutomationId="ProviderStatusSection"
         Style="{StaticResource OptionsCategoryCardStyle}">
-        <StackPanel Spacing="8">
-            <Grid ColumnSpacing="8">
+        <StackPanel>
+            <Grid ColumnSpacing="8" Padding="16,6,10,6" MinHeight="48">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -152,7 +149,7 @@
                 <TextBlock
                     x:Uid="ProviderStatusHeading"
                     AutomationProperties.HeadingLevel="Level2"
-                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Style="{StaticResource TokenUsageSectionLabelStyle}"
                     TextTrimming="CharacterEllipsis"
                     VerticalAlignment="Center" />
                 <Button
@@ -162,8 +159,7 @@
                     HorizontalAlignment="Right"
                     AutomationProperties.AutomationId="ProviderStatusRefreshButton"
                     Command="{x:Bind ViewModel.RefreshCommand}"
-                    Padding="7"
-                    Style="{StaticResource SubtleButtonStyle}">
+                    Style="{StaticResource TokenUsageIconButtonStyle}">
                     <FontIcon
                         AutomationProperties.AccessibilityView="Raw"
                         FontSize="14"
@@ -173,6 +169,7 @@
             </Grid>
 
             <Expander x:Uid="CodexAccountsSection" HorizontalAlignment="Stretch"
+                      BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0"
                       HorizontalContentAlignment="Stretch" Visibility="{x:Bind ViewModel.Accounts.IsAvailable}">
                 <StackPanel Spacing="8">
                     <TextBlock x:Uid="CodexAccountsDescription" TextWrapping="Wrap" />
@@ -206,6 +203,8 @@
                 ItemTemplate="{StaticResource ProviderStatusRowTemplate}"
                 ItemsSource="{x:Bind ViewModel.PrimaryProviders, Mode=OneWay}" />
 
+            <Border BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0" Padding="6"
+                Visibility="{x:Bind ViewModel.HasAdditionalProviders, Mode=OneWay}">
             <Button
                 x:Name="ProviderStatusMoreButton"
                 AutomationProperties.AutomationId="ProviderStatusMoreButton"
@@ -213,9 +212,9 @@
                 Click="OnProviderStatusMoreButtonClick"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
-                Padding="8,6"
-                Style="{StaticResource SubtleButtonStyle}"
-                Visibility="{x:Bind ViewModel.HasAdditionalProviders, Mode=OneWay}">
+                CornerRadius="10"
+                Padding="10,8,8,8"
+                Style="{StaticResource TokenUsageRowButtonStyle}">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -235,6 +234,7 @@
                         VerticalAlignment="Center" />
                 </Grid>
             </Button>
+            </Border>
 
             <ItemsControl
                 x:Name="AdditionalProviderStatusList"

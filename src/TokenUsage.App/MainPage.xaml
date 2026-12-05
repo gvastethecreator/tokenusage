@@ -44,7 +44,6 @@
             IsHitTestVisible="False" />
         <Border
             x:Name="FlyoutChrome"
-            SizeChanged="OnFlyoutChromeSizeChanged"
             Padding="18,16,18,18"
             Background="Transparent"
             BorderBrush="{ThemeResource TokenUsageStrokeBrush}"

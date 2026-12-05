@@ -21,7 +21,7 @@ public sealed partial class OptionsView : UserControl
     private Storyboard? _panelTransition;
     private double _targetHeight;
     private bool _measurePending;
-    private bool _wideNavigation;
+
     public event EventHandler? LayoutAnimationProgressed;
 
     public OptionsView()
@@ -181,28 +181,10 @@ public sealed partial class OptionsView : UserControl
         }
     }
 
-    public void ApplyAppearance(AppearanceSettings settings, double width)
+    public void ApplyAppearance(AppearanceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         OptionsStack.Spacing = settings.Density == AppDensityMode.Compact ? 8 : 12;
-        AppearanceView.ApplyLayout(width);
-        bool wide = width >= 500;
-        if (wide == _wideNavigation)
-            return;
-
-        _wideNavigation = wide;
-        PlaceTab(GeneralTab, 0, 0, wide ? 2 : 3);
-        PlaceTab(NotificationsTab, 0, wide ? 2 : 3, wide ? 2 : 3);
-        PlaceTab(AppearanceTab, wide ? 0 : 1, wide ? 4 : 0, wide ? 2 : 3);
-        PlaceTab(ProvidersTab, 1, wide ? 0 : 3, 3);
-        PlaceTab(AdvancedTab, wide ? 1 : 2, wide ? 3 : 0, wide ? 3 : 6);
-
-        static void PlaceTab(RadioButton tab, int row, int column, int span)
-        {
-            Grid.SetRow(tab, row);
-            Grid.SetColumn(tab, column);
-            Grid.SetColumnSpan(tab, span);
-        }
     }
 
     private string GetString(string key)
