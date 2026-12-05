@@ -5,11 +5,14 @@ namespace TokenUsage.Core.Usage;
 
 public sealed partial class UsageRepository
 {
+    /// <param name="rebuildingHistory">Called before a source with a stored receipt that no
+    /// longer matches is read again in full; that rebuild is the slow, one-time part.</param>
     public async Task<UsageSourceReadResult> ResolveSourceReadAsync(UsageSourceReadResult read,
-        CancellationToken token = default)
+        Action? rebuildingHistory = null, CancellationToken token = default)
     {
         if (read.Progress is not { } progress || read.ObservationMode == UsageObservationMode.Snapshot
             || await HasSourceProgressAsync(progress, token).ConfigureAwait(false)) return read;
+        if (progress.PreviousCursor is not null) rebuildingHistory?.Invoke();
         return new UsageSourceReadResult(progress.SnapshotEvents(), read.Status, read.Issue)
         {
             ObservationMode = UsageObservationMode.Snapshot, Progress = progress, Checkpoint = read.Checkpoint,

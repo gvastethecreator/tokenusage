@@ -534,7 +534,7 @@ public sealed class SessionModuleTests
             appearance,
             personalization,
             providerStatus,
-            key => key == "ClaudeUsedPercentFormat" ? "{0:0}% used" : key,
+            key => key == "AppearanceRemainingPercentFormat" ? "{0:0.#}% left" : key,
             synchronizationContext: null);
 
         await surface.RefreshCommand.ExecuteAsync(null);
@@ -567,7 +567,8 @@ public sealed class SessionModuleTests
         await bothWindows.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(2, surface.GlobalClaudeLimits.Count);
         Assert.Equal(77d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
-        Assert.StartsWith("ClaudeWindowFiveHour: 23% used.", surface.GlobalClaudeLimits[0].UsedAutomationName, StringComparison.Ordinal);
+        Assert.Equal("77% left", surface.GlobalClaudeLimits[0].CompactRemainingText);
+        Assert.StartsWith("ClaudeWindowFiveHour: 77% left.", surface.GlobalClaudeLimits[0].AutomationName, StringComparison.Ordinal);
         claude.Windows = [
             new("five_hour", 38, clock.GetUtcNow().AddHours(3)),
             new("seven_day", 27, clock.GetUtcNow().AddDays(4))];
@@ -578,7 +579,7 @@ public sealed class SessionModuleTests
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
         await failedRefresh.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
-        Assert.Equal("ClaudeQuotaRefreshFailedNotice", surface.ClaudeLimitsNotice);
+        Assert.Equal("QuotaNoticeFailedFormat", surface.ClaudeLimitsNotice);
         Assert.Equal(surface.ClaudeLimitsNotice, surface.GetProviderLimits("claude")[0].ReadingNotice);
         Assert.Empty(surface.GetProviderLimits("claude")[1].ReadingNotice);
         claude.Fail = false;
@@ -587,7 +588,7 @@ public sealed class SessionModuleTests
         Assert.Empty(surface.GetProviderLimits("claude")[0].ReadingNotice);
         clock.Advance(TimeSpan.FromMinutes(11));
         await surface.RefreshLocalQuotaAsync();
-        Assert.Equal("ClaudeQuotaStaleNotice", surface.ClaudeLimitsNotice);
+        Assert.Equal("QuotaNoticeStaleFormat", surface.ClaudeLimitsNotice);
         Assert.Equal(surface.ClaudeLimitsNotice, surface.GetProviderLimits("claude")[0].ReadingNotice);
     }
 

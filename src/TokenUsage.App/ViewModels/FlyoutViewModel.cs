@@ -192,9 +192,6 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
     public partial FlyoutSurfaceState SurfaceState { get; set; } = FlyoutSurfaceState.Empty;
 
     [ObservableProperty]
-    public partial string StatusText { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial int LayoutRevision { get; private set; }
 
     public OptionsNavigationViewModel OptionsNavigation { get; }

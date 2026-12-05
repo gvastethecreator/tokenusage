@@ -156,9 +156,6 @@ public sealed record QuotaWindow(
     public string ReadingNotice { get; init; } = string.Empty;
     public bool HasReadingNotice => !string.IsNullOrWhiteSpace(ReadingNotice);
     public string? CompactRemainingLabel { get; init; }
-    public double UsedPercent => Math.Clamp(100d - RemainingPercent, 0d, 100d);
-    public string UsedPercentText { get; init; } = string.Empty;
-    public string UsedAutomationName => $"{Title}: {UsedPercentText}. {ResetText}";
     public string CompactRemainingText => CompactRemainingLabel
         ?? RemainingText.Split('·', 2, StringSplitOptions.TrimEntries)[0];
     public string WindowDetailText => string.IsNullOrEmpty(BankedResetsText) ? Title : $"{Title} / {BankedResetsText}";
@@ -188,9 +185,6 @@ public sealed record QuotaWindow(
     }
 
     public double ColorRemainingPercent => QuotaRemainingPercent ?? RemainingPercent;
-
-    /// <summary>Stable identity of this window across refreshes, for a meter that shows its used share.</summary>
-    public string UsedMeterKey => "used|" + MeterKey;
 
     /// <summary>Stable identity of this window across refreshes, for a meter that shows its remaining share.</summary>
     public string RemainingMeterKey => "left|" + MeterKey;

@@ -31,7 +31,12 @@ public static class AppearanceDashboardProjector
         return dashboard with { Providers = providers };
     }
 
-    private static QuotaWindow[] TransformWindows(
+    /// <summary>
+    /// Applies the used-or-left and reset-time settings to quota windows that were projected
+    /// with their remaining share. Every quota surface uses this, so the label, the number, and
+    /// the meter agree for every provider and account.
+    /// </summary>
+    public static QuotaWindow[] TransformWindows(
         IReadOnlyList<QuotaWindow> windows,
         AppearanceSettings settings,
         DateTimeOffset nowUtc,
@@ -62,7 +67,8 @@ public static class AppearanceDashboardProjector
         };
     }
 
-    private static string FormatReset(
+    /// <summary>The reset text the reset-time setting asks for.</summary>
+    public static string FormatReset(
         QuotaWindow window,
         AppearanceSettings settings,
         DateTimeOffset nowUtc,
@@ -80,7 +86,7 @@ public static class AppearanceDashboardProjector
             return Format(
                 getString,
                 "AppearanceResetExactFormat",
-                resetAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+                UsageValueFormatter.ShortDateTime(resetAtUtc, nowUtc));
         }
 
         TimeSpan remaining = resetAtUtc.ToUniversalTime() - nowUtc.ToUniversalTime();

@@ -12,7 +12,8 @@ internal readonly record struct SourceReadPersistence(bool CanCommitCheckpoint, 
 /// answer to the checkpoint.
 /// </summary>
 internal sealed class SourceReadPersister(UsageRepository repository, DateOnly today,
-    TimeZoneInfo groupingTimeZone, TimeProvider clock, CancellationToken cancellationToken)
+    TimeZoneInfo groupingTimeZone, TimeProvider clock, CancellationToken cancellationToken,
+    Action? rebuildingHistory = null)
 {
     public static bool Supports(IUsageEventSource source) => source.PersistenceStrategy switch
     {
@@ -25,7 +26,8 @@ internal sealed class SourceReadPersister(UsageRepository repository, DateOnly t
 
     public async Task<SourceReadPersistence> PersistAsync(IUsageEventSource source, UsageSourceReadResult read)
     {
-        UsageSourceReadResult result = await repository.ResolveSourceReadAsync(read, cancellationToken).ConfigureAwait(false);
+        UsageSourceReadResult result = await repository.ResolveSourceReadAsync(read, rebuildingHistory, cancellationToken)
+            .ConfigureAwait(false);
         UsageSourceInstanceId? sourceInstance = result.SourceInstance;
         if (sourceInstance is not null && (source is not ISourceScopedUsageEventSource scoped
             || scoped.SourceInstance != sourceInstance))

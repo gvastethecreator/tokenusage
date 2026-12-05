@@ -12,6 +12,7 @@
     xmlns:viewModels="using:TokenUsage.App.ViewModels"
     xmlns:optionViews="using:TokenUsage.App.Views.Options"
     xmlns:dashboardViews="using:TokenUsage.App.Views.Dashboard"
+    xmlns:local="using:TokenUsage.App"
     Background="Transparent"
     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
     mc:Ignorable="d">
@@ -60,6 +61,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <StackPanel
                     Grid.Column="0"
@@ -133,7 +138,15 @@
                         AutomationProperties.AutomationId="HeaderRefreshButton"
                         Command="{x:Bind ViewModel.RefreshCommand}"
                         Style="{StaticResource TokenUsageIconButtonStyle}">
-                        <controls:TablerIcon Kind="refresh" />
+                        <ToolTipService.ToolTip>
+                            <ToolTip x:Name="HeaderRefreshToolTip" Opened="OnRefreshToolTipOpened" />
+                        </ToolTipService.ToolTip>
+                        <Grid>
+                            <controls:TablerIcon Kind="refresh"
+                                Visibility="{x:Bind local:MainPage.CollapsedWhen(ViewModel.IsRefreshing), Mode=OneWay}" />
+                            <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsRefreshing, Mode=OneWay}"
+                                AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
                     </Button>
                     <Button
                         x:Name="HeaderOptionsButton"
@@ -145,6 +158,17 @@
                     </Button>
                 </StackPanel>
 
+                <TextBlock
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Margin="4,6,4,0"
+                    AutomationProperties.AutomationId="HeaderScanStatus"
+                    AutomationProperties.LiveSetting="Polite"
+                    FontSize="12"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind ViewModel.Dashboard.LoadingStepText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.Dashboard.HasScanStatus, Mode=OneWay}" />
             </Grid>
 
             <ScrollViewer
@@ -180,9 +204,11 @@
                                     IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                     Width="36" />
                                 <TextBlock
-                                    x:Uid="LoadingLabel"
+                                    AutomationProperties.AutomationId="LoadingStepText"
+                                    AutomationProperties.LiveSetting="Polite"
                                     HorizontalAlignment="Center"
                                     Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.Dashboard.LoadingStepText, Mode=OneWay}"
                                     Visibility="{x:Bind ViewModel.IsLiveLoading, Mode=OneWay}" />
                                 <TextBlock
                                     x:Uid="SampleLoadingLabel"

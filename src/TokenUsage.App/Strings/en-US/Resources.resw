@@ -40,14 +40,16 @@
   <data name="TraySummaryEmptyState.Text" xml:space="preserve"><value>No AI coding tool detected on this computer.</value></data>
   <data name="ProviderStatusShowMoreFormat" xml:space="preserve"><value>Show more providers ({0})</value></data>
   <data name="ProviderStatusShowLessFormat" xml:space="preserve"><value>Show fewer providers ({0})</value></data>
-  <data name="StatusIdle" xml:space="preserve"><value>No data yet</value></data>
-  <data name="StatusLoading" xml:space="preserve"><value>Updating…</value></data>
   <data name="ProviderHeader.Text" xml:space="preserve"><value>TokenUsage</value></data>
   <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>TOKENS PER DAY</value></data>
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
   <data name="CompactActivity30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactActivityTokens" xml:space="preserve"><value>tokens</value></data>
   <data name="CompactPeriod30Days" xml:space="preserve"><value>30 days</value></data>
+  <data name="CompactGlobalBackButton.AutomationProperties.Name" xml:space="preserve"><value>Back to global view</value></data>
+  <data name="CompactEmptyTodayFormat" xml:space="preserve"><value>No usage yet today · last activity {0}</value></data>
+  <data name="CompactEmpty7DaysFormat" xml:space="preserve"><value>No usage in the last 7 days · last activity {0}</value></data>
+  <data name="CompactEmpty30DaysFormat" xml:space="preserve"><value>No usage in the last 30 days · last activity {0}</value></data>
   <data name="CompactGlobalFooterFormat" xml:space="preserve"><value>Global · {0} · {1} providers</value></data>
   <data name="CompactGlobalCostBreakdownFormat" xml:space="preserve"><value>{0} reported · {1} estimated at API list</value></data>
   <data name="CompactWeekdayMonday.Text" xml:space="preserve"><value>M</value></data>
@@ -65,7 +67,7 @@
   <data name="CompactHeatmapLegendLow.Text" xml:space="preserve"><value>Very low</value></data>
   <data name="CompactHeatmapLegendHigh.Text" xml:space="preserve"><value>High</value></data>
   <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>OFFICIAL LIMITS</value></data>
-  <data name="HeaderRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Update</value></data>
+  <data name="HeaderRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh usage</value></data>
   <data name="HeaderOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Options</value></data>
   <data name="HeaderOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Options</value></data>
   <data name="HeaderVisualizationToDonut" xml:space="preserve"><value>Switch to donut view</value></data>
@@ -73,7 +75,16 @@
   <data name="HeaderVisualizationToList" xml:space="preserve"><value>Switch to list view</value></data>
   <data name="OptionsBackButton.AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
   <data name="LoadingProgressRing.AutomationProperties.Name" xml:space="preserve"><value>Updating usage</value></data>
-  <data name="LoadingLabel.Text" xml:space="preserve"><value>Looking for local usage data…</value></data>
+  <data name="LoadingLocalUsage" xml:space="preserve"><value>Looking for local usage data…</value></data>
+  <data name="LoadingSourcesReadFormat" xml:space="preserve"><value>Read {0} of {1} sources</value></data>
+  <data name="LoadingSavingUsage" xml:space="preserve"><value>Saving usage data…</value></data>
+  <data name="LoadingRebuildingHistory" xml:space="preserve"><value>Preparing usage history. This happens once.</value></data>
+  <data name="RefreshToolTipInProgress" xml:space="preserve"><value>Refreshing usage…</value></data>
+  <data name="RefreshToolTipNever" xml:space="preserve"><value>Refresh usage</value></data>
+  <data name="RefreshToolTipJustNow" xml:space="preserve"><value>Updated just now</value></data>
+  <data name="RefreshToolTipMinutesFormat" xml:space="preserve"><value>Updated {0} min ago</value></data>
+  <data name="RefreshToolTipHoursFormat" xml:space="preserve"><value>Updated {0} h ago</value></data>
+  <data name="RefreshToolTipDateFormat" xml:space="preserve"><value>Updated {0}</value></data>
   <data name="SampleLoadingLabel.Text" xml:space="preserve"><value>Refreshing sample data…</value></data>
   <data name="EmptyTitle.Text" xml:space="preserve"><value>No providers yet</value></data>
   <data name="EmptyBody.Text" xml:space="preserve"><value>Quota and spend will appear here when a supported local tool is available. This build has no data source connected.</value></data>
@@ -89,8 +100,6 @@
   <data name="SampleScenarioStale" xml:space="preserve"><value>Stale</value></data>
   <data name="SampleScenarioError" xml:space="preserve"><value>Error</value></data>
   <data name="SampleSpendAccessibleNameFormat" xml:space="preserve"><value>Total spend {0} across {1} providers. {2}</value></data>
-  <data name="SampleStatus" xml:space="preserve"><value>Sample</value></data>
-  <data name="SampleStatusLoading" xml:space="preserve"><value>Refreshing sample…</value></data>
   <data name="SamplePeriodNormal" xml:space="preserve"><value>30 days · normal sample</value></data>
   <data name="SamplePeriodNearLimit" xml:space="preserve"><value>30 days · near limit</value></data>
   <data name="SamplePeriodPartial" xml:space="preserve"><value>30 days · partial coverage</value></data>
@@ -279,7 +288,6 @@
   <data name="SampleTokenThousandsFormat" xml:space="preserve"><value>{0:0.##}K tokens</value></data>
   <data name="SampleTokenMillionsFormat" xml:space="preserve"><value>{0:0.##}M tokens</value></data>
   <data name="SampleTokenExactFormat" xml:space="preserve"><value>{0:N0} tokens</value></data>
-  <data name="LiveDashboardHeading" xml:space="preserve"><value>Provider usage</value></data>
   <data name="LiveDashboardPeriod" xml:space="preserve"><value>Live provider data</value></data>
   <data name="DashboardLayoutExpander.Header" xml:space="preserve"><value>Dashboard layout</value></data>
   <data name="DashboardLayoutExpander.AutomationProperties.Name" xml:space="preserve"><value>Dashboard layout</value></data>
@@ -397,10 +405,9 @@
   <data name="GrokQuotaHeading" xml:space="preserve"><value>Grok Build</value></data>
   <data name="GrokQuotaWeekly" xml:space="preserve"><value>Shared weekly quota</value></data>
   <data name="GrokQuotaMonthly" xml:space="preserve"><value>Monthly quota</value></data>
-  <data name="GrokQuotaResetFormat" xml:space="preserve"><value>Next reset {0}</value></data>
   <data name="GrokQuotaElapsedResetFormat" xml:space="preserve"><value>Previous reset {0}</value></data>
   <data name="GrokQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
-  <data name="GrokQuotaObservedStaleFormat" xml:space="preserve"><value>Last reading {0} · stale</value></data>
+  <data name="GrokQuotaObservedStaleFormat" xml:space="preserve"><value>Last reading {0} · out of date</value></data>
   <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
   <data name="GrokQuotaPrepaidLabel.Text" xml:space="preserve"><value>Prepaid credit</value></data>
   <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Grok Build: usage is read from local logs. Official quota is unavailable.</value></data>
@@ -415,13 +422,12 @@
   <data name="ClaudeQuotaSourceValue" xml:space="preserve"><value>Claude account usage</value></data>
   <data name="ClaudePlanSubscription" xml:space="preserve"><value>Subscription</value></data>
   <data name="ClaudeCapabilityLimits" xml:space="preserve"><value>Subscription limits reported by Claude Code</value></data>
-  <data name="ClaudeQuotaStaleNotice" xml:space="preserve"><value>Last reading: {0} · Out of date.</value></data>
-  <data name="ClaudeQuotaRefreshFailedNotice" xml:space="preserve"><value>{1} Last reading: {0}.</value></data>
-  <data name="ClaudeQuotaThrottledNotice" xml:space="preserve"><value>Claude asked to wait before retrying. Last reading: {0}.</value></data>
+  <data name="QuotaNoticeStaleFormat" xml:space="preserve"><value>Last reading {0} · out of date</value></data>
+  <data name="QuotaNoticeFailedFormat" xml:space="preserve"><value>Last reading {0} · {1}</value></data>
+  <data name="QuotaNoticeThrottledFormat" xml:space="preserve"><value>Last reading {0} · waiting to retry</value></data>
   <data name="ClaudeWindowFiveHour" xml:space="preserve"><value>5-hour limit</value></data>
   <data name="ClaudeWindowWeeklyAll" xml:space="preserve"><value>Weekly · all models</value></data>
   <data name="ClaudeWindowWeeklyScopeFormat" xml:space="preserve"><value>Weekly · {0}</value></data>
-  <data name="ClaudeUsedPercentFormat" xml:space="preserve"><value>{0:0}% used</value></data>
   <data name="ClaudeWindowSpendLimit" xml:space="preserve"><value>Spend limit</value></data>
   <data name="ClaudeQuotaUsedTokensFormat" xml:space="preserve"><value>{0} observed Claude tokens in this time range; pool attribution unknown</value></data>
   <data name="ProviderStatusClaudeQuotaSetup" xml:space="preserve"><value>Turn on Claude limits in Settings</value></data>
@@ -602,6 +608,8 @@
   <data name="ReportKpiRisk" xml:space="preserve"><value>Quotas at risk</value></data>
   <data name="ReportKpiNextReset" xml:space="preserve"><value>Next reset</value></data>
   <data name="ReportKpiDepletion" xml:space="preserve"><value>Soonest projected depletion</value></data>
+  <data name="ReportKpiDepletionNone" xml:space="preserve"><value>None</value></data>
+  <data name="ReportKpiDepletionNoneDetail" xml:space="preserve"><value>No quota runs out before its reset</value></data>
   <data name="ReportKpiProjectedDurationFormat" xml:space="preserve"><value>~{0}</value></data>
   <data name="ReportRiskValueFormat" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="ReportRiskNone" xml:space="preserve"><value>Every quota lasts to its reset at the current pace</value></data>

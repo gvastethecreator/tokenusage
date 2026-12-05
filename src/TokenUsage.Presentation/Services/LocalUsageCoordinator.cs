@@ -66,7 +66,7 @@ public sealed class LocalUsageCoordinator
     public async Task<LocalUsageCard> RefreshAsync(
         Func<string, string> getString,
         CancellationToken cancellationToken = default)
-        => (await RefreshDashboardAsync(getString, cancellationToken).ConfigureAwait(false)).Card;
+        => (await RefreshDashboardAsync(getString, cancellationToken: cancellationToken).ConfigureAwait(false)).Card;
 
     /// <summary>
     /// Refreshes and projects on a worker thread. SQLite has no real asynchronous path, so its
@@ -75,20 +75,22 @@ public sealed class LocalUsageCoordinator
     /// </summary>
     public Task<LocalUsageDashboardResult> RefreshDashboardAsync(
         Func<string, string> getString,
+        IProgress<LocalUsageRefreshProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(getString);
         return Task.Run(
-            () => RefreshDashboardCoreAsync(getString, cancellationToken),
+            () => RefreshDashboardCoreAsync(getString, progress, cancellationToken),
             cancellationToken);
     }
 
     private async Task<LocalUsageDashboardResult> RefreshDashboardCoreAsync(
         Func<string, string> getString,
+        IProgress<LocalUsageRefreshProgress>? progress,
         CancellationToken cancellationToken)
     {
         LocalUsageRefreshResult result = await _refresh
-            .RefreshAsync(cancellationToken)
+            .RefreshAsync(progress, cancellationToken)
             .ConfigureAwait(false);
         return ProjectDashboard(result, getString);
     }

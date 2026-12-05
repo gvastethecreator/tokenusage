@@ -224,7 +224,6 @@ public static class SampleDashboardCatalog
             windows.Select(window => window with
             {
                 AutomationName = $"{name}, {window.AutomationName}. {window.ResetText}",
-                UsedPercentText = Format(text, "ClaudeUsedPercentFormat", 100 - window.RemainingPercent),
             }).ToArray(),
             []), text);
 
@@ -371,7 +370,7 @@ public static class SampleDashboardCatalog
                 activeDays++;
             }
 
-            string formattedDate = date.ToString("d", CultureInfo.CurrentCulture);
+            string formattedDate = UsageValueFormatter.ShortDate(date);
             string accessibleName = level == 0
                 ? Format(text, "UsageHeatmapEmptyDayFormat", formattedDate)
                 : Format(

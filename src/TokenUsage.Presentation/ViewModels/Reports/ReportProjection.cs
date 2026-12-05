@@ -109,7 +109,7 @@ public static class ReportProjection
             Card("ReportKpiDaily", TokenText(tokens / (double)period.Days),
                 tokens.HasValue ? Format(text("ReportTodayFormat"), UsageValueFormatter.CompactTokens(todayTokens)) : null),
             Card("ReportKpiPeakTokens", TokenText(tokenPeak?.Metrics.Tokens.Total),
-                tokenPeak?.Date.ToString("d", CultureInfo.CurrentCulture)),
+                tokenPeak is null ? null : UsageValueFormatter.ShortDate(tokenPeak.Date)),
             Card("ReportKpiProviders", current?.Agents.Count.ToString("N0", CultureInfo.CurrentCulture)),
             Card("ReportKpiCost", CostText(cost),
                 cost is decimal spend && previousCost is decimal priorSpend
@@ -118,7 +118,7 @@ public static class ReportProjection
             Card("ReportKpiDailyCost", CostText(cost / period.Days),
                 cost.HasValue ? text("ReportKpiPerCalendarDay") : null, section: ReportSection.Cost),
             Card("ReportKpiPeakCost", CostText(costPeak?.Metrics.TotalCostUsd),
-                costPeak?.Date.ToString("d", CultureInfo.CurrentCulture), section: ReportSection.Cost),
+                costPeak is null ? null : UsageValueFormatter.ShortDate(costPeak.Date), section: ReportSection.Cost),
             Card("ReportKpiUnpriced", TokenText(current?.Totals.UnpricedTokens),
                 current is null ? null : text("ReportKpiUnpricedDetail"), section: ReportSection.Cost),
             Card("ReportKpiRisk", paces.Count == 0 ? null : Format(text("ReportRiskValueFormat"), atRisk, paces.Count),
@@ -126,9 +126,12 @@ public static class ReportProjection
                 atRisk == 0 ? ReportTone.Neutral : ReportTone.Warning, ReportSection.Limits),
             Card("ReportKpiNextReset", nextReset?.ExpectedResetAt is { } reset ? DurationText(reset - now) : null,
                 nextReset?.Title, nextReset?.Tone ?? ReportTone.Neutral, ReportSection.Limits),
+            // With readings but no projected depletion, the best case is stated rather than left blank.
             Card("ReportKpiDepletion", firstDepletion?.UntilDepletion is { } depletion
-                    ? Format(text("ReportKpiProjectedDurationFormat"), DurationText(depletion)) : null,
-                firstDepletion?.Title, firstDepletion?.Tone ?? ReportTone.Neutral, ReportSection.Limits),
+                    ? Format(text("ReportKpiProjectedDurationFormat"), DurationText(depletion))
+                    : paces.Count > 0 ? text("ReportKpiDepletionNone") : null,
+                firstDepletion?.Title ?? (paces.Count > 0 ? text("ReportKpiDepletionNoneDetail") : null),
+                firstDepletion?.Tone ?? ReportTone.Neutral, ReportSection.Limits),
         ];
 
         ReportKpi Card(string label, string? value, string? detail = null, ReportTone tone = ReportTone.Neutral,

@@ -539,8 +539,10 @@ public sealed class LocalUsageRefreshTests
             ObservationMode = UsageObservationMode.Unchanged,
             Progress = new("fixture/a", "first", "first", () => throw new InvalidOperationException("A confirmed destination needs no replay.")),
         });
-        Assert.Equal(320, (await new LocalUsageRefresh(folder.DatabasePath, unchanged, clock).RefreshAsync()).Rollups.Sum(row => row.Tokens.Total));
+        var confirmedProgress = new RecordingProgress();
+        Assert.Equal(320, (await new LocalUsageRefresh(folder.DatabasePath, unchanged, clock).RefreshAsync(confirmedProgress)).Rollups.Sum(row => row.Tokens.Total));
         Assert.Equal(stable, await repository.ReadDataRevisionAsync());
+        Assert.Equal([new(0, 1), new(1, 1)], confirmedProgress.Reports);
         UsageEvent increment = Fact("increment", 30, "test/1", a);
         var delta = new ScopedSource(a, "test/1", new([increment], UsageSourceReadStatus.Complete)
         {
@@ -554,9 +556,18 @@ public sealed class LocalUsageRefreshTests
             Progress = new("fixture/a", "second", "second", () => [baseline, increment]),
         });
         string otherDatabase = folder.DatabasePath + ".other";
-        Assert.Equal(100, (await new LocalUsageRefresh(otherDatabase, restarted, clock).RefreshAsync()).Rollups.Sum(row => row.Tokens.Total));
+        // A receipt the store does not hold replays the full history, and the surface is told so.
+        var replayProgress = new RecordingProgress();
+        Assert.Equal(100, (await new LocalUsageRefresh(otherDatabase, restarted, clock).RefreshAsync(replayProgress)).Rollups.Sum(row => row.Tokens.Total));
+        Assert.Equal([new(0, 1), new(1, 1), new(1, 1, IsRebuildingHistory: true)], replayProgress.Reports);
         await repository.DeleteAllUsageDataAsync();
         Assert.Equal(100, (await new LocalUsageRefresh(folder.DatabasePath, restarted, clock).RefreshAsync()).Rollups.Sum(row => row.Tokens.Total));
+    }
+
+    private sealed class RecordingProgress : IProgress<LocalUsageRefreshProgress>
+    {
+        public List<LocalUsageRefreshProgress> Reports { get; } = [];
+        public void Report(LocalUsageRefreshProgress value) => Reports.Add(value);
     }
 
     private sealed class TrackingCheckpoint : IUsageReadCheckpoint

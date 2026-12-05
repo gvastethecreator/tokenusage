@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-12-05T09:36:30Z | Commit: `6ac4a696ddb8` | Schema: 2
-Generation: `716c00442f5b4129df970294bde814c2a4a934aad0085ba3ea44863a5216f74f`
+Generated: 2026-12-05T10:11:04Z | Commit: `1ad1e7f0ba34` | Schema: 2
+Generation: `ba0192dcdac4a3e8d86f8260ec9bb998109354658501850846db52b2a39a4548`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 493 | Edges: 3138 | Flows: 0
+Nodes: 493 | Edges: 3161 | Flows: 0
 
 ## Coverage
 
 - Analysis: **partial**; 453 analyzed of 485 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1406.
+- Unresolved references and analysis limits: 1422.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -88,7 +88,7 @@ Nodes: 493 | Edges: 3138 | Flows: 0
 - `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `external:csharp:System` | imports (type only)
 - `src/TokenUsage.App/Controls/ReportShareBar.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | calls
-- Showing 50 of 3138 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3161 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -111,7 +111,7 @@ Nodes: 493 | Edges: 3138 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +1 / -0; edges: +5 / -1.
+- Nodes: +0 / -0; edges: +26 / -3.
 - Boundary changes: 0; new cycles: 0.
 
 ## Read next

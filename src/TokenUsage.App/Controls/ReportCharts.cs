@@ -335,7 +335,7 @@ public abstract class TokenHistoryChart : ReportChart
         {
             ReportDay day = daily.Days[index];
             CultureInfo culture = CultureInfo.CurrentCulture;
-            string date = day.EndDate is { } end && end != day.Date ? $"{day.Date:d} – {end:d}" : day.Date.ToString("D", culture);
+            string date = day.EndDate is { } end && end != day.Date ? $"{UsageValueFormatter.ShortDate(day.Date)} – {UsageValueFormatter.ShortDate(end)}" : day.Date.ToString("D", culture);
             List<string> lines = [date];
             string FormatValue(decimal value) => Cost ? "$" + value.ToString("#,0.00######", culture) + " USD" : value.ToString("N0", culture);
             decimal?[] values = columns.Select(column => Value(day, column)).ToArray();

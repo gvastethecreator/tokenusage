@@ -57,6 +57,12 @@ public sealed record LocalUsageRefreshResult
 }
 
 /// <summary>
+/// How far one local refresh has come: sources whose read finished, and whether stored history
+/// is being rebuilt from a full read because the store's receipt no longer matches the source.
+/// </summary>
+public sealed record LocalUsageRefreshProgress(int SourcesRead, int SourceCount, bool IsRebuildingHistory = false);
+
+/// <summary>
 /// Domain refresh for local usage sources: ingest/reconcile, retention, and rollup query.
 /// Presentation stays in App/CLI adapters.
 /// </summary>
@@ -226,19 +232,47 @@ public sealed class LocalUsageRefresh
     }
 
     public Task<LocalUsageRefreshResult> RefreshAsync(CancellationToken cancellationToken = default) =>
-        LocalUsageRefreshGate.RunAsync(_databasePath, RefreshCoreAsync, cancellationToken);
+        RefreshAsync(progress: null, cancellationToken);
+
+    /// <param name="progress">Told as each source read finishes, and when a source's stored
+    /// history has to be rebuilt; a surface can say what the refresh is doing.</param>
+    public Task<LocalUsageRefreshResult> RefreshAsync(
+        IProgress<LocalUsageRefreshProgress>? progress,
+        CancellationToken cancellationToken = default) =>
+        LocalUsageRefreshGate.RunAsync(
+            _databasePath,
+            token => RefreshCoreAsync(progress, token),
+            cancellationToken);
 
     public Task<bool> TryRefreshAsync(CancellationToken cancellationToken = default) =>
-        LocalUsageRefreshGate.TryRunAsync(_databasePath, RefreshCoreAsync, cancellationToken);
+        LocalUsageRefreshGate.TryRunAsync(
+            _databasePath,
+            token => RefreshCoreAsync(progress: null, token),
+            cancellationToken);
 
     private async Task<LocalUsageRefreshResult> RefreshCoreAsync(
-        CancellationToken cancellationToken = default)
+        IProgress<LocalUsageRefreshProgress>? progress,
+        CancellationToken cancellationToken)
     {
         UsageRepository repository = await UsageRepository.OpenAsync(
             _databasePath,
             cancellationToken).ConfigureAwait(false);
+        var progressGate = new Lock();
+        int sourcesRead = 0;
+        progress?.Report(new(0, _sources.Count));
         UsageSourceReadResult[] readResults = await Task.WhenAll(
-            _sources.Select(source => ReadSourceSafelyAsync(source, cancellationToken)))
+            _sources.Select(async source =>
+            {
+                UsageSourceReadResult read = await ReadSourceSafelyAsync(source, cancellationToken)
+                    .ConfigureAwait(false);
+                // Reported in order, so a surface never steps backwards.
+                lock (progressGate)
+                {
+                    progress?.Report(new(++sourcesRead, _sources.Count));
+                }
+
+                return read;
+            }))
             .ConfigureAwait(false);
         UsageEvent[] events = readResults.SelectMany(result => result.Events).ToArray();
         string[] groupingTimeZoneIds = events
@@ -259,7 +293,8 @@ public sealed class LocalUsageRefresh
         DateOnly today = DateOnly.FromDateTime(
             TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), groupingTimeZone).DateTime);
 
-        var persister = new SourceReadPersister(repository, today, groupingTimeZone, _clock, cancellationToken);
+        var persister = new SourceReadPersister(repository, today, groupingTimeZone, _clock, cancellationToken,
+            () => progress?.Report(new(_sources.Count, _sources.Count, IsRebuildingHistory: true)));
         for (int index = 0; index < _sources.Count; index++)
         {
             IUsageEventSource source = _sources[index];

@@ -45,7 +45,7 @@ public sealed class ClaudeHistoryRecoveryService(UsageRepository repository,
             bool canAdvance = true;
             async Task<bool> PersistAsync()
             {
-                read = await repository.ResolveSourceReadAsync(read, cancellationToken).ConfigureAwait(false);
+                read = await repository.ResolveSourceReadAsync(read, token: cancellationToken).ConfigureAwait(false);
                 recovered = await repository.RecoverAgentEventsAsync(history.AgentId, read.Events,
                     time.GetUtcNow().ToUniversalTime(), dryRun, read.Progress, cancellationToken).ConfigureAwait(false);
                 canAdvance = recovered.Exclusions.ConflictingIdentity == 0

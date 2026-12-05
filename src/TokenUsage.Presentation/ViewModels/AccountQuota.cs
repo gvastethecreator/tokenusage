@@ -1,5 +1,6 @@
 using System.Globalization;
 using TokenUsage.App.ViewModels.Dashboard;
+using TokenUsage.Core.Appearance;
 using TokenUsage.Core.Providers;
 using TokenUsage.Providers.Codex;
 
@@ -14,14 +15,15 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
     public string AutomationName => $"{ProviderName}. {Title}. {Plan}. {Status}. {Observed}. {string.Join(". ", Windows.Select(window => window.AutomationName))}";
     public string StatusDetail => string.IsNullOrEmpty(Observed) ? Status : $"{Status} · {Observed}";
     public bool HasNoWindows => Windows.Count == 0;
-    public bool ShowStatus => NeedsAttention && HasNoWindows;
+    public bool ShowStatus => NeedsAttention;
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
         && Title == other.Title && Plan == other.Plan && Status == other.Status && Observed == other.Observed
         && NeedsAttention == other.NeedsAttention && Windows.SequenceEqual(other.Windows);
 
     public static AccountQuota Create(ProviderAccountInfo account, ProviderSnapshot? snapshot,
-        ProviderOutcome? outcome, TimeProvider clock, Func<string, string> text, bool hasMultipleProfiles)
+        ProviderOutcome? outcome, TimeProvider clock, Func<string, string> text, bool hasMultipleProfiles,
+        AppearanceSettings appearance)
     {
         string providerId = account.InstanceKey.ProviderId.Value;
         bool isClaude = providerId == "claude";
@@ -53,9 +55,12 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
             .FirstOrDefault(metric => metric.Id.Value == CodexRateLimitsSnapshotMapper.ResetCreditsAvailableMetricId)?.Value;
         string bankedText = banked is null ? "" : banked == 1m ? text("CodexAccountBankedResetOne")
             : string.Format(CultureInfo.CurrentCulture, text("CodexAccountBankedResetsFormat"), banked);
-        QuotaWindow[] windows = card is null ? [] : card.Windows.Concat(card.SecondaryWindowItems)
-            .Where(window => !isClaude || account.Status == ProviderAccountStatus.Available
-                || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
+        QuotaWindow[] windows = card is null ? [] : AppearanceDashboardProjector.TransformWindows(
+                card.Windows.Concat(card.SecondaryWindowItems)
+                    .Where(window => !isClaude || account.Status == ProviderAccountStatus.Available
+                        || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
+                    .ToArray(),
+                appearance, clock.GetUtcNow(), text)
             .Select((window, index) => window with { AutomationName = $"{providerName} · {title}. {window.AutomationName}. {(index == 0 ? bankedText : "")}",
                 ProviderId = providerId, ProfileLabel = title, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();

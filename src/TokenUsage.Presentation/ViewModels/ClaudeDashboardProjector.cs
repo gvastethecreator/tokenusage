@@ -1,4 +1,3 @@
-using System.Globalization;
 using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 using TokenUsage.Providers.Claude;
@@ -49,29 +48,16 @@ public static class ClaudeDashboardProjector
                 getString,
                 windowUsedTokens))
             .ToArray();
-        string observed = snapshot.SourceObservedAtUtc.ToLocalTime()
-            .ToString("g", CultureInfo.CurrentCulture);
+        string observed = UsageValueFormatter.ShortDateTime(snapshot.SourceObservedAtUtc, clock.GetUtcNow());
         string source = getString("ClaudeQuotaSourceValue");
         string name = getString("LocalUsageAgentClaude");
-        string? refreshError = outcome switch
-        {
-            ProviderOutcome.TransientFailure failure => failure.Error.Message,
-            ProviderOutcome.ContractFailure failure => failure.Error.Message,
-            _ => null,
-        };
         return new ProviderCard(
             "claude",
             "Provider.Claude",
             name,
             snapshot.PlanLabel ?? getString("ClaudePlanSubscription"),
             getString("ClaudeCapabilityLimits"),
-            NoticeText: refreshError is not null
-                ? CodexDashboardProjector.Format(getString, "ClaudeQuotaRefreshFailedNotice", observed, refreshError)
-                : outcome is ProviderOutcome.Throttled
-                ? CodexDashboardProjector.Format(getString, "ClaudeQuotaThrottledNotice", observed)
-                : SnapshotFreshness.IsStale(snapshot, clock, StaleAfter)
-                ? CodexDashboardProjector.Format(getString, "ClaudeQuotaStaleNotice", observed)
-                : null,
+            NoticeText: ProviderQuotaState.Notice(snapshot, outcome, clock, StaleAfter, getString),
             Windows: windows,
             Metrics: [],
             SecondaryMetrics: [],
@@ -147,9 +133,6 @@ public static class ClaudeDashboardProjector
             LayoutMetricId: metric.Id.Value,
             ResetAtUtc: metric.ResetsAtUtc,
             UsedText: usedTokens,
-            LabelEvidenceText: text("CodexLabelProviderSupplied"))
-        {
-            UsedPercentText = CodexDashboardProjector.Format(text, "ClaudeUsedPercentFormat", used),
-        };
+            LabelEvidenceText: text("CodexLabelProviderSupplied"));
     }
 }

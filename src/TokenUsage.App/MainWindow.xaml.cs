@@ -85,7 +85,6 @@ public sealed partial class MainWindow : Window, IDisposable
         ConfigureFlyoutWindow();
         RootPage.ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ApplyAppearance();
-        UpdateStatusText();
         RootPage.HideRequested += OnHideRequested;
         RootPage.UsageReportRequested += OnUsageReportRequested;
         RootPage.LayoutAnimationProgressed += OnLayoutAnimationProgressed;
@@ -437,11 +436,6 @@ public sealed partial class MainWindow : Window, IDisposable
             return;
         }
 
-        if (surfaceChanged || refreshChanged)
-        {
-            UpdateStatusText();
-        }
-
         if ((surfaceChanged || optionsSectionChanged || layoutChanged) && _isFlyoutVisible)
         {
             BeginActivationGuard();
@@ -564,29 +558,6 @@ public sealed partial class MainWindow : Window, IDisposable
         || previous.Density != current.Density
         || previous.IncreaseTransparency != current.IncreaseTransparency
         || previous.TrayPopover != current.TrayPopover;
-
-    private void UpdateStatusText()
-    {
-        string resourceKey;
-        if (RootPage.ViewModel.IsRefreshing || RootPage.ViewModel.IsLoading)
-        {
-            resourceKey = RootPage.ViewModel.IsSampleModeEnabled
-                ? "SampleStatusLoading"
-                : "StatusLoading";
-        }
-        else if (RootPage.ViewModel.IsSample || RootPage.ViewModel.IsSampleUnavailable)
-        {
-            resourceKey = RootPage.ViewModel.IsSampleModeEnabled
-                ? "SampleStatus"
-                : "LiveDashboardHeading";
-        }
-        else
-        {
-            resourceKey = "StatusIdle";
-        }
-
-        RootPage.ViewModel.StatusText = GetString(resourceKey);
-    }
 
     private void SchedulePositionAfterLayout(bool animateNavigation = false)
     {

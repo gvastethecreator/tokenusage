@@ -302,8 +302,8 @@
                 </Setter>
             </Style>
             <!-- TokenUsage data-visualization colors; these are not provider brand colors. -->
-            <Color x:Key="ProviderAntigravityColorDark">#FF2458AA</Color>
-            <Color x:Key="ProviderAntigravityColor">#FF4285F4</Color>
+            <Color x:Key="ProviderAntigravityColorDark">#FF0F3D80</Color>
+            <Color x:Key="ProviderAntigravityColor">#FF1967D2</Color>
             <Color x:Key="ProviderClaudeColorDark">#FFA04732</Color>
             <Color x:Key="ProviderClaudeColor">#FFDE7356</Color>
             <Color x:Key="ProviderCodexColorDark">#FF506890</Color>

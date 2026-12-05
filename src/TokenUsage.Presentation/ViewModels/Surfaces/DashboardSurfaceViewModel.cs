@@ -47,6 +47,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     private ProviderOutcome? _lastCodexOutcome;
     private DashboardSnapshot? _rawDashboard;
     private DashboardSnapshot? _appearanceDashboard;
+    private DateTimeOffset? _lastRefreshedAtUtc;
     private bool _disposed;
 
     public DashboardSurfaceViewModel(
@@ -72,6 +73,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             alertNotifications ?? NullAlertNotificationSink.Instance,
             _getString);
         _lastAppearanceSettings = _appearance.Settings;
+        _liveSession.Appearance = _appearance.Settings;
         _providerStatus.BindRefresh(() => RunRefreshAsync(scenario: null, forceRefresh: true));
         _general.SampleModeChanged += OnSampleModeChanged;
         _general.SampleScenarioChanged += OnSampleScenarioChanged;
@@ -83,6 +85,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             ApplyProviderUpdateAsync,
             OnLiveSessionChanged,
             synchronizationContext);
+        _liveSession.LocalScanProgressChanged += OnLocalScanProgressChanged;
         UnavailableTitle = _getString("CodexUnavailableTitle");
         UnavailableBody = _getString("CodexUnavailableBody");
         RetryButtonText = _getString("SampleRetry");
@@ -95,6 +98,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLoading))]
+    [NotifyPropertyChangedFor(nameof(HasScanStatus))]
     [NotifyPropertyChangedFor(nameof(IsSampleUnavailable))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     public partial FlyoutSurfaceState ResultSurface { get; private set; } =
@@ -116,9 +120,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     public partial int RevealToken { get; private set; }
-
-    [ObservableProperty]
-    public partial string StatusText { get; private set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
@@ -161,10 +162,27 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial IReadOnlyList<DashboardProviderOption> ProviderOptions { get; private set; } = [];
 
     [ObservableProperty]
+    public partial IReadOnlyList<DashboardProviderSummary> ProviderSummaries { get; private set; } = [];
+
+    /// <summary>Provider totals for the selected period; the provider detail follows them.</summary>
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedProviderSummary))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCostText))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderTokensText))]
-    public partial IReadOnlyList<DashboardProviderSummary> ProviderSummaries { get; private set; } = [];
+    [NotifyPropertyChangedFor(nameof(SelectedProviderPeriodText))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderHasData))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderIsPartial))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderHasUnpricedData))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageGlyph))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageHintText))]
+    public partial IReadOnlyList<DashboardProviderSummary> PeriodProviderSummaries { get; private set; } = [];
+
+    /// <summary>Why the selected period shows zero while older usage exists, or empty.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEmptyPeriodText))]
+    public partial string EmptyPeriodText { get; private set; } = string.Empty;
+
+    public bool HasEmptyPeriodText => EmptyPeriodText.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasObservedProviders))]
@@ -191,7 +209,17 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(HasGlobalCodexLimits))]
+    [NotifyPropertyChangedFor(nameof(CodexLimitsNotice))]
+    [NotifyPropertyChangedFor(nameof(HasCodexLimitsNotice))]
     public partial IReadOnlyList<QuotaWindow> GlobalCodexLimits { get; private set; } = [];
+
+    /// <summary>Why the Codex reading on screen is not current, or empty while it is.</summary>
+    public string CodexLimitsNotice => !IsSampleModeEnabled
+        && _liveSession.GetQuota("codex") is { Snapshot: { } snapshot } codex
+            ? ProviderQuotaState.Notice(snapshot, codex.Outcome, _liveSession.Clock,
+                SnapshotFreshness.DefaultMaxAge, _getString) ?? string.Empty
+            : string.Empty;
+    public bool HasCodexLimitsNotice => HasGlobalCodexLimits && CodexLimitsNotice.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAccountQuotas))]
@@ -236,7 +264,17 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasLimits))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderLimitsNotice))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedProviderLimitsNotice))]
     public partial IReadOnlyList<QuotaWindow> SelectedProviderLimits { get; private set; } = [];
+
+    public string SelectedProviderLimitsNotice => SelectedProvider?.ProviderId switch
+    {
+        "codex" => CodexLimitsNotice,
+        "claude" => ClaudeLimitsNotice,
+        _ => string.Empty,
+    };
+    public bool HasSelectedProviderLimitsNotice => SelectedProviderLimits.Count > 0 && SelectedProviderLimitsNotice.Length > 0;
 
     [ObservableProperty]
     public partial string GlobalCostText { get; private set; } = "$0";
@@ -245,7 +283,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public partial string GlobalDonutCenterText { get; private set; } = "$0";
 
     [ObservableProperty]
-    public partial string GlobalFooterText { get; private set; } = "Global";
+    public partial string GlobalFooterText { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial string GlobalTokensText { get; private set; } = "0";
@@ -269,6 +307,42 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public bool IsSampleLoading => IsLoading && IsSampleModeEnabled;
 
     public bool IsRefreshing => IsSessionRefreshing;
+
+    /// <summary>The refresh button's tooltip: when usage was last refreshed, read when shown.</summary>
+    public string LastUpdatedText
+    {
+        get
+        {
+            if (IsRefreshing) return _getString("RefreshToolTipInProgress");
+            if (_lastRefreshedAtUtc is not DateTimeOffset refreshedAt) return _getString("RefreshToolTipNever");
+            DateTimeOffset now = _liveSession.Clock.GetUtcNow();
+            TimeSpan age = now - refreshedAt;
+            return age < TimeSpan.FromMinutes(1) ? _getString("RefreshToolTipJustNow")
+                : age < TimeSpan.FromHours(1) ? Format("RefreshToolTipMinutesFormat", (int)age.TotalMinutes)
+                : age < TimeSpan.FromDays(1) ? Format("RefreshToolTipHoursFormat", (int)age.TotalHours)
+                : Format("RefreshToolTipDateFormat", UsageValueFormatter.ShortDateTime(refreshedAt, now));
+        }
+    }
+
+    /// <summary>What the running local scan is doing, as far as the scan reports it.</summary>
+    public string LoadingStepText => _liveSession.LocalScanProgress switch
+    {
+        { IsRebuildingHistory: true } => _getString("LoadingRebuildingHistory"),
+        { SourcesRead: > 0 } progress when progress.SourcesRead < progress.SourceCount =>
+            Format("LoadingSourcesReadFormat", progress.SourcesRead, progress.SourceCount),
+        { SourcesRead: > 0 } => _getString("LoadingSavingUsage"),
+        _ => _getString("LoadingLocalUsage"),
+    };
+
+    /// <summary>
+    /// A scan the dashboard cannot show yet: the first one, or a one-time history rebuild.
+    /// Routine refreshes stay quiet.
+    /// </summary>
+    public bool HasScanStatus => !IsLoading && !IsSampleModeEnabled
+        && _liveSession.LocalScanProgress is { } progress && (progress.IsRebuildingHistory || !_hasLocalUsage);
+
+    private string Format(string key, params object[] values) =>
+        string.Format(CultureInfo.CurrentCulture, _getString(key), values);
 
     public bool IsGlobalScope => Scope == DashboardScopeMode.Global;
 
@@ -300,18 +374,26 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     public DashboardProviderSummary? SelectedProviderSummary => SelectedProvider is null
         ? null
-        : ProviderSummaries.FirstOrDefault(summary => string.Equals(
+        : PeriodProviderSummaries.FirstOrDefault(summary => string.Equals(
             summary.ProviderId,
             SelectedProvider.ProviderId,
             StringComparison.Ordinal));
 
     public string SelectedProviderName => SelectedProvider?.Name ?? string.Empty;
 
-    public string SelectedProviderCostText => SelectedProviderSummary is { HasData: true, HasCostData: false }
+    // A provider with stored usage but none in the selected period reads as a measured zero.
+    private bool SelectedProviderIsQuiet => SelectedProviderSummary is { HasData: false }
+        && ProviderSummaries.Any(summary => summary.HasData && summary.ProviderId == SelectedProvider?.ProviderId);
+
+    public string SelectedProviderCostText => SelectedProviderIsQuiet
+        ? UsageValueFormatter.Usd(0m, _getString)
+        : SelectedProviderSummary is { HasData: true, HasCostData: false }
         ? _getString("CompactCostUnavailable")
         : SelectedProviderSummary?.CostText ?? _getString("CodexUsageMissing");
 
-    public string SelectedProviderTokensText => SelectedProviderSummary?.TokensText ?? _getString("CodexUsageMissing");
+    public string SelectedProviderTokensText => SelectedProviderIsQuiet
+        ? $"{UsageValueFormatter.CompactTokens(0)} {_getString("CompactActivityTokens")}"
+        : SelectedProviderSummary?.TokensText ?? _getString("CodexUsageMissing");
 
     public bool SelectedProviderHasData => SelectedProviderSummary?.HasData ?? false;
 
@@ -386,7 +468,12 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
     }
 
-    public string CompactPeriodText => _getString("CompactPeriod30Days");
+    public string CompactPeriodText => _getString(CompactPeriodDays switch
+    {
+        1 => "CompactActivityToday",
+        7 => "LocalUsagePeriod7Days",
+        _ => "CompactPeriod30Days",
+    });
 
     public string SelectedProviderPeriodText => CompactPeriodText;
 
@@ -458,6 +545,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             AccountQuotas = StyleAccounts(_liveSession.AccountQuotas);
         }
 
+        if (GrokQuota is not null)
+        {
+            GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, _appearance.Settings);
+        }
+
         if (_retryAtUtc is DateTimeOffset retryAtUtc
             && retryAtUtc <= _liveSession.Clock.GetUtcNow().ToUniversalTime()
             && !IsSessionRefreshing)
@@ -492,7 +584,14 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         if (!_disposed && !IsSampleModeEnabled)
         {
             await _liveSession.RefreshLocalUsageAsync().ConfigureAwait(true);
+            _lastRefreshedAtUtc = _liveSession.Clock.GetUtcNow();
         }
+    }
+
+    private void OnLocalScanProgressChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(LoadingStepText));
+        OnPropertyChanged(nameof(HasScanStatus));
     }
 
     public void ShowGlobal() => Scope = DashboardScopeMode.Global;
@@ -560,8 +659,6 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                     ProviderId = providerId,
                     ProfileLabel = providerCard.Name,
                     ReadingNotice = index == 0 ? providerCard.NoticeText ?? string.Empty : string.Empty,
-                    CompactRemainingLabel = string.Format(CultureInfo.CurrentCulture,
-                        _getString("AppearanceRemainingPercentFormat"), window.RemainingPercent),
                 }).ToArray();
             _providerLimitsById.Add(providerId, limits);
             return limits;
@@ -615,6 +712,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         _general.SampleModeChanged -= OnSampleModeChanged;
         _general.SampleScenarioChanged -= OnSampleScenarioChanged;
         _appearance.SettingsChanged -= OnAppearanceChanged;
+        _liveSession.LocalScanProgressChanged -= OnLocalScanProgressChanged;
         _personalization.LayoutChanged -= OnLayoutChanged;
         _personalization.PropertyChanged -= OnPersonalizationPropertyChanged;
         _providerStatus.UnbindRefresh();
@@ -698,6 +796,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                     forceRefresh,
                     cancellation.Token).ConfigureAwait(true);
             }
+
+            if (!cancellation.IsCancellationRequested)
+            {
+                _lastRefreshedAtUtc = GetClock(scenario).GetUtcNow();
+            }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -747,7 +850,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         AccountQuotas = StyleAccounts(session.AccountQuotas);
         OnPropertyChanged(nameof(UsesCodexAccounts));
         _lastCodexOutcome = session.GetQuota("codex").Outcome;
-        GrokQuota = GrokQuotaCard.Create(session.GetQuota("grok").Snapshot, session.Clock, _getString, _appearance.Settings.QuotaDisplay);
+        GrokQuota = GrokQuotaCard.Create(session.GetQuota("grok").Snapshot, session.Clock, _getString, _appearance.Settings);
         _publishedObservedAtUtc = session.PublishedObservedAtUtc;
         _retryAtUtc = session.RetryAtUtc;
         SetDataState(session.DataState);
@@ -757,6 +860,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             _localUsageRollups = session.LocalUsageRollups;
             LocalUsage = _personalization.Apply(session.RawLocalUsage);
             _hasLocalUsage = session.HasLocalUsage;
+            OnPropertyChanged(nameof(HasScanStatus));
             RebuildProviderStatuses();
             OnPropertyChanged(nameof(HasProviderDetection));
             OnPropertyChanged(nameof(HasNoDetectedProviders));
@@ -800,11 +904,14 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         var providers = new List<ProviderCard>();
         if (_liveSession.GetQuota("codex") is { Snapshot: { } codexSnapshot } codex)
         {
+            string? quotaNotice = ProviderQuotaState.Notice(codexSnapshot, codex.Outcome, _liveSession.Clock,
+                SnapshotFreshness.DefaultMaxAge, _getString);
             providers.AddRange(CodexDashboardProjector.Create(
                 codexSnapshot,
                 _liveSession.Clock,
                 _getString,
-                codex.WindowUsedTokens).Providers);
+                codex.WindowUsedTokens).Providers
+                .Select(card => card with { NoticeText = quotaNotice ?? card.NoticeText }));
         }
 
         if (_liveSession.GetQuota("claude") is { Snapshot: { } claudeSnapshot } claude)
@@ -976,17 +1083,28 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         OnPropertyChanged(nameof(Visualization));
         OnPropertyChanged(nameof(VisualizationToggleIcon));
         OnPropertyChanged(nameof(VisualizationToggleText));
-        if (previous.QuotaDisplay != settings.QuotaDisplay)
-        {
-            AccountQuotas = StyleAccounts(AccountQuotas);
-            if (GrokQuota is not null)
-            {
-                GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, settings.QuotaDisplay);
-            }
-            RebuildCompactProjection();
-        }
+        _liveSession.Appearance = settings;
         bool dashboardProjectionChanged = previous.UsageDisplay != settings.UsageDisplay
             || previous.ResetTimeDisplay != settings.ResetTimeDisplay;
+        if (dashboardProjectionChanged && !IsSampleModeEnabled)
+        {
+            _liveSession.RefreshAccountQuotas();
+        }
+
+        if (previous.QuotaDisplay != settings.QuotaDisplay || dashboardProjectionChanged)
+        {
+            AccountQuotas = StyleAccounts(IsSampleModeEnabled ? AccountQuotas : _liveSession.AccountQuotas);
+            if (GrokQuota is not null)
+            {
+                GrokQuota = GrokQuotaCard.Create(_liveSession.GetQuota("grok").Snapshot, _liveSession.Clock, _getString, settings);
+            }
+        }
+
+        if (previous.QuotaDisplay != settings.QuotaDisplay)
+        {
+            RebuildCompactProjection();
+        }
+
         if (dashboardProjectionChanged && _rawDashboard is not null)
         {
             PublishActiveDashboard(_rawDashboard);
@@ -1067,6 +1185,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             includeVisualizations: materializeVisualizations,
             periodDays: CompactPeriodDays);
         ProviderSummaries = projection.ProviderSummaries;
+        PeriodProviderSummaries = projection.PeriodProviderSummaries;
+        EmptyPeriodText = projection.EmptyPeriodText;
         ObservedProviders = projection.PeriodProviderSummaries.Where(summary => summary.HasData).ToArray();
         SpendProviders = projection.PeriodProviderSummaries.Where(summary => summary.CostUsd > 0).ToArray();
         ProviderOptions = projection.ProviderOptions;

@@ -1,6 +1,7 @@
 using TokenUsage.App.Services;
 using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.App.ViewModels.Sample;
+using TokenUsage.Core.Appearance;
 using TokenUsage.Core.Cache;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Session;
@@ -65,6 +66,9 @@ public sealed class LiveDashboardSession : IDisposable
     public bool UsesClaudeAccounts => _accounts?.IsActivated(ClaudeProviderId) == true;
     public IReadOnlyList<AccountQuota> AccountQuotas { get; private set; } = [];
 
+    /// <summary>The used-or-left and reset-time settings account rows follow.</summary>
+    public AppearanceSettings Appearance { get; set; } = AppearanceSettings.Default;
+
     /// <summary>
     /// The live quota state for one provider. Codex and Claude keep the reading this session
     /// last published, with local token counts per open window; any other provider reads the
@@ -103,6 +107,12 @@ public sealed class LiveDashboardSession : IDisposable
 
     public bool HasLocalUsage { get; private set; }
 
+    /// <summary>How far the running local scan has come, or null while none runs.</summary>
+    public LocalUsageRefreshProgress? LocalScanProgress { get; private set; }
+
+    /// <summary>Raised on the bound context when <see cref="LocalScanProgress"/> changes.</summary>
+    public event EventHandler? LocalScanProgressChanged;
+
 
     public SampleDataState DataState { get; private set; } = SampleDataState.Idle;
 
@@ -132,7 +142,7 @@ public sealed class LiveDashboardSession : IDisposable
             ProviderSnapshot? snapshot = state.Snapshots.FirstOrDefault(item => item.InstanceKey == account.InstanceKey);
             state.Outcomes.TryGetValue(account.InstanceKey.Value, out ProviderOutcome? outcome);
             return AccountQuota.Create(account, snapshot, outcome, Clock, _getString,
-                profileCounts[account.InstanceKey.ProviderId] > 1);
+                profileCounts[account.InstanceKey.ProviderId] > 1, Appearance);
         }).ToArray();
         if (next.Length != AccountQuotas.Count
             || next.Where((account, index) => !account.HasSameContent(AccountQuotas[index])).Any())
@@ -547,7 +557,33 @@ public sealed class LiveDashboardSession : IDisposable
         finally
         {
             EndLocalRefresh(cancellation);
+            ShowLocalScan(null);
         }
+    }
+
+    private void ShowLocalScan(LocalUsageRefreshProgress? progress)
+    {
+        SynchronizationContext? context = _synchronizationContext;
+        if (context is null || ReferenceEquals(SynchronizationContext.Current, context))
+        {
+            Apply();
+        }
+        else
+        {
+            context.Post(_ => Apply(), null);
+        }
+
+        void Apply()
+        {
+            if (_disposed) return;
+            LocalScanProgress = progress;
+            LocalScanProgressChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private sealed class LocalScanReporter(LiveDashboardSession session) : IProgress<LocalUsageRefreshProgress>
+    {
+        public void Report(LocalUsageRefreshProgress value) => session.ShowLocalScan(value);
     }
 
     /// <summary>
@@ -597,7 +633,7 @@ public sealed class LiveDashboardSession : IDisposable
         try
         {
             LocalUsageDashboardResult dashboard = await _localUsage
-                .RefreshDashboardAsync(getString, cancellationToken)
+                .RefreshDashboardAsync(getString, new LocalScanReporter(this), cancellationToken)
                 .ConfigureAwait(true);
             if (version == Volatile.Read(ref _refreshVersion)
                 && !cancellationToken.IsCancellationRequested)
