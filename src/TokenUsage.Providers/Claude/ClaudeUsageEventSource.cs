@@ -11,7 +11,7 @@ using TokenUsage.Providers.Pricing;
 namespace TokenUsage.Providers.Claude;
 
 public sealed class ClaudeUsageEventSource :
-    IHistoryPreservingUsageEventSource,
+    IWindowedSnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "claude-jsonl/4";
@@ -57,6 +57,8 @@ public sealed class ClaudeUsageEventSource :
     }
 
     public SourceKind SourceKind => SourceKind.LocalLog;
+
+    public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.HistoryPreserving;
 
     public AgentId AgentId { get; } = new("claude");
 

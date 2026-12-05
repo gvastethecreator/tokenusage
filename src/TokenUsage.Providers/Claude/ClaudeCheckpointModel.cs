@@ -1,8 +1,9 @@
 using TokenUsage.Core.Usage;
+using TokenUsage.Providers.LocalScan;
 
 namespace TokenUsage.Providers.Claude;
 
-internal sealed class CheckpointState
+internal sealed class CheckpointState : IAdmittedCheckpointState
 {
     [System.Text.Json.Serialization.JsonIgnore] public bool Imported { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public bool ResetImported { get; set; }

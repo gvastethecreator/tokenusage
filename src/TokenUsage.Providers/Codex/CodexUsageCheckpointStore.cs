@@ -1,11 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TokenUsage.Core.Storage;
 using TokenUsage.Core.Usage;
+using TokenUsage.Providers.LocalScan;
 
 namespace TokenUsage.Providers.Codex;
 
-internal sealed class CodexUsageCheckpointStore
+internal sealed class CodexUsageCheckpointStore(string path, TimeProvider clock, UsageSourceInstanceId sourceAuthority,
+    string timeZone) : AdmittedCheckpointStore<CodexUsageCheckpointState>(new(path, "TokenUsage.CodexUsageCheckpoint",
+        clock, "Timed out while waiting for the Codex usage checkpoint lock."), "Codex")
 {
     private const int SchemaVersion = 4;
     private static readonly JsonSerializerOptions SerializerOptions = new()
@@ -16,48 +18,16 @@ internal sealed class CodexUsageCheckpointStore
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    private readonly VersionedDocumentFile _document;
-    private readonly UsageSourceInstanceId _sourceAuthority;
-    private readonly string _timeZone;
-    private CodexUsageCheckpointState? _cached;
-    private string? _cachedAdmission;
+    private readonly UsageSourceInstanceId _sourceAuthority = sourceAuthority;
+    private readonly string _timeZone = timeZone;
 
-    public CodexUsageCheckpointStore(string path, TimeProvider clock, UsageSourceInstanceId sourceAuthority, string timeZone)
-    {
-        _sourceAuthority = sourceAuthority;
-        _timeZone = timeZone;
-        _document = new VersionedDocumentFile(
-            path,
-            "TokenUsage.CodexUsageCheckpoint",
-            clock,
-            "Timed out while waiting for the Codex usage checkpoint lock.");
-    }
-
-    public Task<(TResult Result, IUsageReadCheckpoint Checkpoint)> PrepareAsync<TResult>(
-        Func<CodexUsageCheckpointState, TResult> update,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(update);
-        return _document.RunLockedAsync(() =>
-        {
-            using var database = new UsageCheckpointDatabase(_document.DocumentPath + ".sqlite");
-            string? admission = database.Read("meta", "admission");
-            CodexUsageCheckpointState state = _cached is not null && _cachedAdmission == admission
-                ? _cached : Load(database);
-            _cached = null; // A prepared read exclusively owns its mutable state until admission.
-            state.BeginRead();
-            TResult result = update(state);
-            return (result, (IUsageReadCheckpoint)new PendingCheckpoint(this, state, admission));
-        }, cancellationToken);
-    }
-
-    private CodexUsageCheckpointState Load(UsageCheckpointDatabase database)
+    protected override CodexUsageCheckpointState Load(UsageCheckpointDatabase database)
     {
         string? header = database.Read("meta", "header");
         if (header is null)
         {
             // v0.0.1-preview.6 introduced this database; an older JSON checkpoint is never read or changed.
-            return _document.Exists
+            return DocumentExists
                 ? throw new NotSupportedException(
                     "Codex checkpoint predates v0.0.1-preview.6 and cannot be upgraded; the original was preserved.")
                 : new CodexUsageCheckpointState { SourceAuthority = _sourceAuthority };
@@ -83,38 +53,6 @@ internal sealed class CodexUsageCheckpointStore
         if (document.TimeZone != _timeZone) state.PrunedThrough = null;
         state.Imported = true;
         return state;
-    }
-
-    private sealed class PendingCheckpoint(CodexUsageCheckpointStore owner,
-        CodexUsageCheckpointState state, string? admission) : IUsageReadCheckpoint
-    {
-        private bool _committed;
-        public async Task PersistAsync(Func<Task<bool>> persist, CancellationToken cancellationToken = default)
-        {
-            ArgumentNullException.ThrowIfNull(persist);
-            await owner._document.RunLockedAsync(() =>
-            {
-                if (_committed) return true;
-                using var database = new UsageCheckpointDatabase(owner._document.DocumentPath + ".sqlite");
-                if (database.Read("meta", "admission") != admission)
-                    throw new IOException("Codex checkpoint changed after this read; retry collection.");
-                cancellationToken.ThrowIfCancellationRequested();
-                // Fence other prepared reads even if persistence fails or withholds rows.
-                // This file has no offsets or usage: source progress remains unchanged.
-                string fence = Guid.NewGuid().ToString("N");
-                database.Commit(() => database.Write("meta", "admission", fence));
-                // RunLockedAsync owns a thread-affine mutex on a worker thread. Keep that
-                // thread until persistence finishes; the callback must not acquire this lock.
-                if (persist().GetAwaiter().GetResult())
-                {
-                    owner.Write(database, state);
-                    owner._cached = state;
-                    owner._cachedAdmission = fence;
-                }
-                _committed = true;
-                return true;
-            }, cancellationToken).ConfigureAwait(false);
-        }
     }
 
     private CodexUsageCheckpointState LoadDocument(DocumentV1 document)
@@ -175,7 +113,7 @@ internal sealed class CodexUsageCheckpointStore
             return state;
     }
 
-    private void Write(UsageCheckpointDatabase database, CodexUsageCheckpointState state)
+    protected override void Write(UsageCheckpointDatabase database, CodexUsageCheckpointState state)
     {
         database.Commit(() =>
         {
@@ -325,7 +263,7 @@ internal sealed class CodexUsageCheckpointStore
     }
 }
 
-internal sealed class CodexUsageCheckpointState
+internal sealed class CodexUsageCheckpointState : IAdmittedCheckpointState
 {
     public bool Imported { get; set; }
     public bool ForceSnapshot { get; set; }

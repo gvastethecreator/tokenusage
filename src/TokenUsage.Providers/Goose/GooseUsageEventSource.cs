@@ -15,7 +15,6 @@ namespace TokenUsage.Providers.Goose;
 /// It never selects messages or session content.
 /// </summary>
 public sealed class GooseUsageEventSource :
-    ISnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "goose-sessions/4";
@@ -48,6 +47,8 @@ public sealed class GooseUsageEventSource :
     }
 
     public SourceKind SourceKind => SourceKind.LocalDatabase;
+
+    public UsagePersistenceStrategy PersistenceStrategy => UsagePersistenceStrategy.Snapshot;
 
     public AgentId AgentId { get; } = new("goose");
 
