@@ -38,16 +38,10 @@ internal sealed class CodexUsageCheckpointStore(string path, TimeProvider clock,
         document.Files.AddRange(database.ReadRecords("file").Select(row =>
             JsonSerializer.Deserialize<FileV1>(row.Value, SerializerOptions)
             ?? throw new InvalidDataException("Codex checkpoint file is invalid.")));
-        var files = document.Files.ToDictionary(file => file.SessionIdentity, StringComparer.Ordinal);
-        foreach (var row in database.ReadRecords("observation"))
-        {
-            int separator = row.Identity.IndexOf('\0');
-            if (separator < 0 || !files.TryGetValue(row.Identity[..separator], out FileV1? file))
-                throw new InvalidDataException("Codex checkpoint observation has no file.");
-            file.Observations.Add(JsonSerializer.Deserialize<ObservationV1>(row.Value, SerializerOptions)
-                ?? throw new InvalidDataException("Codex checkpoint observation is invalid."));
-        }
         CodexUsageCheckpointState state = LoadDocument(document);
+        // Observations stay in the database; a scan reads them only to prune or replay.
+        state.ObservationsPersisted = true;
+        state.DatabasePath = DatabasePath;
         state.Progress = database.Read("meta", "progress");
         state.PrunedThrough = DateOnly.TryParse(database.Read("meta", "pruned"), out DateOnly day) ? day : null;
         if (document.TimeZone != _timeZone) state.PrunedThrough = null;
@@ -98,13 +92,7 @@ internal sealed class CodexUsageCheckpointStore(string path, TimeProvider clock,
                 checkpoint.PrefixLength = file.PrefixLength;
                 checkpoint.PrefixHash = file.PrefixHash;
                 checkpoint.BoundaryHash = file.BoundaryHash;
-                checkpoint.Observations.AddRange(file.Observations.Select(item => new CodexNumericObservation(
-                    item.Key, item.Timestamp, item.Model, ToTokens(item.Tokens)!, item.Precision, item.IntervalStart, item.ObservedModel, item.Effort, item.Tier,
-                    item.Measured, item.RecordKind, item.RepresentationRevision,
-                    item.PricingTierUnverified)));
-                if ((checkpoint.PreviousMeasured & ~CodexMeasuredComponents.All) != 0
-                    || checkpoint.Observations.Any(item => (item.Measured & ~CodexMeasuredComponents.All) != 0
-                        || !Enum.IsDefined(item.RecordKind) || item.RepresentationRevision is <= 0))
+                if ((checkpoint.PreviousMeasured & ~CodexMeasuredComponents.All) != 0)
                     return RejectInvalid();
 
                 state.Files[file.SessionIdentity] = checkpoint;
@@ -112,6 +100,24 @@ internal sealed class CodexUsageCheckpointStore(string path, TimeProvider clock,
 
             return state;
     }
+
+    /// <summary>Reads one stored observation row, with the checks a full load applied.</summary>
+    internal static CodexNumericObservation ParseObservation(string value)
+    {
+        ObservationV1 item = JsonSerializer.Deserialize<ObservationV1>(value, SerializerOptions)
+            ?? throw new InvalidDataException("Codex checkpoint observation is invalid.");
+        if (item.Tokens is null || (item.Measured & ~CodexMeasuredComponents.All) != 0
+            || !Enum.IsDefined(item.RecordKind) || item.RepresentationRevision is <= 0)
+            throw new InvalidDataException("Codex checkpoint is invalid; the original was preserved.");
+        return new CodexNumericObservation(
+            item.Key, item.Timestamp, item.Model, ToTokens(item.Tokens)!, item.Precision, item.IntervalStart, item.ObservedModel,
+            item.Effort, item.Tier, item.Measured, item.RecordKind, item.RepresentationRevision, item.PricingTierUnverified);
+    }
+
+    protected override void Attach(CodexUsageCheckpointState state, UsageCheckpointDatabase database) =>
+        state.Database = database;
+
+    protected override void Detach(CodexUsageCheckpointState state) => state.Database = null;
 
     protected override void Write(UsageCheckpointDatabase database, CodexUsageCheckpointState state)
     {
@@ -153,6 +159,10 @@ internal sealed class CodexUsageCheckpointStore(string path, TimeProvider clock,
             foreach (string key in state.RemovedObservations) database.Write("observation", key, null);
         });
         state.Imported = true;
+        // Every observation is committed; drop the in-memory copies.
+        foreach (CodexUsageFileCheckpoint file in state.Files.Values) file.Observations.Clear();
+        state.ObservationsPersisted = true;
+        state.DatabasePath = DatabasePath;
     }
 
     private static CodexUsageCheckpointState RejectInvalid() =>
@@ -285,6 +295,56 @@ internal sealed class CodexUsageCheckpointState : IAdmittedCheckpointState
     public UsageSourceInstanceId? SourceAuthority { get; set; }
     public Dictionary<string, CodexUsageFileCheckpoint> Files { get; } =
         new(StringComparer.Ordinal);
+
+    /// <summary>True when committed observations stay in the checkpoint database. Each file then
+    /// holds only the observations this process read and has not committed.</summary>
+    public bool ObservationsPersisted { get; set; }
+
+    /// <summary>The checkpoint database while a read or a commit holds it open.</summary>
+    public UsageCheckpointDatabase? Database { get; set; }
+
+    /// <summary>The file that holds committed observations.</summary>
+    public string? DatabasePath { get; set; }
+
+    private const string ObservationKind = "observation";
+
+    private UsageCheckpointDatabase Rows => Database
+        ?? throw new InvalidOperationException("The Codex checkpoint database is not open for this read.");
+
+    public bool HasObservations => Files.Values.Any(file => file.Observations.Count > 0)
+        || ObservationsPersisted && Rows.HasRecordsOtherThan(ObservationKind, RemovedObservations);
+
+    /// <summary>Committed observations whose stored timestamp text sorts below <paramref name="bound"/>.</summary>
+    public IEnumerable<(string Identity, CodexNumericObservation Observation)> PersistedObservationsBelow(string bound)
+    {
+        if (!ObservationsPersisted) yield break;
+        foreach ((string identity, string value) in Rows.ReadRecordsBelow(ObservationKind, "timestamp", bound).ToArray())
+            yield return (identity, CodexUsageCheckpointStore.ParseObservation(value));
+    }
+
+    /// <summary>Every observation, for a full replay: committed rows first, then this read's.
+    /// Committed rows are read through a connection of their own, so a replay can run while
+    /// persistence holds the checkpoint or after the read returned.</summary>
+    public IEnumerable<CodexNumericObservation> AllObservations()
+    {
+        if (ObservationsPersisted)
+        {
+            using var rows = new UsageCheckpointDatabase(DatabasePath
+                ?? throw new InvalidOperationException("Persisted Codex observations need their checkpoint database."));
+            foreach ((string identity, string value) in rows.ReadRecords(ObservationKind))
+            {
+                int separator = identity.IndexOf('\0');
+                if (separator < 0 || !Files.ContainsKey(identity[..separator]))
+                    throw new InvalidDataException("Codex checkpoint observation has no file.");
+                if (!RemovedObservations.Contains(identity))
+                    yield return CodexUsageCheckpointStore.ParseObservation(value);
+            }
+        }
+
+        foreach (CodexUsageFileCheckpoint file in Files.Values)
+            foreach (CodexNumericObservation observation in file.Observations)
+                yield return observation;
+    }
 }
 
 internal sealed class CodexUsageFileCheckpoint(

@@ -32,6 +32,9 @@ internal abstract class AdmittedCheckpointStore<TState>
 
     protected bool DocumentExists => _document?.Exists == true;
 
+    /// <summary>The database file that holds this store's committed records.</summary>
+    protected string? DatabasePath => _document is null ? null : _document.DocumentPath + ".sqlite";
+
     public Task<(TResult Result, IUsageReadCheckpoint Checkpoint)> PrepareAsync<TResult>(
         Func<TState, TResult> read, CancellationToken cancellationToken)
     {

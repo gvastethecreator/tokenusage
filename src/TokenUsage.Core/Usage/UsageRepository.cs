@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TokenUsage.Core.Providers;
@@ -143,40 +145,113 @@ public sealed partial class UsageRepository
         await using SqliteTransaction transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken)
                 .ConfigureAwait(false);
-        DateOnly[] previousDates = await LoadExistingEventDatesAsync(
-                connection,
-                transaction,
-                agentId,
-                batch,
-                cancellationToken)
-            .ConfigureAwait(false);
-        var supersededDates = new HashSet<DateOnly>();
-        var supersededKeys = new HashSet<string>(StringComparer.Ordinal);
-        foreach (UsageEventKey key in supersededEventKeys ?? [])
+        UsageIngestResult result = await UpsertAgentEventsOnAsync(connection, transaction, agentId, batch,
+            supersededEventKeys ?? [], cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return result;
+    }
+
+    /// <summary>
+    /// Upserts a source's whole batch unless it equals the batch this agent last stored. Only
+    /// this write and retention change these rows; retention tombstones the rows it removes, so
+    /// replaying an equal batch after it writes nothing either. The fingerprint commits with the rows.
+    /// </summary>
+    internal async Task UpsertAgentSnapshotAsync(
+        AgentId agentId,
+        IEnumerable<UsageEvent> events,
+        IReadOnlyList<UsageEventKey> supersededEventKeys,
+        CancellationToken cancellationToken)
+    {
+        UsageEvent[] batch = ValidateAgentBatch(agentId, events, "Upsert");
+        if (batch.Length == 0) return;
+        string cursorId = "snapshot/" + agentId.Value;
+        string fingerprint = SnapshotFingerprint(batch, supersededEventKeys);
+        await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using SqliteTransaction transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        if (await ReadCursorOnAsync(connection, transaction, cursorId, cancellationToken).ConfigureAwait(false) == fingerprint)
+            return;
+        await UpsertAgentEventsOnAsync(connection, transaction, agentId, batch, supersededEventKeys,
+            cancellationToken).ConfigureAwait(false);
+        await WriteCursorOnAsync(connection, transaction, cursorId, fingerprint, cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static string SnapshotFingerprint(UsageEvent[] batch, IReadOnlyList<UsageEventKey> supersededEventKeys)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var text = new StringBuilder("snapshot-batch/v1\n");
+        text.Append(CurrentSchemaVersion.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        foreach (UsageEventKey key in supersededEventKeys)
+            Append("$retire", key.Value);
+        foreach (UsageEvent row in batch)
         {
-            if (batch.Any(row => row.EventKey == key))
-                throw new ArgumentException("An admitted event cannot supersede itself.", nameof(supersededEventKeys));
+            VisitUsageEventValues(row, UsageRollupAggregator.CivilDate(row), Append);
+            text.Append('\n');
+            if (text.Length > 64 * 1024) Flush();
+        }
+        Flush();
+        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+
+        void Append(string name, object value)
+        {
+            string encoded = value switch
+            {
+                DBNull => "null",
+                bool flag => flag ? "true" : "false",
+                string s => "s" + s.Length.ToString(CultureInfo.InvariantCulture) + ":" + s,
+                IFormattable formattable => value.GetType().Name + ":" + formattable.ToString(null, CultureInfo.InvariantCulture),
+                _ => throw new InvalidOperationException("An event column has no stable text form."),
+            };
+            text.Append(name).Append('=').Append(encoded).Append('\0');
+        }
+
+        void Flush()
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(text.ToString()));
+            text.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Upserts one agent's events and rebuilds the rollups of the dates the write changed. A
+    /// rebuild cannot restore retained history, so a changed date whose rollups count more events
+    /// than existed before this write fails the transaction before commit.
+    /// </summary>
+    private static async Task<UsageIngestResult> UpsertAgentEventsOnAsync(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        AgentId agentId,
+        UsageEvent[] batch,
+        IReadOnlyList<UsageEventKey> supersededEventKeys,
+        CancellationToken cancellationToken)
+    {
+        if (supersededEventKeys.Any(key => batch.Any(row => row.EventKey == key)))
+            throw new ArgumentException("An admitted event cannot supersede itself.", nameof(supersededEventKeys));
+        Dictionary<string, RollupGroup> currentGroups = await LoadExistingEventGroupsAsync(
+                connection, transaction, agentId, batch, cancellationToken)
+            .ConfigureAwait(false);
+        // Rows each changed rollup group held before this write, minus the rows it holds after it.
+        var removedRows = new Dictionary<RollupGroup, int>();
+        var supersededKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (UsageEventKey key in supersededEventKeys)
+        {
+            if (supersededKeys.Contains(key.Value)) continue;
             await using SqliteCommand retire = connection.CreateCommand();
             retire.Transaction = transaction;
-            retire.CommandText = "SELECT civil_date FROM usage_event WHERE event_key = $key AND agent_id = $agent AND source_instance_id IS NULL";
+            retire.CommandText = """
+                SELECT civil_date, grouping_time_zone_id, COALESCE(model_provider_id, ''), model_id
+                FROM usage_event WHERE event_key = $key AND agent_id = $agent AND source_instance_id IS NULL;
+                """;
             retire.Parameters.AddWithValue("$key", key.Value);
             retire.Parameters.AddWithValue("$agent", agentId.Value);
-            if (await retire.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string date)
+            await using SqliteDataReader reader = await retire.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
-                DateOnly retiredDate = DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-                await VerifyRetainedRollupsCanRebuildAsync(connection, transaction, agentId,
-                    retiredDate, retiredDate, cancellationToken).ConfigureAwait(false);
-                supersededDates.Add(retiredDate);
                 supersededKeys.Add(key.Value);
+                AddRows(removedRows, ReadRollupGroup(reader), 1);
             }
         }
-        HashSet<string> retiredKeys = await LoadTombstonedKeysAsync(connection, transaction, batch, cancellationToken)
-            .ConfigureAwait(false);
-        foreach (DateOnly date in previousDates.Concat(batch
-                     .Where(row => !retiredKeys.Contains(row.EventKey.Value))
-                     .Select(row => UsageRollupAggregator.CivilDate(row))).Distinct())
-            await VerifyRetainedRollupsCanRebuildAsync(connection, transaction, agentId,
-                date, date, cancellationToken).ConfigureAwait(false);
         foreach (string key in supersededKeys)
         {
             await using SqliteCommand retire = connection.CreateCommand();
@@ -198,23 +273,96 @@ public sealed partial class UsageRepository
                 EventWriteKind.Upsert,
                 cancellationToken)
             .ConfigureAwait(false);
-
-        if (written.Length > 0 || supersededDates.Count > 0)
+        foreach (UsageEvent row in written)
         {
-            DateOnly[] dates = previousDates.Concat(supersededDates)
-                .Concat(written.Select(UsageRollupAggregator.CivilDate))
-                .Distinct()
-                .ToArray();
+            var group = new RollupGroup(FormatDate(UsageRollupAggregator.CivilDate(row)), row.GroupingTimeZoneId,
+                row.ModelProviderId?.Value ?? string.Empty, row.ModelId.Value);
+            if (currentGroups.TryGetValue(row.EventKey.Value, out RollupGroup before))
+                AddRows(removedRows, before, 1);
+            AddRows(removedRows, group, -1);
+            currentGroups[row.EventKey.Value] = group;
+        }
+
+        if (removedRows.Count > 0)
+        {
+            string[] dates = removedRows.Keys.Select(group => group.Date).Distinct(StringComparer.Ordinal).ToArray();
+            await VerifyChangedRollupsCanRebuildAsync(connection, transaction, agentId, dates, removedRows,
+                cancellationToken).ConfigureAwait(false);
             await RebuildAgentRollupsForDatesAsync(
                     connection,
                     transaction,
                     agentId,
-                    dates,
+                    dates.Select(date => DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray(),
                     cancellationToken)
                 .ConfigureAwait(false);
         }
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return new UsageIngestResult(written.Length, batch.Length - written.Length);
+    }
+
+    private readonly record struct RollupGroup(string Date, string TimeZone, string Provider, string Model);
+
+    private static RollupGroup ReadRollupGroup(SqliteDataReader reader) =>
+        new(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3));
+
+    private static void AddRows(Dictionary<RollupGroup, int> rows, RollupGroup group, int count) =>
+        rows[group] = rows.GetValueOrDefault(group) + count;
+
+    private static async Task<Dictionary<string, RollupGroup>> LoadExistingEventGroupsAsync(
+        SqliteConnection connection, SqliteTransaction transaction, AgentId agentId,
+        UsageEvent[] batch, CancellationToken cancellationToken)
+    {
+        var groups = new Dictionary<string, RollupGroup>(StringComparer.Ordinal);
+        await ForEachKeyChunkAsync(
+            batch.Select(row => row.EventKey.Value).Distinct(StringComparer.Ordinal).ToArray(),
+            async command =>
+            {
+                command.Parameters.AddWithValue("$agent", agentId.Value);
+                await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                    groups[reader.GetString(4)] = ReadRollupGroup(reader);
+            },
+            connection,
+            transaction,
+            """
+            SELECT civil_date, grouping_time_zone_id, COALESCE(model_provider_id, ''), model_id, event_key
+            FROM usage_event WHERE agent_id = $agent AND event_key IN ({0});
+            """,
+            cancellationToken).ConfigureAwait(false);
+        return groups;
+    }
+
+    /// <summary>
+    /// Fails when a rollup on a changed date counts more events than its group held before the
+    /// write: that difference is retained history a rebuild would lose.
+    /// </summary>
+    private static async Task VerifyChangedRollupsCanRebuildAsync(SqliteConnection connection,
+        SqliteTransaction transaction, AgentId agentId, string[] dates,
+        Dictionary<RollupGroup, int> removedRows, CancellationToken cancellationToken)
+    {
+        await using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        string[] names = dates.Select((_, index) => "$date" + index.ToString(CultureInfo.InvariantCulture)).ToArray();
+        command.CommandText = $"""
+            SELECT r.civil_date, r.grouping_time_zone_id, r.model_provider_id, r.model_id, r.event_count,
+                (SELECT COUNT(*) FROM usage_event e
+                 WHERE e.agent_id = r.agent_id AND e.civil_date = r.civil_date
+                   AND e.grouping_time_zone_id = r.grouping_time_zone_id
+                   AND COALESCE(e.model_provider_id, '') = r.model_provider_id
+                   AND e.model_id = r.model_id)
+            FROM daily_usage_rollup r
+            WHERE r.agent_id = $agent AND r.civil_date IN ({string.Join(", ", names)});
+            """;
+        command.Parameters.AddWithValue("$agent", agentId.Value);
+        for (int index = 0; index < dates.Length; index++)
+            command.Parameters.AddWithValue(names[index], dates[index]);
+        await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            long rowsBefore = reader.GetInt64(5) + removedRows.GetValueOrDefault(ReadRollupGroup(reader));
+            if (reader.GetInt64(4) > rowsBefore)
+                throw new InvalidDataException("Retained aggregate history cannot be replaced without its underlying records.");
+        }
     }
 
     public async Task<IReadOnlyList<DailyUsageRollup>> QueryDailyRollupsAsync(
@@ -273,43 +421,78 @@ public sealed partial class UsageRepository
         DateTimeOffset fromInclusiveUtc,
         DateTimeOffset toExclusiveUtc,
         AgentId agentId,
+        CancellationToken cancellationToken = default) =>
+        (await SumTokensAsync([fromInclusiveUtc], toExclusiveUtc, agentId, cancellationToken)
+            .ConfigureAwait(false))[0];
+
+    /// <summary>
+    /// Token totals one agent recorded from each start until <paramref name="toExclusiveUtc"/>,
+    /// read in one pass over the widest range.
+    /// </summary>
+    public async Task<long[]> SumTokensAsync(
+        IReadOnlyList<DateTimeOffset> fromInclusiveUtc,
+        DateTimeOffset toExclusiveUtc,
+        AgentId agentId,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(agentId);
-        UtcTimestamp.Require(fromInclusiveUtc, nameof(fromInclusiveUtc));
+        ArgumentNullException.ThrowIfNull(fromInclusiveUtc);
         UtcTimestamp.Require(toExclusiveUtc, nameof(toExclusiveUtc));
-        if (toExclusiveUtc <= fromInclusiveUtc)
+        foreach (DateTimeOffset from in fromInclusiveUtc)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(toExclusiveUtc),
-                "The exclusive end of an event range must follow its start.");
+            UtcTimestamp.Require(from, nameof(fromInclusiveUtc));
+            if (toExclusiveUtc <= from)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(toExclusiveUtc),
+                    "The exclusive end of an event range must follow its start.");
+            }
         }
 
+        if (fromInclusiveUtc.Count == 0)
+        {
+            return [];
+        }
+
+        string[] columns = ["input_tokens", "output_tokens", "reasoning_tokens", "cache_read_tokens", "cache_write_tokens"];
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken)
             .ConfigureAwait(false);
         await using SqliteCommand command = connection.CreateCommand();
-        // Sum columns separately so SQLite cannot promote a per-event integer overflow
-        // to a floating-point value. The final addition is also checked.
-        command.CommandText = """
-            SELECT COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0),
-                   COALESCE(SUM(reasoning_tokens), 0), COALESCE(SUM(cache_read_tokens), 0),
-                   COALESCE(SUM(cache_write_tokens), 0)
+        var sums = new List<string>();
+        for (int window = 0; window < fromInclusiveUtc.Count; window++)
+        {
+            string from = "$from" + window.ToString(CultureInfo.InvariantCulture);
+            // Sum columns separately so SQLite cannot promote a per-event integer overflow
+            // to a floating-point value. The final addition is also checked.
+            sums.AddRange(columns.Select(column => $"""
+                COALESCE(SUM(CASE WHEN occurred_at_utc >= {from}
+                    AND (time_precision = 1 OR (time_precision = 2 AND interval_started_at_utc >= {from}))
+                    THEN {column} END), 0)
+                """));
+            command.Parameters.AddWithValue(
+                from, fromInclusiveUtc[window].ToString("O", CultureInfo.InvariantCulture));
+        }
+
+        command.CommandText = $"""
+            SELECT {string.Join(",\n", sums)}
             FROM usage_event
             WHERE agent_id = $agentId
-              AND occurred_at_utc >= $from AND occurred_at_utc < $to
-              AND record_kind NOT IN (3, 4)
-              AND (time_precision = 1 OR (time_precision = 2 AND interval_started_at_utc >= $from));
+              AND occurred_at_utc >= $earliest AND occurred_at_utc < $to
+              AND record_kind NOT IN (3, 4);
             """;
         command.Parameters.AddWithValue("$agentId", agentId.Value);
         command.Parameters.AddWithValue(
-            "$from", fromInclusiveUtc.ToString("O", CultureInfo.InvariantCulture));
+            "$earliest", fromInclusiveUtc.Min().ToString("O", CultureInfo.InvariantCulture));
         command.Parameters.AddWithValue(
             "$to", toExclusiveUtc.ToString("O", CultureInfo.InvariantCulture));
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken)
             .ConfigureAwait(false);
         await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
-        return checked(reader.GetInt64(0) + reader.GetInt64(1) + reader.GetInt64(2)
-            + reader.GetInt64(3) + reader.GetInt64(4));
+        var totals = new long[fromInclusiveUtc.Count];
+        for (int window = 0; window < totals.Length; window++)
+            for (int column = 0; column < columns.Length; column++)
+                totals[window] = checked(totals[window] + reader.GetInt64(window * columns.Length + column));
+        return totals;
     }
 
     public async Task<bool> HasUsageForAgentAsync(
@@ -1080,51 +1263,50 @@ public sealed partial class UsageRepository
         UsageEvent usageEvent,
         DateOnly civilDate)
     {
-        bool createParameters = command.Parameters.Count == 0;
-        SetValue("$eventKey", usageEvent.EventKey.Value);
-        SetValue("$agentId", usageEvent.AgentId.Value);
-        SetValue("$modelProviderId", (object?)usageEvent.ModelProviderId?.Value ?? DBNull.Value);
-        SetValue("$modelId", usageEvent.ModelId.Value);
-        SetValue("$occurredAt", usageEvent.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture));
-        SetValue("$timeZone", usageEvent.GroupingTimeZoneId);
-        SetValue("$civilDate", FormatDate(civilDate));
-        SetValue("$input", usageEvent.Tokens.Input);
-        SetValue("$output", usageEvent.Tokens.Output);
-        SetValue("$reasoning", usageEvent.Tokens.Reasoning);
-        SetValue("$cacheRead", usageEvent.Tokens.CacheRead);
-        SetValue("$cacheWrite", usageEvent.Tokens.CacheWrite);
-        SetValue("$costKind", (int)usageEvent.Cost.Kind);
-        SetValue("$reported", ToDatabaseValue(usageEvent.Cost.ReportedCostUsd));
-        SetValue("$estimated", ToDatabaseValue(usageEvent.Cost.EstimatedCostUsd));
-        SetValue("$catalogVersion", (object?)usageEvent.Cost.CatalogVersion ?? DBNull.Value);
-        SetValue("$priceMatch", (object?)usageEvent.Cost.ExactPriceMatch ?? DBNull.Value);
-        SetValue("$parserVersion", usageEvent.ParserVersion);
-        SetValue("$coverage", (int)usageEvent.Coverage);
-        SetValue("$observedModel", (object?)usageEvent.ObservedModelId?.Value ?? DBNull.Value);
-        SetValue("$effort", (object?)usageEvent.ReasoningEffort ?? DBNull.Value);
-        SetValue("$tier", (object?)usageEvent.ServiceTier ?? DBNull.Value);
-        SetValue("$sourceInstance", (object?)usageEvent.DetailMetadata.SourceInstance?.Value ?? DBNull.Value);
-        SetValue("$recordKind", (int)usageEvent.DetailMetadata.RecordKind);
-        SetValue("$representationRevision", (object?)usageEvent.DetailMetadata.RepresentationRevision ?? DBNull.Value);
-        SetValue("$inputAvailability", (int)usageEvent.DetailMetadata.Input);
-        SetValue("$outputAvailability", (int)usageEvent.DetailMetadata.Output);
-        SetValue("$reasoningAvailability", (int)usageEvent.DetailMetadata.Reasoning);
-        SetValue("$cacheReadAvailability", (int)usageEvent.DetailMetadata.CacheRead);
-        SetValue("$cacheWriteAvailability", (int)usageEvent.DetailMetadata.CacheWrite);
-        SetValue("$precision", (int)usageEvent.TimePrecision);
-        SetValue("$intervalStart", (object?)usageEvent.IntervalStartedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+        if (command.Parameters.Count == 0)
+            VisitUsageEventValues(usageEvent, civilDate, (name, value) => command.Parameters.AddWithValue(name, value));
+        else
+            VisitUsageEventValues(usageEvent, civilDate, (name, value) => command.Parameters[name].Value = value);
+    }
 
-        void SetValue(string name, object value)
-        {
-            if (createParameters)
-            {
-                command.Parameters.AddWithValue(name, value);
-            }
-            else
-            {
-                command.Parameters[name].Value = value;
-            }
-        }
+    /// <summary>Every column value an event row stores, under its parameter name.</summary>
+    private static void VisitUsageEventValues(
+        UsageEvent usageEvent,
+        DateOnly civilDate,
+        Action<string, object> visit)
+    {
+        visit("$eventKey", usageEvent.EventKey.Value);
+        visit("$agentId", usageEvent.AgentId.Value);
+        visit("$modelProviderId", (object?)usageEvent.ModelProviderId?.Value ?? DBNull.Value);
+        visit("$modelId", usageEvent.ModelId.Value);
+        visit("$occurredAt", usageEvent.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture));
+        visit("$timeZone", usageEvent.GroupingTimeZoneId);
+        visit("$civilDate", FormatDate(civilDate));
+        visit("$input", usageEvent.Tokens.Input);
+        visit("$output", usageEvent.Tokens.Output);
+        visit("$reasoning", usageEvent.Tokens.Reasoning);
+        visit("$cacheRead", usageEvent.Tokens.CacheRead);
+        visit("$cacheWrite", usageEvent.Tokens.CacheWrite);
+        visit("$costKind", (int)usageEvent.Cost.Kind);
+        visit("$reported", ToDatabaseValue(usageEvent.Cost.ReportedCostUsd));
+        visit("$estimated", ToDatabaseValue(usageEvent.Cost.EstimatedCostUsd));
+        visit("$catalogVersion", (object?)usageEvent.Cost.CatalogVersion ?? DBNull.Value);
+        visit("$priceMatch", (object?)usageEvent.Cost.ExactPriceMatch ?? DBNull.Value);
+        visit("$parserVersion", usageEvent.ParserVersion);
+        visit("$coverage", (int)usageEvent.Coverage);
+        visit("$observedModel", (object?)usageEvent.ObservedModelId?.Value ?? DBNull.Value);
+        visit("$effort", (object?)usageEvent.ReasoningEffort ?? DBNull.Value);
+        visit("$tier", (object?)usageEvent.ServiceTier ?? DBNull.Value);
+        visit("$sourceInstance", (object?)usageEvent.DetailMetadata.SourceInstance?.Value ?? DBNull.Value);
+        visit("$recordKind", (int)usageEvent.DetailMetadata.RecordKind);
+        visit("$representationRevision", (object?)usageEvent.DetailMetadata.RepresentationRevision ?? DBNull.Value);
+        visit("$inputAvailability", (int)usageEvent.DetailMetadata.Input);
+        visit("$outputAvailability", (int)usageEvent.DetailMetadata.Output);
+        visit("$reasoningAvailability", (int)usageEvent.DetailMetadata.Reasoning);
+        visit("$cacheReadAvailability", (int)usageEvent.DetailMetadata.CacheRead);
+        visit("$cacheWriteAvailability", (int)usageEvent.DetailMetadata.CacheWrite);
+        visit("$precision", (int)usageEvent.TimePrecision);
+        visit("$intervalStart", (object?)usageEvent.IntervalStartedAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
     }
 
     private static async Task<DateTimeOffset?> ReadRetentionCursorAsync(

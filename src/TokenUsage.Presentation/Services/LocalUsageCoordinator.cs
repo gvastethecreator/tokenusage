@@ -126,12 +126,12 @@ public sealed class LocalUsageCoordinator
     }
 
     /// <summary>
-    /// Exact tokens one agent spent since an arbitrary UTC instant, on a worker thread like
+    /// Exact tokens one agent spent since each UTC instant, on a worker thread like
     /// every other store read.
     /// </summary>
-    public Task<long> SumTokensSinceAsync(
+    public Task<long[]> SumTokensSinceAsync(
         AgentId agentId,
-        DateTimeOffset fromInclusiveUtc,
+        IReadOnlyList<DateTimeOffset> fromInclusiveUtc,
         CancellationToken cancellationToken = default) =>
         Task.Run(
             () => _refresh.SumTokensSinceAsync(agentId, fromInclusiveUtc, cancellationToken),

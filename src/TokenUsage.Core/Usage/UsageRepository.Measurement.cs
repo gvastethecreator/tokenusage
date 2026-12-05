@@ -13,12 +13,19 @@ public sealed record UsageCollectionState(string AgentId, DateTimeOffset Attempt
 
 public sealed partial class UsageRepository
 {
-    public async Task RecordCollectionAsync(UsageCollectionState state, CancellationToken token = default)
+    public Task RecordCollectionAsync(UsageCollectionState state, CancellationToken token = default) =>
+        RecordCollectionsAsync([state], token);
+
+    /// <summary>Records every source's collection attempt in one transaction.</summary>
+    public async Task RecordCollectionsAsync(IReadOnlyList<UsageCollectionState> states, CancellationToken token = default)
     {
         EnsureWritable();
-        UtcTimestamp.Require(state.AttemptedAtUtc, nameof(state));
+        foreach (UsageCollectionState state in states)
+            UtcTimestamp.Require(state.AttemptedAtUtc, nameof(states));
         await using SqliteConnection connection = await OpenConnectionAsync(token).ConfigureAwait(false);
+        await using SqliteTransaction transaction = (SqliteTransaction)await connection.BeginTransactionAsync(token).ConfigureAwait(false);
         await using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO usage_collection_state(agent_id, attempted_at_utc, status, issue, last_successful_at_utc)
             VALUES ($agent, $time, $status, $issue, $success)
@@ -35,14 +42,19 @@ public sealed partial class UsageRepository
             WHERE excluded.attempted_at_utc > usage_collection_state.attempted_at_utc
                 OR excluded.last_successful_at_utc > COALESCE(usage_collection_state.last_successful_at_utc, '');
             """;
-        command.Parameters.AddWithValue("$agent", state.AgentId);
-        command.Parameters.AddWithValue("$time", state.AttemptedAtUtc.ToString("O", CultureInfo.InvariantCulture));
-        command.Parameters.AddWithValue("$status", (int)state.Status);
-        command.Parameters.AddWithValue("$issue", (int)state.Issue);
-        bool successful = state.Status == UsageSourceReadStatus.Complete
-            || state.Status == UsageSourceReadStatus.NoData && state.Issue == UsageSourceIssueKind.Empty;
-        command.Parameters.AddWithValue("$success", successful ? state.AttemptedAtUtc.ToString("O", CultureInfo.InvariantCulture) : (object)DBNull.Value);
-        await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+        foreach (UsageCollectionState state in states)
+        {
+            command.Parameters.Clear();
+            command.Parameters.AddWithValue("$agent", state.AgentId);
+            command.Parameters.AddWithValue("$time", state.AttemptedAtUtc.ToString("O", CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("$status", (int)state.Status);
+            command.Parameters.AddWithValue("$issue", (int)state.Issue);
+            bool successful = state.Status == UsageSourceReadStatus.Complete
+                || state.Status == UsageSourceReadStatus.NoData && state.Issue == UsageSourceIssueKind.Empty;
+            command.Parameters.AddWithValue("$success", successful ? state.AttemptedAtUtc.ToString("O", CultureInfo.InvariantCulture) : (object)DBNull.Value);
+            await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+        }
+        await transaction.CommitAsync(token).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<UsageCollectionState>> ReadCollectionStateAsync(CancellationToken token = default)

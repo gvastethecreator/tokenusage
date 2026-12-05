@@ -744,7 +744,7 @@ public sealed class LiveDashboardSession : IDisposable
                 StringComparer.Ordinal);
 
         DateTimeOffset nowUtc = Clock.GetUtcNow();
-        var sums = new Dictionary<string, long>();
+        var windows = new List<(string MetricId, DateTimeOffset StartUtc)>();
         foreach (ProgressMetricSnapshot metric in quota.Metrics.OfType<ProgressMetricSnapshot>())
         {
             // The generic local history cannot attribute tokens to a provider's scoped pool.
@@ -764,19 +764,29 @@ public sealed class LiveDashboardSession : IDisposable
                 continue;
             }
 
-            try
-            {
-                sums[metric.Id.Value] = await _localUsage
-                    .SumTokensSinceAsync(agentId, windowStartUtc)
-                    .ConfigureAwait(true);
-            }
-            catch (Exception exception) when (exception is IOException
-                or UnauthorizedAccessException
-                or TimeoutException)
-            {
-                // Spent tokens are supplementary; a store read failure leaves the window
-                // without a used count instead of hiding live limits.
-            }
+            windows.Add((metric.Id.Value, windowStartUtc));
+        }
+
+        var sums = new Dictionary<string, long>();
+        if (windows.Count == 0)
+        {
+            return sums;
+        }
+
+        try
+        {
+            long[] totals = await _localUsage
+                .SumTokensSinceAsync(agentId, windows.Select(window => window.StartUtc).ToArray())
+                .ConfigureAwait(true);
+            for (int index = 0; index < windows.Count; index++)
+                sums[windows[index].MetricId] = totals[index];
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException
+            or TimeoutException)
+        {
+            // Spent tokens are supplementary; a store read failure leaves the windows
+            // without a used count instead of hiding live limits.
         }
 
         return sums;
