@@ -14,10 +14,19 @@ namespace TokenUsage.App.ViewModels;
 /// </summary>
 public sealed class LiveDashboardSession : IDisposable
 {
-    private static readonly AgentId CodexAgentId = new("codex");
-    private static readonly AgentId ClaudeAgentId = new("claude");
+    private const string CodexProviderId = "codex";
+    private const string ClaudeProviderId = "claude";
+    private static readonly AgentId CodexAgentId = new(CodexProviderId);
+    private static readonly AgentId ClaudeAgentId = new(ClaudeProviderId);
 
     private readonly object _updateSync = new();
+    private readonly Lock _quotaSync = new();
+    // Providers whose quota windows need local token counts keep session-tracked state.
+    private readonly Dictionary<string, ProviderQuotaState> _quotas = new(StringComparer.Ordinal)
+    {
+        [CodexProviderId] = ProviderQuotaState.Empty,
+        [ClaudeProviderId] = ProviderQuotaState.Empty,
+    };
     private readonly AppSessionHost _host;
     private readonly LocalUsageCoordinator _localUsage;
     private readonly QuotaResetHistoryStore? _quotaResetHistory;
@@ -49,38 +58,42 @@ public sealed class LiveDashboardSession : IDisposable
 
     public TimeProvider Clock => _host.Clock;
 
-    public ProviderSnapshot? LastCodexSnapshot { get; private set; }
+    public bool UsesCodexAccounts => _accounts?.IsActivated(CodexProviderId) == true;
 
-    public bool UsesCodexAccounts => _accounts?.IsActivated("codex") == true;
-
-    public bool UsesClaudeAccounts => _accounts?.IsActivated("claude") == true;
+    public bool UsesClaudeAccounts => _accounts?.IsActivated(ClaudeProviderId) == true;
     public IReadOnlyList<AccountQuota> AccountQuotas { get; private set; } = [];
 
     /// <summary>
-    /// Tokens the local store recorded inside each Codex quota window, keyed by the quota
-    /// metric ID. The quota API only reports percents, so the cycle's spent tokens come from
-    /// the exact local events summed over each window's start.
+    /// The live quota state for one provider. Codex and Claude keep the reading this session
+    /// last published, with local token counts per open window; any other provider reads the
+    /// shared refresh host's current reading directly.
     /// </summary>
-    public IReadOnlyDictionary<string, long> CodexWindowUsedTokens { get; private set; } =
-        new Dictionary<string, long>();
+    public ProviderQuotaState GetQuota(string providerId)
+    {
+        lock (_quotaSync)
+        {
+            if (_quotas.TryGetValue(providerId, out ProviderQuotaState? tracked))
+            {
+                return tracked;
+            }
+        }
 
-    public ProviderOutcome? LastCodexOutcome { get; private set; }
+        AppSessionState state = _host.Current;
+        state.Outcomes.TryGetValue(providerId, out ProviderOutcome? outcome);
+        return ProviderQuotaState.Empty with
+        {
+            Snapshot = state.Snapshots.FirstOrDefault(snapshot => snapshot.ProviderId.Value == providerId),
+            Outcome = outcome,
+        };
+    }
 
-    /// <summary>
-    /// The last account usage reading published by the shared provider refresh host.
-    /// </summary>
-    public ProviderSnapshot? LastClaudeSnapshot { get; private set; }
-
-    public ProviderSnapshot? LastGrokSnapshot => _host.Current.Snapshots.FirstOrDefault(snapshot =>
-        snapshot.ProviderId.Value == "grok");
-
-    public ProviderOutcome? LastClaudeOutcome { get; private set; }
-
-    /// <summary>
-    /// Tokens the local store recorded inside each open Claude window, keyed by metric ID.
-    /// </summary>
-    public IReadOnlyDictionary<string, long> ClaudeWindowUsedTokens { get; private set; } =
-        new Dictionary<string, long>();
+    private void UpdateQuota(string providerId, Func<ProviderQuotaState, ProviderQuotaState> update)
+    {
+        lock (_quotaSync)
+        {
+            _quotas[providerId] = update(_quotas[providerId]);
+        }
+    }
 
     public LocalUsageCard? RawLocalUsage { get; private set; }
 
@@ -106,9 +119,7 @@ public sealed class LiveDashboardSession : IDisposable
         if (_accounts is null || _getString is null) { AccountQuotas = []; return; }
         if (UsesCodexAccounts)
         {
-            LastCodexSnapshot = null;
-            LastCodexOutcome = null;
-            CodexWindowUsedTokens = new Dictionary<string, long>();
+            UpdateQuota(CodexProviderId, _ => ProviderQuotaState.Empty);
         }
 
         var accounts = _accounts.QuotaAccounts;
@@ -207,7 +218,7 @@ public sealed class LiveDashboardSession : IDisposable
         {
             if (!cancellationToken.IsCancellationRequested)
             {
-                LastCodexOutcome = null;
+                UpdateQuota(CodexProviderId, quota => quota with { Outcome = null });
                 DataState = SampleDataState.Error;
                 _onChanged(this);
             }
@@ -327,12 +338,17 @@ public sealed class LiveDashboardSession : IDisposable
             case CacheFirstEvent.CachePublished cache:
                 ProviderSnapshot? codex = cache.Snapshots.FirstOrDefault(candidate =>
                     candidate.InstanceKey.AccountKey is null && !UsesCodexAccounts
-                    && string.Equals(candidate.ProviderId.Value, "codex", StringComparison.Ordinal));
+                    && string.Equals(candidate.ProviderId.Value, CodexProviderId, StringComparison.Ordinal));
                 if (codex is not null)
                 {
                     await ObserveResetHistoryAsync(codex).ConfigureAwait(true);
-                    CodexWindowUsedTokens = await SumWindowTokensAsync(codex, CodexAgentId).ConfigureAwait(true);
-                    LastCodexSnapshot = codex;
+                    IReadOnlyDictionary<string, long> cachedTokens =
+                        await SumWindowTokensAsync(codex, CodexAgentId).ConfigureAwait(true);
+                    UpdateQuota(CodexProviderId, quota => quota with
+                    {
+                        Snapshot = codex,
+                        WindowUsedTokens = cachedTokens,
+                    });
                     PublishedObservedAtUtc = codex.SourceObservedAtUtc;
                     HasPublished = true;
                     DataState = SnapshotFreshness.IsStale(codex, Clock)
@@ -364,7 +380,9 @@ public sealed class LiveDashboardSession : IDisposable
                 if (completed is not null)
                 {
                     await ObserveResetHistoryAsync(completed).ConfigureAwait(true);
-                    CodexWindowUsedTokens = await SumWindowTokensAsync(completed, CodexAgentId).ConfigureAwait(true);
+                    IReadOnlyDictionary<string, long> completedTokens =
+                        await SumWindowTokensAsync(completed, CodexAgentId).ConfigureAwait(true);
+                    UpdateQuota(CodexProviderId, quota => quota with { WindowUsedTokens = completedTokens });
                 }
                 PublishChanged(version);
                 break;
@@ -388,7 +406,7 @@ public sealed class LiveDashboardSession : IDisposable
                     if (version == Volatile.Read(ref _refreshVersion)
                         && HasLocalUsage
                         && !HasPublished
-                        && LastCodexSnapshot is null)
+                        && GetQuota(CodexProviderId).Snapshot is null)
                     {
                         HasPublished = true;
                         PublishChanged(version);
@@ -450,15 +468,16 @@ public sealed class LiveDashboardSession : IDisposable
 
         AppSessionState state = _host.Current;
         UpdateAccountQuotas(state);
-        state.Outcomes.TryGetValue("codex", out ProviderOutcome? outcome);
+        state.Outcomes.TryGetValue(CodexProviderId, out ProviderOutcome? outcome);
         ProviderSnapshot? snapshot = state.Snapshots.FirstOrDefault(candidate =>
             candidate.InstanceKey.AccountKey is null && !UsesCodexAccounts
-            && string.Equals(candidate.ProviderId.Value, "codex", StringComparison.Ordinal));
+            && string.Equals(candidate.ProviderId.Value, CodexProviderId, StringComparison.Ordinal));
+        ProviderQuotaState published = GetQuota(CodexProviderId);
         bool snapshotChanged = snapshot is not null
-            && (LastCodexSnapshot is null
-                || snapshot.SourceObservedAtUtc != LastCodexSnapshot.SourceObservedAtUtc
-                || snapshot.FetchedAtUtc != LastCodexSnapshot.FetchedAtUtc);
-        bool outcomeChanged = outcome is not null && !ReferenceEquals(outcome, LastCodexOutcome);
+            && (published.Snapshot is null
+                || snapshot.SourceObservedAtUtc != published.Snapshot.SourceObservedAtUtc
+                || snapshot.FetchedAtUtc != published.Snapshot.FetchedAtUtc);
+        bool outcomeChanged = outcome is not null && !ReferenceEquals(outcome, published.Outcome);
         if (!snapshotChanged && !outcomeChanged)
         {
             if (_accounts?.QuotaAccounts.Count > 0 || _accounts?.WasActivated == true)
@@ -471,7 +490,7 @@ public sealed class LiveDashboardSession : IDisposable
 
         if (outcome is not null)
         {
-            LastCodexOutcome = outcome;
+            UpdateQuota(CodexProviderId, quota => quota with { Outcome = outcome });
             RetryAtUtc = outcome switch
             {
                 ProviderOutcome.Throttled throttled => throttled.RetryAtUtc,
@@ -484,7 +503,7 @@ public sealed class LiveDashboardSession : IDisposable
         if (snapshot is not null)
         {
             await ObserveResetHistoryAsync(snapshot).ConfigureAwait(true);
-            LastCodexSnapshot = snapshot;
+            UpdateQuota(CodexProviderId, quota => quota with { Snapshot = snapshot });
             PublishedObservedAtUtc = snapshot.SourceObservedAtUtc;
             HasPublished = true;
             DataState = outcome switch
@@ -570,7 +589,7 @@ public sealed class LiveDashboardSession : IDisposable
 
     private ProviderSnapshot? ApplyCodexCompleted(CacheFirstEvent.ProviderCompleted provider)
     {
-        LastCodexOutcome = provider.Outcome;
+        UpdateQuota(CodexProviderId, quota => quota with { Outcome = provider.Outcome });
         ProviderSnapshot? snapshot = provider.Outcome switch
         {
             ProviderOutcome.Success success => success.Snapshot,
@@ -595,7 +614,7 @@ public sealed class LiveDashboardSession : IDisposable
             return null;
         }
 
-        LastCodexSnapshot = snapshot;
+        UpdateQuota(CodexProviderId, quota => quota with { Snapshot = snapshot });
         PublishedObservedAtUtc = snapshot.SourceObservedAtUtc;
         HasPublished = true;
         DataState = provider.Outcome switch
@@ -615,7 +634,7 @@ public sealed class LiveDashboardSession : IDisposable
     private async Task ObserveResetHistoryAsync(ProviderSnapshot snapshot)
     {
         if (_quotaResetHistory is null || snapshot.InstanceKey.AccountKey is not null
-            || (snapshot.ProviderId.Value == "codex" && UsesCodexAccounts))
+            || (snapshot.ProviderId.Value == CodexProviderId && UsesCodexAccounts))
         {
             return;
         }
@@ -663,7 +682,7 @@ public sealed class LiveDashboardSession : IDisposable
     private async Task<bool> ReadClaudeQuotaAsync(bool recountTokens)
     {
         AppSessionState state = _host.Current;
-        state.Outcomes.TryGetValue("claude", out ProviderOutcome? outcome);
+        state.Outcomes.TryGetValue(ClaudeProviderId, out ProviderOutcome? outcome);
         // Selected claude-swap accounts replace the single active-account reading.
         ProviderSnapshot? snapshot = UsesClaudeAccounts ? null : outcome switch
         {
@@ -673,11 +692,12 @@ public sealed class LiveDashboardSession : IDisposable
             ProviderOutcome.ContractFailure failure => failure.LastGood,
             ProviderOutcome.Throttled throttled => throttled.LastGood,
             ProviderOutcome.NotConfigured or ProviderOutcome.UnsupportedAccount => null,
-            _ => state.Snapshots.FirstOrDefault(item => item.ProviderId.Value == "claude" && item.InstanceKey.AccountKey is null),
+            _ => state.Snapshots.FirstOrDefault(item => item.ProviderId.Value == ClaudeProviderId && item.InstanceKey.AccountKey is null),
         };
-        ProviderSnapshot? previous = LastClaudeSnapshot;
-        bool outcomeChanged = !ReferenceEquals(outcome, LastClaudeOutcome);
-        LastClaudeOutcome = outcome;
+        ProviderQuotaState published = GetQuota(ClaudeProviderId);
+        ProviderSnapshot? previous = published.Snapshot;
+        bool outcomeChanged = !ReferenceEquals(outcome, published.Outcome);
+        UpdateQuota(ClaudeProviderId, quota => quota with { Outcome = outcome });
         bool isStale = snapshot is not null
             && SnapshotFreshness.IsStale(snapshot, Clock, ClaudeDashboardProjector.StaleAfter);
         bool freshnessChanged = isStale != _claudeQuotaIsStale;
@@ -700,10 +720,14 @@ public sealed class LiveDashboardSession : IDisposable
             await ObserveResetHistoryAsync(snapshot).ConfigureAwait(true);
         }
 
-        ClaudeWindowUsedTokens = snapshot is null
-            ? new Dictionary<string, long>()
+        IReadOnlyDictionary<string, long> windowTokens = snapshot is null
+            ? ProviderQuotaState.Empty.WindowUsedTokens
             : await SumWindowTokensAsync(snapshot, ClaudeAgentId).ConfigureAwait(true);
-        LastClaudeSnapshot = snapshot;
+        UpdateQuota(ClaudeProviderId, quota => quota with
+        {
+            Snapshot = snapshot,
+            WindowUsedTokens = windowTokens,
+        });
         return true;
     }
 
