@@ -4,8 +4,8 @@ using TokenUsage.Core.Usage;
 namespace TokenUsage.App.ViewModels.Dashboard;
 
 public sealed record QuotaIconGroup(string ProviderId, string Key, string ProviderName,
-    string Profile, string Plan, string Status, string Observed, IReadOnlyList<QuotaWindow> Windows,
-    bool NeedsAttention = false, string Note = "");
+    string Profile, string Plan, QuotaReading? Reading, IReadOnlyList<QuotaWindow> Windows,
+    string Note = "");
 
 public sealed record QuotaIconTile(string ProviderId, string RevealKey, string Badge,
     string LeftValue, string RightValue, QuotaUsageLevel LeftLevel, QuotaUsageLevel RightLevel,
@@ -35,21 +35,21 @@ public static class QuotaIconProjector
                 QuotaWindow[] windows = new[] { left, right }.OfType<QuotaWindow>().ToArray();
                 string title = TextParts.Join(" · ", group.ProviderName,
                     group.Profile == group.ProviderName ? "" : group.Profile, scope);
-                bool attention = group.NeedsAttention || windows.Any(w => w.HasAttention || w.HasReadingNotice);
-                var rows = windows.Select(w => new TooltipRow(w.Title, w.SummaryText)).ToList();
+                bool attention = group.Reading?.NeedsAttention == true || windows.Any(w => w.HasAttention);
+                var rows = new[] { group.Reading }.Concat(windows.Select(w => w.Reading))
+                    .OfType<QuotaReading>().SelectMany(reading => reading.Rows).Distinct().ToList();
+                rows.AddRange(windows.Select(w => new TooltipRow(w.Title, w.SummaryText)));
                 if (group.Plan.Length > 0) rows.Add(new(text("QuotaIconPlanLabel"), group.Plan));
-                if (group.Observed.Length > 0) rows.Add(new(text("QuotaIconReadingLabel"), group.Observed));
-                if (windows.Length == 0) rows.Add(new(text("QuotaIconReadingLabel"), text("QuotaIconNoReading")));
-                string status = TextParts.Lines(new[] { group.Status }
-                    .Concat(windows.Select(w => w.ReadingNotice)).Where(x => x.Length > 0).Distinct().ToArray());
+                if (windows.Length == 0 && string.IsNullOrWhiteSpace(group.Reading?.Observed))
+                    rows.Add(new(text("QuotaIconReadingLabel"), text("QuotaIconNoReading")));
                 string note = TextParts.Lines(new[] { group.Note }.Concat(windows.SelectMany(w =>
                     new[] { w.AttentionText, w.BankedResetsText, w.UsedText, w.PaceText ?? "" }))
                     .Where(x => x.Length > 0).Distinct().ToArray());
                 var tooltip = new TooltipContent(title)
                 {
-                    Status = status, IsStatusAttention = attention, Rows = rows, Note = note,
+                    IsStatusAttention = attention, Rows = rows, Note = note,
                 };
-                string accessible = TextParts.Sentences(new[] { title, status }
+                string accessible = TextParts.Sentences(new[] { title }
                     .Concat(rows.Select(r => $"{r.Label}: {r.Value}")).Append(note));
                 string key = $"{group.Key}|{left?.LayoutMetricId}|{right?.LayoutMetricId}|{scope}";
                 tiles.Add(new(group.ProviderId, key, "", Value(left), Value(right), Level(left), Level(right),

@@ -251,14 +251,14 @@ public sealed class CompactDashboardProjectorTests
         var failure = new ProviderOutcome.TransientFailure(
             new ProviderError(ProviderErrorCode.TransientSourceFailure, failureReason), snapshot);
         ProviderCard failed = ClaudeDashboardProjector.Create(snapshot, new FixedClock(now),
-            key => key == "QuotaNoticeFailedFormat" ? "Last reading {0} · {1}" : key,
+            key => key,
             outcome: failure);
-        Assert.EndsWith(failureReason, failed.NoticeText, StringComparison.Ordinal);
+        Assert.Equal(failureReason.TrimEnd('.'), failed.NoticeText);
         Assert.Equal(claude.Windows.Select(window => window.RemainingPercent),
             failed.Windows.Select(window => window.RemainingPercent));
         ProviderCard throttled = ClaudeDashboardProjector.Create(snapshot, new FixedClock(now), key => key,
             outcome: new ProviderOutcome.Throttled(now.AddMinutes(5), snapshot));
-        Assert.Equal("QuotaNoticeThrottledFormat", throttled.NoticeText);
+        Assert.Equal("QuotaReadingRetry", throttled.NoticeText);
         Assert.Equal("Session", Assert.Single(projection.GlobalCodexLimits).Title);
         Assert.Collection(
             projection.GlobalClaudeLimits,

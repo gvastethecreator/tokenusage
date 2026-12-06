@@ -3,7 +3,10 @@ using System.Globalization;
 namespace TokenUsage.App.ViewModels.Dashboard;
 
 /// <summary>One aligned label and value line in a structured tooltip.</summary>
-public sealed record TooltipRow(string Label, string Value);
+public sealed record TooltipRow(string Label, string Value, bool IsAttention = false)
+{
+    public bool IsNormal => !IsAttention;
+}
 
 /// <summary>
 /// A structured tooltip, read top to bottom: a semibold title, an optional status line, a summary

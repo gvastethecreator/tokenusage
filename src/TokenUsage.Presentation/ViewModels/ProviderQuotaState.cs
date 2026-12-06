@@ -1,4 +1,4 @@
-using System.Globalization;
+using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 
 namespace TokenUsage.App.ViewModels;
@@ -17,34 +17,24 @@ public sealed record ProviderQuotaState(
     public static ProviderQuotaState Empty { get; } =
         new(null, null, new Dictionary<string, long>());
 
-    /// <summary>
-    /// The one line a quota group shows when its reading is not current: the last reading's
-    /// time and why it was not replaced. Null while the reading is fresh and the last refresh
-    /// worked.
-    /// </summary>
-    public static string? Notice(
-        ProviderSnapshot snapshot,
-        ProviderOutcome? outcome,
-        TimeProvider clock,
-        TimeSpan staleAfter,
-        Func<string, string> text)
+    /// <summary>The current reading time and the reason a refresh did not replace it.</summary>
+    public static QuotaReading Reading(ProviderSnapshot snapshot, ProviderOutcome? outcome,
+        TimeProvider clock, TimeSpan staleAfter, Func<string, string> text, bool expired = false)
     {
-        ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentNullException.ThrowIfNull(clock);
-        ArgumentNullException.ThrowIfNull(text);
         string observed = UsageValueFormatter.ShortDateTime(snapshot.SourceObservedAtUtc, clock.GetUtcNow());
-        string? error = outcome switch
+        string status = outcome switch
+        {
+            ProviderOutcome.TransientFailure or ProviderOutcome.ContractFailure => text("QuotaReadingFailed"),
+            ProviderOutcome.Throttled => text("QuotaReadingRetry"),
+            _ when expired || SnapshotFreshness.IsStale(snapshot, clock, staleAfter) => text("CodexAccountStale"),
+            _ => string.Empty,
+        };
+        string detail = outcome switch
         {
             ProviderOutcome.TransientFailure failure => failure.Error.Message,
             ProviderOutcome.ContractFailure failure => failure.Error.Message,
-            _ => null,
+            _ => string.Empty,
         };
-        return error is not null
-            ? string.Format(CultureInfo.CurrentCulture, text("QuotaNoticeFailedFormat"), observed, error)
-            : outcome is ProviderOutcome.Throttled
-            ? string.Format(CultureInfo.CurrentCulture, text("QuotaNoticeThrottledFormat"), observed)
-            : SnapshotFreshness.IsStale(snapshot, clock, staleAfter)
-            ? string.Format(CultureInfo.CurrentCulture, text("QuotaNoticeStaleFormat"), observed)
-            : null;
+        return QuotaReading.Create("", status, observed, status.Length > 0, text, detail);
     }
 }

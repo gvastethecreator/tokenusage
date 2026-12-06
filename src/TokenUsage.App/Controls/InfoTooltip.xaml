@@ -24,6 +24,18 @@
                     MaxWidth="196"
                     FontSize="12"
                     HorizontalAlignment="Right"
+                    Visibility="{x:Bind IsNormal}"
+                    Text="{x:Bind Value}"
+                    TextAlignment="Right"
+                    TextWrapping="WrapWholeWords" />
+                <TextBlock
+                    Grid.Column="1"
+                    MaxWidth="196"
+                    FontSize="12"
+                    HorizontalAlignment="Right"
+                    Foreground="{ThemeResource QuotaCautionBrush}"
+                    FontWeight="SemiBold"
+                    Visibility="{x:Bind IsAttention}"
                     Text="{x:Bind Value}"
                     TextAlignment="Right"
                     TextWrapping="WrapWholeWords" />

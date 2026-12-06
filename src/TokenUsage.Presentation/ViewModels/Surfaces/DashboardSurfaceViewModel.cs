@@ -211,18 +211,9 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(HasGlobalCodexLimits))]
-    [NotifyPropertyChangedFor(nameof(CodexLimitsNotice))]
-    [NotifyPropertyChangedFor(nameof(HasCodexLimitsNotice))]
     [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalCodexLimits { get; private set; } = [];
 
-    /// <summary>Why the Codex reading on screen is not current, or empty while it is.</summary>
-    public string CodexLimitsNotice => !IsSampleModeEnabled
-        && _liveSession.GetQuota("codex") is { Snapshot: { } snapshot } codex
-            ? ProviderQuotaState.Notice(snapshot, codex.Outcome, _liveSession.Clock,
-                SnapshotFreshness.DefaultMaxAge, _getString) ?? string.Empty
-            : string.Empty;
-    public bool HasCodexLimitsNotice => HasGlobalCodexLimits && CodexLimitsNotice.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAccountQuotas))]
@@ -239,17 +230,12 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(HasGlobalClaudeLimits))]
     [NotifyPropertyChangedFor(nameof(ClaudeLimitsHeading))]
-    [NotifyPropertyChangedFor(nameof(ClaudeLimitsNotice))]
-    [NotifyPropertyChangedFor(nameof(HasClaudeLimitsNotice))]
     [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalClaudeLimits { get; private set; } = [];
 
     public string ClaudeLimitsHeading => _liveSession.GetQuota("claude").Snapshot?.PlanLabel is { Length: > 0 } plan
         ? $"{_getString("LocalUsageAgentClaude")} · {plan}"
         : _getString("LocalUsageAgentClaude");
-    public string ClaudeLimitsNotice => _appearanceDashboard?.Providers
-        .FirstOrDefault(card => card.ProviderId == "claude")?.NoticeText ?? string.Empty;
-    public bool HasClaudeLimitsNotice => !string.IsNullOrWhiteSpace(ClaudeLimitsNotice);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
@@ -271,17 +257,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasLimits))]
-    [NotifyPropertyChangedFor(nameof(SelectedProviderLimitsNotice))]
-    [NotifyPropertyChangedFor(nameof(HasSelectedProviderLimitsNotice))]
     public partial IReadOnlyList<QuotaWindow> SelectedProviderLimits { get; private set; } = [];
 
-    public string SelectedProviderLimitsNotice => SelectedProvider?.ProviderId switch
-    {
-        "codex" => CodexLimitsNotice,
-        "claude" => ClaudeLimitsNotice,
-        _ => string.Empty,
-    };
-    public bool HasSelectedProviderLimitsNotice => SelectedProviderLimits.Count > 0 && SelectedProviderLimitsNotice.Length > 0;
 
     [ObservableProperty]
     public partial string GlobalCostText { get; private set; } = "$0";
@@ -676,6 +653,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public IReadOnlyList<QuotaWindow> GetProviderLimits(string providerId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+        if (providerId == "grok" && GrokQuota is { } grok) return [grok.Window];
         lock (_providerLimitsGate)
         {
             if (_providerLimitsById.TryGetValue(providerId, out IReadOnlyList<QuotaWindow>? cachedLimits))
@@ -686,13 +664,21 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             DashboardSnapshot source = _appearanceDashboard ?? ActiveSample;
             ProviderCard? providerCard = source.Providers.FirstOrDefault(card =>
                 string.Equals(card.ProviderId, providerId, StringComparison.Ordinal));
+            QuotaReading? reading = providerCard is null ? null
+                : !IsSampleModeEnabled && _liveSession.GetQuota(providerId) is { Snapshot: { } snapshot } quota
+                    ? ProviderQuotaState.Reading(snapshot, quota.Outcome, _liveSession.Clock,
+                        providerId == "claude" ? ClaudeDashboardProjector.StaleAfter : SnapshotFreshness.DefaultMaxAge, _getString)
+                    : QuotaReading.Create("", providerCard.NoticeText ?? "", providerCard.ObservedValue,
+                        providerCard.HasNotice, _getString);
+            if (reading is { NeedsAttention: false } && providerCard?.NoticeText is { Length: > 0 } notice)
+                reading = reading with { Status = notice.TrimEnd('.'), NeedsAttention = true };
             IReadOnlyList<QuotaWindow> limits = providerCard is null
                 ? []
-                : providerCard.Windows.Concat(providerCard.SecondaryWindowItems).Select((window, index) => window with
+                : providerCard.Windows.Concat(providerCard.SecondaryWindowItems).Select(window => window with
                 {
                     ProviderId = providerId,
                     ProfileLabel = providerCard.Name,
-                    ReadingNotice = index == 0 ? providerCard.NoticeText ?? string.Empty : string.Empty,
+                    Reading = reading,
                 }).ToArray();
             _providerLimitsById.Add(providerId, limits);
             return limits;
@@ -938,14 +924,11 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         var providers = new List<ProviderCard>();
         if (_liveSession.GetQuota("codex") is { Snapshot: { } codexSnapshot } codex)
         {
-            string? quotaNotice = ProviderQuotaState.Notice(codexSnapshot, codex.Outcome, _liveSession.Clock,
-                SnapshotFreshness.DefaultMaxAge, _getString);
             providers.AddRange(CodexDashboardProjector.Create(
                 codexSnapshot,
                 _liveSession.Clock,
                 _getString,
-                codex.WindowUsedTokens).Providers
-                .Select(card => card with { NoticeText = quotaNotice ?? card.NoticeText }));
+                codex.WindowUsedTokens).Providers);
         }
 
         if (_liveSession.GetQuota("claude") is { Snapshot: { } claudeSnapshot } claude)
@@ -1284,9 +1267,13 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         return current;
     }
 
-    private IReadOnlyList<QuotaWindow> StyleWindows(IReadOnlyList<QuotaWindow> windows) =>
-        windows.All(window => window.DisplayStyle == _appearance.Settings.QuotaDisplay) ? windows
-            : windows.Select(window => window with { DisplayStyle = _appearance.Settings.QuotaDisplay }).ToArray();
+    private IReadOnlyList<QuotaWindow> StyleWindows(IReadOnlyList<QuotaWindow> windows)
+    {
+        QuotaDisplayStyle Style(QuotaWindow window) => window.CompactRemainingLabel is null
+            ? _appearance.Settings.QuotaDisplay : QuotaDisplayStyle.Numbers;
+        return windows.All(window => window.DisplayStyle == Style(window)) ? windows
+            : windows.Select(window => window with { DisplayStyle = Style(window) }).ToArray();
+    }
 
     private IReadOnlyList<AccountQuota> StyleAccounts(IReadOnlyList<AccountQuota> accounts) =>
         accounts.All(account => account.Windows.All(window => window.DisplayStyle == _appearance.Settings.QuotaDisplay)) ? accounts

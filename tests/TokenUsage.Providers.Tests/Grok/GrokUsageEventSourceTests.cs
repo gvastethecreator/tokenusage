@@ -80,17 +80,20 @@ public sealed class GrokUsageEventSourceTests
                 TokenUsage.Core.Appearance.ResetTimeDisplayMode.Relative,
                 quotaDisplay: TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars))?.Window.ShowBar);
         Assert.True(card.HasPayAsYouGo);
-        Assert.False(card.IsStale || card.Window.HasAttention);
+        Assert.False(card.Window.HasAttention);
 
         GrokQuotaCard failed = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(
             current with { Outcome = failure }, GrokCorpus.FixtureClock, Translate));
-        Assert.True(failed.IsStale);
-        Assert.Equal("QuotaNoticeFailedFormat", failed.Observed);
+        Assert.True(failed.Window.HasAttention);
+        Assert.Equal("QuotaReadingFailed", failed.Window.Reading!.Status);
+        Assert.Equal(failure!.Error.Message.TrimEnd('.'), failed.Window.Reading.Detail);
+        Assert.Equal(failed.Window.Reading.Rows[0], failed.Window.Tooltip.Rows[0]);
+        Assert.True(failed.Window.Tooltip.Rows[0].IsAttention);
         Assert.Equal("GrokQuotaAttention", failed.Window.AttentionText);
 
         var afterReset = new FixedTimeProvider(quota.ResetsAtUtc!.Value);
         GrokQuotaCard expired = Assert.IsType<GrokQuotaCard>(GrokQuotaCard.Create(current, afterReset, Translate));
-        Assert.True(expired.IsStale && expired.Window.HasAttention);
+        Assert.True(expired.Window.HasAttention);
         Assert.Equal("GrokQuotaWaitingForReading", expired.Window.RemainingText);
         Assert.False(expired.Window.ShowRing || expired.Window.ShowBar);
     }

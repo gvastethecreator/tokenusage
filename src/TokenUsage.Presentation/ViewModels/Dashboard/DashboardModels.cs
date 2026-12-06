@@ -161,12 +161,12 @@ public sealed record QuotaWindow(
 
     public string ProviderId { get; init; } = string.Empty;
     public string ProfileLabel { get; init; } = string.Empty;
+    public string TooltipProfilePlan { get; init; } = string.Empty;
     public string BankedResetsText { get; init; } = string.Empty;
-    public string ReadingNotice { get; init; } = string.Empty;
-    public bool HasReadingNotice => !string.IsNullOrWhiteSpace(ReadingNotice);
+    public QuotaReading? Reading { get; init; }
     /// <summary>What the user can do about a reading that is not current; shown as "!" after the label.</summary>
     public string AttentionText { get; init; } = string.Empty;
-    public bool HasAttention => !string.IsNullOrWhiteSpace(AttentionText);
+    public bool HasAttention => Reading?.NeedsAttention == true || !string.IsNullOrWhiteSpace(AttentionText);
     public string? CompactRemainingLabel { get; init; }
     public string CompactRemainingText => CompactRemainingLabel
         ?? RemainingText.Split('·', 2, StringSplitOptions.TrimEntries)[0];
@@ -187,7 +187,8 @@ public sealed record QuotaWindow(
     public string DisplayAutomationName => TextParts.Sentences(
         AutomationName,
         LabelEvidenceText,
-        ReadingNotice,
+        Reading?.AutomationDescription,
+        AttentionText,
         HasHighlight ? HighlightLabel : null);
 
     /// <summary>"57% left · resets in 6 d 7 h": the share and the reset on one line.</summary>
@@ -197,11 +198,11 @@ public sealed record QuotaWindow(
     /// The window's hover card: who and which window, the reading, then the details the tile has
     /// no room for. The label-source evidence stays in the accessible name only.
     /// </summary>
-    public TooltipContent Tooltip => new(TextParts.Join(" · ", ProfileLabel, Title))
+    public TooltipContent Tooltip => new(TextParts.Join(" · ", ProfileLabel, TooltipProfilePlan, Title))
     {
-        Status = ReadingNotice,
-        IsStatusAttention = HasReadingNotice,
-        Summary = SummaryText,
+        Rows = Reading is null ? [] : Reading.Rows.Append(new TooltipRow(Reading.QuotaLabel, SummaryText)).ToArray(),
+        IsStatusAttention = HasAttention,
+        Summary = Reading is null ? SummaryText : string.Empty,
         Note = TextParts.Lines(UsedText, PaceText, BankedResetsText, HasHighlight ? HighlightLabel : null, AttentionText),
     };
 

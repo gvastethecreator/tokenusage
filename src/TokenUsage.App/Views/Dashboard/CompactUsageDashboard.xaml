@@ -39,52 +39,62 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Width" Value="26" />
         </Style>
-        <!-- One muted line under a quota group whose reading is not current. -->
-        <Style x:Key="CompactQuotaNoticeStyle" TargetType="TextBlock">
+        <!-- Keep genuine empty-period messages visible. -->
+        <Style x:Key="CompactEmptyPeriodStyle" TargetType="TextBlock">
             <Setter Property="Padding" Value="10,0,10,2" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <DataTemplate x:Key="ClaudeQuotaWindowTemplate" x:DataType="dashboard:QuotaWindow">
-            <Grid ColumnSpacing="12" Padding="8,6" AutomationProperties.Name="{x:Bind DisplayAutomationName}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True" Padding="0" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{x:Bind DisplayAutomationName}">
                 <ToolTipService.ToolTip>
                     <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
                         <controls:InfoTooltip Model="{x:Bind Tooltip}" />
                     </ToolTip>
                 </ToolTipService.ToolTip>
+                <Grid ColumnSpacing="12" Padding="8,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <controls:QuotaMeter Width="40" Height="40" VerticalAlignment="Center" Visibility="{x:Bind ShowRing}"
                     AutomationName="{x:Bind DisplayAutomationName}"
                     RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" />
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                     <!-- Bar display: a thin bar on the title line, between the name and the reading. -->
                     <controls:QuotaTitleRow>
-                        <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <Grid HorizontalAlignment="Left" ColumnSpacing="5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <FontIcon Grid.Column="1" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource QuotaCautionBrush}" Visibility="{x:Bind HasAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False"
+                                      AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
                         <controls:QuotaMeter Height="5" IsBar="True"
                             Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
                         <TextBlock Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
                     </controls:QuotaTitleRow>
                     <TextBlock Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-            </Grid>
+                </Grid>
+            </ContentControl>
         </DataTemplate>
         <DataTemplate x:Key="CompactQuotaWindowTileTemplate" x:DataType="dashboard:QuotaWindow">
-            <Grid>
+            <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True" Padding="0" HorizontalContentAlignment="Stretch"
+                            AutomationProperties.Name="{x:Bind DisplayAutomationName}" AutomationProperties.HelpText="{x:Bind UsedText}">
+                <ToolTipService.ToolTip>
+                    <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                        <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                    </ToolTip>
+                </ToolTipService.ToolTip>
+                <Grid>
                 <Border
                     Background="{ThemeResource TokenUsageDepletedBrush}"
                     BorderBrush="{ThemeResource TokenUsageDepletedStrokeBrush}"
                     BorderThickness="1"
                     CornerRadius="14"
                     Visibility="{x:Bind views:CompactUsageDashboard.IsDepleted(ColorRemainingPercent)}" />
-                <Grid Padding="9,9" RowSpacing="2" ColumnSpacing="12" AutomationProperties.HelpText="{x:Bind UsedText}">
+                <Grid Padding="9,9" RowSpacing="2" ColumnSpacing="12">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <ToolTipService.ToolTip>
-                        <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
-                            <controls:InfoTooltip Model="{x:Bind Tooltip}" />
-                        </ToolTip>
-                    </ToolTipService.ToolTip>
                     <Grid Grid.RowSpan="2" VerticalAlignment="Center" Width="{x:Bind IndicatorWidth}">
                         <controls:QuotaMeter Width="44" Height="44" Visibility="{x:Bind ShowRing}"
                             AutomationName="{x:Bind DisplayAutomationName}"
@@ -99,10 +109,9 @@
                             <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <FontIcon Grid.Column="1" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
                                       Foreground="{ThemeResource QuotaCautionBrush}"
-                                      Visibility="{x:Bind HasAttention}"
+                                      Visibility="{x:Bind HasAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False"
                                       AutomationProperties.AutomationId="QuotaAttention"
-                                      AutomationProperties.Name="{x:Bind AttentionText}"
-                                      ToolTipService.ToolTip="{x:Bind AttentionText}" />
+                                      AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
                         <controls:QuotaMeter Height="5" IsBar="True"
                             Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
@@ -114,7 +123,8 @@
                         <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Grid>
                 </Grid>
-            </Grid>
+                </Grid>
+            </ContentControl>
         </DataTemplate>
         <!-- Large Windows text: two-line rows keep names readable and move the weekly bars below the cost. -->
         <DataTemplate x:Key="CompactProviderRowLargeTemplate" x:DataType="dashboard:DashboardProviderSummary">
@@ -324,7 +334,7 @@
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
-                        <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}" Padding="10,2,10,6"
+                        <TextBlock Style="{StaticResource CompactEmptyPeriodStyle}" Padding="10,2,10,6"
                                    AutomationProperties.AutomationId="CompactEmptyPeriod"
                                    Text="{x:Bind ViewModel.EmptyPeriodText, Mode=OneWay}"
                                    Visibility="{x:Bind ViewModel.HasEmptyPeriodText, Mode=OneWay}" />
@@ -400,7 +410,7 @@
                                         </DataTemplate>
                                     </ItemsRepeater.ItemTemplate>
                                 </ItemsRepeater>
-                                <TextBlock x:Name="DonutEmptyPeriodText" Grid.Column="1" Style="{StaticResource CompactQuotaNoticeStyle}" Padding="0" VerticalAlignment="Center"
+                                <TextBlock x:Name="DonutEmptyPeriodText" Grid.Column="1" Style="{StaticResource CompactEmptyPeriodStyle}" Padding="0" VerticalAlignment="Center"
                                            Text="{x:Bind ViewModel.EmptyPeriodText, Mode=OneWay}"
                                            Visibility="{x:Bind ViewModel.HasEmptyPeriodText, Mode=OneWay}" />
                         </Grid>
@@ -503,15 +513,11 @@
                                 <StackLayout Orientation="Vertical" Spacing="4" />
                             </ItemsRepeater.Layout>
                         </ItemsRepeater>
-                        <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                   Text="{x:Bind ViewModel.CodexLimitsNotice, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasCodexLimitsNotice, Mode=OneWay}" />
                         <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.HasGlobalClaudeLimits, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="10" Padding="10,6,10,2">
                                 <controls:ProviderMarkImage ProviderId="claude" Width="22" Height="22" />
                                 <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsHeading, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
-                                           VerticalAlignment="Center"
-                                           AutomationProperties.HelpText="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}" />
+                                           VerticalAlignment="Center" />
                             </StackPanel>
                             <ItemsRepeater
                                 x:Name="GlobalClaudeQuotaTilesRepeater"
@@ -521,9 +527,6 @@
                                     <StackLayout Orientation="Vertical" Spacing="2" />
                                 </ItemsRepeater.Layout>
                             </ItemsRepeater>
-                            <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                       Text="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}"
-                                       Visibility="{x:Bind ViewModel.HasClaudeLimitsNotice, Mode=OneWay}" />
                         </StackPanel>
                         <ItemsRepeater
                             x:Name="GlobalZcodeQuotaTilesRepeater"
@@ -539,9 +542,6 @@
                                             ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
                                             AutomationProperties.AutomationId="GrokQuotaCard"
                                             HorizontalContentAlignment="Stretch" />
-                            <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                       Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
-                                       Visibility="{x:Bind ViewModel.GrokQuota.IsStale, Mode=OneWay}" />
                             <Grid ColumnSpacing="12" Padding="10,4,10,2"
                                   Visibility="{x:Bind ViewModel.GrokQuota.HasPayAsYouGo, Mode=OneWay}">
                                 <Grid.ColumnDefinitions>
@@ -755,9 +755,6 @@
                                 <StackLayout Orientation="Vertical" Spacing="4" />
                             </ItemsRepeater.Layout>
                         </ItemsRepeater>
-                        <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                   Text="{x:Bind ViewModel.SelectedProviderLimitsNotice, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasSelectedProviderLimitsNotice, Mode=OneWay}" />
                     </StackPanel>
                 </Border>
             </Grid>
