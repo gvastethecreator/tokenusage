@@ -128,6 +128,9 @@ public static class ClaudeDashboardProjector
             LayoutMetricId: metric.Id.Value,
             ResetAtUtc: metric.ResetsAtUtc,
             UsedText: usedTokens,
-            LabelEvidenceText: text("CodexLabelProviderSupplied"));
+            LabelEvidenceText: text("CodexLabelProviderSupplied"))
+        {
+            IconRole = metric.Id.Value == "quota.five-hour" ? QuotaIconWindowRole.Session : QuotaIconWindowRole.Weekly,
+        };
     }
 }
