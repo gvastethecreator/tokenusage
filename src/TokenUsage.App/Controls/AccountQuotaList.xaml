@@ -26,7 +26,6 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="dashboard:QuotaWindow">
                                     <Grid ColumnSpacing="10" Margin="0,2">
-                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <Grid VerticalAlignment="Center" Width="{x:Bind IndicatorWidth}">
                                             <controls:QuotaMeter Width="44" Height="44" Visibility="{x:Bind ShowRing}"
@@ -36,20 +35,20 @@
                                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="24" Height="24" />
                                         </Grid>
                                         <StackPanel Grid.Column="1" Spacing="3">
-                                            <Grid ColumnSpacing="8">
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <!-- Bar display: a thin bar on the title line, between the name and the reading. -->
+                                            <controls:QuotaTitleRow>
                                                 <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
-                                            </Grid>
+                                                <controls:QuotaMeter Height="5" IsBar="True"
+                                                    Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}"
+                                                    AutomationName="{x:Bind AutomationName}" />
+                                                <TextBlock Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
+                                            </controls:QuotaTitleRow>
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </Grid>
                                         </StackPanel>
-                                        <controls:QuotaMeter Grid.Row="1" Grid.ColumnSpan="2" Height="6" Margin="0,5,0,0" IsBar="True"
-                                            Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}"
-                                            AutomationName="{x:Bind AutomationName}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

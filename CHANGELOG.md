@@ -9,6 +9,7 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Replace the transparency switch with a **Transparency** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
 - Refine motion in the tray and report with spring movement, eased fades, staggered rows, and animated numbers. Windows animation settings still apply.
 - Align the report window controls with its header. Minimize, maximize, restore, and close are now in the same row as the report controls.
+- Put each compact quota bar between its label and value. At large text sizes, the bar can move below the title. Scroll the tray when its content is taller than the work area.
 - Move setting descriptions that only repeat their label into tooltips, which also open on keyboard focus and stay available to screen readers. Consent, privacy, status and warning text stays visible.
 - Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
 

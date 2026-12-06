@@ -177,6 +177,7 @@
                 Grid.Row="1"
                 AutomationProperties.AutomationId="BodyScrollViewer"
                 HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Enabled"
                 VerticalScrollBarVisibility="Auto"
                 ZoomMode="Disabled">
                 <Grid

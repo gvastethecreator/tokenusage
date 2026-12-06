@@ -34,7 +34,7 @@ The preview is unsigned, so Windows may show a publisher warning. The ZIP includ
 
 ### The tray view
 
-See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. Grok Build also shows pay-as-you-go spend when there is any.
+See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. In bar mode, the meter sits beside the quota name and value. Scroll the tray if its content does not fit on the screen. Grok Build also shows pay-as-you-go spend when there is any.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/tray-overview.webp" />

@@ -48,8 +48,7 @@
         </Style>
         <DataTemplate x:Key="ClaudeQuotaWindowTemplate" x:DataType="dashboard:QuotaWindow">
             <Grid ColumnSpacing="12" Padding="8,6" AutomationProperties.Name="{x:Bind DisplayAutomationName}">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <ToolTipService.ToolTip>
                     <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
                         <controls:InfoTooltip Model="{x:Bind Tooltip}" />
@@ -59,12 +58,15 @@
                     AutomationName="{x:Bind DisplayAutomationName}"
                     RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" />
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <!-- Bar display: a thin bar on the title line, between the name and the reading. -->
+                    <controls:QuotaTitleRow>
+                        <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <controls:QuotaMeter Height="5" IsBar="True"
+                            Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
+                        <TextBlock Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
+                    </controls:QuotaTitleRow>
                     <TextBlock Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <controls:QuotaMeter Grid.Row="1" Grid.ColumnSpan="3" Height="6" IsBar="True" Margin="0,8,0,0"
-                    Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="CompactQuotaWindowTileTemplate" x:DataType="dashboard:QuotaWindow">
@@ -76,7 +78,7 @@
                     CornerRadius="14"
                     Visibility="{x:Bind views:CompactUsageDashboard.IsDepleted(ColorRemainingPercent)}" />
                 <Grid Padding="9,9" RowSpacing="2" ColumnSpacing="12" AutomationProperties.HelpText="{x:Bind UsedText}">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <ToolTipService.ToolTip>
                         <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
@@ -89,8 +91,8 @@
                             RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" />
                         <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="22" Height="22" />
                     </Grid>
-                    <Grid Grid.Column="1" ColumnSpacing="8" VerticalAlignment="Bottom">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <!-- Bar display: a thin bar on the title line, between the name and the reading. -->
+                    <controls:QuotaTitleRow Grid.Column="1" VerticalAlignment="Bottom">
                         <!-- Left aligned, so the "!" sits right after the label and a long label still trims. -->
                         <Grid HorizontalAlignment="Left" ColumnSpacing="5">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -102,15 +104,15 @@
                                       AutomationProperties.Name="{x:Bind AttentionText}"
                                       ToolTipService.ToolTip="{x:Bind AttentionText}" />
                         </Grid>
-                        <TextBlock Grid.Column="1" Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
-                    </Grid>
+                        <controls:QuotaMeter Height="5" IsBar="True"
+                            Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
+                        <TextBlock Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
+                    </controls:QuotaTitleRow>
                     <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="10" VerticalAlignment="Top">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Grid>
-                    <controls:QuotaMeter Grid.Row="2" Grid.ColumnSpan="2" Height="6" IsBar="True" Margin="0,8,0,0"
-                        Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
                 </Grid>
             </Grid>
         </DataTemplate>
