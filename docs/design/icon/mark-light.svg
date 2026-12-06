@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>TokenUsage mascot, full mark for 36 px and up (light taskbar/theme: no rim)</title>
+  <ellipse cx="112.0" cy="120.0" rx="98.0" ry="114.0" transform="rotate(-16 112.0 120.0)" fill="#141414"/>
+  <ellipse cx="150.0" cy="212.0" rx="86.0" ry="30.0" fill="#141414"/>
+  <polygon points="126.00,148.00 148.00,130.00 232.00,130.00 232.00,210.00 210.00,228.00 126.00,228.00" fill="#141414" stroke="#141414" stroke-width="12.0" stroke-linejoin="round"/>
+  <polygon points="126.00,148.00 210.00,148.00 210.00,228.00 126.00,228.00" fill="#A9EDC8"/>
+  <polygon points="126.00,148.00 148.00,130.00 232.00,130.00 210.00,148.00" fill="#D2F7E3"/>
+  <polygon points="210.00,148.00 232.00,130.00 232.00,210.00 210.00,228.00" fill="#74CB9F"/>
+  <path d="M126.0 188.0 H210.0 L232.0 170.0" stroke="#141414" stroke-width="6.0" fill="none" stroke-linejoin="round"/>
+  <path d="M126.0 148.0 H210.0 V228.0 M210.0 148.0 L232.0 130.0" stroke="#141414" stroke-width="6.0" fill="none" stroke-linejoin="round"/>
+  <circle cx="78.0" cy="92.0" r="27.0" fill="#FFFFFF"/>
+  <circle cx="88.0" cy="103.0" r="11.0" fill="#141414"/>
+  <circle cx="142.0" cy="104.0" r="24.0" fill="#FFFFFF"/>
+  <circle cx="152.0" cy="115.0" r="11.0" fill="#141414"/>
+  <path d="M96.0 140.0 q10.0 8.0 20.0 0" stroke="#FFFFFF" stroke-width="4.0" fill="none" stroke-linecap="round"/>
+</svg>
