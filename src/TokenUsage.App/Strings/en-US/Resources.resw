@@ -41,7 +41,7 @@
   <data name="ProviderStatusShowMoreFormat" xml:space="preserve"><value>Show more providers ({0})</value></data>
   <data name="ProviderStatusShowLessFormat" xml:space="preserve"><value>Show fewer providers ({0})</value></data>
   <data name="ProviderHeader.Text" xml:space="preserve"><value>TokenUsage</value></data>
-  <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>TOKENS PER DAY</value></data>
+  <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>Tokens per Day</value></data>
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
   <data name="CompactActivity30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="CompactActivityTokens" xml:space="preserve"><value>tokens</value></data>
@@ -61,12 +61,12 @@
   <data name="CompactWeekdaySunday.Text" xml:space="preserve"><value>S</value></data>
   <data name="CompactGlobalSummaryLabel" xml:space="preserve"><value>Observed cost</value></data>
   <data name="CompactWeeklyBarsLabel.Text" xml:space="preserve"><value>Last 7 days</value></data>
-  <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>LOCAL USAGE</value></data>
-  <data name="CompactShareLabel.Text" xml:space="preserve"><value>SHARE BY PROVIDER</value></data>
-  <data name="CompactLiveQuotasLabel.Text" xml:space="preserve"><value>LIVE QUOTAS</value></data>
+  <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>Local Usage</value></data>
+  <data name="CompactShareLabel.Text" xml:space="preserve"><value>Share by Provider</value></data>
+  <data name="CompactLiveQuotasLabel.Text" xml:space="preserve"><value>Live Quotas</value></data>
   <data name="CompactHeatmapLegendLow.Text" xml:space="preserve"><value>Very low</value></data>
   <data name="CompactHeatmapLegendHigh.Text" xml:space="preserve"><value>High</value></data>
-  <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>OFFICIAL LIMITS</value></data>
+  <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>Official Limits</value></data>
   <data name="HeaderRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh usage</value></data>
   <data name="HeaderOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Options</value></data>
   <data name="HeaderOptionsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Options</value></data>
@@ -214,7 +214,7 @@
   <data name="LocalUsagePeriodAccessibleFormat" xml:space="preserve"><value>{0}: {1}. {2}</value></data>
   <data name="LocalUsagePeriodEmptyAccessibleFormat" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="LocalUsageBreakdownTitle" xml:space="preserve"><value>30-day breakdown</value></data>
-  <data name="UsageHeatmapTitle" xml:space="preserve"><value>Activity map</value></data>
+  <data name="UsageHeatmapTitle" xml:space="preserve"><value>Activity Map</value></data>
   <data name="UsageHeatmapSummaryFormat" xml:space="preserve"><value>{0} active days · last {1}</value></data>
   <data name="UsageHeatmapEmptyDayFormat" xml:space="preserve"><value>{0}: no activity</value></data>
   <data name="UsageHeatmapDayFormat" xml:space="preserve"><value>{0}: {1} tokens across {2} events; {3}</value></data>
@@ -244,7 +244,7 @@
   <data name="LocalUsageAgentZcode" xml:space="preserve"><value>ZCode</value></data>
   <data name="LocalUsageUsdFormat" xml:space="preserve"><value>${0:N2} USD</value></data>
   <data name="LocalUsageUsdTinyFormat" xml:space="preserve"><value>{0} USD</value></data>
-  <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>DATA SOURCES</value></data>
+  <data name="ProviderStatusHeading.Text" xml:space="preserve"><value>Data Sources</value></data>
   <data name="ProviderStatusRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh provider status</value></data>
   <data name="ProviderStatusRefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Refresh provider status</value></data>
   <data name="ProviderFixButtonLabel.Text" xml:space="preserve"><value>Fix issues</value></data>
@@ -745,10 +745,10 @@
   <data name="CloseWhenInactiveDescription" xml:space="preserve"><value>Close the panel when you click outside it.</value></data>
   <data name="AppearanceTransparencyDescription" xml:space="preserve"><value>Controls acrylic tint and luminosity or Mica tint opacity. Off keeps the surface solid.</value></data>
   <data name="AppearanceTrayPopoverDescription" xml:space="preserve"><value>Show a short summary when you hover over the tray icon.</value></data>
-  <data name="OptionsGroupCollection.Text" xml:space="preserve"><value>COLLECTION</value></data>
-  <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>
-  <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>ALERT TYPES</value></data>
-  <data name="OptionsGroupDashboard.Text" xml:space="preserve"><value>DASHBOARD</value></data>
+  <data name="OptionsGroupCollection.Text" xml:space="preserve"><value>Collection</value></data>
+  <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>Claude</value></data>
+  <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>Alert Types</value></data>
+  <data name="OptionsGroupDashboard.Text" xml:space="preserve"><value>Dashboard</value></data>
   <data name="ProviderTooltipShareLabel" xml:space="preserve"><value>Share of cost</value></data>
   <data name="TooltipValueUnavailable" xml:space="preserve"><value>Unavailable</value></data>
   <data name="WeeklyBarsTooltipTitle" xml:space="preserve"><value>Last 7 days</value></data>
