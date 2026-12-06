@@ -7,35 +7,31 @@ using TokenUsage.Providers.Codex;
 namespace TokenUsage.App.ViewModels;
 
 /// <summary>One switcher profile's quota: a code-swap Codex profile or a claude-swap Claude account.</summary>
-public sealed record AccountQuota(string ProviderId, string Key, string Title, string Plan, string Status,
-    string Observed, IReadOnlyList<QuotaWindow> Windows, bool NeedsAttention)
+public sealed record AccountQuota(string ProviderId, string Key, string Title, string Plan, QuotaReading Reading,
+    IReadOnlyList<QuotaWindow> Windows)
 {
     public string ProviderName => ProviderId == "claude" ? "Claude" : "Codex";
     public string AutomationId => "AccountQuota." + Key;
 
     /// <summary>Names the provider and account once, then the state and each window.</summary>
     public string AutomationName => TextParts.Sentences(
-        new[] { ProviderName, Title, Plan, StatusDetail }
+        new[] { ProviderName, Title, Plan, Reading.AutomationDescription }
             .Concat(Windows.Select(window => $"{window.Title}: {TextParts.Join(", ", window.RemainingText, TextParts.Continue(window.ResetText))}"))
             .Append(Windows.Count > 0 ? Windows[0].BankedResetsText : null));
 
-    /// <summary>"Saved by claude-swap · couldn't refresh · last reading 12:44 PM".</summary>
-    public string StatusDetail => TextParts.Join(" · ", Status, TextParts.Continue(Observed));
     public bool HasNoWindows => Windows.Count == 0;
-    public bool ShowStatus => NeedsAttention;
+    public bool NeedsAttention => Reading.NeedsAttention;
 
     /// <summary>The account and plan, its reading state, then one aligned row per quota window.</summary>
     public TooltipContent Tooltip => new(TextParts.Join(" · ", Title, Plan))
     {
-        Status = StatusDetail,
         IsStatusAttention = NeedsAttention,
-        Rows = Windows.Select(window => new TooltipRow(window.Title, window.SummaryText)).ToArray(),
+        Rows = Reading.Rows.Concat(Windows.Select(window => new TooltipRow(window.Title, window.SummaryText))).ToArray(),
         Note = Windows.Count > 0 ? Windows[0].BankedResetsText : string.Empty,
     };
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
-        && Title == other.Title && Plan == other.Plan && Status == other.Status && Observed == other.Observed
-        && NeedsAttention == other.NeedsAttention && Windows.SequenceEqual(other.Windows);
+        && Title == other.Title && Plan == other.Plan && Reading == other.Reading && Windows.SequenceEqual(other.Windows);
 
     public static AccountQuota Create(ProviderAccountInfo account, ProviderSnapshot? snapshot,
         ProviderOutcome? outcome, TimeProvider clock, Func<string, string> text, bool hasMultipleProfiles,
@@ -55,10 +51,10 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
         bool needsAttention = account.Status != ProviderAccountStatus.Available || failed || snapshot is null || stale;
         string status = text(account.Status switch
         {
-            ProviderAccountStatus.LoginRequired when isClaude && snapshot is not null => "ClaudeAccountSavedQuota",
-            ProviderAccountStatus.LoginRequired => "CodexAccountLoginRequired",
+            ProviderAccountStatus.LoginRequired when isClaude && snapshot is not null => "QuotaReadingFailed",
+            ProviderAccountStatus.LoginRequired => "QuotaReadingSignIn",
             ProviderAccountStatus.IdentityChanged => "CodexAccountIdentityChanged",
-            ProviderAccountStatus.Unavailable => "CodexAccountUnavailable",
+            ProviderAccountStatus.Unavailable => "QuotaReadingUnavailable",
             _ when failed => "CodexAccountUpdateFailed",
             _ when snapshot is null => "CodexAccountNoReading",
             _ when stale => "CodexAccountStale",
@@ -67,6 +63,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
         ProviderCard? card = snapshot is null ? null
             : isClaude ? ClaudeDashboardProjector.Create(snapshot, clock, text)
             : CodexDashboardProjector.Create(snapshot, clock, text).Providers.Single();
+        QuotaReading reading = QuotaReading.Create(isClaude ? "claude-swap" : "code-swap",
+            status, card?.ObservedValue ?? "", needsAttention, text);
         decimal? banked = snapshot?.Metrics.OfType<ScalarMetricSnapshot>()
             .FirstOrDefault(metric => metric.Id.Value == CodexRateLimitsSnapshotMapper.ResetCreditsAvailableMetricId)?.Value;
         string bankedText = banked is null ? "" : banked == 1m ? text("CodexAccountBankedResetOne")
@@ -77,12 +75,9 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
                         || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
                     .ToArray(),
                 appearance, clock.GetUtcNow(), text)
-            .Select((window, index) => window with { AutomationName = TextParts.Sentences(providerName, title, window.AutomationName, index == 0 ? bankedText : null),
-                ProviderId = providerId, ProfileLabel = title, BankedResetsText = index == 0 ? bankedText : "",
+            .Select((window, index) => window with { AutomationName = TextParts.Sentences(providerName, title, card.PlanLabel, window.AutomationName, index == 0 ? bankedText : null),
+                ProviderId = providerId, ProfileLabel = title, TooltipProfilePlan = card.PlanLabel, Reading = reading, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();
-        string observed = string.IsNullOrEmpty(card?.ObservedValue) ? ""
-            : string.Format(CultureInfo.CurrentCulture, text("AccountQuotaObservedFormat"), card.ObservedValue);
-        return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", status,
-            observed, windows, needsAttention);
+        return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", reading, windows);
     }
 }

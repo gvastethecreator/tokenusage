@@ -131,7 +131,7 @@ public sealed class TraySummaryProjectorTests
         IReadOnlyList<TrayProviderSummary> result = TraySummaryProjector.Create(
             preferences,
             [Usage("codex", costUsd: 42m, tokensText: "1.2M"), Usage("claude")],
-            _ => [Window("Session", "quota.primary", 80)],
+            _ => [Window("Session", "quota.primary", 80) with { Reading = QuotaReading.Create("", "Out of date", "10:40 PM", true, key => key) }],
             Text,
             popover);
 
@@ -142,6 +142,7 @@ public sealed class TraySummaryProjectorTests
         Assert.Equal("1.2M", codex.SecondaryValue);
         Assert.Null(codex.PrimaryLevel);
         Assert.Null(codex.SecondaryLevel);
+        Assert.False(codex.HasAttention);
     }
 
     [Fact]

@@ -24,7 +24,7 @@
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="dashboard:QuotaIconTile">
-                <Button Style="{StaticResource TokenUsageRowButtonStyle}" MinWidth="0" MinHeight="32"
+                <Button controls:QuotaAttention.IsOwner="True" Style="{StaticResource TokenUsageRowButtonStyle}" MinWidth="0" MinHeight="32"
                     Padding="1,3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     AutomationProperties.Name="{x:Bind AutomationName}"
                     AutomationProperties.AutomationId="{x:Bind AutomationId}"
@@ -58,7 +58,7 @@
                                         AutomationProperties.AccessibilityView="Raw" />
                                 </Border>
                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="3"
-                                    Background="{ThemeResource TokenUsagePillBrush}" Visibility="{x:Bind HasAttention}">
+                                    Background="{ThemeResource TokenUsagePillBrush}" Visibility="{x:Bind HasAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False">
                                     <TextBlock Text="!" FontSize="11" FontWeight="Bold" IsTextScaleFactorEnabled="False" Foreground="{ThemeResource QuotaCautionBrush}"
                                         AutomationProperties.AccessibilityView="Raw" />
                                 </Border>

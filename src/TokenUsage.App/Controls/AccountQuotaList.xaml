@@ -9,38 +9,58 @@
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="viewModels:AccountQuota">
                 <ContentControl Margin="0,2,0,8" Padding="0"
-                        HorizontalContentAlignment="Stretch" IsTabStop="True" UseSystemFocusVisuals="True"
+                        HorizontalContentAlignment="Stretch" IsTabStop="False"
                         AutomationProperties.AutomationId="{x:Bind AutomationId}"
                         AutomationProperties.Name="{x:Bind AutomationName}">
-                    <ToolTipService.ToolTip>
-                        <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
-                            <controls:InfoTooltip Model="{x:Bind Tooltip}" />
-                        </ToolTip>
-                    </ToolTipService.ToolTip>
                     <StackPanel Spacing="6">
-                        <StackPanel Orientation="Horizontal" Spacing="7" Visibility="{x:Bind HasNoWindows}">
+                        <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True"
+                            Padding="0" HorizontalContentAlignment="Stretch" Visibility="{x:Bind HasNoWindows}"
+                            AutomationProperties.Name="{x:Bind AutomationName}">
+                            <ToolTipService.ToolTip>
+                                <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                    <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                                </ToolTip>
+                            </ToolTipService.ToolTip>
+                            <Grid ColumnSpacing="7">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="24" Height="24" />
-                            <TextBlock Text="{x:Bind Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <FontIcon Grid.Column="2" Glyph="&#xE171;" FontSize="13" Foreground="{ThemeResource QuotaCautionBrush}"
+                                      Visibility="{x:Bind NeedsAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="3" x:Uid="AccountQuotaNoReading" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Grid>
+                        </ContentControl>
                         <ItemsControl ItemsSource="{x:Bind Windows}" HorizontalContentAlignment="Stretch">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="dashboard:QuotaWindow">
+                                    <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True"
+                                    Padding="0" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{x:Bind DisplayAutomationName}">
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                                            <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                                        </ToolTip>
+                                    </ToolTipService.ToolTip>
                                     <Grid ColumnSpacing="10" Margin="0,2">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <Grid VerticalAlignment="Center" Width="{x:Bind IndicatorWidth}">
                                             <controls:QuotaMeter Width="44" Height="44" Visibility="{x:Bind ShowRing}"
                                                 RemainingValue="{x:Bind ColorRemainingPercent}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}"
                                                 AutomationProperties.AutomationId="{x:Bind PaceAutomationId}"
-                                                AutomationName="{x:Bind AutomationName}" />
+                                                AutomationName="{x:Bind DisplayAutomationName}" />
                                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="24" Height="24" />
                                         </Grid>
                                         <StackPanel Grid.Column="1" Spacing="3">
                                             <!-- Bar display: a thin bar on the title line, between the name and the reading. -->
                                             <controls:QuotaTitleRow>
-                                                <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <Grid HorizontalAlignment="Left" ColumnSpacing="5">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <FontIcon Grid.Column="1" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                                        Visibility="{x:Bind HasAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False" Foreground="{ThemeResource QuotaCautionBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                </Grid>
                                                 <controls:QuotaMeter Height="5" IsBar="True"
                                                     Visibility="{x:Bind ShowBar}" TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}" RemainingValue="{x:Bind ColorRemainingPercent}"
-                                                    AutomationName="{x:Bind AutomationName}" />
+                                                    AutomationName="{x:Bind DisplayAutomationName}" />
                                                 <TextBlock Text="{x:Bind CompactRemainingText}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" />
                                             </controls:QuotaTitleRow>
                                             <Grid ColumnSpacing="8">
@@ -50,11 +70,11 @@
                                             </Grid>
                                         </StackPanel>
                                     </Grid>
+                                    </ContentControl>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{x:Bind StatusDetail}" Visibility="{x:Bind ShowStatus}" FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="WrapWholeWords" />
+
                     </StackPanel>
                 </ContentControl>
             </DataTemplate>

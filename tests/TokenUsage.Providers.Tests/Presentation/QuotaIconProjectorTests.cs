@@ -11,12 +11,12 @@ public sealed class QuotaIconProjectorTests
         var shortWindow = Window("Session", "quota.primary", 8, 8, QuotaIconWindowRole.Session);
         var weekly = Window("Weekly", "quota.secondary", 69, 69);
         var scoped = Window("Fable", "quota.scope", 100, 0);
-        var stale = Window("Weekly", "grok", 0, 0) with { AttentionText = "Refresh required" };
+        var stale = Window("Weekly", "grok", 0, 0) with { AttentionText = "Refresh required", Reading = QuotaReading.Create("", "Out of date", "10:40 PM", true, key => key) };
         IReadOnlyList<QuotaIconTile> tiles = QuotaIconProjector.Create(
         [
-            new("codex", "a", "Codex", "Work", "Pro", "", "Today", [shortWindow, weekly, scoped]),
-            new("codex", "b", "Codex", "Personal", "", "", "", [weekly]),
-            new("grok", "grok", "Grok Build", "", "", "", "", [stale]),
+            new("codex", "a", "Codex", "Work", "Pro", QuotaReading.Create("", "", "Today", false, key => key), [shortWindow, weekly, scoped]),
+            new("codex", "b", "Codex", "Personal", "", null, [weekly]),
+            new("grok", "grok", "Grok Build", "", "", null, [stale]),
         ], key => key);
 
         Assert.Collection(tiles,
@@ -25,8 +25,8 @@ public sealed class QuotaIconProjectorTests
                 Assert.Equal(("69%", "8%"), (tile.LeftValue, tile.RightValue));
                 Assert.Equal("1", tile.Badge);
                 Assert.Equal(QuotaUsageLevel.Warning, tile.RightLevel);
-                Assert.Contains("Weekly", tile.Tooltip.Rows[0].Label);
-                Assert.Contains("Session", tile.Tooltip.Rows[1].Label);
+                Assert.Contains(tile.Tooltip.Rows, row => row.Label == "Weekly");
+                Assert.Contains(tile.Tooltip.Rows, row => row.Label == "Session");
                 Assert.Contains("Work", tile.AutomationName);
             },
             tile =>
@@ -47,6 +47,8 @@ public sealed class QuotaIconProjectorTests
                 Assert.True(tile.HasAttention);
                 Assert.True(tile.IsDepleted);
                 Assert.Contains("Refresh required", tile.Tooltip.Note);
+                Assert.Equal(new TooltipRow("QuotaReadingStatusLabel", "Out of date", IsAttention: true), tile.Tooltip.Rows[0]);
+                Assert.Contains("10:40 PM", tile.AutomationName, StringComparison.Ordinal);
             });
     }
 

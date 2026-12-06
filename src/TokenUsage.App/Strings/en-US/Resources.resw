@@ -447,7 +447,6 @@
   <data name="GrokQuotaWeekly" xml:space="preserve"><value>Shared weekly quota</value></data>
   <data name="GrokQuotaMonthly" xml:space="preserve"><value>Monthly quota</value></data>
   <data name="GrokQuotaElapsedResetFormat" xml:space="preserve"><value>Previous reset {0}</value></data>
-  <data name="GrokQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
   <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
   <data name="GrokQuotaPayAsYouGoLabel.Text" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="GrokQuotaAttention" xml:space="preserve"><value>Open Grok Build and run /usage, then refresh.</value></data>
@@ -463,9 +462,6 @@
   <data name="ClaudeQuotaSourceValue" xml:space="preserve"><value>Claude account usage</value></data>
   <data name="ClaudePlanSubscription" xml:space="preserve"><value>Subscription</value></data>
   <data name="ClaudeCapabilityLimits" xml:space="preserve"><value>Subscription limits reported by Claude Code</value></data>
-  <data name="QuotaNoticeStaleFormat" xml:space="preserve"><value>Last reading {0} · out of date</value></data>
-  <data name="QuotaNoticeFailedFormat" xml:space="preserve"><value>Last reading {0} · {1}</value></data>
-  <data name="QuotaNoticeThrottledFormat" xml:space="preserve"><value>Last reading {0} · waiting to retry</value></data>
   <data name="ClaudeWindowFiveHour" xml:space="preserve"><value>5-hour limit</value></data>
   <data name="ClaudeWindowWeeklyAll" xml:space="preserve"><value>Weekly · all models</value></data>
   <data name="ClaudeWindowWeeklyScopeFormat" xml:space="preserve"><value>Weekly · {0}</value></data>
@@ -578,7 +574,7 @@
   <data name="ClaudeAccountSavedQuota" xml:space="preserve"><value>Saved by claude-swap · couldn't refresh</value></data>
   <data name="CodexAccountIdentityChanged" xml:space="preserve"><value>Identity changed · reading not accepted</value></data>
   <data name="CodexAccountUnavailable" xml:space="preserve"><value>Account unavailable · last reading kept</value></data>
-  <data name="CodexAccountUpdateFailed" xml:space="preserve"><value>Update failed · last reading kept</value></data>
+  <data name="CodexAccountUpdateFailed" xml:space="preserve"><value>Update failed</value></data>
   <data name="CodexAccountNoReading" xml:space="preserve"><value>No reading yet</value></data>
   <data name="CodexAccountStale" xml:space="preserve"><value>Out of date</value></data>
   <data name="CodexAccountCurrent" xml:space="preserve"><value>Up to date</value></data>
@@ -622,6 +618,14 @@
   <data name="QuotaDisplayDescription" xml:space="preserve"><value>Choose rings, bars, numbers, or a compact row of provider icons. Icons show the long window on the left and the session on the right; focus or click a tile for details.</value></data>
   <data name="QuotaIconPayAsYouGoLabel" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="QuotaIconPlanLabel" xml:space="preserve"><value>Plan</value></data>
+  <data name="AccountQuotaNoReading.Text" xml:space="preserve"><value>No reading</value></data>
+  <data name="QuotaReadingQuotaLabel" xml:space="preserve"><value>Quota</value></data>
+  <data name="QuotaReadingDetailLabel" xml:space="preserve"><value>Reason</value></data>
+  <data name="QuotaReadingStatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="QuotaReadingFailed" xml:space="preserve"><value>Couldn't refresh</value></data>
+  <data name="QuotaReadingSignIn" xml:space="preserve"><value>Sign in again</value></data>
+  <data name="QuotaReadingUnavailable" xml:space="preserve"><value>Account unavailable</value></data>
+  <data name="QuotaReadingRetry" xml:space="preserve"><value>Waiting to retry</value></data>
   <data name="QuotaIconReadingLabel" xml:space="preserve"><value>Last reading</value></data>
   <data name="QuotaIconNoReading" xml:space="preserve"><value>No reading</value></data>
   <data name="ReportHeatmap.Header" xml:space="preserve"><value>Heatmap</value></data>
@@ -745,7 +749,6 @@
   <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>
   <data name="OptionsGroupAlertTypes.Text" xml:space="preserve"><value>ALERT TYPES</value></data>
   <data name="OptionsGroupDashboard.Text" xml:space="preserve"><value>DASHBOARD</value></data>
-  <data name="AccountQuotaObservedFormat" xml:space="preserve"><value>Last reading {0}</value></data>
   <data name="ProviderTooltipShareLabel" xml:space="preserve"><value>Share of cost</value></data>
   <data name="TooltipValueUnavailable" xml:space="preserve"><value>Unavailable</value></data>
   <data name="WeeklyBarsTooltipTitle" xml:space="preserve"><value>Last 7 days</value></data>

@@ -39,8 +39,8 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="tray:TrayProviderSummary">
-                        <Border
-                            MinWidth="76"
+                        <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True"
+                            HorizontalContentAlignment="Stretch" MinWidth="76"
                             AutomationProperties.Name="{x:Bind AutomationName}"
                             BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
                             BorderThickness="0,0,1,0"
@@ -55,6 +55,7 @@
                                     <ColumnDefinition Width="22" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
+                                <Grid>
                                 <controls:ProviderMarkImage
                                     AutomationProperties.AccessibilityView="Raw"
                                     Height="22"
@@ -62,6 +63,10 @@
                                     ProviderId="{x:Bind ProviderId}"
                                     VerticalAlignment="Center"
                                     Width="22" />
+                                <FontIcon Glyph="&#xE171;" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                          Foreground="{ThemeResource QuotaCautionBrush}" Visibility="{x:Bind HasAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                                </Grid>
                                 <StackPanel
                                     Grid.Column="1"
                                     Spacing="0"
@@ -97,7 +102,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Grid>
-                        </Border>
+                        </ContentControl>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

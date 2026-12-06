@@ -11,73 +11,6 @@ public sealed record TrayProviderPreference(
     bool IsVisible,
     bool IsSelected);
 
-public sealed class TrayProviderSummary
-{
-    public TrayProviderSummary(
-        string providerId,
-        string providerName,
-        bool isProviderNameVisible,
-        string primaryLabel,
-        string primaryShortLabel,
-        string primaryValue,
-        QuotaUsageLevel? primaryLevel,
-        string secondaryLabel,
-        string secondaryShortLabel,
-        string secondaryValue,
-        QuotaUsageLevel? secondaryLevel,
-        bool hasSecondaryValue,
-        string automationName)
-    {
-        ProviderId = providerId;
-        ProviderName = providerName;
-        IsProviderNameVisible = isProviderNameVisible;
-        PrimaryLabel = primaryLabel;
-        PrimaryShortLabel = primaryShortLabel;
-        PrimaryValue = primaryValue;
-        PrimaryLevel = primaryLevel;
-        SecondaryLabel = secondaryLabel;
-        SecondaryShortLabel = secondaryShortLabel;
-        SecondaryValue = secondaryValue;
-        SecondaryLevel = secondaryLevel;
-        HasSecondaryValue = hasSecondaryValue;
-        AutomationName = automationName;
-    }
-
-    public string ProviderId { get; }
-
-    public string ProviderName { get; }
-
-    public bool IsProviderNameVisible { get; }
-
-    public string PrimaryLabel { get; }
-
-    public string PrimaryShortLabel { get; }
-
-    public string PrimaryValue { get; }
-
-    public QuotaUsageLevel? PrimaryLevel { get; }
-
-    public string SecondaryLabel { get; }
-
-    public string SecondaryShortLabel { get; }
-
-    public string SecondaryValue { get; }
-
-    public QuotaUsageLevel? SecondaryLevel { get; }
-
-    public bool HasSecondaryValue { get; }
-
-    public string AutomationName { get; }
-
-    /// <summary>The provider, then each chosen metric with its full label.</summary>
-    public TooltipContent Tooltip => new(ProviderName)
-    {
-        Rows = HasSecondaryValue
-            ? [new(PrimaryLabel, PrimaryValue), new(SecondaryLabel, SecondaryValue)]
-            : [new(PrimaryLabel, PrimaryValue)],
-    };
-}
-
 public static class TraySummaryProjector
 {
     public static IReadOnlyList<TrayProviderSummary> Create(
@@ -196,7 +129,7 @@ public static class TraySummaryProjector
             secondary.Value,
             secondary.Level,
             popover.HasSecondaryMetric,
-            automationName);
+            automationName, new[] { primary.Reading, secondary.Reading }.OfType<QuotaReading>().Distinct().ToArray());
     }
 
     private static TrayMetricValue Resolve(
@@ -217,7 +150,7 @@ public static class TraySummaryProjector
                     session?.Title ?? getString("TraySummarySessionLabel"),
                     getString("TraySummarySessionShortLabel"),
                     FormatRemaining(session, unavailable),
-                    Evaluate(session));
+                    Evaluate(session), session?.Reading);
             }
 
             case TrayPopoverMetric.PeriodQuota:
@@ -230,7 +163,7 @@ public static class TraySummaryProjector
                     period?.Title ?? getString("TraySummaryPeriodLabel"),
                     ResolvePeriodShortLabel(period, getString),
                     FormatRemaining(period, unavailable),
-                    Evaluate(period));
+                    Evaluate(period), period?.Reading);
             }
 
             case TrayPopoverMetric.SpendLast30Days:
@@ -332,13 +265,13 @@ public static class TraySummaryProjector
     private static string FormatRemaining(QuotaWindow? window, string unavailable) =>
         window is null
             ? unavailable
-            : string.Format(
+            : window.CompactRemainingLabel ?? string.Format(
                 CultureInfo.CurrentCulture,
                 "{0:0}%",
                 Math.Clamp(window.RemainingPercent, 0d, 100d));
 
     private static QuotaUsageLevel? Evaluate(QuotaWindow? window) =>
-        window is null
+        window is null || window.CompactRemainingLabel is not null
             ? null
             : QuotaUsageLevelPolicy.Evaluate(
                 (decimal)Math.Clamp(window.ColorRemainingPercent, 0d, 100d));
@@ -347,7 +280,7 @@ public static class TraySummaryProjector
         string Label,
         string ShortLabel,
         string Value,
-        QuotaUsageLevel? Level)
+        QuotaUsageLevel? Level, QuotaReading? Reading = null)
     {
         public static TrayMetricValue Absent { get; } = new(
             string.Empty,

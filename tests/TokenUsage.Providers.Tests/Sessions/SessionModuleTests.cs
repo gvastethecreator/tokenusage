@@ -657,17 +657,22 @@ public sealed class SessionModuleTests
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
         await live.WaitForPendingUpdatesAsync();
         Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
-        Assert.Equal("QuotaNoticeFailedFormat", surface.ClaudeLimitsNotice);
-        Assert.Equal(surface.ClaudeLimitsNotice, surface.GetProviderLimits("claude")[0].ReadingNotice);
-        Assert.Empty(surface.GetProviderLimits("claude")[1].ReadingNotice);
+        Assert.All(surface.GetProviderLimits("claude"), window =>
+        {
+            Assert.True(window.HasAttention);
+            Assert.NotEmpty(window.Reading!.Status);
+            Assert.Contains(window.Reading.Status, window.DisplayAutomationName, StringComparison.Ordinal);
+        });
         claude.Fail = false;
         await surface.RefreshCommand.ExecuteAsync(null);
-        Assert.False(surface.HasClaudeLimitsNotice);
-        Assert.Empty(surface.GetProviderLimits("claude")[0].ReadingNotice);
+        Assert.All(surface.GetProviderLimits("claude"), window => Assert.False(window.HasAttention));
         clock.Advance(TimeSpan.FromMinutes(11));
         await surface.RefreshLocalQuotaAsync();
-        Assert.Equal("QuotaNoticeStaleFormat", surface.ClaudeLimitsNotice);
-        Assert.Equal(surface.ClaudeLimitsNotice, surface.GetProviderLimits("claude")[0].ReadingNotice);
+        Assert.All(surface.GetProviderLimits("claude"), window =>
+        {
+            Assert.True(window.HasAttention);
+            Assert.Equal("CodexAccountStale", window.Reading!.Status);
+        });
     }
 
     [Fact]

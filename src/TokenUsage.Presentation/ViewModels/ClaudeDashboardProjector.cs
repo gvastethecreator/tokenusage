@@ -51,13 +51,14 @@ public static class ClaudeDashboardProjector
         string observed = UsageValueFormatter.ShortDateTime(snapshot.SourceObservedAtUtc, clock.GetUtcNow());
         string source = getString("ClaudeQuotaSourceValue");
         string name = getString("LocalUsageAgentClaude");
+        QuotaReading reading = ProviderQuotaState.Reading(snapshot, outcome, clock, StaleAfter, getString);
         return new ProviderCard(
             "claude",
             "Provider.Claude",
             name,
             snapshot.PlanLabel ?? getString("ClaudePlanSubscription"),
             getString("ClaudeCapabilityLimits"),
-            NoticeText: ProviderQuotaState.Notice(snapshot, outcome, clock, StaleAfter, getString),
+            NoticeText: reading.Detail.Length > 0 ? reading.Detail : reading.Status.Length > 0 ? reading.Status : null,
             Windows: windows,
             Metrics: [],
             SecondaryMetrics: [],

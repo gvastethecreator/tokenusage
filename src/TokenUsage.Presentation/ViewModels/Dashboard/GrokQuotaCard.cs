@@ -5,7 +5,7 @@ using TokenUsage.Providers.Grok;
 
 namespace TokenUsage.App.ViewModels.Dashboard;
 
-public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? PayAsYouGo, bool IsStale)
+public sealed record GrokQuotaCard(QuotaWindow Window, string? PayAsYouGo)
 {
     public bool HasPayAsYouGo => PayAsYouGo is not null;
 
@@ -21,11 +21,8 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
         CultureInfo culture = CultureInfo.CurrentCulture;
         DateTimeOffset now = clock.GetUtcNow();
         bool expired = reset <= now;
-        string observedAt = UsageValueFormatter.ShortDateTime(snapshot.SourceObservedAtUtc, now);
-        // The shared muted line for a stale or failed reading; a passed reset also makes the reading old.
-        string? notice = ProviderQuotaState.Notice(snapshot, quota.Outcome, clock, SnapshotFreshness.DefaultMaxAge, getString)
-            ?? (expired ? string.Format(culture, getString("QuotaNoticeStaleFormat"), observedAt) : null);
-        string observed = notice ?? string.Format(culture, getString("GrokQuotaObservedFormat"), observedAt);
+        QuotaReading reading = ProviderQuotaState.Reading(snapshot, quota.Outcome, clock,
+            SnapshotFreshness.DefaultMaxAge, getString, expired);
         string provider = getString("GrokQuotaHeading");
         string period = getString(included.ResetCadence == ProgressResetCadence.Weekly ? "GrokQuotaWeekly" : "GrokQuotaMonthly");
         QuotaWindow window;
@@ -34,7 +31,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
             string waiting = getString("GrokQuotaWaitingForReading");
             string resetText = string.Format(culture, getString("GrokQuotaElapsedResetFormat"),
                 UsageValueFormatter.ShortDateTime(reset, now));
-            window = new QuotaWindow(period, 0, waiting, resetText, TextParts.Sentences($"{provider}, {period}: {waiting}", resetText, notice is null ? observed : null),
+            window = new QuotaWindow(period, 0, waiting, resetText, TextParts.Sentences($"{provider}, {period}: {waiting}", resetText),
                 IsNearLimit: false, ResetAtUtc: reset)
             {
                 DisplayStyle = QuotaDisplayStyle.Numbers,
@@ -50,7 +47,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
             window = AppearanceDashboardProjector.TransformWindows([raw], settings, now, getString)[0];
             window = window with
             {
-                AutomationName = TextParts.Sentences($"{provider}, {window.AutomationName}", notice is null ? observed : null),
+                AutomationName = TextParts.Sentences($"{provider}, {window.AutomationName}"),
                 DisplayStyle = settings.QuotaDisplay,
             };
         }
@@ -60,13 +57,13 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string Observed, string? 
             ProviderId = snapshot.ProviderId.Value,
             ProfileLabel = provider,
             // A stale or failed reading leads the tooltip and the accessible name once.
-            ReadingNotice = notice ?? string.Empty,
-            AttentionText = notice is null ? string.Empty : getString("GrokQuotaAttention"),
+            Reading = reading,
+            AttentionText = reading.NeedsAttention ? getString("GrokQuotaAttention") : string.Empty,
         };
         decimal? payAsYouGo = snapshot.Metrics.OfType<ScalarMetricSnapshot>()
             .FirstOrDefault(metric => metric.Id.Value == GrokQuotaRuntime.PayAsYouGoMetricId)?.Value;
         // Unused pay-as-you-go spend is noise in the compact view, so only a positive amount is shown.
-        return new GrokQuotaCard(window, observed,
-            payAsYouGo is { } usd and > 0m ? UsageValueFormatter.Usd(usd, getString) : null, notice is not null);
+        return new GrokQuotaCard(window,
+            payAsYouGo is { } usd and > 0m ? UsageValueFormatter.Usd(usd, getString) : null);
     }
 }

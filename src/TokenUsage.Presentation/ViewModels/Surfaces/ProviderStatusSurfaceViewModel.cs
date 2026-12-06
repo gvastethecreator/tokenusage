@@ -124,7 +124,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                 "grok" when _grokQuota is { } reading => row with
                 {
                     Capabilities = row.Capabilities.Select(capability => capability.AutomationId == "ProviderStatus.grok.Quota"
-                        ? capability with { Value = reading.Observed }
+                        ? capability with { Value = reading.Window.Reading?.AutomationDescription ?? string.Empty }
                         : capability).ToArray(),
                 },
                 _ => row,
