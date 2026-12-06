@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "a7ace4f15841581d74d37691435a88ee714604a0",
+  "source_commit": "1bbf1f3fb0f8dd7433057421d713decaa0de4541",
   "working_tree_dirty": true,
-  "generated_at": "2026-12-06T15:33:38Z",
-  "generation_id": "58892163d4357274c67c0c0213d1470bb622b1fe84603536a2b2375dd6a0b81f",
+  "generated_at": "2026-12-06T16:53:37Z",
+  "generation_id": "e9404fe368b1ec05555e7c489ebad1c738baeb5dcdad8aae6a66a14e35fc68f4",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -128,8 +128,8 @@
         "path": "src/TokenUsage.App/App.xaml",
         "origin": "tracked",
         "state": "present",
-        "digest": "6f50564b19d3c6b8d443089403df7dd4e2f2acea0f2a1c4efaab6b746e8c5822",
-        "size": 41216
+        "digest": "e41098d2851512aa9395f139446efff111ba10bb47de8efffb91e7cb8105fe6f",
+        "size": 42359
       },
       {
         "path": "src/TokenUsage.App/App.xaml.cs",
@@ -280,7 +280,7 @@
       },
       {
         "path": "src/TokenUsage.App/Controls/QuotaAttention.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "2fe77171f6d3f645fb9dea79798df04618a5af84cf0c33c433b05a935a74d7aa",
         "size": 5180
@@ -289,8 +289,8 @@
         "path": "src/TokenUsage.App/Controls/QuotaIconStrip.xaml",
         "origin": "tracked",
         "state": "present",
-        "digest": "4c407a7fa459d9dce5c215f857d6b332d92fe654185e21167dc1a1b96324da87",
-        "size": 5293
+        "digest": "1da6b215eb72f9f83bc05d0c0a23fa38d531cbdf548affebb8b9d83963b248e8",
+        "size": 5795
       },
       {
         "path": "src/TokenUsage.App/Controls/QuotaIconStrip.xaml.cs",
@@ -541,8 +541,8 @@
         "path": "src/TokenUsage.App/MainWindow.xaml.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "86bf4430edaef3d7ea61888a7319c91f4d4f2302514f891713a85e6c27910df4",
-        "size": 32351
+        "digest": "4894979d53d8b244c42b3c1c459070f52b30b90c4d75279019f9386b2728ab82",
+        "size": 32417
       },
       {
         "path": "src/TokenUsage.App/Program.cs",
@@ -576,8 +576,8 @@
         "path": "src/TokenUsage.App/TokenUsage.App.csproj",
         "origin": "tracked",
         "state": "present",
-        "digest": "dce913690e5fe4c84e0e83d7b8a8b1425ce7903aab05357ffcca781ef327e1eb",
-        "size": 4191
+        "digest": "f3cdc0976f34b43fd58586eabb21cad3bc1852d07b198357013ed3e2e93d48a4",
+        "size": 4304
       },
       {
         "path": "src/TokenUsage.App/TraySummaryWindow.xaml",
@@ -653,8 +653,8 @@
         "path": "src/TokenUsage.App/Views/Dashboard/CompactUsageDashboard.Format.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "5f1095cde40063a7ac7ee1917ec19257197283eaf88854a0fee4baa3b77e3d29",
-        "size": 2299
+        "digest": "7421552271120673201fdb0c1513013f9e66d3a8de1a884c6d8b8e68d3ebdc8d",
+        "size": 2149
       },
       {
         "path": "src/TokenUsage.App/Views/Dashboard/CompactUsageDashboard.ProviderTabs.cs",
@@ -674,8 +674,8 @@
         "path": "src/TokenUsage.App/Views/Dashboard/CompactUsageDashboard.xaml",
         "origin": "tracked",
         "state": "present",
-        "digest": "47e1de1bd6969d5230515b43ddb5b939c0d64c1c3b425de07a78a85493d5d14d",
-        "size": 55642
+        "digest": "c9c94878f0647cf82e7078413c740cb4a25ac5ea83a5c20edbe27a57c61e00de",
+        "size": 55670
       },
       {
         "path": "src/TokenUsage.App/Views/Dashboard/CompactUsageDashboard.xaml.cs",
@@ -1304,8 +1304,8 @@
         "path": "src/TokenUsage.Core/Session/AppSessionHost.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "a37971c656a41cc241353d8610f78fb5c28530da32875e96ceeb683ae2c2f753",
-        "size": 17939
+        "digest": "a2c939cb3bc8a96db5f7e899f27175ec9bcff88627f3ab92f07a27993740f80c",
+        "size": 17959
       },
       {
         "path": "src/TokenUsage.Core/Storage/VersionedDocumentFile.cs",
@@ -1570,8 +1570,8 @@
         "path": "src/TokenUsage.Platform.Windows/Native/NativeMethods.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "55f9f07f5f0fdc731f3c0282917732317017659a15a8511527d068548e71d617",
-        "size": 16215
+        "digest": "64d4b165ada2da76cadda5499ca148dd581cd7ba2e56e44565863b73048ca6a2",
+        "size": 16649
       },
       {
         "path": "src/TokenUsage.Platform.Windows/Native/SafeKernelHandle.cs",
@@ -1693,11 +1693,18 @@
         "size": 885
       },
       {
+        "path": "src/TokenUsage.Platform.Windows/Tray/TrayIconChoice.cs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "33cdda3acdd39cdb5c329da4ea9b026e15e5163eeb39f86ffd5a2945d6a7673f",
+        "size": 622
+      },
+      {
         "path": "src/TokenUsage.Platform.Windows/Tray/TrayIconHost.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "baf8f8e5d702c4d18eddcc4fd032c3f38001e4dfa8d17cb8ad7fb73de2f97ccb",
-        "size": 16425
+        "digest": "cf97488b04c46c96e13b68fc7cb221919a86ab9c963a49a5762ce0bca440a95c",
+        "size": 19653
       },
       {
         "path": "src/TokenUsage.Platform.Windows/Tray/TrayIconRecoveryPolicy.cs",
@@ -1864,12 +1871,12 @@
         "path": "src/TokenUsage.Presentation/ViewModels/Dashboard/QuotaIconTile.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "42bcb90ef36c3eb22baecc9550d9d01fa58cc3cde2fba4aa3775800cd7450479",
-        "size": 4615
+        "digest": "6ef794d6c951ca754bd3c963d45e527a3ab13747a09817ba0bdaf79feb558aee",
+        "size": 4731
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Dashboard/QuotaReading.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "331eb41bca506fef363d952090804c50c9d0643febb7577bad5f59e38253bcfa",
         "size": 1363
@@ -1927,8 +1934,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/LiveDashboardSession.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "904444465425d1529f2ee7e423230d305e8164524d30be2d7ba5964accee2174",
-        "size": 34483
+        "digest": "67413352cad5e19517fd21c10a952779ed6850f5c15bb19bccf8dfc6bf8ce983",
+        "size": 34497
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/LocalUsageCardProjector.cs",
@@ -2123,8 +2130,8 @@
         "path": "src/TokenUsage.Presentation/ViewModels/Surfaces/ProviderStatusSurfaceViewModel.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "383499aa681eb02eed685c91fe7c62a689b70dde2942aa8ed51f4253a10a525a",
-        "size": 19232
+        "digest": "51d2f1799d61b5012bbacea254ca5d1c57679a306c88a3e1a6c60d71f476ddb0",
+        "size": 19118
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/TextParts.cs",
@@ -2135,7 +2142,7 @@
       },
       {
         "path": "src/TokenUsage.Presentation/ViewModels/Tray/TrayProviderSummary.cs",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "fd378f91ec660ffe54a7801c77e28c36ad5d056343cc8fa75321fd8b01ef2406",
         "size": 2553
@@ -2172,8 +2179,8 @@
         "path": "src/TokenUsage.Providers/Antigravity/AntigravityUsageEventSource.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "27d2387a0bafb1436cdeccec39737a692e8f09bc41c32cf21c80b4bc563ee7fa",
-        "size": 25517
+        "digest": "a94364d37f71fc2c8f13c82d02e4727e1fbc8b9b67688a24baf220bd4deeb6d8",
+        "size": 26822
       },
       {
         "path": "src/TokenUsage.Providers/Catalog/ProviderModuleCatalog.cs",
@@ -2683,8 +2690,8 @@
         "path": "src/TokenUsage.Runtime.Windows/Claude/ClaudeUsageRuntime.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "6a3bef443653dd6fd30e8a3a749e7ea59e54d92454522d0ccb42a48610d75084",
-        "size": 9826
+        "digest": "7db842b05a77f41fc73e80a982a248ba4bec683ae65164ec921b77477ad19091",
+        "size": 10717
       },
       {
         "path": "src/TokenUsage.Runtime.Windows/Codex/CodexAppServerQuotaClientFactory.cs",
@@ -3075,8 +3082,8 @@
         "path": "tests/TokenUsage.Core.Tests/Session/AppSessionHostTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "06293cb602b19bda671ecbea1567fdc2d2c70c3efab4adedb3d703cf25c63438",
-        "size": 12419
+        "digest": "f0c75da037e83d6a50ba28b661679edf2430cb048cadaff19f7abdc9b3a4ef19",
+        "size": 12975
       },
       {
         "path": "tests/TokenUsage.Core.Tests/SnapshotStoreTests.cs",
@@ -3201,8 +3208,8 @@
         "path": "tests/TokenUsage.Platform.Windows.Tests/Claude/ClaudeUsageRuntimeTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "815917206651e2852c860f70a52dd95538760b7bca2abc2aa55e239ad73c168c",
-        "size": 7496
+        "digest": "7c23f809d7599df8a8a24780ff0fce3a8bbcb7e2725aa8865b5b405cdb3fe873",
+        "size": 9330
       },
       {
         "path": "tests/TokenUsage.Platform.Windows.Tests/ClaudeSwapSourceTests.cs",
@@ -3390,8 +3397,8 @@
         "path": "tests/TokenUsage.Providers.Tests/Antigravity/AntigravityUsageEventSourceTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "c1ef0c05569f7fc0d53682f3bc5d6ea49c02ba345ceb18ee256e1118479f36cb",
-        "size": 12158
+        "digest": "226478bc5aeae7a0d7de2ded39ecea2e134f8dbc4a65095338dbe7f2cb313fe4",
+        "size": 13544
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/AppearanceDashboardProjectorTests.cs",
@@ -3586,8 +3593,8 @@
         "path": "tests/TokenUsage.Providers.Tests/Presentation/QuotaIconProjectorTests.cs",
         "origin": "tracked",
         "state": "present",
-        "digest": "721d3864c6db23b4247afab3b175fc919485f2d57d15d31ccbb68b00fcdde6c3",
-        "size": 2885
+        "digest": "bf053072121dcb06f9c22041fe96d3836140148f7a12d1afb2731735546f93e7",
+        "size": 3059
       },
       {
         "path": "tests/TokenUsage.Providers.Tests/Presentation/ReportDataProjectionTests.cs",
@@ -3730,12 +3737,12 @@
         "size": 326
       }
     ],
-    "digest": "35f20e6764f75376bd639c290a1db71b581fe6cb9ce803fdc514f822f24793e6"
+    "digest": "28251c010582611a57cff03fa6063cd6a654e36d74c65810006822f0296dd831"
   },
-  "source_digest": "714c26b24a76275f895c3de2379f3bc7d82999b6968095732f85daed47d47014",
+  "source_digest": "494f8ed6c23d81bd3709f158dd63cb59ad2687c83b7a0cf841e120d28dc95439",
   "artifact_hashes": {
-    "codemap.json": "34cb28cdf76a44ac15614fc827a62c4e6bd096c6aa06d41ae1d8e499a4c6eb07",
-    "codemap.md": "3b501f2c3a34ecdd4430bb793584096bc3a44c6882454212a9c07e035270cead",
-    "codemap.html": "07e9de508c03fa5633c43278be34ea174565626bdcc740a962e48ef117118250"
+    "codemap.json": "1d725019fa5e3bba1f28caf0d6534d535c06fa5006e28db6b2684c3c0937f81d",
+    "codemap.md": "81300eb5fe5fb2ea97ddcbbf7c7e58b9f4428b074d0e00898bf3cde60d3683ea",
+    "codemap.html": "cd29eb1c4a8468a7992ad7768ab8e57666cb86bd3cf6b210418320338368c9d6"
   }
 }

@@ -129,7 +129,7 @@ public sealed class AppSessionHost : IAsyncDisposable
         }
     }
 
-    public async Task StartAsync(CancellationToken cancellationToken = default)
+    public async Task StartAsync(bool forceRefresh = false, CancellationToken cancellationToken = default)
     {
         CancellationToken lifetimeToken;
         lock (_sync)
@@ -157,7 +157,7 @@ public sealed class AppSessionHost : IAsyncDisposable
                 cancellationToken);
             await RefreshAsync(
                     AppSessionRefreshReason.Initial,
-                    forceRefresh: false,
+                    forceRefresh,
                     providerId: null,
                     startCancellation.Token)
                 .ConfigureAwait(false);

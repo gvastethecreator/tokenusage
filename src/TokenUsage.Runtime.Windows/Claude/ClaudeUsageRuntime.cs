@@ -24,10 +24,12 @@ public sealed class ClaudeUsageRuntime : IProviderRuntime
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
     }) { Timeout = RequestTimeout };
     private static readonly TimeSpan ReadingLifetime = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromSeconds(30);
     private readonly ClaudeSettingsInstaller _settings;
     private readonly ClaudeLimitsConsentStore _consent;
     private readonly HttpClient _client;
     private readonly string _timeZoneId;
+    private DateTimeOffset _retryNotBeforeUtc;
 
     public ClaudeUsageRuntime(ClaudeSettingsInstaller settings, ClaudeLimitsConsentStore consent, HttpClient? client = null,
         string? timeZoneId = null)
@@ -103,6 +105,12 @@ public sealed class ClaudeUsageRuntime : IProviderRuntime
             if (expiry <= now.ToUnixTimeMilliseconds())
                 return Failure(context, "The Claude Code session expired. Run /usage in Claude Code to renew it, then refresh here.");
 
+            // A manual refresh bypasses freshness/backoff, not the account endpoint's request budget.
+            DateTimeOffset requestAt = context.Clock.GetUtcNow();
+            if (requestAt < _retryNotBeforeUtc)
+                return new ProviderOutcome.Throttled(_retryNotBeforeUtc, context.LastGood);
+            _retryNotBeforeUtc = requestAt + MinimumRequestInterval;
+
             using var request = new HttpRequestMessage(HttpMethod.Get, Endpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.GetString());
             request.Headers.Add("anthropic-beta", "oauth-2025-04-20");
@@ -112,7 +120,13 @@ public sealed class ClaudeUsageRuntime : IProviderRuntime
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                 return Failure(context, "Claude rejected the session. Run /usage in Claude Code; if it cannot renew the session, run /login. Then refresh here.");
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
-                return new ProviderOutcome.Throttled(now.AddMinutes(5), context.LastGood);
+            {
+                DateTimeOffset responseAt = context.Clock.GetUtcNow();
+                DateTimeOffset retryAt = response.Headers.RetryAfter?.Date
+                    ?? (response.Headers.RetryAfter?.Delta is { } delay ? responseAt + delay : responseAt.AddMinutes(5));
+                if (retryAt > _retryNotBeforeUtc) _retryNotBeforeUtc = retryAt;
+                return new ProviderOutcome.Throttled(_retryNotBeforeUtc, context.LastGood);
+            }
             if (!response.IsSuccessStatusCode)
                 return Failure(context, "Claude could not refresh its limits.");
             readingResponse = true;

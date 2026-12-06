@@ -4,6 +4,12 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Use Title Case for compact and settings section captions, with quiet keyboard focus rings in light and dark themes.
+- Put the provider mark to the left of stacked weekly and session percentages in Icons mode, with individual tile boundaries and readable wrapping.
+- Refresh reloads live quota readers even during first startup; Fix issues always refreshes them too. Claude requests respect a 30-second minimum interval and server retry limits.
+- Antigravity no longer double-counts conversations migrated by the IDE, its readings are Complete again, and model names are read correctly.
+- Redraw the app icon with a small glyph for 16–24 px and per-size assets. The tray icon loads at the taskbar small-icon size and follows the light or dark taskbar theme.
+
 - Keep quota notices out of the compact dashboard and tray. Hover or focus a stale or failed reading to see its attention mark and structured source, status and last-reading details.
 
 - Reduce background refresh work for Antigravity, Cursor, Grok Build, Claude, claude-swap and Copilot. Unchanged local sources reuse their last complete reading; Refresh and Fix issues check them again.
