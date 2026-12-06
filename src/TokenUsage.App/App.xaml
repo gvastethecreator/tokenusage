@@ -347,6 +347,7 @@
                     <Color x:Key="TokenUsageSubtleSolidColor">#FFF1F2F6</Color>
                     <Color x:Key="TokenUsageSubtleGlassColor">#7AFFFFFF</Color>
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="{StaticResource TokenUsageShellColor}" />
+                    <SolidColorBrush x:Key="TokenUsageBackdropBrush" Color="{StaticResource TokenUsageShellColor}" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="{StaticResource TokenUsageCardSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsageCardHoverBrush" Color="{StaticResource TokenUsageCardHoverSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsagePillBrush" Color="{StaticResource TokenUsagePillSolidColor}" />
@@ -418,6 +419,7 @@
                     <Color x:Key="TokenUsageSubtleSolidColor">#FF13151A</Color>
                     <Color x:Key="TokenUsageSubtleGlassColor">#0BFFFFFF</Color>
                     <SolidColorBrush x:Key="TokenUsageShellBrush" Color="{StaticResource TokenUsageShellColor}" />
+                    <SolidColorBrush x:Key="TokenUsageBackdropBrush" Color="{StaticResource TokenUsageShellColor}" />
                     <SolidColorBrush x:Key="TokenUsageCardBrush" Color="{StaticResource TokenUsageCardSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsageCardHoverBrush" Color="{StaticResource TokenUsageCardHoverSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsagePillBrush" Color="{StaticResource TokenUsagePillSolidColor}" />
@@ -477,6 +479,7 @@
                     <StaticResource x:Key="ReportToneAmberBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <BitmapImage x:Key="TokenUsageAppIconSource" UriSource="ms-appx:///Assets/AppIconDark.png" />
                     <StaticResource x:Key="TokenUsageShellBrush" ResourceKey="SystemColorWindowColorBrush" />
+                    <StaticResource x:Key="TokenUsageBackdropBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageCardBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageCardHoverBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsagePillForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />

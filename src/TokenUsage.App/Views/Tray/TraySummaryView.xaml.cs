@@ -25,14 +25,6 @@ public sealed partial class TraySummaryView : UserControl
 
     public ObservableCollection<TrayProviderSummary> Items { get; } = [];
 
-    internal void SetTransparency(bool active)
-    {
-        if (active)
-            SummaryRoot.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        else
-            SummaryRoot.ClearValue(Border.BackgroundProperty);
-    }
-
     /// <summary>
     /// Content width the popover window needs. An empty strip still needs room for the
     /// "no provider detected" message.

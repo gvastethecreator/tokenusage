@@ -4,11 +4,13 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Choose Acrylic, Acrylic Thin, Mica, or Mica Alt and adjust backdrop intensity. Add a surface tint with Windows accent, six presets or a custom color and an automatically contrast-limited strength. The flyout, tray popover and report follow the same settings.
+
 - Add Icons to the compact quota display: weekly and session percentages flank each provider icon, with full readings and reset times in keyboard-accessible tooltips. Extra accounts and quota scopes wrap onto additional rows.
 
 - Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
 - Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
-- Replace the transparency switch with a **Transparency** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
+- Replace the transparency switch with a **Backdrop intensity** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
 - Refine motion in the tray and report with spring movement, eased fades, staggered rows, and animated numbers. Windows animation settings still apply.
 - Align the report window controls with its header. Minimize, maximize, restore, and close are now in the same row as the report controls.
 - Put each compact quota bar between its label and value. At large text sizes, the bar can move below the title. Scroll the tray when its content is taller than the work area.

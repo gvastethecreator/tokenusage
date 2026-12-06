@@ -1,5 +1,7 @@
 using TokenUsage.App.ViewModels;
+using TokenUsage.App.ViewModels.Surfaces;
 using TokenUsage.Core.Layout;
+using TokenUsage.Core.Appearance;
 using TokenUsage.Platform.Windows.Tray;
 
 namespace TokenUsage.App;
@@ -100,6 +102,17 @@ public sealed partial class MainWindow
             return new(id, label, appearance.TransparencyAmount == amount, appearance.IsEditable);
         }
 
+        TrayMenuOption BackdropPreset(AppearanceOption<BackdropType> option)
+        {
+            string id = $"appearance.backdrop.{option.Value}";
+            _trayOptionActions.Add(id, () =>
+            {
+                if (!_disposed && appearance.IsEditable) appearance.SelectedBackdropType = option;
+                return Task.CompletedTask;
+            });
+            return new(id, option.DisplayName, appearance.SelectedBackdropType == option, appearance.IsEditable);
+        }
+
         bool AlertsReady() => alerts.Initialization.IsCompleted;
         bool AlertRulesEnabled() => AlertsReady() && alerts.AreAlertControlsEnabled;
         return (TrayMenuOption[])
@@ -122,6 +135,7 @@ public sealed partial class MainWindow
             (TrayMenuOption[])[
                 new("appearance.transparency", Label("AppearanceTransparencyLabel.Text"),
                     Children: TrayTransparencyPresets.Select(TransparencyPreset).ToArray()),
+                Group("appearance.backdrop", "TrayOptionBackdropType", appearance.BackdropOptions.Select(BackdropPreset).ToArray()),
                 Toggle("appearance.popover", Label("AppearanceTrayPopoverHeading.Text"), () => appearance.ShowTrayPopover,
                     value => appearance.ShowTrayPopover = value, () => appearance.IsEditable),
                 Toggle("appearance.providerName", Label("AppearanceTrayProviderNameLabel.Text"), () => appearance.ShowTrayPopoverProviderName,

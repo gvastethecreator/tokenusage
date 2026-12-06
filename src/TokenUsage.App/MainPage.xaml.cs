@@ -199,8 +199,7 @@ public sealed partial class MainPage : Page, IDisposable
         LayoutAnimationProgressed?.Invoke(sender, EventArgs.Empty);
 
     public void ApplyAppearance(
-        AppearanceSettings settings,
-        bool transparencyActive)
+        AppearanceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         _themeSwitch.Apply(this, HeaderThemeLogo, settings.Theme switch
@@ -209,9 +208,7 @@ public sealed partial class MainPage : Page, IDisposable
             AppThemeMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         });
-        OpaqueSurface.Visibility = transparencyActive
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        // The shared backdrop brush is transparent, tinted or solid for the effective material.
         _ = VisualStateManager.GoToState(
             this,
             settings.Density == AppDensityMode.Compact

@@ -62,7 +62,7 @@ public sealed partial class ReportPage : Page
             : capacity >= 4 ? 4 : capacity >= 2 ? 2 : 1;
     }
 
-    public void ApplyAppearance(AppearanceSettings settings, bool transparencyActive)
+    public void ApplyAppearance(AppearanceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         RequestedTheme = settings.Theme switch
@@ -71,10 +71,7 @@ public sealed partial class ReportPage : Page
             AppThemeMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
-        if (transparencyActive)
-            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        else
-            ClearValue(BackgroundProperty);
+        // The shared backdrop brush handles the material and tint.
     }
 
     public static Brush ToneBrush(ReportTone tone) => (Brush)Application.Current.Resources[tone switch

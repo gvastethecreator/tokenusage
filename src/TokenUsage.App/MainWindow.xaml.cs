@@ -77,6 +77,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _systemVisualSettingsTimer.IsRepeating = true;
         _systemVisualSettingsTimer.Tick += OnSystemVisualSettingsTimerElapsed;
         CaptureSystemVisualSettings();
+        _uiSettings.ColorValuesChanged += OnSystemColorsChanged;
+        _uiSettings.AdvancedEffectsEnabledChanged += OnSystemColorsChanged;
 
         _traySummaryDismissTimer = DispatcherQueue.CreateTimer();
         _traySummaryDismissTimer.Interval = TimeSpan.FromMilliseconds(120);
@@ -420,7 +422,9 @@ public sealed partial class MainWindow : Window, IDisposable
             bool shellAppearanceChanged = HasShellAppearanceChanged(
                 _appliedAppearance,
                 settings);
-            bool materialChanged = _appliedAppearance?.TransparencyAmount != settings.TransparencyAmount;
+            bool materialChanged = _appliedAppearance?.TransparencyAmount != settings.TransparencyAmount
+                || _appliedAppearance?.BackdropType != settings.BackdropType
+                || _appliedAppearance?.SurfaceTint != settings.SurfaceTint;
             _appliedAppearance = settings;
             _reportWindow?.ApplyAppearance(settings);
             if (shellAppearanceChanged)
@@ -435,8 +439,9 @@ public sealed partial class MainWindow : Window, IDisposable
             }
             else if (materialChanged)
             {
-                // A transparency drag only retints the backdrop and the cards; nothing moves.
+                // Material changes do not move the flyout.
                 ApplyAppearance();
+                UpdateVisibleTraySummary();
             }
         }
 
@@ -462,26 +467,10 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         AppearanceSettings settings = RootPage.ViewModel.Appearance;
         _appliedAppearance = settings;
-        int amount = Controls.TransparencyMaterial.EffectiveAmount(
-            settings,
-            _accessibilitySettings.HighContrast,
-            _uiSettings.AdvancedEffectsEnabled);
-
-        if (amount == 0)
-        {
-            SystemBackdrop = null;
-        }
-        else if (SystemBackdrop is Controls.TunableAcrylicBackdrop backdrop)
-        {
-            backdrop.Amount = amount;
-        }
-        else
-        {
-            SystemBackdrop = new Controls.TunableAcrylicBackdrop(amount);
-        }
-
-        App.ApplyCardMaterials(amount);
-        RootPage.ApplyAppearance(settings, amount > 0);
+        _ = App.ApplyWindowMaterial(this, settings,
+            _accessibilitySettings.HighContrast, _uiSettings.AdvancedEffectsEnabled,
+            _uiSettings.GetColorValue(UIColorType.Accent));
+        RootPage.ApplyAppearance(settings);
     }
 
     private void ShowTraySummary(PlatformRect iconBounds)
@@ -837,6 +826,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _activationGuardTimer.Tick -= OnActivationGuardElapsed;
         _systemVisualSettingsTimer.Stop();
         _systemVisualSettingsTimer.Tick -= OnSystemVisualSettingsTimerElapsed;
+        _uiSettings.ColorValuesChanged -= OnSystemColorsChanged;
+        _uiSettings.AdvancedEffectsEnabledChanged -= OnSystemColorsChanged;
         _traySummaryDismissTimer.Stop();
         _traySummaryDismissTimer.Tick -= OnTraySummaryDismissTimerElapsed;
         RootPage.ViewModel.PropertyChanged -= OnViewModelPropertyChanged;

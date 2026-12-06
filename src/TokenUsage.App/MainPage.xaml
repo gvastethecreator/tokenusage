@@ -40,7 +40,7 @@
         </VisualStateManager.VisualStateGroups>
         <Border
             x:Name="OpaqueSurface"
-            Background="{ThemeResource TokenUsageShellBrush}"
+            Background="{ThemeResource TokenUsageBackdropBrush}"
             CornerRadius="8"
             IsHitTestVisible="False" />
         <Border

@@ -65,6 +65,20 @@
                                 Style="{StaticResource OptionsComboStyle}" />
                         </controls:OptionRowPanel>
                     </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE8B9;" Style="{StaticResource OptionsRowIconStyle}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" x:Uid="BackdropTypeLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                            <ComboBox x:Uid="BackdropTypeSelector" AutomationProperties.AutomationId="BackdropTypeSelector"
+                                controls:OptionHelp.Key="BackdropTypeDescription" HorizontalAlignment="Stretch"
+                                DisplayMemberPath="DisplayName" Style="{StaticResource OptionsComboStyle}"
+                                ItemsSource="{x:Bind ViewModel.BackdropOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedBackdropType, Mode=TwoWay}" />
+                        </controls:OptionRowPanel>
+                    </Border>
                     <!-- Transparency: the value sits at the row's end and the slider spans the row below. -->
                     <Border Style="{StaticResource OptionsDividedRowStyle}">
                         <controls:OptionRowPanel>
@@ -101,6 +115,55 @@
                         </controls:OptionRowPanel>
                     </Border>
 
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE790;" Style="{StaticResource OptionsRowIconStyle}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" x:Uid="SurfaceTintLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            </Grid>
+                            <ComboBox x:Uid="SurfaceTintSelector" AutomationProperties.AutomationId="SurfaceTintSelector"
+                                controls:OptionHelp.Key="SurfaceTintDescription" HorizontalAlignment="Stretch"
+                                DisplayMemberPath="DisplayName" Style="{StaticResource OptionsComboStyle}"
+                                ItemsSource="{x:Bind ViewModel.TintSourceOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTintSource, Mode=TwoWay}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.IsCustomTint, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="SurfaceTintCustomLabel" Style="{StaticResource OptionsRowTitleStyle}" />
+                            <Button x:Uid="SurfaceTintColorButton" AutomationProperties.AutomationId="SurfaceTintColorButton"
+                                HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Border Width="18" Height="18" CornerRadius="3" VerticalAlignment="Center"
+                                        BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="1"
+                                        Background="{x:Bind options:AppearanceOptionsView.ColorSwatch(ViewModel.CustomTintRgb), Mode=OneWay}" />
+                                    <TextBlock Text="{x:Bind options:AppearanceOptionsView.FormatColor(ViewModel.CustomTintRgb), Mode=OneWay}" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Opening="OnTintPickerOpening" Closed="OnTintPickerClosed">
+                                        <ColorPicker x:Name="TintPicker" x:Uid="SurfaceTintColorPicker"
+                                            IsAlphaEnabled="False" IsColorPreviewVisible="True"
+                                            IsColorSliderVisible="True" IsColorChannelTextInputVisible="True"
+                                            IsHexInputVisible="True" ColorChanged="OnTintColorChanged" />
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.HasTint, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Name="TintStrengthLabel" x:Uid="SurfaceTintStrengthLabel" Style="{StaticResource OptionsRowTitleStyle}" />
+                            <TextBlock x:Name="TintStrengthReading" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                            <Slider x:Name="TintStrengthSlider" AutomationProperties.AutomationId="TintStrengthSlider"
+                                AutomationProperties.LabeledBy="{Binding ElementName=TintStrengthLabel}"
+                                controls:OptionHelp.Key="SurfaceTintStrengthDescription" IsThumbToolTipEnabled="False"
+                                LargeChange="10" Maximum="100" Minimum="0" SmallChange="5" StepFrequency="1"
+                                Value="{x:Bind options:AppearanceOptionsView.AmountValue(ViewModel.TintStrength), Mode=OneWay}"
+                                ValueChanged="OnTintStrengthChanged" />
+                        </controls:OptionRowPanel>
+                    </Border>
                     <Border Style="{StaticResource OptionsGroupHeaderStyle}">
                         <TextBlock x:Uid="OptionsGroupDashboard" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                     </Border>
