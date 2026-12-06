@@ -11,6 +11,12 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
+            <!-- System focus visuals keep their native geometry. Resolve the app's theme colors
+                 from root resources, where WinUI resolves the default focus brushes. -->
+            <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="{ThemeResource TokenUsageFocusOuterColor}" />
+            <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="{ThemeResource TokenUsageFocusInnerColor}" />
+            <StaticResource x:Key="FocusStrokeColorOuterBrush" ResourceKey="SystemControlFocusVisualPrimaryBrush" />
+            <StaticResource x:Key="FocusStrokeColorInnerBrush" ResourceKey="SystemControlFocusVisualSecondaryBrush" />
             <Style x:Key="OptionsInlineToggleStyle" TargetType="ToggleSwitch">
                 <Setter Property="Width" Value="56" />
                 <Setter Property="OnContent" Value="" />
@@ -327,6 +333,8 @@
             </Style>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <Color x:Key="TokenUsageFocusOuterColor">#80000000</Color>
+                    <Color x:Key="TokenUsageFocusInnerColor">#80FFFFFF</Color>
                     <SolidColorBrush x:Key="ReportWeeklyResetBrush" Color="#0F7B3B" />
                     <SolidColorBrush x:Key="ReportSessionResetBrush" Color="#0078A8" />
                     <SolidColorBrush x:Key="ReportManualResetBrush" Color="#6B3FA0" />
@@ -399,6 +407,8 @@
                     <StaticResource x:Key="ProviderFallbackBrush" ResourceKey="TextFillColorSecondaryBrush" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="TokenUsageFocusOuterColor">#80FFFFFF</Color>
+                    <Color x:Key="TokenUsageFocusInnerColor">#80000000</Color>
                     <SolidColorBrush x:Key="ReportWeeklyResetBrush" Color="#3DDB84" />
                     <SolidColorBrush x:Key="ReportSessionResetBrush" Color="#5AD2F2" />
                     <SolidColorBrush x:Key="ReportManualResetBrush" Color="#C4A0FF" />
@@ -470,6 +480,8 @@
                     <StaticResource x:Key="ProviderFallbackBrush" ResourceKey="TextFillColorSecondaryBrush" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="TokenUsageFocusOuterColor" ResourceKey="SystemColorWindowTextColor" />
+                    <StaticResource x:Key="TokenUsageFocusInnerColor" ResourceKey="SystemColorWindowColor" />
                     <StaticResource x:Key="ReportWeeklyResetBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="ReportSessionResetBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="ReportManualResetBrush" ResourceKey="SystemColorWindowTextColorBrush" />
