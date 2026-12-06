@@ -230,7 +230,7 @@ public sealed class LiveDashboardSession : IDisposable
                     .ConfigureAwait(true);
             }
 
-            await PendingUpdatesAsync().WaitAsync(cancellationToken).ConfigureAwait(true);
+            await WaitForPendingUpdatesAsync().WaitAsync(cancellationToken).ConfigureAwait(true);
             await ReconcileHostStateAsync(version).ConfigureAwait(true);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -307,7 +307,8 @@ public sealed class LiveDashboardSession : IDisposable
         }
     }
 
-    private Task PendingUpdatesAsync()
+    /// <summary>Waits for the already-enqueued host publications to finish applying.</summary>
+    public Task WaitForPendingUpdatesAsync()
     {
         lock (_updateSync)
         {

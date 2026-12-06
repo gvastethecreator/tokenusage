@@ -637,22 +637,12 @@ public sealed class SessionModuleTests
         Assert.True(surface.HasGlobalProviderLimits);
         Assert.True(surface.SelectedProviderHasLimits);
         Assert.Single(surface.GlobalClaudeLimits);
-        var bothWindows = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var changedUsage = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var failedRefresh = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        surface.PropertyChanged += (_, _) =>
-        {
-            if (surface.GlobalClaudeLimits.Count == 2) bothWindows.TrySetResult();
-            if (surface.GlobalClaudeLimits.Count == 2 && surface.GlobalClaudeLimits[0].ColorRemainingPercent == 62d)
-                changedUsage.TrySetResult();
-            if (surface.HasClaudeLimitsNotice) failedRefresh.TrySetResult();
-        };
         // A Claude-only provider refresh must update the shared dashboard windows.
         claude.Windows = [
             new("five_hour", 23, clock.GetUtcNow().AddHours(3)),
             new("seven_day", 27, clock.GetUtcNow().AddDays(4))];
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
-        await bothWindows.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await live.WaitForPendingUpdatesAsync();
         Assert.Equal(2, surface.GlobalClaudeLimits.Count);
         Assert.Equal(77d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
         Assert.Equal("77% left", surface.GlobalClaudeLimits[0].CompactRemainingText);
@@ -661,11 +651,11 @@ public sealed class SessionModuleTests
             new("five_hour", 38, clock.GetUtcNow().AddHours(3)),
             new("seven_day", 27, clock.GetUtcNow().AddDays(4))];
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
-        await changedUsage.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await live.WaitForPendingUpdatesAsync();
         Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
         claude.Fail = true;
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
-        await failedRefresh.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await live.WaitForPendingUpdatesAsync();
         Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
         Assert.Equal("QuotaNoticeFailedFormat", surface.ClaudeLimitsNotice);
         Assert.Equal(surface.ClaudeLimitsNotice, surface.GetProviderLimits("claude")[0].ReadingNotice);

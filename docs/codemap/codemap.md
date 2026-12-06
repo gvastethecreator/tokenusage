@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-12-06T07:02:55Z | Commit: `3fffa88775e1` | Schema: 2
-Generation: `0834ed9153e9f4304768b92b34d31b4f4f6554ba2e9c966cdccbf3c2b30a2476`
+Generated: 2026-12-06T07:42:16Z | Commit: `72ff83f6af9b` | Schema: 2
+Generation: `6afc742d4a84bb2c65341695fd0da396201e464ef39f1a1cc95035cbcf234d20`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 528 | Edges: 3447 | Flows: 0
+Nodes: 531 | Edges: 3483 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 483 analyzed of 520 included files.
+- Analysis: **partial**; 486 analyzed of 523 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1510.
+- Unresolved references and analysis limits: 1514.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -34,7 +34,7 @@ Nodes: 528 | Edges: 3447 | Flows: 0
 - `scripts/ui-proof.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.Materials.cs` | module | Repository | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:Windows, src/TokenUsage.App/Controls/TransparencyMaterial.cs, src/TokenUsage.App/Controls/TransparencyMaterial.cs | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- Showing 20 of 528 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 531 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -88,7 +88,7 @@ Nodes: 528 | Edges: 3447 | Flows: 0
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/ContentMotion.Views.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/ContentMotion.cs` | calls
-- Showing 50 of 3447 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3483 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -111,8 +111,8 @@ Nodes: 528 | Edges: 3447 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +10 / -0; edges: +94 / -6.
-- Boundary changes: 0; new cycles: 2.
+- Nodes: +0 / -0; edges: +0 / -0.
+- Boundary changes: 0; new cycles: 0.
 
 ## Read next
 
