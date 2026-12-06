@@ -54,7 +54,6 @@ public sealed partial class MainPage : Page, IDisposable
         InitializeComponent();
         _lastSurfaceState = ViewModel.SurfaceState;
         _lastOptionsSection = ViewModel.ActiveOptionsSection;
-        ApplyBodyScrollMode();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         KeyDown += OnKeyDown;
         Loaded += OnLoaded;
@@ -325,7 +324,6 @@ public sealed partial class MainPage : Page, IDisposable
             OptionsSection nextSection = ViewModel.ActiveOptionsSection;
             _lastSurfaceState = nextSurface;
             _lastOptionsSection = nextSection;
-            ApplyBodyScrollMode();
             bool surfaceNavigation = surfaceChanged
                 && (previousSurface == FlyoutSurfaceState.Options
                     || nextSurface == FlyoutSurfaceState.Options);
@@ -414,17 +412,6 @@ public sealed partial class MainPage : Page, IDisposable
         {
             _revealPending = false;
         }
-    }
-
-    private void ApplyBodyScrollMode()
-    {
-        bool allowScrolling = !ViewModel.IsSample;
-        BodyScrollViewer.VerticalScrollMode = allowScrolling
-            ? ScrollMode.Enabled
-            : ScrollMode.Disabled;
-        BodyScrollViewer.VerticalScrollBarVisibility = allowScrolling
-            ? ScrollBarVisibility.Auto
-            : ScrollBarVisibility.Hidden;
     }
 
     private static double GetViewTransitionOffset(
