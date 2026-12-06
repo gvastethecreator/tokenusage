@@ -124,7 +124,7 @@ internal sealed class GrokUsageCheckpointStore
                 state.Files[file.PathHash] = new GrokCachedFile(
                     file.Length,
                     lastWrite.Value,
-                    events);
+                    events, file.SummaryStamp);
             }
 
             return state;
@@ -181,7 +181,7 @@ internal sealed class GrokUsageCheckpointStore
                 pathHash,
                 file.Length,
                 file.LastWriteUtc.ToString("O", CultureInfo.InvariantCulture),
-                events));
+                events, file.SummaryStamp));
         }
 
         byte[] serialized = JsonSerializer.SerializeToUtf8Bytes(
@@ -291,7 +291,8 @@ internal sealed class GrokUsageCheckpointStore
         string PathHash,
         long Length,
         string LastWriteUtc,
-        List<EventV1> Events);
+        List<EventV1> Events,
+        string? SummaryStamp = null);
 
     private sealed record EventV1(
         string Key,
@@ -329,4 +330,5 @@ internal sealed class GrokUsageCheckpointState
 internal sealed record GrokCachedFile(
     long Length,
     DateTimeOffset LastWriteUtc,
-    IReadOnlyList<UsageEvent> Events);
+    IReadOnlyList<UsageEvent> Events,
+    string? SummaryStamp = null);

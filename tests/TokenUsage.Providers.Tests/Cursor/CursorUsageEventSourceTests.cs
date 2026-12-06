@@ -12,6 +12,25 @@ public sealed class CursorUsageEventSourceTests
         new(2026, 8, 13, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    public async Task RefreshUsesDatabaseStampAndForcedReadBypassesIt()
+    {
+        using var corpus = new CursorCorpus();
+        corpus.WriteComposer("conversation-1", 1_786_488_925_618, "composer-2.5", 10_000);
+        CursorUsageEventSource source = corpus.CreateSource();
+        UsageSourceReadResult first = await source.ReadForRefreshAsync(false);
+        Assert.Single(first.Events);
+        UsageSourceReadResult hit = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Unchanged, hit.ObservationMode);
+        Assert.Empty(hit.Events);
+
+        corpus.WriteComposer("conversation-2", 1_786_488_925_618, "composer-2.5", 20_000);
+        UsageSourceReadResult changed = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Delta, changed.ObservationMode);
+        Assert.Single(changed.Events);
+        Assert.Equal(2, (await source.ReadForRefreshAsync(true)).Events.Count);
+    }
+
+    [Fact]
     public void DefaultDatabaseSizeCapAllowsCurrentEditorStateFiles()
     {
         Assert.True(

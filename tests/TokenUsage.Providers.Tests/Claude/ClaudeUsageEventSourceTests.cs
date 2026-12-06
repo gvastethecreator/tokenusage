@@ -9,6 +9,35 @@ namespace TokenUsage.Providers.Tests.Claude;
 public sealed class ClaudeUsageEventSourceTests
 {
     [Fact]
+    public async Task UnchangedDirectoryMembershipStillObservesAppendedTranscript()
+    {
+        using var corpus = new ClaudeCorpus();
+        corpus.WriteLines(UsageLine("one", "request", 10, 2));
+        var source = corpus.CreateSource();
+        UsageSourceReadResult first = await source.ReadForRefreshAsync(false);
+        Assert.Single(first.Events);
+        Assert.True(source.LastScanProgress.DirectoryListings > 0);
+        await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
+        UsageSourceReadResult hit = await source.ReadForRefreshAsync(false);
+        Assert.Empty(hit.Events);
+        Assert.Equal(0, source.LastScanProgress.DirectoryListings);
+        Assert.Equal(0, source.LastScanProgress.BytesRead);
+        await hit.Checkpoint!.PersistAsync(() => Task.FromResult(true));
+
+        DateTime directoryStamp = Directory.GetLastWriteTimeUtc(corpus.ProjectRoot);
+        string path = Path.Combine(corpus.ProjectRoot, "session.jsonl");
+        await File.AppendAllTextAsync(path, UsageLine("two", "request", 20, 4) + Environment.NewLine);
+        Directory.SetLastWriteTimeUtc(corpus.ProjectRoot, directoryStamp);
+        UsageSourceReadResult changed = await source.ReadForRefreshAsync(false);
+        Assert.Equal(20, Assert.Single(changed.Events).Tokens.Input);
+        Assert.Equal(0, source.LastScanProgress.DirectoryListings);
+        await changed.Checkpoint!.PersistAsync(() => Task.FromResult(true));
+        await source.ReadForRefreshAsync(true);
+        Assert.True(source.LastScanProgress.DirectoryListings > 0);
+        Assert.True(source.LastScanProgress.BytesRead > 0);
+    }
+
+    [Fact]
     public void RootDetectionDoesNotReadSessionFiles()
     {
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));

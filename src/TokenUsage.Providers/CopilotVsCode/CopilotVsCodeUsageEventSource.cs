@@ -31,6 +31,8 @@ public sealed class CopilotVsCodeUsageEventSource :
     private readonly string _groupingTimeZoneId;
     private readonly LocalScanBudget _budget;
     private readonly TimeProvider _clock;
+    private readonly Lock _refreshLock = new();
+    private readonly StampedSnapshotCache _snapshotCache = new();
 
     public CopilotVsCodeUsageEventSource(
         string groupingTimeZoneId,
@@ -64,19 +66,44 @@ public sealed class CopilotVsCodeUsageEventSource :
     public bool IsRootAvailable => _userDirectories.Any(Directory.Exists);
 
     public Task<UsageSourceReadResult> ReadAsync(CancellationToken cancellationToken = default) =>
-        Task.Run(() => ReadCore(cancellationToken), cancellationToken);
+        Task.Run(() => ReadCore(null, null, cancellationToken), cancellationToken);
 
-    private UsageSourceReadResult ReadCore(CancellationToken cancellationToken)
+    public Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default) =>
+        Task.Run(() =>
+        {
+            lock (_refreshLock)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var state = new LocalScanState(_budget);
+                List<FileInfo> files = ListSessionFiles(state);
+                DateTime oldest = _clock.GetUtcNow().UtcDateTime.AddDays(-ReconciliationWindowDays);
+                string? stamp = state.IsPartial ? null : ScanStamp.TryCapture(value =>
+                {
+                    foreach (FileInfo file in files)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        if (file.LastWriteTimeUtc >= oldest) value.Add(file);
+                    }
+                    value.Add(oldest.Date.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+                });
+                string id = $"copilot/{ParserVersion}/{_groupingTimeZoneId}";
+                return _snapshotCache.Reuse(stamp, id, _groupingTimeZoneId, forceRefresh)
+                    ?? _snapshotCache.Publish(stamp, ReadCore(files, state, cancellationToken), id,
+                        _groupingTimeZoneId, forceRefresh);
+            }
+        }, cancellationToken);
+
+    private UsageSourceReadResult ReadCore(List<FileInfo>? listed, LocalScanState? initialState, CancellationToken cancellationToken)
     {
         if (!IsRootAvailable)
         {
             return new UsageSourceReadResult([], UsageSourceReadStatus.NoData, UsageSourceIssueKind.RootUnavailable);
         }
 
-        var state = new LocalScanState(_budget);
+        var state = initialState ?? new LocalScanState(_budget);
         var events = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
         DateTime oldestWriteUtc = _clock.GetUtcNow().UtcDateTime.AddDays(-ReconciliationWindowDays);
-        foreach (FileInfo file in ListSessionFiles(state))
+        foreach (FileInfo file in listed ?? ListSessionFiles(state))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (file.LastWriteTimeUtc < oldestWriteUtc)

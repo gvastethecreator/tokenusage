@@ -27,6 +27,8 @@ public sealed class AntigravityUsageEventSource :
     private readonly int _maximumRows;
     private readonly int _maximumBlobBytes;
     private readonly Lock _readsLock = new();
+    private readonly Lock _refreshLock = new();
+    private readonly StampedSnapshotCache _snapshotCache = new();
     private Dictionary<string, DatabaseRead> _reads = new(StringComparer.OrdinalIgnoreCase);
 
     public AntigravityUsageEventSource(
@@ -64,10 +66,38 @@ public sealed class AntigravityUsageEventSource :
 
     public async Task<UsageSourceReadResult> ReadAsync(
         CancellationToken cancellationToken = default) =>
-        await Task.Run(() => ReadCore(cancellationToken), cancellationToken)
+        await Task.Run(() => ReadCore(forceRefresh: false, cancellationToken), cancellationToken)
             .ConfigureAwait(false);
 
-    private UsageSourceReadResult ReadCore(CancellationToken cancellationToken)
+    public Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default) =>
+        Task.Run(() =>
+        {
+            lock (_refreshLock)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                string? stamp = CaptureStamp(cancellationToken);
+                string id = $"antigravity/{ParserVersion}/{_groupingTimeZoneId}";
+                return _snapshotCache.Reuse(stamp, id, _groupingTimeZoneId, forceRefresh)
+                    ?? _snapshotCache.Publish(stamp, ReadCore(forceRefresh, cancellationToken), id,
+                        _groupingTimeZoneId, forceRefresh);
+            }
+        }, cancellationToken);
+
+    private string? CaptureStamp(CancellationToken token)
+    {
+        var state = new LocalScanState(_budget);
+        string? stamp = ScanStamp.TryCapture(value =>
+        {
+            foreach (var item in EnumerateDatabases(state, token))
+            {
+                if (!state.TryConsumeFile()) break;
+                value.AddDatabase(item.Path);
+            }
+        });
+        return state.IsPartial ? null : stamp;
+    }
+
+    private UsageSourceReadResult ReadCore(bool forceRefresh, CancellationToken cancellationToken)
     {
         if (!IsRootAvailable)
         {
@@ -105,7 +135,8 @@ public sealed class AntigravityUsageEventSource :
                 // A conversation database whose file and write-ahead log have not changed
                 // decodes to the same rows, so the previous decode is reused.
                 DatabaseStamp stamp = DatabaseStamp.Of(info);
-                if (previousReads.TryGetValue(path, out DatabaseRead? read) && read.Stamp == stamp
+                if (!forceRefresh && previousReads.TryGetValue(path, out DatabaseRead? read) && read.Stamp == stamp
+                    && !read.Partial && !read.UnsupportedSchema
                     && rowsRead + read.Rows <= _maximumRows)
                 {
                     rowsRead += read.Rows;

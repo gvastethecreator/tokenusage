@@ -47,7 +47,7 @@ public sealed class ProviderRefreshHost
 {
     private IReadOnlyList<ProviderRefreshRegistration> _registrations;
     private readonly IReadOnlyList<ProviderRefreshRegistration> _baseRegistrations;
-    public Func<IReadOnlyList<ProviderRefreshRegistration>, CancellationToken,
+    public Func<IReadOnlyList<ProviderRefreshRegistration>, bool, CancellationToken,
         Task<IReadOnlyList<ProviderRefreshRegistration>>>? ResolveRegistrationsAsync { get; set; }
     private readonly TimeProvider _clock;
 
@@ -104,19 +104,21 @@ public sealed class ProviderRefreshHost
     private async IAsyncEnumerable<CacheFirstEvent> RunResolvedAsync(ProviderId? providerId,
         bool forceRefresh, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await ResolveAsync(cancellationToken).ConfigureAwait(false);
+        await ResolveAsync(forceRefresh, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<ProviderRefreshRegistration> selected = providerId is null ? _registrations
             : _registrations.Where(item => item.InstanceKey.ProviderId == providerId).ToArray();
         await foreach (CacheFirstEvent item in RunRegistrationsAsync(selected, forceRefresh, cancellationToken)
             .ConfigureAwait(false)) yield return item;
     }
 
-    public async Task ResolveAsync(CancellationToken cancellationToken = default)
+    public Task ResolveAsync(CancellationToken cancellationToken = default) => ResolveAsync(false, cancellationToken);
+
+    public async Task ResolveAsync(bool forceRefresh, CancellationToken cancellationToken = default)
     {
         if (ResolveRegistrationsAsync is not null)
         {
             IReadOnlyList<ProviderRefreshRegistration> resolved = await ResolveRegistrationsAsync(
-                _baseRegistrations, cancellationToken).ConfigureAwait(false);
+                _baseRegistrations, forceRefresh, cancellationToken).ConfigureAwait(false);
             if (resolved.Select(item => item.InstanceKey.Value).Distinct(StringComparer.Ordinal).Count() != resolved.Count)
                 throw new InvalidOperationException("Provider account registrations must be unique.");
             _registrations = resolved;

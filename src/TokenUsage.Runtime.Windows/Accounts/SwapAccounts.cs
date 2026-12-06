@@ -35,6 +35,8 @@ internal interface ISwapAccountSource
     Task<bool> IsAllowedAsync(CancellationToken token) => Task.FromResult(true);
 
     Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token);
+    Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, bool forceRefresh, CancellationToken token) =>
+        ReadAsync(keys, token);
 
     Task<ProviderOutcome> RefreshAsync(SwapAccount account, Func<CancellationToken, Task<IReadOnlyList<SwapAccount>>> reread,
         RefreshContext context, CancellationToken token);
@@ -71,12 +73,15 @@ internal sealed class SwapAccountService
     public IReadOnlyList<ProviderAccountInfo> Accounts => _accounts;
     public IReadOnlyList<ProviderAccountInfo> QuotaAccounts => _quotaAccounts;
 
-    public async Task<IReadOnlyList<ProviderAccountInfo>> DiscoverAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<ProviderAccountInfo>> DiscoverAsync(CancellationToken cancellationToken = default) =>
+        DiscoverCoreAsync(forceRefresh: true, cancellationToken);
+
+    private async Task<IReadOnlyList<ProviderAccountInfo>> DiscoverCoreAsync(bool forceRefresh, CancellationToken cancellationToken)
     {
         IReadOnlyList<ProviderAccountSelection> selected = await _selection.LoadAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            IReadOnlyList<SwapAccount> discovered = await ReadInventoryAsync(cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<SwapAccount> discovered = await _source.ReadAsync(_getKeys(WasActivated), forceRefresh, cancellationToken).ConfigureAwait(false);
             _accounts = discovered.Select(account => new ProviderAccountInfo(account.InstanceKey,
                 account.Number, account.Alias, account.IsActive,
                 selected.Any(item => item.AccountKey == account.InstanceKey.AccountKey), account.Status)
@@ -111,14 +116,14 @@ internal sealed class SwapAccountService
     }
 
     public async Task<IReadOnlyList<ProviderRefreshRegistration>> ResolveAsync(
-        IReadOnlyList<ProviderRefreshRegistration> registrations, CancellationToken token, bool activeAccountOnly = false)
+        IReadOnlyList<ProviderRefreshRegistration> registrations, bool activeAccountOnly, bool forceRefresh, CancellationToken token)
     {
         _quotaAccounts = [];
         if (activeAccountOnly && (!WasActivated || _source.UsesStandardCliReading)) return registrations;
         try
         {
             if (!_source.IsInstalled || !await _source.IsAllowedAsync(token).ConfigureAwait(false)) return registrations;
-            await DiscoverAsync(token).ConfigureAwait(false);
+            await DiscoverCoreAsync(forceRefresh, token).ConfigureAwait(false);
         }
         catch (Exception exception) when (IsSourceFailure(exception))
         {
@@ -241,10 +246,10 @@ public sealed class ProviderAccountServices : IProviderAccountService
         _services.SelectMany(service => service.SelectedHistories()).ToArray();
 
     internal async Task<IReadOnlyList<ProviderRefreshRegistration>> ResolveAsync(
-        IReadOnlyList<ProviderRefreshRegistration> registrations, bool activeAccountOnly, CancellationToken token)
+        IReadOnlyList<ProviderRefreshRegistration> registrations, bool activeAccountOnly, bool forceRefresh, CancellationToken token)
     {
         foreach (SwapAccountService service in _services)
-            registrations = await service.ResolveAsync(registrations, token, activeAccountOnly).ConfigureAwait(false);
+            registrations = await service.ResolveAsync(registrations, activeAccountOnly, forceRefresh, token).ConfigureAwait(false);
         return registrations;
     }
 }

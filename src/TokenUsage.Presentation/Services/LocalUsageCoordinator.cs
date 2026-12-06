@@ -76,21 +76,25 @@ public sealed class LocalUsageCoordinator
     public Task<LocalUsageDashboardResult> RefreshDashboardAsync(
         Func<string, string> getString,
         IProgress<LocalUsageRefreshProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        RefreshDashboardAsync(getString, progress, forceRefresh: false, cancellationToken);
+
+    public Task<LocalUsageDashboardResult> RefreshDashboardAsync(Func<string, string> getString,
+        IProgress<LocalUsageRefreshProgress>? progress, bool forceRefresh, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(getString);
         return Task.Run(
-            () => RefreshDashboardCoreAsync(getString, progress, cancellationToken),
+            () => RefreshDashboardCoreAsync(getString, progress, forceRefresh, cancellationToken),
             cancellationToken);
     }
 
     private async Task<LocalUsageDashboardResult> RefreshDashboardCoreAsync(
         Func<string, string> getString,
         IProgress<LocalUsageRefreshProgress>? progress,
-        CancellationToken cancellationToken)
+        bool forceRefresh, CancellationToken cancellationToken)
     {
         LocalUsageRefreshResult result = await _refresh
-            .RefreshAsync(progress, cancellationToken)
+            .RefreshAsync(progress, forceRefresh, cancellationToken)
             .ConfigureAwait(false);
         return ProjectDashboard(result, getString);
     }

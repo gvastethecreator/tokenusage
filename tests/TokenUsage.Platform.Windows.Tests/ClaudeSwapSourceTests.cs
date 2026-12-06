@@ -29,6 +29,40 @@ public sealed class ClaudeSwapSourceTests
         JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, activeAccountNumber = 1, accounts });
 
     [Fact]
+    public async Task InventoryUsesStateStampAndExplicitRefreshBypassesIt()
+    {
+        string home = Path.Combine(Path.GetTempPath(), "tokenusage-swap-stamp", Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(home, ".claude-swap-backup");
+        Directory.CreateDirectory(Path.Combine(root, "cache"));
+        try
+        {
+            string executable = Path.Combine(home, "fake-cswap.exe");
+            string usage = Path.Combine(root, "cache", "usage.json");
+            await File.WriteAllTextAsync(executable, "synthetic");
+            await File.WriteAllTextAsync(Path.Combine(root, "sequence.json"), "{}");
+            await File.WriteAllTextAsync(usage, "{}");
+            var cache = new ClaudeSwapInventoryCache(TimeProvider.System);
+            int reads = 0;
+            Task<IReadOnlyList<TokenUsage.Runtime.Windows.Accounts.SwapAccount>> Read(CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                reads++;
+                return Task.FromResult<IReadOnlyList<TokenUsage.Runtime.Windows.Accounts.SwapAccount>>(
+                    ClaudeSwapSource.Parse(Inventory(Account(reads, usage: Usage, active: true)), Keys));
+            }
+            string? Stamp() => ClaudeSwapInventoryCache.CaptureStamp(home, executable, null);
+
+            Assert.Single(await cache.ReadAsync(Stamp, "test-key", false, Read, CancellationToken.None));
+            Assert.Single(await cache.ReadAsync(Stamp, "test-key", false, Read, CancellationToken.None));
+            Assert.Equal(1, reads);
+            await File.WriteAllTextAsync(usage, "{\"changed\":true}");
+            Assert.Equal(2, Assert.Single(await cache.ReadAsync(Stamp, "test-key", false, Read, CancellationToken.None)).Number);
+            Assert.Equal(3, Assert.Single(await cache.ReadAsync(Stamp, "test-key", true, Read, CancellationToken.None)).Number);
+        }
+        finally { Directory.Delete(home, recursive: true); }
+    }
+
+    [Fact]
     public async Task ParsesIdentityStatusAndLimitsWithoutCredentials()
     {
         ClaudeSwapAccount[] accounts = ClaudeSwapSource.Parse(Inventory(

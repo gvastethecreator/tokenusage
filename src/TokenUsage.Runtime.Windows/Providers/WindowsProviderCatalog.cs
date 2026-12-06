@@ -363,7 +363,7 @@ public static class WindowsProviderCatalog
                 new ClaudeSwapSource(new ClaudeLimitsConsentStore(ClaudeLimitsConsentStore.DefaultPath(dataDirectory)))));
         var refreshHost = new ProviderRefreshHost(registrations, clock)
         {
-            ResolveRegistrationsAsync = (items, token) => accounts.ResolveAsync(items, options.CodexActiveAccountOnly, token),
+            ResolveRegistrationsAsync = (items, force, token) => accounts.ResolveAsync(items, options.CodexActiveAccountOnly, force, token),
         };
         return new WindowsProviderComposition(
             refreshHost,

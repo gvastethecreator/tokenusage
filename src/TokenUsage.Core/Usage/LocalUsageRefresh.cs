@@ -238,21 +238,24 @@ public sealed class LocalUsageRefresh
     /// history has to be rebuilt; a surface can say what the refresh is doing.</param>
     public Task<LocalUsageRefreshResult> RefreshAsync(
         IProgress<LocalUsageRefreshProgress>? progress,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default) => RefreshAsync(progress, forceRefresh: false, cancellationToken);
+
+    public Task<LocalUsageRefreshResult> RefreshAsync(IProgress<LocalUsageRefreshProgress>? progress,
+        bool forceRefresh, CancellationToken cancellationToken = default) =>
         LocalUsageRefreshGate.RunAsync(
             _databasePath,
-            token => RefreshCoreAsync(progress, token),
+            token => RefreshCoreAsync(progress, forceRefresh, token),
             cancellationToken);
 
     public Task<bool> TryRefreshAsync(CancellationToken cancellationToken = default) =>
         LocalUsageRefreshGate.TryRunAsync(
             _databasePath,
-            token => RefreshCoreAsync(progress: null, token),
+            token => RefreshCoreAsync(progress: null, forceRefresh: false, token),
             cancellationToken);
 
     private async Task<LocalUsageRefreshResult> RefreshCoreAsync(
         IProgress<LocalUsageRefreshProgress>? progress,
-        CancellationToken cancellationToken)
+        bool forceRefresh, CancellationToken cancellationToken)
     {
         UsageRepository repository = await UsageRepository.OpenAsync(
             _databasePath,
@@ -263,7 +266,7 @@ public sealed class LocalUsageRefresh
         UsageSourceReadResult[] readResults = await Task.WhenAll(
             _sources.Select(async source =>
             {
-                UsageSourceReadResult read = await ReadSourceSafelyAsync(source, cancellationToken)
+                UsageSourceReadResult read = await ReadSourceSafelyAsync(source, forceRefresh, cancellationToken)
                     .ConfigureAwait(false);
                 // Reported in order, so a surface never steps backwards.
                 lock (progressGate)
@@ -420,11 +423,11 @@ public sealed class LocalUsageRefresh
 
     private static async Task<UsageSourceReadResult> ReadSourceSafelyAsync(
         IUsageEventSource source,
-        CancellationToken cancellationToken)
+        bool forceRefresh, CancellationToken cancellationToken)
     {
         try
         {
-            return await source.ReadAsync(cancellationToken).ConfigureAwait(false);
+            return await source.ReadForRefreshAsync(forceRefresh, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
