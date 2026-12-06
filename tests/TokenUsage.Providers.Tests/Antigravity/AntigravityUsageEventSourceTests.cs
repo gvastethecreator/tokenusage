@@ -62,6 +62,12 @@ public sealed class AntigravityUsageEventSourceTests
             output: 10,
             cacheRead: 40);
 
+        // An interrupted generation keeps a usage block with no counts.
+        corpus.InsertRaw(
+            3,
+            Message(BytesField(1, Message(BytesField(4, VarintField(1, 1234))))),
+            TimestampPayload(new DateTimeOffset(2026, 8, 3, 14, 0, 0, TimeSpan.Zero)));
+
         AntigravityUsageEventSource source = corpus.CreateSource();
         UsageSourceReadResult result = await source.ReadAsync();
 
@@ -89,6 +95,15 @@ public sealed class AntigravityUsageEventSourceTests
         Assert.Equal(
             result.Events[0].EventKey,
             (await corpus.CreateSource().ReadAsync()).Events[0].EventKey);
+
+        // The IDE migrated its conversations into the `antigravity` root and left the copies.
+        corpus.CopyConversationsTo("antigravity");
+        UsageSourceReadResult migrated = await corpus.CreateSource().ReadAsync();
+        Assert.Equal(UsageSourceReadStatus.Complete, migrated.Status);
+        Assert.Equal(2, migrated.Events.Count);
+        Assert.Equal(
+            result.Events.Select(item => item.EventKey.Value).Order(),
+            migrated.SupersededEventKeys.Select(key => key.Value).Order());
     }
 
     [Fact]
@@ -192,7 +207,12 @@ public sealed class AntigravityUsageEventSourceTests
             VarintField(2, input),
             VarintField(3, output),
             VarintField(5, cacheRead));
-        return Message(BytesField(7, tokenBlock), BytesField(21, System.Text.Encoding.UTF8.GetBytes(model)));
+        // Context messages before the usage block carry 32-hex ids under field 21.
+        byte[] context = Message(BytesField(21, "0123456789abcdef0123456789abcdef"u8.ToArray()));
+        return Message(BytesField(1, Message(
+            BytesField(2, context),
+            BytesField(4, tokenBlock),
+            BytesField(19, System.Text.Encoding.UTF8.GetBytes(model)))));
     }
 
     private static byte[] TimestampPayload(DateTimeOffset timestamp)
@@ -284,6 +304,13 @@ public sealed class AntigravityUsageEventSourceTests
             command.Parameters.AddWithValue("$size", metadata.Length);
             command.Parameters.AddWithValue("$payload", stepPayload);
             command.ExecuteNonQuery();
+        }
+
+        public void CopyConversationsTo(string root)
+        {
+            string conversations = Directory.CreateDirectory(
+                Path.Combine(_home, ".gemini", root, "conversations")).FullName;
+            File.Copy(_databasePath, Path.Combine(conversations, Path.GetFileName(_databasePath)));
         }
 
         public void Dispose() => Directory.Delete(_home, recursive: true);

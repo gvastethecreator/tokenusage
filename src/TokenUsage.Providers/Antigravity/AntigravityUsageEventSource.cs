@@ -18,9 +18,10 @@ public sealed class AntigravityUsageEventSource :
     IWindowedSnapshotUsageEventSource,
     IRootDetectingUsageEventSource
 {
-    public const string ParserVersion = "antigravity-gen-metadata/2";
+    public const string ParserVersion = "antigravity-gen-metadata/3";
     private const int LookbackDays = 35;
-    private const int DefaultMaximumBlobBytes = 2 * 1024 * 1024;
+    // Generation metadata embeds the conversation context, so long conversations reach 15 MB.
+    private const int DefaultMaximumBlobBytes = 64 * 1024 * 1024;
     private readonly IReadOnlyList<string> _roots;
     private readonly string _groupingTimeZoneId;
     private readonly LocalScanBudget _budget;
@@ -114,6 +115,11 @@ public sealed class AntigravityUsageEventSource :
         Dictionary<string, DatabaseRead> previousReads;
         lock (_readsLock) previousReads = _reads;
         var reads = new Dictionary<string, DatabaseRead>(StringComparer.OrdinalIgnoreCase);
+        // The IDE migrated its conversations into the `antigravity` root and left the copies
+        // behind. A conversation file is read from the first root that holds it; the events a
+        // later copy produced before are retired.
+        var conversations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var superseded = new List<UsageEventKey>();
 
         foreach ((string rootName, string path) in EnumerateDatabases(state, cancellationToken))
         {
@@ -152,6 +158,12 @@ public sealed class AntigravityUsageEventSource :
                         fileState.IsPartial, fileState.UnsupportedSchema);
                     // A decode cut short by the shared row budget is not the file's full content.
                     if (rowsRead <= _maximumRows) reads[path] = read;
+                }
+
+                if (!conversations.Add(Path.GetFileName(path)))
+                {
+                    superseded.AddRange(read.Events.Select(usageEvent => usageEvent.EventKey));
+                    continue;
                 }
 
                 if (read.Partial) state.MarkPartial();
@@ -194,7 +206,10 @@ public sealed class AntigravityUsageEventSource :
                 .ThenBy(usageEvent => usageEvent.EventKey.Value, StringComparer.Ordinal)
                 .ToArray(),
             status,
-            issue);
+            issue)
+        {
+            SupersededEventKeys = superseded,
+        };
     }
 
     private IEnumerable<(string RootName, string Path)> EnumerateDatabases(
@@ -324,10 +339,16 @@ public sealed class AntigravityUsageEventSource :
                 continue;
             }
 
-            if (!AntigravityProtoDecoder.TryDecodeUsage(
-                    metadata,
-                    out AntigravityTokenBlock tokenBlock,
-                    out string? rawModel)
+            AntigravityUsageDecode decoded = AntigravityProtoDecoder.DecodeUsage(
+                metadata,
+                out AntigravityTokenBlock tokenBlock,
+                out string? rawModel);
+            if (decoded == AntigravityUsageDecode.NoUsage)
+            {
+                continue;
+            }
+
+            if (decoded != AntigravityUsageDecode.Usage
                 || !AntigravityProtoDecoder.TryDecodeTimestamp(
                     stepPayload,
                     out DateTimeOffset timestamp))
@@ -437,6 +458,13 @@ public sealed class AntigravityUsageEventSource :
 
 internal readonly record struct AntigravityTokenBlock(long Input, long Output, long CacheRead);
 
+internal enum AntigravityUsageDecode
+{
+    Unreadable,
+    NoUsage,
+    Usage,
+}
+
 internal static class AntigravityProtoDecoder
 {
     private const int MaximumDepth = 32;
@@ -445,17 +473,60 @@ internal static class AntigravityProtoDecoder
     private const long EarliestTimestampSeconds = 946_684_800;
     private const long LatestTimestampSeconds = 4_102_444_800;
 
-    public static bool TryDecodeUsage(
+    /// <summary>
+    /// Reads one generation record: field 1 holds the generation, whose field 4 is the usage
+    /// block and field 19 the served model. Earlier nested messages carry other ids under field
+    /// 21, so the fields are read at these paths, not searched for.
+    /// </summary>
+    public static AntigravityUsageDecode DecodeUsage(
         byte[] data,
         out AntigravityTokenBlock block,
         out string? model)
     {
-        var state = new UsageDecoderState();
+        block = default;
+        model = null;
         int fieldsRemaining = MaximumFields;
-        bool parsed = WalkUsage(data, 0, ref fieldsRemaining, state);
-        block = state.Block;
-        model = state.Model;
-        return parsed && state.HasBlock;
+        var record = new List<WireField>();
+        if (!TryReadFields(data, ref fieldsRemaining, record)
+            || record.FirstOrDefault(field => field.Number == 1 && field.WireType == 2) is not { } generationField)
+        {
+            return AntigravityUsageDecode.Unreadable;
+        }
+
+        ReadOnlySpan<byte> generation = data.AsSpan(generationField.Offset, generationField.Length);
+        var generationFields = new List<WireField>();
+        if (!TryReadFields(generation, ref fieldsRemaining, generationFields)
+            || generationFields.FirstOrDefault(field => field.Number == 4 && field.WireType == 2) is not { } usageField)
+        {
+            return AntigravityUsageDecode.Unreadable;
+        }
+
+        if (generationFields.FirstOrDefault(field => field.Number == 19 && field.WireType == 2) is { } modelField
+            && TryReadModel(generation.Slice(modelField.Offset, modelField.Length), out string? served))
+        {
+            model = served;
+        }
+
+        // A generation that was interrupted or failed keeps an empty or kind-only usage block.
+        var usageFields = new List<WireField>();
+        if (usageField.Length == 0)
+        {
+            return AntigravityUsageDecode.NoUsage;
+        }
+
+        if (!TryReadFields(generation.Slice(usageField.Offset, usageField.Length), ref fieldsRemaining, usageFields))
+        {
+            return AntigravityUsageDecode.Unreadable;
+        }
+
+        if (!usageFields.Any(field => field.Number is 2 or 3 or 5))
+        {
+            return AntigravityUsageDecode.NoUsage;
+        }
+
+        return TryCreateTokenBlock(usageFields, out block)
+            ? AntigravityUsageDecode.Usage
+            : AntigravityUsageDecode.Unreadable;
     }
 
     public static bool TryDecodeTimestamp(byte[] data, out DateTimeOffset timestamp)
@@ -465,44 +536,6 @@ internal static class AntigravityProtoDecoder
         bool parsed = WalkTimestamp(data, 0, ref fieldsRemaining, ref earliest);
         timestamp = earliest ?? default;
         return parsed && earliest is not null;
-    }
-
-    private static bool WalkUsage(
-        ReadOnlySpan<byte> data,
-        int depth,
-        ref int fieldsRemaining,
-        UsageDecoderState state)
-    {
-        if (depth > MaximumDepth)
-        {
-            return false;
-        }
-
-        var fields = new List<WireField>();
-        if (!TryReadFields(data, ref fieldsRemaining, fields))
-        {
-            return false;
-        }
-
-        if (!state.HasBlock && TryCreateTokenBlock(fields, out AntigravityTokenBlock block))
-        {
-            state.Block = block;
-            state.HasBlock = true;
-        }
-
-        foreach (WireField field in fields.Where(field => field.WireType == 2))
-        {
-            ReadOnlySpan<byte> nested = data.Slice(field.Offset, field.Length);
-            if (state.Model is null && field.Number is 19 or 21
-                && TryReadModel(nested, out string? model))
-            {
-                state.Model = model;
-            }
-
-            _ = WalkUsage(nested, depth + 1, ref fieldsRemaining, state);
-        }
-
-        return true;
     }
 
     private static bool WalkTimestamp(
@@ -614,25 +647,14 @@ internal static class AntigravityProtoDecoder
         IReadOnlyList<WireField> fields,
         out AntigravityTokenBlock block)
     {
+        // Proto3 leaves zero counts out, so an absent count is zero.
         block = default;
-        if (!TryFindVarint(fields, 1, out ulong kind)
-            || !TryFindVarint(fields, 2, out ulong input)
-            || !TryFindVarint(fields, 3, out ulong output)
-            || kind is < 1000 or >= 5000
-            || input > MaximumPlausibleTokens
-            || output > MaximumPlausibleTokens
+        _ = TryFindVarint(fields, 2, out ulong input);
+        _ = TryFindVarint(fields, 3, out ulong output);
+        _ = TryFindVarint(fields, 5, out ulong cacheRead);
+        if (fields.Any(field => field.Number is 2 or 3 or 4 or 5
+                                && (field.WireType != 0 || field.Varint > MaximumPlausibleTokens))
             || input + output > MaximumPlausibleTokens)
-        {
-            return false;
-        }
-
-        ulong cacheRead = 0;
-        if (fields.Any(field => field.Number == 4
-                                && (field.WireType != 0
-                                    || field.Varint > MaximumPlausibleTokens))
-            || fields.Any(field => field.Number == 5 && field.WireType != 0)
-            || (TryFindVarint(fields, 5, out cacheRead)
-                && cacheRead > MaximumPlausibleTokens))
         {
             return false;
         }
@@ -721,15 +743,6 @@ internal static class AntigravityProtoDecoder
         }
 
         return false;
-    }
-
-    private sealed class UsageDecoderState
-    {
-        public bool HasBlock { get; set; }
-
-        public AntigravityTokenBlock Block { get; set; }
-
-        public string? Model { get; set; }
     }
 
     private sealed record WireField(

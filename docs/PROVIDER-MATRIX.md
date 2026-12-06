@@ -353,8 +353,11 @@ history, and rollout files are excluded. Reconciliation covers 35 days. Plan
 credits do not become invoice cost or an estimate of remaining quota.
 
 **Antigravity** accepts bounded generation metadata from local `.db` files in
-the `antigravity`, `antigravity-cli`, and `antigravity-ide` roots. Unknown rows
-stay partial and unknown models stay unpriced. Encrypted `.pb` files, transcript,
+the `antigravity`, `antigravity-cli`, and `antigravity-ide` roots. A conversation
+file is counted once, from the first root that holds it: the IDE migrated its
+conversations into `antigravity` and left the copies. Generations without usage
+counts (interrupted or failed) are skipped. Unknown rows stay partial and
+unknown models stay unpriced. Encrypted `.pb` files, transcript,
 decryption, helper daemons, tokens, CSRF values, private RPCs, and automated TUI
 access are excluded. Local tokens do not establish quota or credits.
 
