@@ -31,6 +31,22 @@ Report security issues through [GitHub private vulnerability reporting](https://
 
 Do not add Playwright or another browser runner to the product, solution, package, or CI.
 
+## Build and run
+
+Build from PowerShell at the repository root:
+
+```powershell
+.\BuildAndRun.ps1 src\TokenUsage.App\TokenUsage.App.csproj -SkipRun /p:Platform=x64
+```
+
+Build and launch with package identity:
+
+```powershell
+.\BuildAndRun.ps1 src\TokenUsage.App\TokenUsage.App.csproj -Detach /p:Platform=x64
+```
+
+The helper launches the packaged app through `winapp`. Do not run the packaged executable directly. Source builds support x64 and ARM64. For dependency and security checks, see [dependency maintenance](docs/DEPENDENCY_UPDATES.md).
+
 ## Make the change
 
 1. Create a branch from the current `main` branch.

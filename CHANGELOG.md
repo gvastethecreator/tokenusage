@@ -2,32 +2,32 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
-## Unreleased
+## 0.0.1 Preview 8 — Unsigned portable
 
-- Align compact live quota rows across providers and accounts, with uniform spacing, icon positions and shared inline bar and percentage columns.
+Released 2026-12-06.
 
-- Use Title Case for compact and settings section captions, with quiet keyboard focus rings in light and dark themes.
-- Put the provider mark to the left of stacked weekly and session percentages in Icons mode, with individual tile boundaries and readable wrapping.
-- Refresh reloads live quota readers even during first startup; Fix issues always refreshes them too. Claude requests respect a 30-second minimum interval and server retry limits.
-- Antigravity no longer double-counts conversations migrated by the IDE, its readings are Complete again, and model names are read correctly.
-- Redraw the app icon with a small glyph for 16–24 px and per-size assets. The tray icon loads at the taskbar small-icon size and follows the light or dark taskbar theme.
-
-- Keep quota notices out of the compact dashboard and tray. Hover or focus a stale or failed reading to see its attention mark and structured source, status and last-reading details.
-
-- Reduce background refresh work for Antigravity, Cursor, Grok Build, Claude, claude-swap and Copilot. Unchanged local sources reuse their last complete reading; Refresh and Fix issues check them again.
-
-- Choose Acrylic, Acrylic Thin, Mica, or Mica Alt and adjust backdrop intensity. Add a surface tint with Windows accent, six presets or a custom color and an automatically contrast-limited strength. The flyout, tray popover and report follow the same settings.
-
-- Add Icons to the compact quota display: weekly and session percentages flank each provider icon, with full readings and reset times in keyboard-accessible tooltips. Extra accounts and quota scopes wrap onto additional rows.
-
-- Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
-- Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
-- Replace the transparency switch with a **Backdrop intensity** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
+- Add **Icons** to the compact quota display: one tile per provider, with the provider mark on the left and the weekly and session percentages stacked on the right. Full readings and reset times are in keyboard-accessible tooltips. Extra accounts and quota scopes wrap onto more rows.
+- Put each compact quota bar on the title line, between its label and value. All live quota rows share one geometry: the same gaps, icon positions, and bar and percentage columns. At large text sizes, the bar can move below the title. Scroll the tray when its content is taller than the work area.
+- Choose Acrylic, Acrylic Thin, Mica, or Mica Alt. A **Backdrop intensity** slider from Off to 100% replaces the transparency switch, with presets in the tray menu; a saved "on" becomes 60%, and "off" stays off. Add a surface tint with the Windows accent, six presets, or a custom color; its strength is limited automatically to keep text readable. The flyout, tray popover, and report follow the same settings.
+- Keep quota notices out of the compact dashboard and tray. Hover or focus a stale or failed reading to see its "!" mark and its source, status, and last-reading details.
+- Give every tooltip a structured layout. Setting descriptions that only repeat their label move into tooltips, which also open on keyboard focus and stay available to screen readers. Consent, privacy, status, and warning text stays visible.
+- Use Title Case for compact and settings section captions, with quieter keyboard focus rings in light and dark themes.
+- Bring the compact view and report closer to the Fluent design: a segmented period bar, a split total with a provider share bar, labeled cards, segmented report tabs, larger report values, and legend pills. Options use Windows 11 style rows.
+- Name the refresh button, show when data was last updated, and show a progress ring while refreshing. First-run and replay progress come from real signals. Claude, Codex, and Grok quotas follow the same used-or-left and reset-time settings.
 - Refine motion in the tray and report with spring movement, eased fades, staggered rows, and animated numbers. Windows animation settings still apply.
-- Align the report window controls with its header. Minimize, maximize, restore, and close are now in the same row as the report controls.
-- Put each compact quota bar between its label and value. At large text sizes, the bar can move below the title. Scroll the tray when its content is taller than the work area.
-- Move setting descriptions that only repeat their label into tooltips, which also open on keyboard focus and stay available to screen readers. Consent, privacy, status and warning text stays visible.
+- Align the report window controls with its header. Minimize, maximize, restore, and close sit in the same row as the report controls.
+- Redraw the app icon with a small glyph for 16–24 px and per-size assets. The tray icon loads at the taskbar small-icon size and follows the light or dark taskbar theme.
+- Refresh reloads live quotas, also during first startup. **Fix issues** always reloads them too. Claude requests wait at least 30 seconds between them and follow the server's retry limit.
+- Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
+- Reduce background refresh work for Antigravity, Cursor, Grok Build, Claude, claude-swap, and Copilot. Unchanged local sources reuse their last complete reading; Refresh and Fix issues check them again. Cut background memory and CPU while the app sits in the tray.
+- Start faster and refresh with less work. Task-end hooks hand their refresh to the running app, which merges bursts into one refresh. Startup runs the local scan beside the live quota readers. Claude no longer replays its whole history when hooks use another `CLAUDE_CONFIG_DIR`.
+- Read Zstandard-compressed Codex rollouts and OpenCode 2.4.4 sessions. OpenCode ignores copied fork activity and empty sessions.
+- Fix a crash when **Retry limits** ran while another refresh replaced it.
+- Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
+- Antigravity no longer double-counts conversations migrated by the IDE, its readings are Complete again, and model names are read correctly.
 - Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
+
+Read the [Preview 8 release notes](docs/releases/0.0.1-preview.8.md).
 
 ## 0.0.1 Preview 7 — Unsigned portable
 
@@ -40,7 +40,7 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Use active xswap and cswap profiles when no selection is saved. Use the standard account source when a managed profile cannot supply quota.
 - Save the entire selected report section to PNG and copy it to the clipboard. Show a Windows notification with a preview when enabled, and report clipboard failures accurately.
 
-Read the [Preview 7 release notes](docs/releases/0.0.1.md).
+Read the [Preview 7 release notes](docs/releases/0.0.1-preview.7.md).
 
 ## 0.0.1 Preview 6 — Unsigned portable
 
