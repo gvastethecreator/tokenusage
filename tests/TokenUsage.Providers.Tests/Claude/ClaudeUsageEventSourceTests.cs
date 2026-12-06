@@ -600,12 +600,16 @@ public sealed class ClaudeUsageEventSourceTests
         await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
         string path = Path.Combine(corpus.ProjectRoot, "session.jsonl");
         DateTime creation = File.GetCreationTimeUtc(path);
+        DateTime lastWrite = File.GetLastWriteTimeUtc(path);
         string replacement = original.Replace("2026-07-22T12:00:00.000Z", "2026-07-22T11:00:00.000Z",
             StringComparison.Ordinal);
         Assert.Equal(original.Length, replacement.Length);
         Assert.Equal(original[^64..], replacement[^64..]);
         corpus.WriteLines(replacement);
         File.SetCreationTimeUtc(path, creation);
+        // A real rewrite moves the write time. Two writes inside one system timer tick can keep
+        // the same time on a fast disk, so set it explicitly; the prefix check is what is tested.
+        File.SetLastWriteTimeUtc(path, lastWrite.AddSeconds(1));
         UsageEvent replayed = Assert.Single((await source.ReadAsync()).Events);
         Assert.Equal(new DateTimeOffset(2026, 7, 22, 11, 0, 0, TimeSpan.Zero), replayed.OccurredAtUtc);
     }
