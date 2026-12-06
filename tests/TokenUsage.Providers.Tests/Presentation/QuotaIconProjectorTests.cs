@@ -22,28 +22,31 @@ public sealed class QuotaIconProjectorTests
         Assert.Collection(tiles,
             tile =>
             {
-                Assert.Equal(("69%", "8%"), (tile.LeftValue, tile.RightValue));
+                Assert.Equal(("69%", "8%"), (tile.WeeklyValue, tile.SessionValue));
+                Assert.True(tile.HasWeekly && tile.HasSession);
                 Assert.Equal("1", tile.Badge);
-                Assert.Equal(QuotaUsageLevel.Warning, tile.RightLevel);
+                Assert.Equal(QuotaUsageLevel.Warning, tile.SessionLevel);
                 Assert.Contains(tile.Tooltip.Rows, row => row.Label == "Weekly");
                 Assert.Contains(tile.Tooltip.Rows, row => row.Label == "Session");
                 Assert.Contains("Work", tile.AutomationName);
             },
             tile =>
             {
-                Assert.Equal(("100%", ""), (tile.LeftValue, tile.RightValue));
+                Assert.Equal(("100%", ""), (tile.WeeklyValue, tile.SessionValue));
                 Assert.True(tile.IsDepleted);
                 Assert.Equal("2", tile.Badge);
                 Assert.Contains("Fable", tile.Tooltip.Title);
             },
             tile =>
             {
-                Assert.Equal(("69%", ""), (tile.LeftValue, tile.RightValue));
+                Assert.Equal(("69%", ""), (tile.WeeklyValue, tile.SessionValue));
+                Assert.True(tile.HasWeekly);
+                Assert.False(tile.HasSession);
                 Assert.Equal("3", tile.Badge);
             },
             tile =>
             {
-                Assert.Equal(("0%", ""), (tile.LeftValue, tile.RightValue));
+                Assert.Equal(("0%", ""), (tile.WeeklyValue, tile.SessionValue));
                 Assert.True(tile.HasAttention);
                 Assert.True(tile.IsDepleted);
                 Assert.Contains("Refresh required", tile.Tooltip.Note);
