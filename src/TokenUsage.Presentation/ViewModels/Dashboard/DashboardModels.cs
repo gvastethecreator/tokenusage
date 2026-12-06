@@ -121,6 +121,12 @@ public sealed record UsageHeatmapModel(
     }
 }
 
+public enum QuotaIconWindowRole
+{
+    Weekly,
+    Session,
+}
+
 public sealed record QuotaWindow(
     string Title,
     double RemainingPercent,
@@ -142,6 +148,9 @@ public sealed record QuotaWindow(
     public QuotaDisplayStyle DisplayStyle { get; init; } = QuotaDisplayStyle.Rings;
     public bool ShowRing => DisplayStyle == QuotaDisplayStyle.Rings;
     public bool ShowBar => DisplayStyle == QuotaDisplayStyle.Bars;
+    // The detailed quota rows retain their numeric text when neither meter is shown.
+    public bool ShowIcons => DisplayStyle == QuotaDisplayStyle.Icons;
+    public QuotaIconWindowRole IconRole { get; init; } = QuotaIconWindowRole.Weekly;
     public double IndicatorWidth => ShowRing ? 44 : 24;
 
     public bool IsWithinLimit => !IsNearLimit;

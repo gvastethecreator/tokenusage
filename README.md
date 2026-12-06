@@ -34,7 +34,7 @@ The preview is unsigned, so Windows may show a publisher warning. The ZIP includ
 
 ### The tray view
 
-See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. In bar mode, the meter sits beside the quota name and value. Scroll the tray if its content does not fit on the screen. Grok Build also shows pay-as-you-go spend when there is any.
+See tokens for today, the last 7 days, and the last 30 days. Each provider row shows its token total first, its known cost second, and seven daily usage bars. Providers with recorded tokens stay visible when pricing is unavailable. Quota rows show remaining capacity and reset times. In bar mode, the meter sits beside the quota name and value. Icons mode fits six quota groups across the normal flyout, with weekly and session percentages on either side of the provider mark. Open a tile for the full quota details. Scroll the tray if its content does not fit on the screen. Grok Build also shows pay-as-you-go spend when there is any.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/tray-overview.webp" />
@@ -59,7 +59,7 @@ Choose 7, 30, or 90 days to compare with the preceding period. **All history** s
 
 See the [model breakdown](docs/assets/screenshots/report-models.webp), [Cost report](docs/assets/screenshots/report-cost.webp), and [Limits report](docs/assets/screenshots/report-limits.webp).
 
-The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose acrylic or opaque backgrounds and rings, bars, or numbers for compact quota. Advanced options include the screenshot folder.
+The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose acrylic or opaque backgrounds and rings, bars, numbers, or icons for compact quota. Advanced options include the screenshot folder.
 
 The screenshots show the current development build with synthetic data and Windows acrylic enabled. See the tray hover in [dark](docs/assets/screenshots/tray-hover.webp) and [light](docs/assets/screenshots/tray-hover-light.webp).
 

@@ -1,15 +1,15 @@
 # Code map: tokenusage
 
-Generated: 2026-12-06T05:54:36Z | Commit: `370cfb6e8cca` | Schema: 2
-Generation: `da7f8ae64097dd41aa3c158490765f4a5d3e93dfa58eda42f39399467ac4be60`
+Generated: 2026-12-06T06:30:35Z | Commit: `0e797debb7b9` | Schema: 2
+Generation: `5d180d4df5c1e07b5731ce1d9f11a16ab748b8cee980f69c9b18a4e57602882b`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 513 | Edges: 3335 | Flows: 0
+Nodes: 518 | Edges: 3359 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 469 analyzed of 505 included files.
+- Analysis: **partial**; 473 analyzed of 510 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1481.
+- Unresolved references and analysis limits: 1500.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
@@ -34,7 +34,7 @@ Nodes: 513 | Edges: 3335 | Flows: 0
 - `scripts/ui-proof.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
-- Showing 20 of 513 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 518 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
@@ -88,7 +88,7 @@ Nodes: 513 | Edges: 3335 | Flows: 0
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Rendering.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Story.cs` | imports (type only)
-- Showing 50 of 3335 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3359 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -111,8 +111,8 @@ Nodes: 513 | Edges: 3335 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +8 / -0; edges: +98 / -16.
-- Boundary changes: 0; new cycles: 1.
+- Nodes: +0 / -0; edges: +0 / -0.
+- Boundary changes: 0; new cycles: 0.
 
 ## Read next
 

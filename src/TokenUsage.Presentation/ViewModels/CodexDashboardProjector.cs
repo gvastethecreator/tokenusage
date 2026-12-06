@@ -218,7 +218,11 @@ public static class CodexDashboardProjector
             LayoutMetricId: metric.Id.Value,
             ResetAtUtc: metric.ResetsAtUtc,
             UsedText: usedTokens,
-            LabelEvidenceText: labelEvidenceText);
+            LabelEvidenceText: labelEvidenceText)
+        {
+            IconRole = durationMinutes is > 0 and <= 1440 || (durationMinutes <= 0 && metric.Id.Value == "quota.primary")
+                ? QuotaIconWindowRole.Session : QuotaIconWindowRole.Weekly,
+        };
     }
 
     private static IReadOnlyList<DashboardMetric> CreateUsageMetrics(

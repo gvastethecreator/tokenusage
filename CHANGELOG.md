@@ -4,6 +4,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Add Icons to the compact quota display: weekly and session percentages flank each provider icon, with full readings and reset times in keyboard-accessible tooltips. Extra accounts and quota scopes wrap onto additional rows.
+
 - Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
 - Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
 - Replace the transparency switch with a **Transparency** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.

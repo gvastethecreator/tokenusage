@@ -416,7 +416,7 @@ public static class SampleDashboardCatalog
         int resetHours,
         bool nearLimit,
         Func<string, string> text) =>
-        Window(text("SampleWindowSession"), remaining, Format(text, "SampleResetHoursFormat", resetHours), nearLimit, "quota.session", text);
+        Window(text("SampleWindowSession"), remaining, Format(text, "SampleResetHoursFormat", resetHours), nearLimit, "quota.session", text) with { IconRole = QuotaIconWindowRole.Session };
 
     private static QuotaWindow Weekly(
         int remaining,

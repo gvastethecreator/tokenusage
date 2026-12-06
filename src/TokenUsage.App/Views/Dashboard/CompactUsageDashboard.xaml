@@ -488,68 +488,72 @@
                     <Grid Style="{StaticResource CompactCardHeaderStyle}">
                         <TextBlock x:Uid="CompactLiveQuotasLabel" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                     </Grid>
-                    <controls:AccountQuotaList Items="{x:Bind ViewModel.AccountQuotas, Mode=OneWay}"
-                                               Margin="4,0"
-                                               Visibility="{x:Bind ViewModel.HasAccountQuotas, Mode=OneWay}" />
-                    <ItemsRepeater
-                        x:Name="GlobalCodexQuotaTilesRepeater"
-                        ItemTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
-                        ItemsSource="{x:Bind ViewModel.GlobalCodexLimits, Mode=OneWay}"
-                        Visibility="{x:Bind ViewModel.HasGlobalCodexLimits, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="4" />
-                        </ItemsRepeater.Layout>
-                    </ItemsRepeater>
-                    <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                               Text="{x:Bind ViewModel.CodexLimitsNotice, Mode=OneWay}"
-                               Visibility="{x:Bind ViewModel.HasCodexLimitsNotice, Mode=OneWay}" />
-                    <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.HasGlobalClaudeLimits, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="10" Padding="10,6,10,2">
-                            <controls:ProviderMarkImage ProviderId="claude" Width="22" Height="22" />
-                            <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsHeading, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
-                                       AutomationProperties.HelpText="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}" />
-                        </StackPanel>
+                    <controls:QuotaIconStrip Items="{x:Bind ViewModel.GlobalQuotaIconTiles, Mode=OneWay}"
+                        Margin="0,0,0,2" Visibility="{x:Bind ViewModel.IsIconsQuotaMode, Mode=OneWay}" />
+                    <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.IsDetailedQuotaMode, Mode=OneWay}">
+                        <controls:AccountQuotaList Items="{x:Bind ViewModel.AccountQuotas, Mode=OneWay}"
+                                                   Margin="4,0"
+                                                   Visibility="{x:Bind ViewModel.HasAccountQuotas, Mode=OneWay}" />
                         <ItemsRepeater
-                            x:Name="GlobalClaudeQuotaTilesRepeater"
-                            ItemTemplate="{StaticResource ClaudeQuotaWindowTemplate}"
-                            ItemsSource="{x:Bind ViewModel.GlobalClaudeLimits, Mode=OneWay}">
+                            x:Name="GlobalCodexQuotaTilesRepeater"
+                            ItemTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
+                            ItemsSource="{x:Bind ViewModel.GlobalCodexLimits, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasGlobalCodexLimits, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Vertical" Spacing="2" />
+                                <StackLayout Orientation="Vertical" Spacing="4" />
                             </ItemsRepeater.Layout>
                         </ItemsRepeater>
                         <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                   Text="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasClaudeLimitsNotice, Mode=OneWay}" />
-                    </StackPanel>
-                    <ItemsRepeater
-                        x:Name="GlobalZcodeQuotaTilesRepeater"
-                        ItemTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
-                        ItemsSource="{x:Bind ViewModel.GlobalZcodeLimits, Mode=OneWay}"
-                        Visibility="{x:Bind ViewModel.HasGlobalZcodeLimits, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="4" />
-                        </ItemsRepeater.Layout>
-                    </ItemsRepeater>
-                    <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.HasGrokQuota, Mode=OneWay}">
-                        <ContentControl Content="{x:Bind ViewModel.GrokQuota.Window, Mode=OneWay}"
-                                        ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
-                                        AutomationProperties.AutomationId="GrokQuotaCard"
-                                        HorizontalContentAlignment="Stretch" />
-                        <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
-                                   Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.GrokQuota.IsStale, Mode=OneWay}" />
-                        <Grid ColumnSpacing="12" Padding="10,4,10,2"
-                              Visibility="{x:Bind ViewModel.GrokQuota.HasPayAsYouGo, Mode=OneWay}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="GrokQuotaPayAsYouGoLabel" TextWrapping="Wrap" FontSize="12.5"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.GrokQuota.PayAsYouGo, Mode=OneWay}"
-                                       FontFamily="Consolas" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        </Grid>
+                                   Text="{x:Bind ViewModel.CodexLimitsNotice, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.HasCodexLimitsNotice, Mode=OneWay}" />
+                        <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.HasGlobalClaudeLimits, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="10" Padding="10,6,10,2">
+                                <controls:ProviderMarkImage ProviderId="claude" Width="22" Height="22" />
+                                <TextBlock Text="{x:Bind ViewModel.ClaudeLimitsHeading, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           AutomationProperties.HelpText="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}" />
+                            </StackPanel>
+                            <ItemsRepeater
+                                x:Name="GlobalClaudeQuotaTilesRepeater"
+                                ItemTemplate="{StaticResource ClaudeQuotaWindowTemplate}"
+                                ItemsSource="{x:Bind ViewModel.GlobalClaudeLimits, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Orientation="Vertical" Spacing="2" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                            <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
+                                       Text="{x:Bind ViewModel.ClaudeLimitsNotice, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.HasClaudeLimitsNotice, Mode=OneWay}" />
+                        </StackPanel>
+                        <ItemsRepeater
+                            x:Name="GlobalZcodeQuotaTilesRepeater"
+                            ItemTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
+                            ItemsSource="{x:Bind ViewModel.GlobalZcodeLimits, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasGlobalZcodeLimits, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="4" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                        <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.HasGrokQuota, Mode=OneWay}">
+                            <ContentControl Content="{x:Bind ViewModel.GrokQuota.Window, Mode=OneWay}"
+                                            ContentTemplate="{StaticResource CompactQuotaWindowTileTemplate}"
+                                            AutomationProperties.AutomationId="GrokQuotaCard"
+                                            HorizontalContentAlignment="Stretch" />
+                            <TextBlock Style="{StaticResource CompactQuotaNoticeStyle}"
+                                       Text="{x:Bind ViewModel.GrokQuota.Observed, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.GrokQuota.IsStale, Mode=OneWay}" />
+                            <Grid ColumnSpacing="12" Padding="10,4,10,2"
+                                  Visibility="{x:Bind ViewModel.GrokQuota.HasPayAsYouGo, Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Uid="GrokQuotaPayAsYouGoLabel" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.GrokQuota.PayAsYouGo, Mode=OneWay}"
+                                           FontFamily="Consolas" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </Border>

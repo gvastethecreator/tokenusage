@@ -149,7 +149,7 @@
                     <Border Style="{StaticResource OptionsDividedRowStyle}">
                         <controls:OptionRowPanel>
                             <TextBlock x:Uid="QuotaDisplayLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
-                            <ComboBox x:Uid="QuotaDisplaySelector" AutomationProperties.AutomationId="QuotaDisplaySelector"
+                            <ComboBox x:Uid="QuotaDisplaySelector" AutomationProperties.AutomationId="QuotaDisplaySelector" controls:OptionHelp.Key="QuotaDisplayDescription"
                                 HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName"
                                 ItemsSource="{x:Bind ViewModel.QuotaDisplayOptions}"
                                 SelectedItem="{x:Bind ViewModel.SelectedQuotaDisplay, Mode=TwoWay}"

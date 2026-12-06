@@ -213,6 +213,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(HasGlobalCodexLimits))]
     [NotifyPropertyChangedFor(nameof(CodexLimitsNotice))]
     [NotifyPropertyChangedFor(nameof(HasCodexLimitsNotice))]
+    [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalCodexLimits { get; private set; } = [];
 
     /// <summary>Why the Codex reading on screen is not current, or empty while it is.</summary>
@@ -228,6 +229,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasLimits))]
     [NotifyPropertyChangedFor(nameof(SelectedAccountQuotas))]
+    [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<AccountQuota> AccountQuotas { get; private set; } = [];
 
     public bool HasAccountQuotas => AccountQuotas.Count > 0;
@@ -239,6 +241,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(ClaudeLimitsHeading))]
     [NotifyPropertyChangedFor(nameof(ClaudeLimitsNotice))]
     [NotifyPropertyChangedFor(nameof(HasClaudeLimitsNotice))]
+    [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalClaudeLimits { get; private set; } = [];
 
     public string ClaudeLimitsHeading => _liveSession.GetQuota("claude").Snapshot?.PlanLabel is { Length: > 0 } plan
@@ -251,11 +254,13 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(HasGlobalZcodeLimits))]
+    [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalZcodeLimits { get; private set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGrokQuota))]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
+    [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial GrokQuotaCard? GrokQuota { get; private set; }
 
     [ObservableProperty]
@@ -1131,7 +1136,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
         if (previous.QuotaDisplay != settings.QuotaDisplay)
         {
+            OnPropertyChanged(nameof(IsIconsQuotaMode));
+            OnPropertyChanged(nameof(IsDetailedQuotaMode));
             RebuildCompactProjection();
+            OnPropertyChanged(nameof(GlobalQuotaIconTiles));
         }
 
         if (dashboardProjectionChanged && _rawDashboard is not null)
@@ -1233,6 +1241,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         GlobalCodexLimits = KeepIfUnchanged(GlobalCodexLimits, StyleWindows(projection.GlobalCodexLimits));
         GlobalClaudeLimits = KeepIfUnchanged(GlobalClaudeLimits, StyleWindows(projection.GlobalClaudeLimits));
         GlobalZcodeLimits = KeepIfUnchanged(GlobalZcodeLimits, StyleWindows(projection.GlobalZcodeLimits));
+        // Plan and observed-time text can change even when the windows themselves have not.
+        if (IsIconsQuotaMode) OnPropertyChanged(nameof(GlobalQuotaIconTiles));
 
         DashboardProviderOption? nextSelection = ProviderOptions.FirstOrDefault(option =>
             string.Equals(option.ProviderId, projection.SelectedProviderId, StringComparison.Ordinal))

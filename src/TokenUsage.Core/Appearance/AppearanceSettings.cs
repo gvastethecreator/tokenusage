@@ -52,6 +52,7 @@ public enum QuotaDisplayStyle
     Rings,
     Bars,
     Numbers,
+    Icons,
 }
 
 /// <summary>
