@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Minimize, maximize or restore, and close for a window that hides the system caption buttons.
+    The group sits in the window's header row and matches its segmented controls: the same rounded
+    track, the same height and corners. Close turns red on hover, as in Windows.
+-->
+<UserControl
+    x:Class="TokenUsage.App.Controls.CaptionButtons"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="CaptionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="FocusVisualMargin" Value="-2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid.BackgroundTransition>
+                                <BrushTransition Duration="0:0:0.1" />
+                            </Grid.BackgroundTransition>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource TokenUsageCaptionHoverBrush}" />
+                                            <Setter Target="ButtonContent.Foreground" Value="{ThemeResource TokenUsageCaptionHoverForegroundBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource TokenUsageCaptionPressedBrush}" />
+                                            <Setter Target="ButtonContent.Foreground" Value="{ThemeResource TokenUsageCaptionPressedForegroundBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="ButtonContent.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <ContentPresenter
+                                x:Name="ButtonContent"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CaptionGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="10" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource TokenUsageSegmentHostStyle}" Padding="3" CornerRadius="12">
+        <VisualStateManager.VisualStateGroups>
+            <!-- As in Windows, the glyphs dim while the window is not the active one; hover still lights them. -->
+            <VisualStateGroup x:Name="WindowActivationStates">
+                <VisualState x:Name="WindowActive" />
+                <VisualState x:Name="WindowInactive">
+                    <VisualState.Setters>
+                        <Setter Target="MinimizeButton.Foreground" Value="{ThemeResource TokenUsageCaptionInactiveForegroundBrush}" />
+                        <Setter Target="MaximizeButton.Foreground" Value="{ThemeResource TokenUsageCaptionInactiveForegroundBrush}" />
+                        <Setter Target="CloseButton.Foreground" Value="{ThemeResource TokenUsageCaptionInactiveForegroundBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button
+                x:Name="MinimizeButton"
+                AutomationProperties.AutomationId="CaptionMinimizeButton"
+                Click="OnMinimizeClick"
+                Style="{StaticResource CaptionButtonStyle}">
+                <FontIcon Glyph="&#xE921;" Style="{StaticResource CaptionGlyphStyle}" />
+            </Button>
+            <Button
+                x:Name="MaximizeButton"
+                AutomationProperties.AutomationId="CaptionMaximizeButton"
+                Click="OnMaximizeClick"
+                Style="{StaticResource CaptionButtonStyle}">
+                <FontIcon x:Name="MaximizeGlyph" Glyph="&#xE922;" Style="{StaticResource CaptionGlyphStyle}" />
+            </Button>
+            <Button
+                x:Name="CloseButton"
+                AutomationProperties.AutomationId="CaptionCloseButton"
+                Click="OnCloseClick"
+                Style="{StaticResource CaptionButtonStyle}">
+                <Button.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Default">
+                                <SolidColorBrush x:Key="TokenUsageCaptionHoverBrush" Color="#FFC42B1C" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionHoverForegroundBrush" Color="#FFFFFFFF" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionPressedBrush" Color="#E6C42B1C" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionPressedForegroundBrush" Color="#B3FFFFFF" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="TokenUsageCaptionHoverBrush" Color="#FFC42B1C" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionHoverForegroundBrush" Color="#FFFFFFFF" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionPressedBrush" Color="#E6C42B1C" />
+                                <SolidColorBrush x:Key="TokenUsageCaptionPressedForegroundBrush" Color="#B3FFFFFF" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="HighContrast">
+                                <StaticResource x:Key="TokenUsageCaptionHoverBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                                <StaticResource x:Key="TokenUsageCaptionHoverForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
+                                <StaticResource x:Key="TokenUsageCaptionPressedBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                                <StaticResource x:Key="TokenUsageCaptionPressedForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </Button.Resources>
+                <FontIcon Glyph="&#xE8BB;" Style="{StaticResource CaptionGlyphStyle}" />
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

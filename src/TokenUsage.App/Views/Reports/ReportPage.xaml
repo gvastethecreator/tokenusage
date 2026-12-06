@@ -58,7 +58,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid x:Name="ReportHeaderRoot" Padding="28,16,0,14" ColumnSpacing="12" SizeChanged="OnHeaderSizeChanged">
+        <!-- The whole header drags the window; its controls and the caption buttons stay clickable. -->
+        <Grid x:Name="ReportHeaderRoot" Padding="28,16,16,14" ColumnSpacing="12" Background="Transparent" SizeChanged="OnHeaderSizeChanged">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -66,21 +67,18 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition x:Name="ReportCaptionInset" Width="0" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid x:Name="ReportDragRegion" Background="Transparent" Grid.ColumnSpan="1">
-                <StackPanel Spacing="1" VerticalAlignment="Center">
-                    <TextBlock x:Uid="ReportTitle" FontSize="22" FontWeight="Bold" CharacterSpacing="-15" />
-                    <TextBlock Text="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
-                               controls:TrimmedText.ShowToolTip="True"
-                               Style="{StaticResource ReportCardSubtitleStyle}" FontSize="13" />
-                </StackPanel>
-            </Grid>
+            <StackPanel x:Name="ReportTitleBlock" Spacing="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="ReportTitle" FontSize="22" FontWeight="Bold" CharacterSpacing="-15" />
+                <TextBlock x:Name="ReportSubtitle" Text="{x:Bind SectionSubtitle(ViewModel.Subtitle, ViewModel.Section), Mode=OneWay}"
+                           Style="{StaticResource ReportCardSubtitleStyle}" FontSize="13" />
+            </StackPanel>
             <Grid x:Name="ReportToolbar" Grid.Column="1" ColumnSpacing="18"
-                  VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0">
+                  VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,6,0">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <Border Style="{StaticResource TokenUsageSegmentHostStyle}" VerticalAlignment="Center">
+                <Border x:Name="ReportSectionHost" Style="{StaticResource TokenUsageSegmentHostStyle}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="2">
                     <RadioButton Tag="Tokens" GroupName="ReportSection" Style="{StaticResource ReportTabStyle}" IsChecked="True"
                                  AutomationProperties.AutomationId="ReportSectionTokens" Checked="OnSectionChecked" x:Uid="ReportSectionTokens" />
@@ -92,7 +90,7 @@
                 </Border>
                 <Grid x:Name="ReportActionSlot" Grid.Column="1">
                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Border Style="{StaticResource TokenUsageSegmentHostStyle}" Padding="3" CornerRadius="12"
+                        <Border x:Name="ReportPeriodHost" Style="{StaticResource TokenUsageSegmentHostStyle}" Padding="3" CornerRadius="12"
                                 Visibility="{x:Bind views:ReportPage.ShowTokensOrCost(ViewModel.Section), Mode=OneWay}">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <RadioButton x:Name="Period7" Tag="7" GroupName="ReportPeriod" Style="{StaticResource ReportChipStyle}" CornerRadius="9"
@@ -105,7 +103,7 @@
                                          AutomationProperties.AutomationId="ReportPeriodAll" Checked="OnPeriodChecked" x:Uid="ReportPeriodAll" />
                         </StackPanel>
                         </Border>
-                        <Button x:Uid="ReportShareButton" AutomationProperties.AutomationId="ReportShareButton" Click="OnShareClick"
+                        <Button x:Name="ReportShareButton" x:Uid="ReportShareButton" AutomationProperties.AutomationId="ReportShareButton" Click="OnShareClick"
                                 IsEnabled="{x:Bind ViewModel.CanCapture, Mode=OneWay}"
                                 Style="{StaticResource TokenUsageIconButtonStyle}" Width="36" Height="36">
                             <controls:TablerIcon Kind="share" />
@@ -113,7 +111,8 @@
                     </StackPanel>
                 </Grid>
             </Grid>
-            <StackPanel x:Name="ReportCaptureBrand" Grid.Column="2" Margin="0,0,24,0"
+            <controls:CaptionButtons x:Name="ReportCaptionButtons" Grid.Column="2" VerticalAlignment="Center" />
+            <StackPanel x:Name="ReportCaptureBrand" Grid.Column="2" Margin="0,0,8,0"
                         Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right"
                         Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
                 <Image Source="{ThemeResource TokenUsageAppIconSource}" Width="24" Height="24" />

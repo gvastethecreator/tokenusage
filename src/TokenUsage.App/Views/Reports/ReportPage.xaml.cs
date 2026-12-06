@@ -14,8 +14,14 @@ namespace TokenUsage.App.Views.Reports;
 public sealed partial class ReportPage : Page
 {
     private readonly ResourceLoader _resources = new();
+    // With the header's column spacing, the 18 DIP gap the toolbar groups keep between them.
+    private const double ToolbarCaptionGap = 6;
+    // Reserve room for the date range even while the report's data is loading.
+    private const double MinimumInlineHeaderWidth = 1100;
+    // The sections, full period selector and share control must fit on the same row.
+    private const double MinimumInlineFilterWidth = 640;
     private bool _capturing;
-    private GridLength _captionInset = new(0);
+    private TextBlock? _subtitleProbe;
 
     public ReportPage(ReportViewModel viewModel)
     {
@@ -24,6 +30,7 @@ public sealed partial class ReportPage : Page
         SizeChanged += (_, args) =>
             CostChart.Height = Math.Clamp(args.NewSize.Height - 340, 230, 390);
         ReportKpis.SizeChanged += (_, args) => UpdateKpiColumns(args.NewSize.Width);
+        ReportSubtitle.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => UpdateHeaderLayout());
         Loaded += async (_, _) => await ViewModel.LoadAsync();
         ViewModel.ContentReplaced += (_, _) => OnContentReplaced();
         ViewModel.PropertyChanged += (_, args) =>
@@ -37,14 +44,14 @@ public sealed partial class ReportPage : Page
 
     public ReportViewModel ViewModel { get; }
 
-    public UIElement DragRegion => ReportDragRegion;
+    /// <summary>The header row, which drags the window.</summary>
+    public FrameworkElement TitleBar => ReportHeaderRoot;
 
-    public void SetCaptionInset(double width)
-    {
-        _captionInset = new GridLength(width);
-        if (!_capturing)
-            ReportCaptionInset.Width = _captionInset;
-    }
+    public CaptionButtons CaptionButtons => ReportCaptionButtons;
+
+    /// <summary>The controls inside <see cref="TitleBar"/> that take clicks instead of dragging.</summary>
+    public IEnumerable<FrameworkElement> TitleBarControls =>
+        [ReportSectionHost, ReportPeriodHost, ReportShareButton, .. ReportCaptionButtons.Buttons];
 
     private void UpdateKpiColumns(double width)
     {
@@ -191,20 +198,37 @@ public sealed partial class ReportPage : Page
     public static Visibility ShowMovers(IReadOnlyList<ReportStep> steps) =>
         steps.Any(step => !step.IsTotal) ? Visibility.Visible : Visibility.Collapsed;
 
+    private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e) => UpdateHeaderLayout();
 
-    private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e)
+    // The toolbar sits beside the title only while the whole subtitle still fits there: the header
+    // drags the window, so a trimmed subtitle could not show its full text in a tooltip.
+    private void UpdateHeaderLayout()
     {
-        bool belowTitle = e.NewSize.Width < 900;
-        bool separateFilters = e.NewSize.Width < 545;
+        double width = ReportHeaderRoot.ActualWidth;
+        if (width <= 0) return;
+        _subtitleProbe ??= new TextBlock();
+        _subtitleProbe.FontFamily = ReportSubtitle.FontFamily;
+        _subtitleProbe.FontSize = ReportSubtitle.FontSize;
+        _subtitleProbe.FontWeight = ReportSubtitle.FontWeight;
+        _subtitleProbe.CharacterSpacing = ReportSubtitle.CharacterSpacing;
+        _subtitleProbe.Text = ReportSubtitle.Text;
+        _subtitleProbe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        Thickness padding = ReportHeaderRoot.Padding;
+        double toolbarWidth = ReportSectionHost.DesiredSize.Width
+            + ReportToolbar.ColumnSpacing + ReportActionSlot.DesiredSize.Width;
+        double beside = padding.Left + padding.Right + _subtitleProbe.DesiredSize.Width + (2 * ReportHeaderRoot.ColumnSpacing)
+            + toolbarWidth + ToolbarCaptionGap + ReportCaptionButtons.DesiredSize.Width;
+        bool belowTitle = width < Math.Max(MinimumInlineHeaderWidth, Math.Ceiling(beside));
+        bool separateFilters = width < Math.Max(MinimumInlineFilterWidth, Math.Ceiling(padding.Left + padding.Right + toolbarWidth));
         Grid.SetRow(ReportToolbar, belowTitle ? 1 : 0);
         Grid.SetColumn(ReportToolbar, belowTitle ? 0 : 1);
         Grid.SetColumnSpan(ReportToolbar, belowTitle ? 3 : 1);
-        Grid.SetColumnSpan(ReportDragRegion, belowTitle ? 2 : 1);
+        Grid.SetColumnSpan(ReportTitleBlock, belowTitle ? 2 : 1);
         Grid.SetRow(ReportActionSlot, separateFilters ? 1 : 0);
         Grid.SetColumn(ReportActionSlot, separateFilters ? 0 : 1);
         Grid.SetColumnSpan(ReportActionSlot, separateFilters ? 2 : 1);
         ReportToolbar.HorizontalAlignment = belowTitle ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        ReportToolbar.Margin = belowTitle ? new Thickness(0, 8, 16, 0) : new Thickness(0, 0, 16, 0);
+        ReportToolbar.Margin = belowTitle ? new Thickness(0, 8, 0, 0) : new Thickness(0, 0, ToolbarCaptionGap, 0);
         ReportActionSlot.Margin = separateFilters ? new Thickness(0, 4, 0, 0) : new Thickness();
     }
 
@@ -250,7 +274,7 @@ public sealed partial class ReportPage : Page
         Brush? bodyBackground = ReportCaptureRoot.Background;
         var background = App.GetShellColor(ActualTheme);
         ReportActionSlot.Visibility = Visibility.Collapsed;
-        ReportCaptionInset.Width = GridLength.Auto;
+        ReportCaptionButtons.Visibility = Visibility.Collapsed;
         ReportCaptureBrand.Visibility = Visibility.Visible;
         ReportScrollViewer.IsHitTestVisible = false;
         ReportHeaderRoot.IsHitTestVisible = false;
@@ -306,7 +330,7 @@ public sealed partial class ReportPage : Page
             ReportHeaderRoot.IsHitTestVisible = true;
             ReportActionSlot.Visibility = actionSlotVisibility;
             ReportCaptureBrand.Visibility = Visibility.Collapsed;
-            ReportCaptionInset.Width = _captionInset;
+            ReportCaptionButtons.Visibility = Visibility.Visible;
             ShareStatus.IsOpen = showStatus;
             ReportScrollViewer.UpdateLayout();
             _ = ReportScrollViewer.ChangeView(null, scrollOffset, null, disableAnimation: true);

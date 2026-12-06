@@ -601,6 +601,15 @@
   <data name="ReportPeriod30.Content" xml:space="preserve"><value>30 days</value></data>
   <data name="ReportPeriod90.Content" xml:space="preserve"><value>90 days</value></data>
   <data name="ReportPeriodAll.Content" xml:space="preserve"><value>All history</value></data>
+  <data name="CaptionMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="CaptionMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="CaptionRestore" xml:space="preserve"><value>Restore down</value></data>
+  <data name="CaptionClose" xml:space="preserve"><value>Close</value></data>
+  <data name="CaptionShortcutLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="CaptionMinimizeShortcut" xml:space="preserve"><value>Win+Down</value></data>
+  <data name="CaptionMaximizeShortcut" xml:space="preserve"><value>Win+Up</value></data>
+  <data name="CaptionRestoreShortcut" xml:space="preserve"><value>Win+Down</value></data>
+  <data name="CaptionCloseShortcut" xml:space="preserve"><value>Alt+F4</value></data>
   <data name="ReportShareButton.AutomationProperties.Name" xml:space="preserve"><value>Save report image</value></data>
   <data name="ReportShareButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Save report image</value></data>
   <data name="ReportSubtitleFormat" xml:space="preserve"><value>{0} · compared with {1}</value></data>

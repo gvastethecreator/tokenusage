@@ -358,6 +358,12 @@
                     <SolidColorBrush x:Key="TokenUsageDepletedBrush" Color="#12E5484D" />
                     <SolidColorBrush x:Key="TokenUsageDepletedStrokeBrush" Color="#2EE5484D" />
                     <StaticResource x:Key="TokenUsagePillForegroundBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <!-- Caption buttons (controls:CaptionButtons) hover like the segmented controls they sit beside. -->
+                    <StaticResource x:Key="TokenUsageCaptionHoverBrush" ResourceKey="TokenUsageCardHoverBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionHoverForegroundBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedBrush" ResourceKey="TokenUsagePillBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedForegroundBrush" ResourceKey="TextFillColorSecondaryBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionInactiveForegroundBrush" ResourceKey="TextFillColorTertiaryBrush" />
                     <StaticResource x:Key="QuotaHealthyBrush" ResourceKey="SystemFillColorSuccessBrush" />
                     <StaticResource x:Key="QuotaCautionBrush" ResourceKey="SystemFillColorCautionBrush" />
                     <SolidColorBrush x:Key="QuotaWarningBrush" Color="#FFF7630C" />
@@ -423,6 +429,11 @@
                     <SolidColorBrush x:Key="TokenUsageDepletedBrush" Color="#16E5484D" />
                     <SolidColorBrush x:Key="TokenUsageDepletedStrokeBrush" Color="#2EE5484D" />
                     <StaticResource x:Key="TokenUsagePillForegroundBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionHoverBrush" ResourceKey="TokenUsageCardHoverBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionHoverForegroundBrush" ResourceKey="TextFillColorPrimaryBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedBrush" ResourceKey="TokenUsagePillBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedForegroundBrush" ResourceKey="TextFillColorSecondaryBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionInactiveForegroundBrush" ResourceKey="TextFillColorTertiaryBrush" />
                     <StaticResource x:Key="QuotaHealthyBrush" ResourceKey="SystemFillColorSuccessBrush" />
                     <StaticResource x:Key="QuotaCautionBrush" ResourceKey="SystemFillColorCautionBrush" />
                     <SolidColorBrush x:Key="QuotaWarningBrush" Color="#FFFF8C42" />
@@ -470,6 +481,11 @@
                     <StaticResource x:Key="TokenUsageCardHoverBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsagePillForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
                     <StaticResource x:Key="TokenUsagePillBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionHoverBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionHoverForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionPressedForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
+                    <StaticResource x:Key="TokenUsageCaptionInactiveForegroundBrush" ResourceKey="SystemColorGrayTextColorBrush" />
                     <StaticResource x:Key="TokenUsageSubtleBrush" ResourceKey="SystemColorWindowColorBrush" />
                     <StaticResource x:Key="TokenUsageHeatmapBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="TokenUsageStrokeBrush" ResourceKey="SystemColorWindowTextColorBrush" />
