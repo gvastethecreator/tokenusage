@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>TokenUsage mascot, hinted for 32 px (dark taskbar/theme: cream rim)</title>
+  <ellipse cx="14.08" cy="15.04" rx="12.80" ry="14.40" transform="rotate(-14 14.08 15.04)" fill="#F3EAD6" stroke="#F3EAD6" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="15" y="17" width="16" height="14" rx="0" fill="#F3EAD6"  stroke="#F3EAD6" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="14.08" cy="15.04" rx="12.80" ry="14.40" transform="rotate(-14 14.08 15.04)" fill="#141414"/>
+  <rect x="15" y="17" width="16" height="14" rx="0" fill="#141414" />
+  <rect x="16" y="18" width="14" height="6" rx="0" fill="#A9EDC8" />
+  <rect x="16" y="25" width="14" height="5" rx="0" fill="#A9EDC8" />
+  <rect x="16" y="18" width="14" height="1" rx="0" fill="#D2F7E3" />
+  <rect x="27" y="18" width="3" height="12" rx="0" fill="#74CB9F" />
+  <rect x="26" y="18" width="1" height="12" rx="0" fill="#141414" />
+  <rect x="6" y="8" width="7" height="7" rx="3.5" fill="#FFFFFF" />
+  <rect x="10" y="12" width="3" height="3" rx="0" fill="#141414" />
+  <rect x="14" y="9" width="7" height="7" rx="3.5" fill="#FFFFFF" />
+  <rect x="18" y="13" width="3" height="3" rx="0" fill="#141414" />
+</svg>
