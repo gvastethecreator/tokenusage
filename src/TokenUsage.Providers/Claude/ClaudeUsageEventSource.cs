@@ -23,6 +23,7 @@ public sealed class ClaudeUsageEventSource :
     private readonly bool _includeHistoricalFiles;
     private readonly string? _checkpointPath;
     private readonly ClaudeUsageCheckpointStore _checkpoints;
+    private readonly DirectoryInventory _inventory = new();
     private readonly TimeProvider _clock;
 
     public ClaudeUsageScanProgress LastScanProgress { get; private set; } = new(0, 0, 0, 0, 0, false);
@@ -75,14 +76,17 @@ public sealed class ClaudeUsageEventSource :
         _budget.MaximumFiles, _budget.MaximumFileBytes, _budget.MaximumLineBytes,
         dryRun ? null : _checkpointPath, _maximumReadBytes, includeHistoricalFiles: true, clock: clock ?? _clock);
 
-    public async Task<UsageSourceReadResult> ReadAsync(CancellationToken cancellationToken = default)
+    public Task<UsageSourceReadResult> ReadAsync(CancellationToken cancellationToken = default) =>
+        ReadForRefreshAsync(forceRefresh: false, cancellationToken);
+
+    public async Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default)
     {
         var prepared = await _checkpoints.PrepareAsync(
-            state => ReadCore(state, cancellationToken), cancellationToken).ConfigureAwait(false);
+            state => ReadCore(state, forceRefresh, cancellationToken), cancellationToken).ConfigureAwait(false);
         return prepared.Result with { Checkpoint = prepared.Checkpoint, GroupingTimeZoneId = _groupingTimeZoneId };
     }
 
-    private UsageSourceReadResult ReadCore(CheckpointState state, CancellationToken cancellationToken)
+    private UsageSourceReadResult ReadCore(CheckpointState state, bool forceRefresh, CancellationToken cancellationToken)
     {
         IReadOnlyList<string> roots = ClaudeConfigLocator.FindProjectDirectories(
             _homeDirectory, _configDirectoryOverride);
@@ -93,7 +97,7 @@ public sealed class ClaudeUsageEventSource :
         }
 
         var scan = new LocalScanState(_budget);
-        TranscriptFile[] files = roots.SelectMany(root => EnumerateJsonlFiles(root, scan, cancellationToken))
+        IndexedFile[] files = _inventory.ListFiles(roots, "*.jsonl", forceRefresh, scan, cancellationToken)
             .DistinctBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
             .OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase).ToArray();
         string[] keys = files.Select(file => Hash(Path.GetFullPath(file.Path))).ToArray();
@@ -111,8 +115,10 @@ public sealed class ClaudeUsageEventSource :
             cancellationToken.ThrowIfCancellationRequested();
             if (visited >= _budget.MaximumFiles || bytesRead >= _maximumReadBytes) break;
             int index = (start + visited) % files.Length;
+            if (!forceRefresh && state.Files.TryGetValue(keys[index], out FileCheckpoint? known)
+                && IsUnchanged(files[index], known)) continue;
             FileReadProgress result = ReadFile(files[index], keys[index], state, changed,
-                Math.Min(_budget.MaximumFileBytes, _maximumReadBytes - bytesRead), cancellationToken);
+                Math.Min(_budget.MaximumFileBytes, _maximumReadBytes - bytesRead), forceRefresh, cancellationToken);
             bytesRead += result.BytesRead;
             advanced += result.BytesAdvanced;
             excluded += result.ExcludedRecords;
@@ -127,7 +133,7 @@ public sealed class ClaudeUsageEventSource :
                     (_includeHistoricalFiles || lastWriteUtc >= _clock.GetUtcNow().ToUniversalTime().AddDays(-ReconciliationWindowDays))
                     && (file is null || !file.ReadToEnd || file.ObservedLength != length
                         || file.CreationTicks != creationUtc.Ticks || file.Offset > length);
-                TranscriptFile listed = files[index];
+                IndexedFile listed = files[index];
                 // The listing settles unchanged files; anything else is checked against the file now,
                 // since a live session may have written to it after the listing.
                 if (!IsPending(listed.Length, listed.CreationTimeUtc, listed.LastWriteTimeUtc)) continue;
@@ -160,7 +166,7 @@ public sealed class ClaudeUsageEventSource :
         int futureMessages = state.AwaitingMessages.Count;
         readErrors |= unreadableRecords > 0;
         LastScanProgress = new(bytesRead, advanced, visited, pending, excluded, readErrors)
-        { RetainedUnreadableRecords = unreadableRecords, DeferredFutureMessages = futureMessages };
+        { RetainedUnreadableRecords = unreadableRecords, DeferredFutureMessages = futureMessages, DirectoryListings = _inventory.Listings };
         foreach (string key in changed.Keys) state.DirtyMessages.Add(key);
         if (state.Progress is null || state.DirtyFiles.Count > 0 || state.DirtyMessages.Count > 0 || state.RemovedMessages.Count > 0)
             state.Progress = Guid.NewGuid().ToString("N");
@@ -183,11 +189,16 @@ public sealed class ClaudeUsageEventSource :
         };
     }
 
-    private FileReadProgress ReadFile(TranscriptFile listed, string key, CheckpointState state,
-        Dictionary<string, Candidate> changed, long limit, CancellationToken cancellationToken)
+    private static bool IsUnchanged(IndexedFile listed, FileCheckpoint? file) =>
+        file is { ReadToEnd: true, SkippingLongLine: false } && file.Offset == listed.Length
+        && file.ObservedLength == listed.Length && file.CreationTicks == listed.CreationTimeUtc.Ticks
+        && file.LastWriteTicks == listed.LastWriteTimeUtc.Ticks;
+
+    private FileReadProgress ReadFile(IndexedFile listed, string key, CheckpointState state,
+        Dictionary<string, Candidate> changed, long limit, bool forceRefresh, CancellationToken cancellationToken)
     {
         FileCheckpoint? before = state.Files.TryGetValue(key, out FileCheckpoint? file) ? file with { } : null;
-        try { return ReadFileCore(listed, key, state, changed, limit, cancellationToken); }
+        try { return ReadFileCore(listed, key, state, changed, limit, forceRefresh, cancellationToken); }
         finally
         {
             if (state.Files.TryGetValue(key, out FileCheckpoint? after) && before != after)
@@ -195,8 +206,8 @@ public sealed class ClaudeUsageEventSource :
         }
     }
 
-    private FileReadProgress ReadFileCore(TranscriptFile listed, string key, CheckpointState state,
-        Dictionary<string, Candidate> changed, long limit, CancellationToken cancellationToken)
+    private FileReadProgress ReadFileCore(IndexedFile listed, string key, CheckpointState state,
+        Dictionary<string, Candidate> changed, long limit, bool forceRefresh, CancellationToken cancellationToken)
     {
         try
         {
@@ -205,16 +216,14 @@ public sealed class ClaudeUsageEventSource :
             state.Files.TryGetValue(key, out FileCheckpoint? file);
             // Most transcripts are finished. A file read to its last newline whose size and times
             // have not moved since the listing is unchanged, so it is not opened again.
-            if (file is { ReadToEnd: true, SkippingLongLine: false } && file.Offset == listed.Length
-                && file.ObservedLength == listed.Length && file.CreationTicks == listed.CreationTimeUtc.Ticks
-                && file.LastWriteTicks == listed.LastWriteTimeUtc.Ticks)
+            if (!forceRefresh && IsUnchanged(listed, file))
                 return new(0, 0, 0, false);
             string path = listed.Path;
             var info = new FileInfo(path);
             if (!info.Exists) return new(0, 0, 0, true);
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete, 64 * 1024, FileOptions.SequentialScan);
-            if (file is null || file.CreationTicks != info.CreationTimeUtc.Ticks || file.Offset > stream.Length
+            if (forceRefresh || file is null || file.CreationTicks != info.CreationTimeUtc.Ticks || file.Offset > stream.Length
                 || (file.Offset > 0 && file.BoundaryHash != BoundaryHash(stream, file.Offset))
                 || (file.PrefixHash is not null && (stream.Length < file.PrefixLength
                     || file.PrefixHash != PrefixHash(stream, file.PrefixLength))))
@@ -388,77 +397,6 @@ public sealed class ClaudeUsageEventSource :
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// A transcript as the directory listing reported it. The listing already carries size, times,
-    /// and attributes, so a scan of thousands of unchanged transcripts makes no per-file call.
-    /// </summary>
-    private sealed record TranscriptFile(string Path, long Length, DateTime CreationTimeUtc,
-        DateTime LastWriteTimeUtc, FileAttributes Attributes);
-
-    private static IEnumerable<TranscriptFile> EnumerateJsonlFiles(
-        string root,
-        LocalScanState scanState,
-        CancellationToken cancellationToken)
-    {
-        var pending = new Stack<string>();
-        pending.Push(root);
-        while (pending.TryPop(out string? directory))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            TranscriptFile[] files;
-            TranscriptFile[] directories;
-            try
-            {
-                files = List(directory, directories: false)
-                    .OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
-                    .ToArray();
-                directories = List(directory, directories: true)
-                    .OrderByDescending(child => child.Path, StringComparer.OrdinalIgnoreCase)
-                    .ToArray();
-            }
-            catch (Exception exception) when (exception is IOException
-                                               or UnauthorizedAccessException
-                                               or System.Security.SecurityException)
-            {
-                scanState.IsPartial = true;
-                continue;
-            }
-
-            foreach (TranscriptFile file in files)
-            {
-                bool include = (file.Attributes & FileAttributes.ReparsePoint) == 0;
-                scanState.IsPartial |= !include;
-                if (include)
-                {
-                    yield return file;
-                }
-            }
-
-            foreach (TranscriptFile child in directories)
-            {
-                if ((child.Attributes & FileAttributes.ReparsePoint) == 0)
-                {
-                    pending.Push(child.Path);
-                }
-            }
-        }
-
-        // Paths match Directory.EnumerateFiles and EnumerateDirectories, which event identities hash.
-        static IEnumerable<TranscriptFile> List(string directory, bool directories) =>
-            new System.IO.Enumeration.FileSystemEnumerable<TranscriptFile>(
-                directory,
-                (ref System.IO.Enumeration.FileSystemEntry entry) => new TranscriptFile(
-                    entry.ToSpecifiedFullPath(), entry.Length, entry.CreationTimeUtc.UtcDateTime,
-                    entry.LastWriteTimeUtc.UtcDateTime, entry.Attributes),
-                // The options Directory.EnumerateFiles(path, pattern, TopDirectoryOnly) uses.
-                new EnumerationOptions { MatchType = MatchType.Win32, AttributesToSkip = 0, IgnoreInaccessible = false })
-            {
-                ShouldIncludePredicate = (ref System.IO.Enumeration.FileSystemEntry entry) => directories
-                    ? entry.IsDirectory
-                    : !entry.IsDirectory && System.IO.Enumeration.FileSystemName.MatchesWin32Expression("*.jsonl", entry.FileName),
-            };
     }
 
     private List<UsageEvent> CreateEvents(IEnumerable<Candidate> candidates)

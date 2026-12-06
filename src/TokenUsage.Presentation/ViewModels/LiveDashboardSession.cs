@@ -45,6 +45,7 @@ public sealed class LiveDashboardSession : IDisposable
     private volatile bool _publishingEnabled;
     private bool _disposed;
     private int _refreshVersion;
+    private int _forcedLocalRefreshVersion = -1;
 
     public LiveDashboardSession(
         AppSessionHost host,
@@ -178,6 +179,7 @@ public sealed class LiveDashboardSession : IDisposable
 
         _synchronizationContext ??= SynchronizationContext.Current;
         int version = Interlocked.Increment(ref _refreshVersion);
+        Volatile.Write(ref _forcedLocalRefreshVersion, forceRefresh ? version : -1);
         _publishingEnabled = true;
 
         try
@@ -633,7 +635,8 @@ public sealed class LiveDashboardSession : IDisposable
         try
         {
             LocalUsageDashboardResult dashboard = await _localUsage
-                .RefreshDashboardAsync(getString, new LocalScanReporter(this), cancellationToken)
+                .RefreshDashboardAsync(getString, new LocalScanReporter(this),
+                    forceRefresh: Interlocked.CompareExchange(ref _forcedLocalRefreshVersion, -1, version) == version, cancellationToken)
                 .ConfigureAwait(true);
             if (version == Volatile.Read(ref _refreshVersion)
                 && !cancellationToken.IsCancellationRequested)

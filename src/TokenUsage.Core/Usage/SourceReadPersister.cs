@@ -82,7 +82,7 @@ internal sealed class SourceReadPersister(UsageRepository repository, DateOnly t
             agentId,
             result.Events,
             result.SupersededEventKeys,
-            cancellationToken).ConfigureAwait(false);
+            progress: null, cancellationToken).ConfigureAwait(false);
         return new(true);
     }
 
@@ -97,7 +97,7 @@ internal sealed class SourceReadPersister(UsageRepository repository, DateOnly t
             events,
             result.Status == UsageSourceReadStatus.Complete
                 ? result.SupersededEventKeys : [],
-            cancellationToken).ConfigureAwait(false);
+            canCommitCheckpoint ? result.Progress : null, cancellationToken).ConfigureAwait(false);
         return new(canCommitCheckpoint);
     }
 

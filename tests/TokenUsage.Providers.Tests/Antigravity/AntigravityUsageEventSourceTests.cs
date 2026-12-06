@@ -11,6 +11,39 @@ namespace TokenUsage.Providers.Tests.Antigravity;
 public sealed class AntigravityUsageEventSourceTests
 {
     [Fact]
+    public async Task RefreshSkipsUnchangedRowsAndReceiptsRecoverUncommittedDelta()
+    {
+        using var corpus = new AntigravityCorpus();
+        DateTimeOffset now = new(2026, 8, 4, 12, 0, 0, TimeSpan.Zero);
+        corpus.Insert(1, now.AddHours(-2), "Gemini 3.6 Flash (High)", 100, 20, 30);
+        AntigravityUsageEventSource source = corpus.CreateSource();
+        var refresh = new LocalUsageRefresh(corpus.UsageDatabasePath, source, new FixedTimeProvider(now));
+        await refresh.RefreshAsync();
+        UsageSourceReadResult hit = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Unchanged, hit.ObservationMode);
+        Assert.Empty(hit.Events);
+        UsageRepository repository = await UsageRepository.OpenAsync(corpus.UsageDatabasePath);
+        Assert.True(await repository.HasSourceProgressAsync(hit.Progress!));
+
+        corpus.Insert(2, now.AddHours(-1), "Gemini 3.6 Flash (High)", 200, 40, 30);
+        UsageSourceReadResult delta = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Delta, delta.ObservationMode);
+        Assert.Equal(200, Assert.Single(delta.Events).Tokens.Input);
+
+        // No persistence yet: the destination receipt still points at the first read.
+        UsageSourceReadResult pending = await source.ReadForRefreshAsync(false);
+        Assert.False(await repository.HasSourceProgressAsync(pending.Progress!));
+        UsageSourceReadResult recovered = await repository.ResolveSourceReadAsync(pending);
+        Assert.Equal(UsageObservationMode.Snapshot, recovered.ObservationMode);
+        Assert.Equal(2, recovered.Events.Count);
+        await refresh.RefreshAsync();
+        Assert.True(await repository.HasSourceProgressAsync((await source.ReadForRefreshAsync(false)).Progress!));
+        UsageSourceReadResult forced = await source.ReadForRefreshAsync(true);
+        Assert.Equal(UsageObservationMode.Snapshot, forced.ObservationMode);
+        Assert.Equal(2, forced.Events.Count);
+    }
+
+    [Fact]
     public async Task ReadsTokenMetadataAndAppliesExactPublicRates()
     {
         using var corpus = new AntigravityCorpus();

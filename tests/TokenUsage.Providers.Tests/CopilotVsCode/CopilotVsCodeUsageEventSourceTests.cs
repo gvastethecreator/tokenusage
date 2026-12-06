@@ -14,6 +14,27 @@ public sealed class CopilotVsCodeUsageEventSourceTests
     private static readonly long Completed = Started + 30_000;
 
     [Fact]
+    public async Task RefreshSkipsUnchangedSessionAndDetectsRewrittenRequest()
+    {
+        using var corpus = new Corpus();
+        corpus.WriteWorkspaceSession("session-a", Initial("session-a",
+            Request("r1", state: 1, promptTokens: 10, completionTokens: 5, credits: 1,
+                resolvedModel: "claude-haiku-4-5-20251001")));
+        var source = corpus.CreateSource();
+        Assert.Single((await source.ReadForRefreshAsync(false)).Events);
+        UsageSourceReadResult hit = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Unchanged, hit.ObservationMode);
+        Assert.Empty(hit.Events);
+        corpus.WriteWorkspaceSession("session-a", Initial("session-a",
+            Request("r1", state: 1, promptTokens: 123, completionTokens: 8, credits: 1,
+                resolvedModel: "claude-haiku-4-5-20251001")));
+        UsageSourceReadResult changed = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Delta, changed.ObservationMode);
+        Assert.Equal(123, Assert.Single(changed.Events).Tokens.Input);
+        Assert.Equal(123, Assert.Single((await source.ReadForRefreshAsync(true)).Events).Tokens.Input);
+    }
+
+    [Fact]
     public async Task MissingVsCodeReturnsRootUnavailable()
     {
         using var corpus = new Corpus(createCode: false);

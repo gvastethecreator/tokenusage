@@ -8,6 +8,7 @@ public sealed record ClaudeUsageScanProgress(long BytesRead, long BytesAdvanced,
     int FilesRead, int PendingFiles, int ExcludedRecords, bool HasReadErrors)
 {
     public int RetainedUnreadableRecords { get; init; }
+    public int DirectoryListings { get; init; }
     public int DeferredFutureMessages { get; init; }
 }
 

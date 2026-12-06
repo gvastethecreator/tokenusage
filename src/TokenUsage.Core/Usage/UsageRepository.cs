@@ -160,20 +160,24 @@ public sealed partial class UsageRepository
         AgentId agentId,
         IEnumerable<UsageEvent> events,
         IReadOnlyList<UsageEventKey> supersededEventKeys,
-        CancellationToken cancellationToken)
+        UsageSourceProgress? progress, CancellationToken cancellationToken)
     {
         UsageEvent[] batch = ValidateAgentBatch(agentId, events, "Upsert");
-        if (batch.Length == 0) return;
+        if (batch.Length == 0 && progress is null) return;
         string cursorId = "snapshot/" + agentId.Value;
-        string fingerprint = SnapshotFingerprint(batch, supersededEventKeys);
+        string? fingerprint = batch.Length == 0 ? null : SnapshotFingerprint(batch, supersededEventKeys);
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using SqliteTransaction transaction =
             (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        if (await ReadCursorOnAsync(connection, transaction, cursorId, cancellationToken).ConfigureAwait(false) == fingerprint)
-            return;
-        await UpsertAgentEventsOnAsync(connection, transaction, agentId, batch, supersededEventKeys,
-            cancellationToken).ConfigureAwait(false);
-        await WriteCursorOnAsync(connection, transaction, cursorId, fingerprint, cancellationToken).ConfigureAwait(false);
+        if (fingerprint is not null
+            && await ReadCursorOnAsync(connection, transaction, cursorId, cancellationToken).ConfigureAwait(false) != fingerprint)
+        {
+            await UpsertAgentEventsOnAsync(connection, transaction, agentId, batch, supersededEventKeys,
+                cancellationToken).ConfigureAwait(false);
+            await WriteCursorOnAsync(connection, transaction, cursorId, fingerprint, cancellationToken).ConfigureAwait(false);
+        }
+        if (progress is not null)
+            await WriteSourceProgressOnAsync(connection, transaction, progress, cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 

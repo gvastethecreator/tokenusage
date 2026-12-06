@@ -4,6 +4,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Reduce background refresh work for Antigravity, Cursor, Grok Build, Claude, claude-swap and Copilot. Unchanged local sources reuse their last complete reading; Refresh and Fix issues check them again.
+
 - Choose Acrylic, Acrylic Thin, Mica, or Mica Alt and adjust backdrop intensity. Add a surface tint with Windows accent, six presets or a custom color and an automatically contrast-limited strength. The flyout, tray popover and report follow the same settings.
 
 - Add Icons to the compact quota display: weekly and session percentages flank each provider icon, with full readings and reset times in keyboard-accessible tooltips. Extra accounts and quota scopes wrap onto additional rows.

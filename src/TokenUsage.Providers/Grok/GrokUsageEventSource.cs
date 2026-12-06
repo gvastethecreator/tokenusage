@@ -30,6 +30,9 @@ public sealed class GrokUsageEventSource :
     private readonly LocalScanBudget _budget;
     private readonly TimeProvider _clock;
     private readonly GrokUsageCheckpointStore? _checkpointStore;
+    private readonly Lock _refreshLock = new();
+    private readonly DirectoryInventory _inventory = new();
+    private readonly StampedSnapshotCache _snapshotCache = new();
 
     public GrokUsageEventSource(
         string groupingTimeZoneId,
@@ -72,10 +75,41 @@ public sealed class GrokUsageEventSource :
 
     public async Task<UsageSourceReadResult> ReadAsync(
         CancellationToken cancellationToken = default) =>
-        await Task.Run(() => ReadCore(cancellationToken), cancellationToken)
+        await Task.Run(() => ReadCore(null, null, forceRefresh: false, cancellationToken), cancellationToken)
             .ConfigureAwait(false);
 
-    private UsageSourceReadResult ReadCore(CancellationToken cancellationToken)
+    public Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default) =>
+        Task.Run(() =>
+        {
+            lock (_refreshLock)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var state = new LocalScanState(_budget);
+                string root = Path.Combine(_grokHome, "sessions");
+                IReadOnlyList<IndexedFile> files = Directory.Exists(root)
+                    ? _inventory.ListFiles([root], "updates.jsonl", forceRefresh, state, cancellationToken,
+                        _budget.MaximumFiles == int.MaxValue ? int.MaxValue : _budget.MaximumFiles + 1) : [];
+                string? stamp = state.IsPartial ? null : ScanStamp.TryCapture(value =>
+                {
+                    value.Add(new FileInfo(Path.Combine(_grokHome, "logs", "unified.jsonl")), allowMissing: true);
+                    value.Add(_clock.GetUtcNow().UtcDateTime.Date.ToString("O", CultureInfo.InvariantCulture));
+                    foreach (IndexedFile file in files)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        value.Add(file.Path);
+                        value.Add(string.Create(CultureInfo.InvariantCulture,
+                            $"{file.Length}:{file.LastWriteTimeUtc.Ticks}:{file.CreationTimeUtc.Ticks}"));
+                        value.Add(new FileInfo(Path.Combine(Path.GetDirectoryName(file.Path)!, "summary.json")), allowMissing: true);
+                    }
+                });
+                string id = $"grok/{ParserVersion}/{_groupingTimeZoneId}";
+                return _snapshotCache.Reuse(stamp, id, _groupingTimeZoneId, forceRefresh)
+                    ?? _snapshotCache.Publish(stamp, ReadCore(files, state, forceRefresh, cancellationToken), id,
+                        _groupingTimeZoneId, forceRefresh);
+            }
+        }, cancellationToken);
+
+    private UsageSourceReadResult ReadCore(IReadOnlyList<IndexedFile>? indexed, LocalScanState? initialState, bool forceRefresh, CancellationToken cancellationToken)
     {
         if (!Directory.Exists(_grokHome))
         {
@@ -104,14 +138,15 @@ public sealed class GrokUsageEventSource :
             }
         }
 
+        if (initialState?.IsPartial == true) state.MarkPartial();
         List<UsageEvent> sessionEvents = _checkpointStore is null
-            ? ReadSessionEvents(sinceUtc, state, checkpoints: null, cancellationToken)
+            ? ReadSessionEvents(sinceUtc, state, checkpoints: null, indexed, forceRefresh, cancellationToken)
             : _checkpointStore.UpdateAsync(
                     checkpoints => ReadSessionEvents(
                         sinceUtc,
                         state,
                         checkpoints,
-                        cancellationToken),
+                        indexed, forceRefresh, cancellationToken),
                     cancellationToken)
                 .GetAwaiter()
                 .GetResult();
@@ -127,7 +162,7 @@ public sealed class GrokUsageEventSource :
         DateTimeOffset sinceUtc,
         LocalScanState state,
         GrokUsageCheckpointState? checkpoints,
-        CancellationToken cancellationToken)
+        IReadOnlyList<IndexedFile>? indexed, bool forceRefresh, CancellationToken cancellationToken)
     {
         var sessionEvents = new List<UsageEvent>();
         var seenPathHashes = new HashSet<string>(StringComparer.Ordinal);
@@ -138,7 +173,7 @@ public sealed class GrokUsageEventSource :
             return sessionEvents;
         }
 
-        foreach (string updatesPath in EnumerateNamedFiles(
+        foreach (string updatesPath in indexed?.Select(file => file.Path) ?? EnumerateNamedFiles(
                      sessionsRoot,
                      "updates.jsonl",
                      state,
@@ -181,9 +216,11 @@ public sealed class GrokUsageEventSource :
             // An unchanged file (same length and last-write time) replays its
             // cached events instead of re-reading the tail.
             string pathHash = GrokUsageCheckpointStore.HashPath(updatesPath);
+            string? summaryStamp = ScanStamp.TryCapture(value => value.Add(new FileInfo(summaryPath), allowMissing: true));
             seenPathHashes.Add(pathHash);
-            if (checkpoints is not null
+            if (!forceRefresh && checkpoints is not null && summaryStamp is not null
                 && checkpoints.Files.TryGetValue(pathHash, out GrokCachedFile? cached)
+                && cached.SummaryStamp == summaryStamp
                 && cached.Length == length
                 && cached.LastWriteUtc == new DateTimeOffset(lastWriteUtc, TimeSpan.Zero))
             {
@@ -222,7 +259,7 @@ public sealed class GrokUsageEventSource :
                     checkpoints.Files[pathHash] = new GrokCachedFile(
                         length,
                         new DateTimeOffset(lastWriteUtc, TimeSpan.Zero),
-                        events);
+                        events, summaryStamp);
                 }
 
                 sessionEvents.AddRange(events);

@@ -10,6 +10,28 @@ namespace TokenUsage.Providers.Tests.Grok;
 public sealed class GrokUsageEventSourceTests
 {
     [Fact]
+    public async Task RefreshSkipsUnchangedInventoryAndDetectsInPlaceSessionWrites()
+    {
+        using var corpus = new GrokCorpus();
+        corpus.WriteSession("session-a", Snapshot("2026-07-22T11:00:00Z", 100, 10));
+        var source = corpus.CreateSource(withCheckpoint: true);
+        Assert.Single((await source.ReadForRefreshAsync(false)).Events);
+        UsageSourceReadResult hit = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Unchanged, hit.ObservationMode);
+        Assert.Empty(hit.Events);
+        string path = Path.Combine(corpus.Root, "sessions", "cwd", "session-a", "updates.jsonl");
+        string dir = Path.GetDirectoryName(path)!;
+        DateTime directoryStamp = Directory.GetLastWriteTimeUtc(dir);
+        corpus.WriteSession("session-a", Snapshot("2026-07-22T11:00:00Z", 122, 11));
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(3));
+        Directory.SetLastWriteTimeUtc(dir, directoryStamp);
+        UsageSourceReadResult updated = await source.ReadForRefreshAsync(false);
+        Assert.Equal(UsageObservationMode.Delta, updated.ObservationMode);
+        Assert.Equal(122, Assert.Single(updated.Events).Tokens.Input);
+        Assert.Equal(122, Assert.Single((await source.ReadForRefreshAsync(true)).Events).Tokens.Input);
+    }
+
+    [Fact]
     public async Task UsageCommandMapsTheQuotaAndKeepsTheLastGoodReadingWhenItFails()
     {
         using var corpus = new GrokCorpus();

@@ -32,6 +32,8 @@ public sealed class CursorUsageEventSource :
     private readonly int _maximumValueBytes;
     private readonly TimeProvider _clock;
     private readonly List<UsageEventKey> _supersededEventKeys = [];
+    private readonly Lock _refreshLock = new();
+    private readonly StampedSnapshotCache _snapshotCache = new();
 
     public CursorUsageEventSource(
         string groupingTimeZoneId,
@@ -76,6 +78,23 @@ public sealed class CursorUsageEventSource :
         return await Task.Run(() => ReadCore(cancellationToken), cancellationToken)
             .ConfigureAwait(false);
     }
+
+    public Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default) =>
+        Task.Run(() =>
+        {
+            lock (_refreshLock)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                string? stamp = ScanStamp.TryCapture(value =>
+                {
+                    value.AddDatabase(_databasePath);
+                    value.Add(_clock.GetUtcNow().UtcDateTime.Date.ToString("O", CultureInfo.InvariantCulture));
+                });
+                string id = $"cursor/{ParserVersion}/{_groupingTimeZoneId}";
+                return _snapshotCache.Reuse(stamp, id, _groupingTimeZoneId, forceRefresh)
+                    ?? _snapshotCache.Publish(stamp, ReadCore(cancellationToken), id, _groupingTimeZoneId, forceRefresh);
+            }
+        }, cancellationToken);
 
     private UsageSourceReadResult ReadCore(CancellationToken cancellationToken)
     {

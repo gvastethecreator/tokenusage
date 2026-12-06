@@ -147,6 +147,10 @@ public interface IUsageEventSource
 
     Task<UsageSourceReadResult> ReadAsync(
         CancellationToken cancellationToken = default);
+
+    /// <summary>Refresh-aware sources may return a receipt-backed delta. Explicit reads keep their snapshot contract.</summary>
+    Task<UsageSourceReadResult> ReadForRefreshAsync(bool forceRefresh, CancellationToken cancellationToken = default) =>
+        ReadAsync(cancellationToken);
 }
 
 public interface IRootDetectingUsageEventSource : IUsageEventSource

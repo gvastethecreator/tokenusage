@@ -25,6 +25,8 @@ internal sealed class ClaudeSwapAccount : SwapAccount
 /// </summary>
 internal sealed class ClaudeSwapSource(ClaudeLimitsConsentStore? consent = null) : ISwapAccountSource
 {
+    private readonly ClaudeSwapInventoryCache _inventory = new(TimeProvider.System);
+
     public ProviderId Provider { get; } = new("claude");
 
     public string DisplayName => "Claude";
@@ -51,10 +53,19 @@ internal sealed class ClaudeSwapSource(ClaudeLimitsConsentStore? consent = null)
     private static string? FindExecutable() => SwapCli.FindExecutable("cswap.exe", Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "cswap.exe"));
 
-    public async Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token)
+    public Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, CancellationToken token) =>
+        ReadAsync(keys, forceRefresh: false, token);
+
+    public Task<IReadOnlyList<SwapAccount>> ReadAsync(IOpaqueKeyDeriver keys, bool forceRefresh, CancellationToken token)
     {
         string executable = FindExecutable() ?? throw new IOException("claude-swap is not installed.");
-        return Parse(await SwapCli.ListJsonAsync(executable, "claude-swap", token).ConfigureAwait(false), keys);
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string key = keys.Derive("quota-discovery", "claude", "inventory-cache").Value;
+        return _inventory.ReadAsync(
+            () => ClaudeSwapInventoryCache.CaptureStamp(home, executable, Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR")),
+            key, forceRefresh, async cancellation =>
+                Parse(await SwapCli.ListJsonAsync(executable, "claude-swap", cancellation).ConfigureAwait(false), keys),
+            token);
     }
 
     public Task<ProviderOutcome> RefreshAsync(SwapAccount account,
