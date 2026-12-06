@@ -7,23 +7,28 @@ using Microsoft.UI.Xaml.Hosting;
 namespace TokenUsage.App.Controls;
 
 /// <summary>
-/// Shared Fluent motion for content that appears, leaves or moves inside the flyout and
-/// the report. It uses composition implicit animations for rows that show, hide or shift,
-/// and one entrance for content swapped in place. All of it stays off while
-/// <see cref="IsActive"/> is false: the change still happens, only without motion.
+/// Shared Fluent motion for content that appears, leaves or moves inside the flyout and the
+/// report. Explicit entrances move on the entrance spring; implicit show and layout motion
+/// and all opacity follow the Fluent decelerate and accelerate curves. It uses composition implicit animations for rows that show, hide or shift, and
+/// for whole views that leave while the next one arrives, so the two overlap. All of it
+/// stays off while <see cref="IsActive"/> is false: the change still happens, only without
+/// motion. Every animation runs on the compositor, off the UI thread.
 /// </summary>
-internal static class ContentMotion
+internal static partial class ContentMotion
 {
     private const string OffsetKey = "Offset";
-    private const float RevealDistance = -8;
+    private const string TranslationKey = "Translation";
 
     private static Compositor? _compositor;
+    private static XamlRoot? _flyoutRoot;
     private static ImplicitAnimationCollection? _layout;
     private static Vector3KeyFrameAnimation? _shift;
     private static CompositionAnimationGroup? _show;
     private static CompositionAnimationGroup? _hide;
     private static CompositionAnimation[] _showAnimations = [];
     private static CompositionAnimation[] _hideAnimations = [];
+    private static readonly Dictionary<int, CompositionAnimationGroup> ViewExits = [];
+    private static readonly List<(UIElement View, int Direction)> ViewExitTargets = [];
     private static Microsoft.UI.Dispatching.DispatcherQueueTimer? _hideResume;
 
     /// <summary>
@@ -31,6 +36,9 @@ internal static class ContentMotion
     /// motion runs only then; a hidden flyout never animates. UI thread only.
     /// </summary>
     public static bool IsActive { get; private set; }
+
+    /// <summary>Raised after <see cref="IsActive"/> changes. UI thread only.</summary>
+    public static event EventHandler? ActiveChanged;
 
     /// <summary>Turns the shared implicit motion on or off for every attached element.</summary>
     public static void SetActive(bool active)
@@ -42,12 +50,39 @@ internal static class ContentMotion
 
         IsActive = active;
         ApplyActive();
+        if (!active)
+        {
+            _hideResume?.Stop();
+            // A hidden flyout keeps nothing half way: items, numbers and charts land now.
+            DataReveal.CompleteAll(_flyoutRoot);
+        }
+
+        ActiveChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    /// <summary>Identifies the flyout, whose motion follows <see cref="IsActive"/>; other windows animate while shown.</summary>
+    public static void RegisterFlyoutRoot(XamlRoot root) => _flyoutRoot = root;
+
+    /// <summary>
+    /// True when <paramref name="element"/> may animate now: Windows animation effects are on,
+    /// nothing is being captured, and a flyout element only while the flyout is visible.
+    /// </summary>
+    public static bool CanAnimate(UIElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        if (!MotionSettings.AreAnimationsEnabled())
+        {
+            return false;
+        }
+
+        XamlRoot? root = element.XamlRoot;
+        return root is not null && (!ReferenceEquals(root, _flyoutRoot) || IsActive);
     }
 
     /// <summary>
     /// Holds back the row fade while a whole view collapses, such as a navigation, a tab or a
-    /// scope switch. A collapsing ancestor also plays its rows' hide animation, which would
-    /// keep the old view drawn over the new one until the fade ends.
+    /// scope switch. The view leaves with its own exit (<see cref="SetViewExit"/>); its rows
+    /// fading as well would only make it vanish faster than the view's own exit.
     /// </summary>
     public static void SuspendHide(Microsoft.UI.Dispatching.DispatcherQueue queue)
     {
@@ -65,7 +100,7 @@ internal static class ContentMotion
             _hideResume.Tick += (_, _) => ApplyActive();
         }
 
-        _hideResume.Interval = MotionSettings.ViewTransitionDuration;
+        _hideResume.Interval = MotionSettings.ExitDuration + TimeSpan.FromMilliseconds(50);
         _hideResume.Stop();
         _hideResume.Start();
     }
@@ -73,8 +108,8 @@ internal static class ContentMotion
     /// <summary>
     /// Gives the logical children of <paramref name="root"/> a reveal when they become
     /// visible, a fade when they collapse and, inside stacked panels, a glide when a
-    /// neighbor changes their place. Items hosts and control templates are skipped, so
-    /// long lists keep plain layout.
+    /// neighbor changes their place. Items hosts and control templates are skipped, so long
+    /// lists keep plain layout.
     /// </summary>
     public static void AttachLayout(UIElement root)
     {
@@ -118,19 +153,32 @@ internal static class ContentMotion
         Attach(element, includeHide, shift: false);
     }
 
+    /// <summary>Lets an element glide to its new place when layout moves it.</summary>
+    public static void AttachShift(UIElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        EnsureAnimations(element);
+        ElementCompositionPreview.GetElementVisual(element).ImplicitAnimations = _layout;
+    }
+
     /// <summary>
-    /// Slides <paramref name="element"/> in from <paramref name="offset"/> while it fades in
-    /// from <paramref name="fromOpacity"/>; a null opacity slides only, for content whose
-    /// fade another transition already owns. Without motion, or inside a hidden flyout
+    /// Slides <paramref name="element"/> in on the entrance spring from <paramref name="offset"/>
+    /// while it fades in from <paramref name="fromOpacity"/>; a null opacity slides only, for
+    /// content whose fade another transition owns. Without motion, or inside a hidden flyout
     /// (<paramref name="inFlyout"/> while not <see cref="IsActive"/>), it settles at once.
+    /// Input is never blocked: the element is hit-testable during the whole entrance. The fade
+    /// lasts <paramref name="fade"/>, or by default a length that grows with the distance. With
+    /// <paramref name="slide"/>, the slide runs that long on the decelerate curve instead of the
+    /// spring, so a stagger of several groups ends at a known time.
     /// </summary>
     public static void PlayEntrance(
         UIElement element,
         Vector2 offset,
-        TimeSpan duration,
         float? fromOpacity = 0,
         bool inFlyout = true,
-        TimeSpan delay = default)
+        TimeSpan delay = default,
+        TimeSpan? fade = null,
+        TimeSpan? slide = null)
     {
         ArgumentNullException.ThrowIfNull(element);
         if (!MotionSettings.AreAnimationsEnabled() || (inFlyout && !IsActive))
@@ -142,26 +190,33 @@ internal static class ContentMotion
         ElementCompositionPreview.SetIsTranslationEnabled(element, true);
         Visual visual = ElementCompositionPreview.GetElementVisual(element);
         Compositor compositor = visual.Compositor;
-        CompositionEasingFunction decelerate = Decelerate(compositor);
 
         if (fromOpacity is { } opacity)
         {
-            ScalarKeyFrameAnimation fade = compositor.CreateScalarKeyFrameAnimation();
-            fade.Duration = duration;
-            fade.DelayTime = delay;
-            fade.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
-            fade.InsertKeyFrame(0, opacity);
-            fade.InsertKeyFrame(1, 1, decelerate);
-            visual.StartAnimation(nameof(Visual.Opacity), fade);
+            ScalarKeyFrameAnimation fadeIn = compositor.CreateScalarKeyFrameAnimation();
+            fadeIn.Duration = fade ?? MotionSettings.EntranceFade(offset.Length());
+            fadeIn.DelayTime = delay;
+            fadeIn.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+            fadeIn.InsertKeyFrame(0, opacity);
+            fadeIn.InsertKeyFrame(1, 1, Decelerate(compositor));
+            visual.StartAnimation(nameof(Visual.Opacity), fadeIn);
         }
 
-        Vector3KeyFrameAnimation slide = compositor.CreateVector3KeyFrameAnimation();
-        slide.Duration = duration;
-        slide.DelayTime = delay;
-        slide.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
-        slide.InsertKeyFrame(0, new Vector3(offset, 0));
-        slide.InsertKeyFrame(1, Vector3.Zero, decelerate);
-        visual.StartAnimation("Translation", slide);
+        if (slide is { } length)
+        {
+            Vector3KeyFrameAnimation glide = CreateImplicitSlide(compositor, new Vector3(offset, 0), length);
+            glide.DelayTime = delay;
+            glide.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+            visual.StartAnimation(TranslationKey, glide);
+            return;
+        }
+
+        SpringVector3NaturalMotionAnimation spring = CreateEntranceSpring(compositor);
+        spring.InitialValue = new Vector3(offset, 0);
+        spring.FinalValue = Vector3.Zero;
+        spring.DelayTime = delay;
+        spring.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+        visual.StartAnimation(TranslationKey, spring);
     }
 
     /// <summary>Stops an entrance and leaves the element at its final state.</summary>
@@ -172,9 +227,23 @@ internal static class ContentMotion
         ElementCompositionPreview.SetIsTranslationEnabled(element, true);
         Visual visual = ElementCompositionPreview.GetElementVisual(element);
         visual.StopAnimation(nameof(Visual.Opacity));
-        visual.StopAnimation("Translation");
+        visual.StopAnimation(TranslationKey);
         visual.Opacity = 1;
-        visual.Properties.InsertVector3("Translation", Vector3.Zero);
+        visual.Properties.InsertVector3(TranslationKey, Vector3.Zero);
+    }
+
+    internal static CubicBezierEasingFunction Decelerate(Compositor compositor) =>
+        compositor.CreateCubicBezierEasingFunction(MotionSettings.DecelerateStart, MotionSettings.DecelerateEnd);
+
+    internal static CubicBezierEasingFunction Accelerate(Compositor compositor) =>
+        compositor.CreateCubicBezierEasingFunction(MotionSettings.AccelerateStart, MotionSettings.AccelerateEnd);
+
+    private static SpringVector3NaturalMotionAnimation CreateEntranceSpring(Compositor compositor)
+    {
+        SpringVector3NaturalMotionAnimation spring = compositor.CreateSpringVector3Animation();
+        spring.DampingRatio = MotionSettings.EntranceDampingRatio;
+        spring.Period = MotionSettings.EntrancePeriod;
+        return spring;
     }
 
     private static void Attach(UIElement element, bool includeHide, bool shift)
@@ -200,31 +269,26 @@ internal static class ContentMotion
         }
 
         Compositor compositor = ElementCompositionPreview.GetElementVisual(element).Compositor;
-        CompositionEasingFunction decelerate = Decelerate(compositor);
-        CompositionEasingFunction accelerate = compositor.CreateCubicBezierEasingFunction(
-            new Vector2(0.7f, 0), new Vector2(1, 0.5f));
 
+        // Rows glide from their old place to the offset layout assigned.
         Vector3KeyFrameAnimation shift = compositor.CreateVector3KeyFrameAnimation();
         shift.Target = OffsetKey;
         shift.Duration = MotionSettings.LayoutShiftDuration;
-        shift.InsertExpressionKeyFrame(1, "this.FinalValue", decelerate);
+        shift.InsertExpressionKeyFrame(1, "this.FinalValue", Decelerate(compositor));
 
         ScalarKeyFrameAnimation showFade = compositor.CreateScalarKeyFrameAnimation();
         showFade.Target = nameof(Visual.Opacity);
-        showFade.Duration = MotionSettings.RevealDuration;
+        showFade.Duration = MotionSettings.EntranceFade(MotionSettings.RevealDistance);
         showFade.InsertKeyFrame(0, 0);
-        showFade.InsertKeyFrame(1, 1, decelerate);
+        showFade.InsertKeyFrame(1, 1, Decelerate(compositor));
 
-        Vector3KeyFrameAnimation showSlide = compositor.CreateVector3KeyFrameAnimation();
-        showSlide.Target = "Translation";
-        showSlide.Duration = MotionSettings.RevealDuration;
-        showSlide.InsertKeyFrame(0, new Vector3(0, RevealDistance, 0));
-        showSlide.InsertKeyFrame(1, Vector3.Zero, decelerate);
+        Vector3KeyFrameAnimation showSlide = CreateImplicitSlide(
+            compositor, new Vector3(0, MotionSettings.RevealDistance, 0), showFade.Duration);
 
         ScalarKeyFrameAnimation hideFade = compositor.CreateScalarKeyFrameAnimation();
         hideFade.Target = nameof(Visual.Opacity);
-        hideFade.Duration = MotionSettings.HideDuration;
-        hideFade.InsertKeyFrame(1, 0, accelerate);
+        hideFade.Duration = MotionSettings.ExitDuration;
+        hideFade.InsertKeyFrame(1, 0, Accelerate(compositor));
 
         _compositor = compositor;
         _shift = shift;
@@ -233,6 +297,7 @@ internal static class ContentMotion
         _layout = compositor.CreateImplicitAnimationCollection();
         _show = compositor.CreateAnimationGroup();
         _hide = compositor.CreateAnimationGroup();
+        CreateViewExits(compositor);
         ApplyActive();
     }
 
@@ -247,6 +312,11 @@ internal static class ContentMotion
 
         _show.RemoveAll();
         _hide.RemoveAll();
+        foreach ((UIElement view, int direction) in ViewExitTargets)
+        {
+            ElementCompositionPreview.SetImplicitHideAnimation(view, IsActive ? ViewExits[direction] : null);
+        }
+
         if (!IsActive)
         {
             return;
@@ -256,7 +326,4 @@ internal static class ContentMotion
         foreach (CompositionAnimation animation in _showAnimations) _show.Add(animation);
         foreach (CompositionAnimation animation in _hideAnimations) _hide.Add(animation);
     }
-
-    private static CubicBezierEasingFunction Decelerate(Compositor compositor) =>
-        compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1));
 }

@@ -40,9 +40,12 @@ public sealed partial class MainWindow : Window, IDisposable
     private bool _isFlyoutVisible;
     private bool _suppressDeactivateHide;
     private bool _layoutAnimationPositionPending;
+    private bool _positionPending;
+    private bool _animateNavigationPending;
     private PlatformRect? _resizeTarget;
-    private PlatformRect _resizeFrom;
-    private long _resizeStarted;
+    private readonly double[] _resizeEdges = new double[4];
+    private readonly double[] _resizeVelocity = new double[4];
+    private long _resizeLastFrame;
     private uint _resizeDpi;
     private readonly bool _traySummaryPinnedForTest;
     private bool _disposed;
@@ -314,7 +317,7 @@ public sealed partial class MainWindow : Window, IDisposable
         return new DeactivateHideLease(this);
     }
 
-    private void PositionFlyout(bool animateLayout = false, bool animateNavigation = false)
+    private void PositionFlyout(bool animateLayout = false, bool animateNavigation = false, bool followLayoutAnimation = false)
     {
         if (_trayIcon is null)
         {
@@ -325,27 +328,21 @@ public sealed partial class MainWindow : Window, IDisposable
             ? iconRect
             : null;
         var display = MonitorPlacementContextProvider.Resolve(iconBounds);
-        var desiredHeightDips = MeasureDesiredHeightDips(_preferredWidthDips);
-
-        var initialHeightDips = FlyoutSizePolicy.ClampHeightDips(
-            desiredHeightDips,
-            display.WorkArea,
-            96);
-        var initialPlacement = FlyoutPlacementCalculator.Calculate(
-            iconBounds,
-            display.WorkArea,
-            _preferredWidthDips,
-            initialHeightDips,
-            96,
-            display.FallbackAnchor);
-        if (!animateLayout && !animateNavigation && _resizeTarget is null) MoveTo(initialPlacement.Bounds);
+        if (!animateLayout && !animateNavigation && _resizeTarget is null)
+        {
+            var initialHeightDips = FlyoutSizePolicy.ClampHeightDips(
+                MeasureDesiredHeightDips(_preferredWidthDips), display.WorkArea, 96);
+            var initialPlacement = FlyoutPlacementCalculator.Calculate(
+                iconBounds, display.WorkArea, _preferredWidthDips, initialHeightDips, 96, display.FallbackAnchor);
+            MoveTo(initialPlacement.Bounds);
+        }
 
         var effectiveDpi = MonitorPlacementContextProvider.GetWindowDpi(_windowHandle);
         var finalWidthDips = FlyoutSizePolicy.ClampWidthDips(
             _preferredWidthDips,
             display.WorkArea,
             effectiveDpi);
-        desiredHeightDips = MeasureDesiredHeightDips(finalWidthDips);
+        var desiredHeightDips = MeasureDesiredHeightDips(finalWidthDips);
         var finalHeightDips = FlyoutSizePolicy.ClampHeightDips(
             desiredHeightDips,
             display.WorkArea,
@@ -357,7 +354,7 @@ public sealed partial class MainWindow : Window, IDisposable
             finalHeightDips,
             effectiveDpi,
             display.FallbackAnchor);
-        if ((animateNavigation || _resizeTarget is not null) && _isFlyoutVisible
+        if (!followLayoutAnimation && (animateNavigation || _resizeTarget is not null) && _isFlyoutVisible
             && Controls.MotionSettings.AreAnimationsEnabled())
         {
             AnimateWindowBounds(finalPlacement.Bounds, effectiveDpi);
@@ -388,6 +385,9 @@ public sealed partial class MainWindow : Window, IDisposable
 
     private void MoveTo(PlatformRect bounds)
     {
+        if (AppWindow.Position.X == bounds.Left && AppWindow.Position.Y == bounds.Top
+            && AppWindow.Size.Width == bounds.Width && AppWindow.Size.Height == bounds.Height)
+            return;
         AppWindow.MoveAndResize(
             new RectInt32(bounds.Left, bounds.Top, bounds.Width, bounds.Height));
     }
@@ -576,14 +576,20 @@ public sealed partial class MainWindow : Window, IDisposable
 
     private void SchedulePositionAfterLayout(bool animateNavigation = false)
     {
+        _animateNavigationPending |= animateNavigation;
+        if (_positionPending) return;
+        _positionPending = true;
         _ = DispatcherQueue.TryEnqueue(() =>
         {
+            _positionPending = false;
+            bool animate = _animateNavigationPending;
+            _animateNavigationPending = false;
             if (!_isFlyoutVisible)
             {
                 return;
             }
 
-            PositionFlyout(animateLayout: true, animateNavigation: animateNavigation);
+            PositionFlyout(animateLayout: true, animateNavigation: animate);
         });
     }
 
@@ -600,7 +606,9 @@ public sealed partial class MainWindow : Window, IDisposable
             _layoutAnimationPositionPending = false;
             if (!_disposed && _isFlyoutVisible)
             {
-                PositionFlyout(animateLayout: true);
+                // The child is already easing its height. A second spring would trail it.
+                bool followAnimation = sender is not Views.Options.OptionsView options || options.IsHeightAnimating;
+                PositionFlyout(animateLayout: true, followLayoutAnimation: followAnimation);
             }
         });
     }

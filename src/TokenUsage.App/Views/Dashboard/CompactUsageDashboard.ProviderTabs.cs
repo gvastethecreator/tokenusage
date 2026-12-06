@@ -43,35 +43,35 @@ public sealed partial class CompactUsageDashboard
             return;
         }
 
-        bool forceLimitsReveal = !ViewModel.IsProviderScope;
+        bool enteringProvider = !ViewModel.IsProviderScope;
         if (!MotionSettings.AreAnimationsEnabled())
         {
-            CancelProviderTransition();
-            CommitProviderSelection(providerId, animateLimits: false, forceLimitsReveal);
+            CancelContentTransitions();
+            CommitProviderSelection(providerId, animateLimits: false);
             return;
         }
 
         Action commit = () => CommitProviderSelection(
             providerId,
-            animateLimits: true,
-            forceLimitsReveal);
+            // The scope reveal owns the entrance. Measure the full provider card before
+            // resizing the window, rather than starting a second height animation.
+            animateLimits: !enteringProvider);
         if (ViewModel.IsProviderScope)
         {
-            PlayProviderContentTransition(commit, direction);
+            // The new provider's values arrive from its side of the tabs.
+            SwapContentWithReveal(
+                commit,
+                () => GetProviderContentTargets(),
+                direction);
             return;
         }
 
-        PlayProviderTransition(
-            ScopeTransitionRoot,
-            ScopeTransitionTransform,
-            commit,
-            direction);
+        SwitchScopeWithMotion(commit, toProvider: true);
     }
 
     private void CommitProviderSelection(
         string providerId,
-        bool animateLimits,
-        bool forceLimitsReveal)
+        bool animateLimits)
     {
         _suppressProviderLimitsPropertyTransition = true;
         try
@@ -92,7 +92,7 @@ public sealed partial class CompactUsageDashboard
 
         bool shouldShow = ViewModel.SelectedProviderHasLimits;
         _ = DispatcherQueue.TryEnqueue(() =>
-            PlayProviderLimitsTransition(shouldShow, forceLimitsReveal));
+            PlayProviderLimitsTransition(shouldShow));
     }
 
     private void ShowGlobalWithTransition()
@@ -103,18 +103,7 @@ public sealed partial class CompactUsageDashboard
         }
 
         StopProviderLimitsTransition();
-        if (!MotionSettings.AreAnimationsEnabled())
-        {
-            CancelProviderTransition();
-            ViewModel.ShowGlobal();
-            return;
-        }
-
-        PlayProviderTransition(
-            ScopeTransitionRoot,
-            ScopeTransitionTransform,
-            ViewModel.ShowGlobal,
-            direction: -1);
+        SwitchScopeWithMotion(ViewModel.ShowGlobal, toProvider: false);
     }
 
     private int IndexOfProvider(string? providerId)
@@ -407,20 +396,10 @@ public sealed partial class CompactUsageDashboard
         ProviderTabsTransitionRoot.Opacity = MotionSettings.ProviderCarouselMinimumOpacity;
         ProviderTabsTransitionTransform.TranslateX = MotionSettings.ProviderCarouselOffset * direction;
 
-        var opacity = new DoubleAnimation
-        {
-            From = ProviderTabsTransitionRoot.Opacity,
-            To = 1,
-            Duration = MotionSettings.ProviderCarouselDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
-        var translation = new DoubleAnimation
-        {
-            From = ProviderTabsTransitionTransform.TranslateX,
-            To = 0,
-            Duration = MotionSettings.ProviderCarouselDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
+        DoubleAnimationUsingKeyFrames opacity = ContentMotion.CreateDecelerateAnimation(
+            ProviderTabsTransitionRoot.Opacity, 1, MotionSettings.ProviderCarouselDuration, dependent: false);
+        DoubleAnimationUsingKeyFrames translation = ContentMotion.CreateDecelerateAnimation(
+            ProviderTabsTransitionTransform.TranslateX, 0, MotionSettings.ProviderCarouselDuration, dependent: false);
         Storyboard.SetTarget(opacity, ProviderTabsTransitionRoot);
         Storyboard.SetTargetProperty(opacity, nameof(Opacity));
         Storyboard.SetTarget(translation, ProviderTabsTransitionTransform);

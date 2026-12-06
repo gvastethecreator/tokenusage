@@ -18,11 +18,10 @@ public sealed partial class CompactUsageDashboard : UserControl
 {
     private readonly ObservableCollection<DashboardProviderSummary> _visibleProviderTabs = [];
     private DashboardSurfaceViewModel? _viewModel;
-    private Storyboard? _providerTransitionStoryboard;
     private Storyboard? _providerTabsStoryboard;
     private Storyboard? _providerLimitsStoryboard;
     private Storyboard? _visualizationTransitionStoryboard;
-    private int _providerTransitionToken;
+    private int _contentSwapToken;
     private int _providerTabsTransitionToken;
     private int _providerLimitsTransitionToken;
     private int _visualizationTransitionToken;
@@ -106,13 +105,17 @@ public sealed partial class CompactUsageDashboard : UserControl
     {
         ContentMotion.AttachReveal(GlobalLimitsCard, includeHide: true);
         ContentMotion.AttachLayout(GlobalLimitsStack);
+        // The global scope leaves toward the left as a provider opens; a provider leaves right.
+        ContentMotion.SetViewExit(RootStack, -1);
+        ContentMotion.SetViewExit(ProviderScopeStack, 1);
     }
 
     internal void SettleForCapture()
     {
         if (_viewModel is null) return;
-        foreach (UIElement target in GetPeriodTransitionTargets()) ContentMotion.Settle(target);
-        foreach (UIElement target in GetProviderContentTransitionTargets()) ContentMotion.Settle(target);
+        CancelContentTransitions();
+        ContentMotion.Settle(RootStack);
+        ContentMotion.Settle(ProviderScopeStack);
         SynchronizeVisualizationImmediately();
         SynchronizeProviderLimitsImmediately();
         CancelProviderTabsTransition();
@@ -148,19 +151,17 @@ public sealed partial class CompactUsageDashboard : UserControl
         }
 
         int previousDays = _viewModel.CompactPeriodDays;
-        _viewModel.SelectCompactPeriod(days);
-        if (previousDays == _viewModel.CompactPeriodDays)
+        if (previousDays == days)
         {
             return;
         }
 
-        // The totals and the chart slide toward the chosen period, like a tab switch.
+        // The new totals and visualization arrive from the side of the chosen period, like a tab switch.
         int direction = IndexOfPeriod(days) < IndexOfPeriod(previousDays) ? -1 : 1;
-        var offset = new System.Numerics.Vector2((float)(MotionSettings.ViewTransitionOffset * direction), 0);
-        foreach (UIElement target in GetPeriodTransitionTargets())
-        {
-            ContentMotion.PlayEntrance(target, offset, MotionSettings.ContentEntranceDuration);
-        }
+        SwapContentWithReveal(
+            () => _viewModel.SelectCompactPeriod(days),
+            () => GetRevealRoots(includeChrome: false),
+            direction);
     }
 
     private int IndexOfPeriod(int days)
@@ -174,12 +175,6 @@ public sealed partial class CompactUsageDashboard : UserControl
         return -1;
     }
 
-    private UIElement[] GetPeriodTransitionTargets() =>
-    [
-        HeroTotalsGrid,
-        .. GetVisualizationContents().Select(content => content.Child).OfType<UIElement>(),
-    ];
-
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         SynchronizeProviderTabs();
@@ -189,10 +184,8 @@ public sealed partial class CompactUsageDashboard : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        _providerTransitionStoryboard?.Stop();
-        _providerTransitionStoryboard = null;
+        CancelContentTransitions();
         CancelProviderTabsTransition();
-        StopProviderLimitsTransition();
         _visualizationTransitionToken++;
         _visualizationTransitionStoryboard?.Stop();
         _visualizationTransitionStoryboard = null;
@@ -275,9 +268,7 @@ public sealed partial class CompactUsageDashboard : UserControl
                 return;
             }
 
-            PlayProviderLimitsTransition(
-                ViewModel.SelectedProviderHasLimits,
-                forceReveal: false);
+            PlayProviderLimitsTransition(ViewModel.SelectedProviderHasLimits);
         });
     }
 

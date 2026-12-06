@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
 using TokenUsage.App.Controls;
@@ -26,13 +25,13 @@ public sealed partial class ReportPage : Page
             CostChart.Height = Math.Clamp(args.NewSize.Height - 340, 230, 390);
         ReportKpis.SizeChanged += (_, args) => UpdateKpiColumns(args.NewSize.Width);
         Loaded += async (_, _) => await ViewModel.LoadAsync();
-        ViewModel.ContentReplaced += (_, _) => AnimateContent();
+        ViewModel.ContentReplaced += (_, _) => OnContentReplaced();
         ViewModel.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(ViewModel.Section)) UpdateKpiColumns(ReportKpis.ActualWidth);
-            if (args.PropertyName == nameof(ViewModel.Grouping)) AnimateContent(ReportDetailCard);
+            if (args.PropertyName == nameof(ViewModel.Grouping)) RevealContent([ReportDetailCard], vertical: true);
             if (args.PropertyName is nameof(ViewModel.ShowModels) or nameof(ViewModel.ModelFocus))
-                AnimateContent(ReportHistoryCard);
+                RevealContent([ReportHistoryCard], vertical: true);
         };
     }
 
@@ -211,8 +210,12 @@ public sealed partial class ReportPage : Page
 
     private void OnPeriodChecked(object sender, RoutedEventArgs e)
     {
-        if (!_capturing && sender is RadioButton { Tag: string tag } && int.TryParse(tag, CultureInfo.InvariantCulture, out int days))
+        if (!_capturing && sender is RadioButton { Tag: string tag } && int.TryParse(tag, CultureInfo.InvariantCulture, out int days)
+            && days != ViewModel.PeriodDays)
+        {
+            _revealNextContent = true;
             ViewModel.PeriodDays = days;
+        }
     }
 
     private void OnGroupingChecked(object sender, RoutedEventArgs e)
@@ -230,42 +233,6 @@ public sealed partial class ReportPage : Page
         ViewModel.Section = section;
         ReportScrollViewer?.ChangeView(null, 0, null, true);
         SlideSectionIn(direction);
-    }
-
-    // Tokens, Cost and Limits sit left to right, so the next section slides in from its side.
-    private void SlideSectionIn(int direction)
-    {
-        if (_capturing || XamlRoot is null) return;
-        var offset = new System.Numerics.Vector2((float)(MotionSettings.ReportSwitchOffset * direction), 0);
-        foreach (UIElement child in ReportCaptureRoot.Children)
-        {
-            if (child.Visibility != Visibility.Visible) continue;
-            ContentMotion.PlayEntrance(
-                child is Border { Child: not null } card ? card.Child : child,
-                offset,
-                MotionSettings.ReportSwitchDuration,
-                (float)MotionSettings.ReportSwitchMinimumOpacity,
-                inFlyout: false);
-        }
-    }
-
-    private void AnimateContent(UIElement? element = null)
-    {
-        if (_capturing || XamlRoot is null || !MotionSettings.AreAnimationsEnabled()) return;
-        if (element is not null) FadeContent(element);
-        else foreach (UIElement child in ReportCaptureRoot.Children) FadeContent(child);
-
-        static void FadeContent(UIElement element)
-        {
-            if (element.Visibility != Visibility.Visible) return;
-            UIElement target = element is Border { Child: not null } card ? card.Child : element;
-            var visual = ElementCompositionPreview.GetElementVisual(target);
-            var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
-            animation.Duration = MotionSettings.ReportContentFadeDuration;
-            animation.InsertKeyFrame(0, 0.65f);
-            animation.InsertKeyFrame(1, 1f);
-            visual.StartAnimation(nameof(visual.Opacity), animation);
-        }
     }
 
     private async void OnShareClick(object sender, RoutedEventArgs e)
@@ -308,10 +275,7 @@ public sealed partial class ReportPage : Page
             _ = ReportScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
             await Task.Yield();
             ReportScrollViewer.UpdateLayout();
-            foreach (UIElement child in ReportCaptureRoot.Children)
-            {
-                ContentMotion.Settle(child is Border { Child: not null } card ? card.Child : child);
-            }
+            DataReveal.CompleteAll(XamlRoot);
             ShareCaptureResult result = await ShareCaptureService.CaptureAsync(
                 new FrameworkElement[] { ReportHeaderRoot, ReportCaptureRoot }, "report", background);
             showStatus = !App.TryShowCaptureNotification(result);

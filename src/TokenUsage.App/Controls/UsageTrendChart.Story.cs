@@ -25,7 +25,7 @@ public sealed partial class UsageTrendChart
         column = new Canvas { IsHitTestVisible = false };
         // Composition owns this column's visual (scale reveal), so the hover fade is an implicit
         // composition animation too; XAML OpacityTransition cannot share the visual.
-        if (MotionSettings.AreAnimationsEnabled())
+        if (ContentMotion.CanAnimate(this))
         {
             Visual visual = ElementCompositionPreview.GetElementVisual(column);
             ScalarKeyFrameAnimation fade = visual.Compositor.CreateScalarKeyFrameAnimation();
@@ -50,7 +50,7 @@ public sealed partial class UsageTrendChart
 
     // Columns rise from the baseline with a short left-to-right stagger. The bars already sit
     // at their final size; the scale only explains that new numbers arrived.
-    private void StartColumnGrow(double baseline)
+    private void StartColumnGrow(double baseline, TimeSpan delay)
     {
         foreach ((int slot, Canvas column) in _barColumns)
         {
@@ -59,9 +59,9 @@ public sealed partial class UsageTrendChart
             visual.CenterPoint = new Vector3(0, (float)baseline, 0);
             ScalarKeyFrameAnimation grow = compositor.CreateScalarKeyFrameAnimation();
             grow.InsertKeyFrame(0, 0);
-            grow.InsertKeyFrame(1, 1, compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.9f), new Vector2(0.3f, 1)));
+            grow.InsertKeyFrame(1, 1, ContentMotion.Decelerate(compositor));
             grow.Duration = MotionSettings.ReportChartGrowDuration;
-            grow.DelayTime = MotionSettings.ReportChartGrowStagger * slot;
+            grow.DelayTime = delay + (MotionSettings.ReportChartGrowStagger * slot);
             grow.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
             visual.StartAnimation("Scale.Y", grow);
         }
@@ -72,9 +72,9 @@ public sealed partial class UsageTrendChart
         ScalarKeyFrameAnimation fade = marks.Compositor.CreateScalarKeyFrameAnimation();
         fade.InsertKeyFrame(0, 0);
         fade.InsertKeyFrame(1, 1);
-        fade.Duration = TimeSpan.FromMilliseconds(200);
-        fade.DelayTime = MotionSettings.ReportChartGrowStagger * _barColumns.Keys.Max()
-            + MotionSettings.ReportChartGrowDuration * 0.7;
+        fade.Duration = TimeSpan.FromMilliseconds(160);
+        fade.DelayTime = delay + (MotionSettings.ReportChartGrowStagger * _barColumns.Keys.Max())
+            + MotionSettings.ReportChartGrowDuration * 0.5;
         fade.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
         marks.StartAnimation("Opacity", fade);
     }
@@ -176,5 +176,45 @@ public sealed partial class UsageTrendChart
         Canvas.SetLeft(label, left);
         Canvas.SetTop(label, top);
         _marksLayer!.Children.Add(label);
+    }
+
+    /// <summary>Replays the entrance (bars rise or the series draws in) after <paramref name="delay"/>, as part of a data reveal.</summary>
+    internal void PlayEntrance(TimeSpan delay)
+    {
+        if (IsCaptureMode || _seriesCanvas.Children.Count == 0 || !ContentMotion.CanAnimate(this)) return;
+        FinishEntrance();
+        StartEntrance(delay);
+    }
+
+    internal void FinishReveal() => FinishEntrance();
+
+    private void StartEntrance(TimeSpan delay)
+    {
+        if (_barColumns.Count > 0)
+        {
+            StartColumnGrow(_entranceBaseline, delay);
+            return;
+        }
+
+        // Lines draw in from the left edge on the Fluent decelerate curve.
+        var visual = ElementCompositionPreview.GetElementVisual(_seriesCanvas);
+        _entranceClip = visual.Compositor.CreateInsetClip();
+        visual.Clip = _entranceClip;
+        var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
+        animation.Duration = MotionSettings.ReportChartGrowDuration;
+        animation.DelayTime = delay;
+        animation.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+        animation.InsertKeyFrame(0, (float)_entranceWidth);
+        animation.InsertKeyFrame(1, 0, ContentMotion.Decelerate(visual.Compositor));
+        _entranceClip.StartAnimation("RightInset", animation);
+    }
+
+    private void FinishEntrance()
+    {
+        FinishColumnGrow();
+        if (_entranceClip is null) return;
+        _entranceClip.StopAnimation("RightInset");
+        _entranceClip.RightInset = 0;
+        _entranceClip = null;
     }
 }

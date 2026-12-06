@@ -183,9 +183,6 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-        <Grid.RenderTransform>
-            <CompositeTransform x:Name="ScopeTransitionTransform" />
-        </Grid.RenderTransform>
         <StackPanel
             x:Name="RootStack"
             Spacing="12"
@@ -199,7 +196,7 @@
                     <RectangleGeometry x:Name="ActivitySummaryTransitionClip" />
                 </Grid.Clip>
                 <StackPanel Spacing="14" Padding="0,0,0,2">
-                    <Border Style="{StaticResource TokenUsageSegmentHostStyle}">
+                    <Border x:Name="PeriodSelectorHost" Style="{StaticResource TokenUsageSegmentHostStyle}">
                         <ItemsRepeater ElementPrepared="OnPeriodPrepared" ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout MaximumRowsOrColumns="3" MinItemWidth="82" ItemsStretch="Fill" MinColumnSpacing="4" Orientation="Horizontal" />
@@ -249,7 +246,7 @@
                                     </ToolTip>
                                 </ToolTipService.ToolTip></TextBlock>
                         </Grid>
-                        <controls:ProportionBar Slices="{x:Bind ViewModel.GlobalSpendSlices, Mode=OneWay}" />
+                        <controls:ProportionBar x:Name="GlobalSpendBar" Slices="{x:Bind ViewModel.GlobalSpendSlices, Mode=OneWay}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -739,7 +736,7 @@
                     <RectangleGeometry x:Name="ProviderLimitsClip" />
                 </Grid.Clip>
                 <Border Style="{StaticResource CompactCardStyle}" Padding="6,0,6,8">
-                    <StackPanel Spacing="4">
+                    <StackPanel x:Name="ProviderLimitsStack" Spacing="4">
                         <Grid Style="{StaticResource CompactCardHeaderStyle}">
                             <TextBlock x:Uid="CompactProviderCardLimitsTitle" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                         </Grid>

@@ -32,6 +32,8 @@ public sealed partial class UsageTrendChart : UserControl
     private Canvas _seriesCanvas = new();
     private Microsoft.UI.Composition.InsetClip? _entranceClip;
     private UsageReportTrendDataset? _lastAnimatedData;
+    private double _entranceBaseline;
+    private double _entranceWidth;
 
 
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
@@ -256,22 +258,12 @@ public sealed partial class UsageTrendChart : UserControl
         RenderSeries(data, width, height, scale);
         RenderResetMarkers(data, width);
         RenderReferenceMarks(data, width, height, scale);
-        bool animate = !IsCaptureMode && !ReferenceEquals(_lastAnimatedData, data) && MotionSettings.AreAnimationsEnabled();
-        if (animate && _barColumns.Count > 0)
+        _entranceBaseline = height - BottomPadding;
+        _entranceWidth = width;
+        bool animate = !IsCaptureMode && !ReferenceEquals(_lastAnimatedData, data) && ContentMotion.CanAnimate(this);
+        if (animate)
         {
-            StartColumnGrow(height - BottomPadding);
-        }
-        else if (animate)
-        {
-            var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(_seriesCanvas);
-            _entranceClip = visual.Compositor.CreateInsetClip();
-            visual.Clip = _entranceClip;
-            var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
-            animation.Duration = TimeSpan.FromMilliseconds(320);
-            animation.InsertKeyFrame(0, (float)width);
-            animation.InsertKeyFrame(1, 0, visual.Compositor.CreateCubicBezierEasingFunction(
-                new System.Numerics.Vector2(0.16f, 1), new System.Numerics.Vector2(0.3f, 1)));
-            _entranceClip.StartAnimation("RightInset", animation);
+            StartEntrance(TimeSpan.Zero);
         }
         _lastAnimatedData = data;
 
@@ -287,15 +279,6 @@ public sealed partial class UsageTrendChart : UserControl
             Visibility = Visibility.Collapsed,
         };
         PlotCanvas.Children.Add(_crosshair);
-    }
-
-    private void FinishEntrance()
-    {
-        FinishColumnGrow();
-        if (_entranceClip is null) return;
-        _entranceClip.StopAnimation("RightInset");
-        _entranceClip.RightInset = 0;
-        _entranceClip = null;
     }
 
     private void UpdateDateLabels(UsageReportTrendDataset data)
