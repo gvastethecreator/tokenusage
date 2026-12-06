@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2eee6">
-  <meta name="description" content="TokenUsage is a local-first Windows app for AI coding-tool quota, token use, spend, and reset cycles.">
-  <title>TokenUsage — local AI usage, without the guesswork</title>
+  <meta name="description" content="TokenUsage is a Windows tray app that shows the tokens, cost, and quota of your AI coding tools. Your data stays on your computer.">
+  <title>TokenUsage — AI coding usage in your Windows tray</title>
   <link rel="icon" href="assets/icon-light.png" media="(prefers-color-scheme: light)">
   <link rel="icon" href="assets/icon-dark.png" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
@@ -32,12 +32,12 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true">●</span> Local signal desk · Windows</p>
+        <p class="eyebrow"><span aria-hidden="true">●</span> Windows tray app · Preview 8</p>
         <h1>Every local signal.<br><em>One honest reading.</em></h1>
-        <p class="hero-lead">See quota windows, observed tokens, spend, coverage, and reset cycles for your AI coding tools—without creating another account.</p>
+        <p class="hero-lead">See the tokens, cost, and quota of your AI coding tools from the Windows tray. No account. Your data stays on your computer.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/gvastethecreator/tokenusage/releases">Get the Windows preview</a>
-          <a class="button" href="https://tokenusage.gvaste.dev/">Visit the project site</a>
+          <a class="button primary" href="https://github.com/gvastethecreator/tokenusage/releases">Download Preview 8</a>
+          <a class="button" href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/README.md">Read the docs</a>
         </div>
       </div>
       <div class="signal-card" aria-label="TokenUsage product summary">
@@ -57,46 +57,46 @@
     </section>
 
     <section class="measurements" aria-label="Project facts">
-      <article><strong>2</strong><span>quota sources</span></article>
-      <article><strong>12</strong><span>active local readers</span></article>
+      <article><strong>3</strong><span>live quota sources</span></article>
+      <article><strong>12</strong><span>local readers</span></article>
       <article><strong>0</strong><span>TokenUsage accounts</span></article>
-      <article><strong>2</strong><span>Windows architectures</span></article>
+      <article><strong>4</strong><span>quota displays</span></article>
     </section>
 
     <section class="section tour" id="tour">
       <div class="section-heading">
         <p class="eyebrow">01 / Product tour</p>
         <h2>Quick enough for the tray.<br>Deep enough for a report.</h2>
-        <p>Application captures from a Windows x64 build with synthetic usage and quota data.</p>
+        <p>Captures from a Windows x64 build with synthetic data.</p>
       </div>
       <div class="capture-grid">
         <figure class="capture">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/tray-overview.webp">
-            <img src="assets/screenshots/tray-overview-light.webp" alt="Compact dashboard with token totals, weekly bars, cost, and quota gauges" width="520" decoding="async">
+            <img src="assets/screenshots/tray-overview-light.webp" alt="Tray view with token totals, daily bars, cost, and quota bars" width="520" decoding="async">
           </picture>
-          <figcaption><b>A</b><span>Compact overview</span><small>Tokens, spend, quota</small></figcaption>
+          <figcaption><b>A</b><span>Tray view</span><small>Tokens, cost, quota</small></figcaption>
         </figure>
         <figure class="capture">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/spend-distribution.webp">
             <img src="assets/screenshots/spend-distribution-light.webp" alt="Spend donut with token counts, cost, and share by provider" width="520" decoding="async">
           </picture>
-          <figcaption><b>B</b><span>Distribution</span><small>Provider share at a glance</small></figcaption>
+          <figcaption><b>B</b><span>Distribution</span><small>Cost share by tool</small></figcaption>
         </figure>
         <figure class="capture">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/appearance-settings.webp">
-            <img src="assets/screenshots/appearance-settings-light.webp" alt="Appearance options for theme, density, usage display, reset times, global view, and compact limits" width="520" decoding="async">
+            <img src="assets/screenshots/appearance-settings-light.webp" alt="Appearance options for theme, backdrop, intensity, surface tint, and compact limits" width="520" decoding="async">
           </picture>
-          <figcaption><b>C</b><span>Appearance</span><small>Theme, density, display</small></figcaption>
+          <figcaption><b>C</b><span>Appearance</span><small>Backdrop, tint, quota display</small></figcaption>
         </figure>
         <figure class="capture">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/provider-coverage.webp">
             <img src="assets/screenshots/provider-coverage-light.webp" alt="Data sources with provider status and a refresh button in the header" width="520" decoding="async">
           </picture>
-          <figcaption><b>D</b><span>Provider coverage</span><small>Detected, partial, pending</small></figcaption>
+          <figcaption><b>D</b><span>Provider coverage</span><small>Status and Fix issues</small></figcaption>
         </figure>
       </div>
     </section>
@@ -105,29 +105,29 @@
       <div class="section-heading">
         <p class="eyebrow">02 / Data contract</p>
         <h2>Missing data stays missing.</h2>
-        <p>TokenUsage keeps provider-reported values, estimates, stale snapshots, partial coverage, and unavailable values visibly separate.</p>
+        <p>Reported, estimated, stale, partial, and missing values stay separate. TokenUsage never invents activity.</p>
       </div>
       <div class="principle-grid">
         <article>
           <span class="index">A</span>
           <h3>Bounded readers</h3>
-          <p>Only the smallest approved local or official source is read. Conversations, prompts, commands, and credentials stay out.</p>
+          <p>Each reader uses the smallest local or official source. Prompts, conversations, commands, and credentials stay out.</p>
         </article>
         <article>
           <span class="index">B</span>
           <h3>Independent signals</h3>
-          <p>Quota, local usage, spend, coverage, freshness, and reset times remain distinct instead of becoming one misleading score.</p>
+          <p>Quota, usage, cost, freshness, and reset times stay apart. No single score hides the details.</p>
         </article>
         <article>
           <span class="index">C</span>
           <h3>Local by default</h3>
-          <p>No TokenUsage account is required. Optional provider connections are explicit, documented, and stored with Windows protections.</p>
+          <p>No TokenUsage account. Claude quota, updates, and telemetry stay off until you turn them on.</p>
         </article>
       </div>
       <div class="provider-line" aria-label="Active local providers">
         <span>Active readers</span>
         <ul>
-          <li>Codex</li><li>Claude Code</li><li>Cursor</li><li>Grok Build</li><li>OpenCode</li><li>Amp</li><li>Mux</li><li>Goose</li><li>Hermes</li><li>Antigravity</li><li>ZCode</li>
+          <li>Codex</li><li>Claude Code</li><li>Cursor</li><li>Grok Build</li><li>GitHub Copilot</li><li>OpenCode</li><li>ZCode</li><li>Antigravity</li><li>Amp</li><li>Mux</li><li>Goose</li><li>Hermes</li>
         </ul>
       </div>
     </section>
@@ -136,7 +136,7 @@
       <div>
         <p class="eyebrow">03 / Build</p>
         <h2>Native Windows.<br>No web shell.</h2>
-        <p>C#, WinUI 3, Windows App SDK, a full-trust MSIX package, and a stable command-line contract.</p>
+        <p>C#, WinUI 3, and the Windows App SDK, with a CLI that prints text or versioned JSON.</p>
       </div>
       <div class="terminal" aria-label="PowerShell build commands">
         <div class="terminal-head"><span>POWERSHELL</span><span>X64 · RELEASE</span></div>
@@ -153,10 +153,12 @@
   <footer>
     <div>
       <strong>TokenUsage</strong>
-      <p>Local AI coding-tool usage, without the guesswork.</p>
+      <p>AI coding usage in your Windows tray.</p>
     </div>
     <div class="footer-links">
       <a href="https://github.com/gvastethecreator/tokenusage">Source</a>
+      <a href="https://github.com/gvastethecreator/tokenusage/releases">Releases</a>
+      <a href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/README.md">Docs</a>
       <a href="https://github.com/gvastethecreator/tokenusage/issues">Issues</a>
       <a href="https://github.com/sponsors/gvastethecreator">Sponsor</a>
       <a href="https://ko-fi.com/gvaste">Ko-fi</a>

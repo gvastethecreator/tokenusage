@@ -91,9 +91,9 @@ display. These checks used published source and release notes.
 |---|---|---|---|
 | Codex | Official local `app-server` and bounded session logs | Reported or estimated; account-day totals remain separate | Official account limits for a suitable ChatGPT account |
 | Claude | Claude Code project logs | Reported or estimated; excludes sessions that were not saved | Opt-in account usage; private endpoint used by Claude Code |
-| Grok Build (ex Cursor) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
+| Cursor (Grok Build desktop) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
 | GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Unavailable |
-| Grok Build (terminal) | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental quota from `grok usage --json` |
+| Grok Build CLI | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental quota from `grok usage --json` |
 | OpenCode | Read-only `opencode.db` and legacy JSON storage | Reported cost when present, estimated otherwise | No common source across providers and plans |
 | ZCode | Read-only `model_usage` table | Per-request counters and estimated API cost | Blocked without an approved interface |
 | Antigravity | Read-only generation metadata in local databases | Experimental, partial tokens and estimated cost | Blocked under the current source policy |
@@ -185,8 +185,10 @@ surface scopes such as Fable. Inactive limits still appear, including 0% use.
 Opaque legacy fields and status line percentages do not replace those limits.
 
 The Windows app and `tokenusage limits claude` share the provider snapshot
-cache. Normal background refresh runs every five minutes; manual refresh forces
-a request. Failed refreshes keep the last reading with a warning. Readings older
+cache. Normal background refresh runs every five minutes. Refresh, also during
+startup, and Fix issues force a request, at most one every 30 seconds. A throttled response
+delays the next request until its `Retry-After` time, or five minutes when the
+server gives none. Failed refreshes keep the last reading with a warning. Readings older
 than ten minutes are marked stale. Claude Code owns sign-in renewal; expired
 credentials require running `/usage` in Claude Code, then refreshing TokenUsage.
 If Claude cannot renew its session, run `/login` in Claude Code. A local
@@ -219,7 +221,7 @@ readable and Claude limits are enabled. With no usable managed profile, the
 standard Claude Code sign-in is used. Profiles share `~/.claude/projects`, so
 local tokens and costs stay on the single Claude entry.
 
-## Grok Build (ex Cursor)
+## Cursor (Grok Build desktop)
 
 Cursor became the Grok Build desktop app on November 30, 2026. TokenUsage
 uses `cursor` for the desktop and `grok` for the terminal in storage and the
