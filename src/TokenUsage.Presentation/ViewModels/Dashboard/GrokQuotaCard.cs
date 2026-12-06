@@ -34,7 +34,7 @@ public sealed record GrokQuotaCard(QuotaWindow Window, string? PayAsYouGo)
             window = new QuotaWindow(period, 0, waiting, resetText, TextParts.Sentences($"{provider}, {period}: {waiting}", resetText),
                 IsNearLimit: false, ResetAtUtc: reset)
             {
-                DisplayStyle = QuotaDisplayStyle.Numbers,
+                DisplayStyle = settings.QuotaDisplay,
                 CompactRemainingLabel = getString("CodexUsageMissing"),
             };
         }

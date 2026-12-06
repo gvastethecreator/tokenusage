@@ -1,5 +1,3 @@
-using Microsoft.UI.Xaml;
-
 namespace TokenUsage.App.Views.Dashboard;
 
 // x:Bind helpers that split the projected texts ("82.8M tokens", "$17.18 USD") so the number
@@ -19,9 +17,6 @@ public sealed partial class CompactUsageDashboard
         TrySplitCurrency(text, out _, out string currency) ? " " + currency : string.Empty;
 
     public static double CostOpacity(bool hasCostData) => hasCostData ? 1 : 0.55;
-
-    public static Visibility IsDepleted(double colorRemainingPercent) =>
-        colorRemainingPercent <= 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private static bool TrySplitUnit(string? text, out string value, out string unit)
     {

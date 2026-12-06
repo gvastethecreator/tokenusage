@@ -229,13 +229,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
     [NotifyPropertyChangedFor(nameof(HasGlobalClaudeLimits))]
-    [NotifyPropertyChangedFor(nameof(ClaudeLimitsHeading))]
     [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
     public partial IReadOnlyList<QuotaWindow> GlobalClaudeLimits { get; private set; } = [];
-
-    public string ClaudeLimitsHeading => _liveSession.GetQuota("claude").Snapshot?.PlanLabel is { Length: > 0 } plan
-        ? $"{_getString("LocalUsageAgentClaude")} · {plan}"
-        : _getString("LocalUsageAgentClaude");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
@@ -678,6 +673,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                 {
                     ProviderId = providerId,
                     ProfileLabel = providerCard.Name,
+                    TooltipProfilePlan = providerCard.PlanLabel,
                     Reading = reading,
                 }).ToArray();
             _providerLimitsById.Add(providerId, limits);
@@ -1269,15 +1265,16 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     private IReadOnlyList<QuotaWindow> StyleWindows(IReadOnlyList<QuotaWindow> windows)
     {
-        QuotaDisplayStyle Style(QuotaWindow window) => window.CompactRemainingLabel is null
-            ? _appearance.Settings.QuotaDisplay : QuotaDisplayStyle.Numbers;
-        return windows.All(window => window.DisplayStyle == Style(window)) ? windows
-            : windows.Select(window => window with { DisplayStyle = Style(window) }).ToArray();
+        QuotaDisplayStyle style = _appearance.Settings.QuotaDisplay;
+        return windows.All(window => window.DisplayStyle == style) ? windows
+            : windows.Select(window => window with { DisplayStyle = style }).ToArray();
     }
 
     private IReadOnlyList<AccountQuota> StyleAccounts(IReadOnlyList<AccountQuota> accounts) =>
-        accounts.All(account => account.Windows.All(window => window.DisplayStyle == _appearance.Settings.QuotaDisplay)) ? accounts
-            : accounts.Select(account => account with { Windows = StyleWindows(account.Windows) }).ToArray();
+        accounts.All(account => account.DisplayStyle == _appearance.Settings.QuotaDisplay
+            && account.Windows.All(window => window.DisplayStyle == _appearance.Settings.QuotaDisplay)) ? accounts
+            : accounts.Select(account => account with
+            { Windows = StyleWindows(account.Windows), DisplayStyle = _appearance.Settings.QuotaDisplay }).ToArray();
 
     private void ApplySelectedProviderProjection(CompactSelectedProviderProjection projection)
     {

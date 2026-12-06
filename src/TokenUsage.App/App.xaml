@@ -9,7 +9,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- Other merged dictionaries here -->
+                <controls:QuotaRowResources />
             </ResourceDictionary.MergedDictionaries>
             <!-- System focus visuals keep their native geometry. Resolve the app's theme colors
                  from root resources, where WinUI resolves the default focus brushes. -->
