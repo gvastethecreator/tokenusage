@@ -2,150 +2,14 @@
   "updatedOn": "2026-12-06",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "9fb59937227970dc9e55b60067aef21e222ea3e8",
-    "publishedRelease": "v0.0.1-preview.7",
+    "publicHead": "47ef4017aa0f7480afd09af94e8a98908a6385ac",
+    "publishedRelease": "v0.0.1-preview.8",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "Clean after the Preview 7 release and its tracker update.",
+    "workingTree": "Clean after the Preview 8 release; shipped review tasks archived.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
-    "releaseCheckedOn": "2026-12-04"
+    "releaseCheckedOn": "2026-12-06"
   },
   "tasks": [
-    {
-      "id": "maintenance-2026-12-05",
-      "title": "Update the xUnit test framework and review provider releases",
-      "status": "in_review",
-      "objective": "Check provider readers, prices, stable dependencies, and refresh architecture without touching usage history.",
-      "evidence": ".scratch/maintenance-20261205",
-      "decisions": [
-        "Update xunit.v3.mtp-off to 4.0.4 in all five test projects and keep VSTest. See https://xunit.net/releases/v3/4.0.4.",
-        "Review Claude Code 2.1.337, OpenCode 2.4.5, and Goose 1.62.0. The inspected usage contracts still match the existing readers.",
-        "Keep the current rates. The rows from all 22 official pricing sources match the previous pass."
-      ],
-      "validation": [
-        "The full Release x64 gate passed 1,254 tests. The MSIX contains the WinUI app, CLI, resources, and tokenusage.exe alias.",
-        "The NuGet audit found no known vulnerable packages across 13 managed projects.",
-        "The code map shows no changes to module connections or cycles."
-      ],
-      "limitations": [
-        "Provider verification used release notes and source code. Live sessions, ARM64, and runtime resource use were not tested in this pass."
-      ]
-    },
-    {
-      "id": "review-batches-2026-12-05",
-      "title": "Apply the six-lens review: environment, cleanup, tests and CI, architecture, performance, and UX",
-      "status": "in_review",
-      "objective": "Apply every item the user selected from the 2026-12-05 review, one local commit per area, without losing usage history.",
-      "decisions": [
-        "The user selected all proposed items, monthly grouped Dependabot updates, a local-only task archive in .local/tasks-archive.json, and preview.6 as the minimum upgrade-from version.",
-        "Run the areas in order: environment, code cleanup, tests and CI, architecture, performance with before and after measurements, UX with rendered proof, local install and proof scripts, then the xunit v3 migration.",
-        "One local commit per area after diff review; no push.",
-        "After every batch lands, replace the local installation (the user asked on 2026-12-05). Then delete the legacy claude-usage.v1.json and codex-usage.v1.json from LocalState once the new build starts cleanly; both checkpoints already have SQLite headers.",
-        "After upgrading, the first refresh replays the Claude history once (about 70 s) because the receipt key changed; it does not repeat.",
-        "Open follow-up: inside the app the local scan takes about 11-13 s against 3.3 s in the CLI; not yet investigated."
-      ],
-      "next": "Review Phase G quota rhythm and its isolated proof. The app-versus-CLI scan timing and live memory totals remain open performance follow-ups.",
-      "evidence": [
-        "Code cleanup: removed dead code, test-only report surface, unreleased schema readers and pre-preview.6 migrations (net -1,750 lines). A fresh usage database matches the real migrated schema-14 database object for object. Core 286, Providers 595, Cli 100, Architecture 91 and Platform.Windows 179 tests passed.",
-        "Tests and CI: the OpenCode opt-in smoke is excluded from the gate like the Windows opt-in tests; the pricing workflow test checks SHA pinning instead of fixed SHAs; about 37 implementation-text assertions were removed from the architecture rules with every test kept; CI cancels superseded runs; Dependabot is monthly and grouped. A single solution build in check.ps1 measured slower (67.1 s against 60.3 s) and was not kept. Architecture 91 and Providers 594 tests passed.",
-        "Architecture batch 1: Claude checkpoint types moved out of the event source (cycle removed); one JSON config helper for the four hook installers; report quota rules moved from App to a Presentation ReportQuotaReader with one test; provider rank and mark folded into ProviderModuleDefinition; Presentation tests moved into Providers.Tests. 1,250 tests passed (1,249 plus the new one).",
-        "Architecture batch 2a: one AdmittedCheckpointStore owns the Claude and Codex admission-fence protocol; LocalUsageRefresh dispatches through an explicit UsagePersistenceStrategy in SourceReadPersister and the empty marker interfaces are gone. Test counts unchanged (Core 286, Providers 656, Platform.Windows 170, Cli 100, Architecture 38). Two isolated refreshes on a frozen copy of real Claude transcripts produced identical usage events, rollups and checkpoint hashes at HEAD and with the change.",
-        "A7: one PricingSchedule resolves the rate effective at the event timestamp for every catalog; the UtcNow fallbacks and the Grok-to-Cursor type dependency are gone. An equivalence harness compared 32,805 model-and-timestamp cases (4.3 million calls) against the previous build with 0 differences. Providers 656 and Cli 100 tests passed.",
-        "A5: Codex and Claude live quota state lives in one ProviderQuotaState record per provider id in LiveDashboardSession, read through GetQuota; seven fixed session fields and three surface copies are gone. Providers 656, Platform.Windows 170 and Architecture 38 tests passed; build has 0 warnings.",
-        "Performance batch 1 (CLI refresh on frozen copies of the installed data, medians of 5 interleaved runs, identical event and rollup hashes in every run): the Claude receipt key hashed the config roots, so switching between the app and hooks with another CLAUDE_CONFIG_DIR replayed about 515k events each time (84.8 s wall, 60.8 s CPU, 1.3 GB peak); keying it on parser version and time zone brought that to 6.6 s, 7.2 s and 135 MB. Codex observations stay in SQLite (heap after refresh 44.3 to 20.8 MB). Unchanged snapshot batches are skipped by a stored fingerprint (Antigravity persist 1,323 to 117 ms), the rebuild guard runs only on changed dates, collection records commit in one transaction, and quota token sums use one query (about 420 to 220 ms per poll). Whole batch: second refresh 4,659 ms wall, 7,359 ms CPU, 282 MB peak to 2,756 ms, 4,672 ms and 140 MB. Skipped as unmeasurable: checkpoint connection reuse, the Claude path-hash cache and GC settings.",
-        "Performance batch 2: the startup local scan runs beside the live provider host (first full publish 15.6 to 13.9 s, 5 cold starts, same data); the app shares one Codex app-server session per refresh cycle (process starts 2 to 1 without account profiles; no gain with account profiles); turn-end hooks hand their refresh to the running app through the existing refresh marker and a named event, with a 1 s hand-off bound, 3 s coalescing and the old in-process refresh as fallback (hook CPU 4,953 to 94 ms, wall 2.9 s to 132 ms, identical database hash). Core 286, Providers 657, Cli 101, Platform.Windows 171 and Architecture 38 tests passed.",
-        "Scripts batch: scripts/install-local.ps1 stages an MSIX into .local/install-*, bumps the version above the registered one, backs up LocalState with the SQLite backup API, stops only processes inside the current install, registers, verifies payload hash, database integrity, event count, app start and a CLI report, and re-registers the previous layout on failure; retention keeps the new and previous layouts and two backups. scripts/ui-proof.ps1 runs the isolated fixture. Both parse cleanly; a -WhatIf run planned 0.0.1.49 with a 1.32 GB backup of 8 databases.",
-        "xunit v3: the five test projects use xunit.v3.mtp-off 4.0.3 (the VSTest-only variant; plain xunit.v3 4.x needs Microsoft Testing Platform, which the .NET 10 SDK no longer runs through VSTest). xUnit1051 is suppressed because honoring it would pass real cancellation tokens in about 1,190 calls. The full gate passed with identical counts: Architecture 38, Core 286, Cli 101, Providers 658, Platform.Windows 171.",
-        "Local install: scripts/install-local.ps1 installed 0.0.1.49 from the gate MSIX (513 payload hashes matched, backup of 8 databases and 985,980 usage events in %LOCALAPPDATA%\\TokenUsage\\Backups\\local-0.0.1.49, integrity_check ok, events 985,980 to 985,989, app start and CLI report ok). The one-time Claude replay finished in about 50 s and the app settled at about 460 MB. With the user's consent the 16 old .local install layouts were removed, and the legacy claude-usage.v1.json and codex-usage.v1.json were deleted after matching their backup copies.",
-        "UX batch: Claude, Codex and Grok quotas follow one used-or-left and reset-time setting; the refresh button reads \"Refresh usage\" with an updated-time tooltip and a progress ring; stale or failed quota readings show one muted line; a quiet period shows a measured zero with the last activity date; first-run and replay progress come from real scan signals; the depletion card says None; provider detail follows the selected period; dates use the short d MMM form; two hardcoded strings moved to resources; Antigravity defaults to #1967D2 and #0F3D80 so it no longer matches Codex. Rendered in light and dark with the isolated fixture (proof in the Ghostex image folder as tokenusage-ux-*). Providers 658, Core 286, Architecture 38, Platform.Windows 171 and Cli 101 tests passed.",
-        "Final round, Phase A: refine spring and staggered motion, align the report caption buttons, and put compact quota meters on the title line. See .scratch/codex-final-20261206/A/REPORT.md for the interleaved motion measurements, isolated UI proof, gate log, and remaining limits. The registered app and its usage data were not changed.",
-        "Final round, Phase B: add Icons quota display with paired weekly and session values, account and scope badges, and structured tooltips. See .scratch/codex-final-20261206/B/REPORT.md for synthetic isolated proof, the projection test, gate log, and remaining limits.",
-        "Final round, Phase C: add backdrop types, intensity, contrast-limited surface tint and native material sharing. See .scratch/codex-final-20261206/C/REPORT.md for the schema migration, isolated proof, idle measurements, gate log, and limits.",
-        "Final round, Phase D: skip unchanged Antigravity, Cursor, Grok, Claude, claude-swap and Copilot refresh work, propagate forced refresh, and make the quota publication test wait for the host queue. See .scratch/codex-final-20261206/D/REPORT.md for the paired synthetic measurements, rejected idle release experiment, tests and remaining limits.",
-        "Final round, Phase E: remove explanatory quota lines from the compact dashboard and tray account list, retain source, status and last reading in structured tooltips and accessible names, and reveal the attention mark only on hover or keyboard focus. See .scratch/codex-final-20261206/E/REPORT.md for isolated proof, checks and limits.",
-        "Final round, Phase F: use Title Case captions, separate icon quota tiles with stacked weekly and session values, soften keyboard focus, and force live quota refresh including initial startup and Fix issues. See .scratch/codex-final-20261206/F/REPORT.md for proof, checks and limits.",
-        "Final round, Phase G: unify live quota row spacing, icon columns, inline bar geometry and reading width across the compact dashboard, provider detail and tray accounts. See .scratch/quota-rhythm-20261206/G/REPORT.md for proof and checks."
-      ]
-    },
-    {
-      "id": "startup-options-quota-polish-2026-12-05",
-      "title": "Speed up startup and refresh, rework the settings, and polish quota meters",
-      "status": "in_review",
-      "objective": "Open faster, use less CPU and memory on each refresh, and make settings, quota meters, and large text easier to use.",
-      "evidence": ".scratch/ui-polish-20261204",
-      "decisions": [
-        "Keep Claude checkpoint messages in SQLite. Read one message by identity when a scan needs it, and keep only the messages this process read or changed in memory.",
-        "Find expired and future-dated Claude messages through partial indexes on the checkpoint table. The first run builds them once.",
-        "Skip a Claude transcript that was read to its last newline when its size, creation time, and last write time are unchanged. Take those values from the directory listing.",
-        "Reuse the decoded Antigravity events of a conversation database while the database and its write-ahead log keep their size and write time.",
-        "Rebuild the settings as Windows 11 style rows with group headers, descriptions, and a row panel that stacks the control under its label when the row is narrow.",
-        "Keep each quota meter's last value by provider, profile, and window. A refresh, recycled row, or ring and bar switch continues from that value instead of restarting.",
-        "Use larger compact layouts when Windows text size is at least 120 percent. Widen the tray window with the text size, stack the totals and the donut, and use two-line provider rows.",
-        "Start the compact activity map on the Monday four weeks before the current week, so each day sits under its own weekday and the calendar keeps five rows. Its seven columns share the card width.",
-        "Hide the Grok prepaid credit row when the balance is zero."
-      ],
-      "validation": [
-        "Measured a portable Release build against a copy of the installed data. The first refresh after start fell from 17.6 to 8.0 seconds. CPU in that refresh fell from 26 to about 14 seconds. Memory after it fell from about 860 to about 450 MB.",
-        "A later refresh in the same process fell from about 9.3 to about 5 seconds of CPU. Antigravity reading fell from 3.3 seconds to 64 ms. Claude scanning fell from 2 seconds to 0.55 seconds.",
-        "The Release x64 solution built, and all 1,257 tests passed: 91 architecture, 100 CLI, 292 core, 179 Windows platform, and 595 provider tests.",
-        "The isolated WinUI fixture captured the settings in light and dark mode at 480 DIPs. It also captured the large text layout with the compact list, donut, and quota list.",
-        "The fixture sampled every quota meter for 800 ms after a refresh and a ring and bar switch. No meter dropped below 100 percent of its reading across 640 samples.",
-        "Rendered the compact activity map at 440 px in dark and light themes. It fits the card, and 2 Nov 2026 sits under Monday. The affected provider and architecture tests passed."
-      ],
-      "limits": [
-        "High contrast was not tested, by request.",
-        "The large text proof forced the layout state. Real 150 percent Windows text was not rendered, because that changes a system setting.",
-        "Saving the unchanged Antigravity snapshot still takes about 1.2 seconds on each refresh. The live provider pass still finishes before the local scan starts.",
-        "The usage database keeps every pre-migration backup. The installed data has about 960 MB of them."
-      ]
-    },
-    {
-      "id": "compact-usage-hierarchy-and-report-sections-2026-12-03",
-      "title": "Simplify compact usage and separate the report views",
-      "status": "in_review",
-      "objective": "Make quota values, daily usage, and report comparisons easier to read.",
-      "evidence": ".scratch/compact-report-ui-20261203",
-      "decisions": [
-        "Hide the two compact summary captions, the quota notice when a reading is present, and the visible Grok Build reading date. Keep reading details available on demand.",
-        "Show the provider name for a single unnamed profile. Keep aliases and show profile numbers when a provider has multiple profiles.",
-        "Show seven days of recorded tokens as small bars in the compact list. Match the donut legend to the providers with a cost slice. Show activity intensity in blue with the provider dots intact.",
-        "Separate Tokens, Cost, and Limits using the pattern reviewed in T3 Code. Show interval totals as bars. Keep the cumulative token line and show exact interval details on demand.",
-        "Keep report cards and the previous values visible during a refresh. Fade in the replacement data when Windows animations are enabled.",
-        "Render the full selected report section without scrolling or stitching viewports. Send a native Windows notification with the saved image when enabled. Report a clipboard failure separately from saving the file.",
-        "Show only providers with known cost in the compact spending list. Keep recorded token usage available in the report. Show a short bar for a recorded zero and a faint guide for an unrecorded day.",
-        "Center each compact provider row vertically and put its seven-day bars to the right of the name. Put the report tabs before the date controls and wrap them when the window is narrow.",
-        "Use translucent cards when acrylic is active. Measure the tray hover from its contents. Give its opening and closing a short fade when Windows animations are enabled, and keep the foreground app active.",
-        "Fit the settings tabs into two rows in a wider tray window. Give the Cost chart more height when the report window can show it.",
-        "Show tokens before cost in the compact total and provider rows. Keep recorded usage visible when the price is missing. The donut still measures spend share.",
-        "Use the counting mascot without a background plate. Keep a light outline for dark surfaces and use darker provider marks on light surfaces.",
-        "Put the Data sources heading and refresh button on the same row. Render shared PNGs at least two pixels per DIP when they fit the image limit. Keep the compact shell corners transparent.",
-        "Use the Fluent concept for the compact summary. Today, 7 days, and 30 days select the period for the total, provider list, and cost donut. Keep the seven-day bars labeled and the activity map on its own date range.",
-        "Add measured summary cards to Tokens, Cost, and Limits. Use the actual peak day, active provider count, spend coverage, next reset, and depletion projection. Fit the token and cost cards into four or two columns, and wrap the change summary at narrow widths.",
-        "Place the share logo in the report header's right column. Collapse the live action area during export and restore the native caption inset afterward."
-      ],
-      "validation": [
-        "Passed 31 focused architecture and projection tests and 16 provider session tests.",
-        "Built and ran an isolated Release x64 Windows fixture. Visually checked the compact list, donut, activity map, and the three report sections in dark mode.",
-        "Checked the exact provider breakdown on a selected bar and opened the full retained fixture history in both Cost and model views.",
-        "Verified that the 30-day report stayed visible while the 7-day report loaded. Exported the 7-day fixture from the top and from a scrolled view. Both PNGs included the entire section and detail rows.",
-        "The final x64 Release build passed with no warnings. Eighteen focused tests passed for the capture and report changes. The isolated build reported Windows notifications enabled. Evidence is in .scratch/report-capture-loading-20261203.",
-        "Registered x64 version 0.0.1.42 under the existing package identity. Verified 459 staged payload files and eight SQLite databases. All 969,010 historical events and their token and price fields matched after launch.",
-        "The installed compact capture produced a Windows notification with the saved PNG as its preview. The system clipboard decoded to the same pixels as the PNG. The registered command-line tool also returned a valid usage report. Evidence is in .scratch/report-screenshot-replacement-20261203/install.",
-        "Built the updated x64 fixture and passed 18 focused tests. Observed recorded zeros, guides for missing days, ZCode excluded from the compact spending list, and the report tabs to the left of the date controls. Evidence is in .scratch/report-toolbar-zero-bars-20261203.",
-        "Registered version 0.0.1.43 under the existing package identity. Verified 459 payload files, eight SQLite databases, app startup, and a valid CLI report. All 969,259 historical events and their token and price fields matched after launch.",
-        "The complete x64 Release check passed with 1,252 tests and an MSIX build before the final appearance changes. After those changes, the x64 MSIX built and all 88 architecture tests passed. The tray placement and projection checks passed 28 tests.",
-        "Captured 22 native WinUI screenshots in light and dark mode with acrylic over a slate and amber sample backdrop. Both use 2,838 synthetic events across 12 models. The WebP files match the source pixels. The fixture also verified that tray hover dismissal kept the foreground window. Evidence is in .scratch/preview7-release-20261203/screens.",
-        "Registered x64 version 0.0.1.44 under the existing package identity. Verified all 459 payload files and eight SQLite databases. Registration preserved all 969,574 event keys and values. The seven-day CLI report passed. The next background collection added 176 events and updated the tokens and estimated cost of one existing Cursor entry. Evidence is in .scratch/preview7-release-20261203/install-glass.",
-        "Passed 10 focused tests and built the x64 fixture. Verified the 1040 by 1514 compact PNG and the 1258 by 3028 full report PNG at 200 percent Windows scaling. The fixture wrote PNGs to a test folder without changing the system clipboard. Verified transparent corners on all 22 light and dark documentation screenshots. Evidence is in .scratch/transparent-mascot-20261204.",
-        "Passed 21 focused tests for the updated compact projection, report projection, and capture contracts. Built the production x64 MSIX. Rendered the three compact periods and all three report sections in an isolated WinUI build at 100 percent scaling. The compact was 440 and 520 DIPs wide. The report was 630 and 1,248 DIPs wide. Evidence is in .scratch/ui-concepts-20261204.",
-        "The follow-up passed 21 focused tests and built a new production x64 MSIX. The compact and report settled on the last requested view after rapid changes with motion enabled and disabled in the fixture. All six report PNGs placed the brand at the same 60-pixel right inset. Evidence is in .scratch/ui-motion-20261204.",
-        "Installed x64 version 0.0.1.47 under the existing package identity. Verified 513 payload files, eight SQLite databases, normal app startup, and a seven-day report from the registered CLI. All 976,712 historical events kept their tokens and prices after launch. Evidence is in .scratch/ui-motion-20261204/install-0.0.1.47."
-      ],
-      "limits": [
-        "The installed compact capture has file, clipboard, and native notification evidence. The expanded notification preview and a capture of the installed report still need visual verification.",
-        "The updated report was rendered at 630 and 1,248 DIPs. Real-data visual acceptance, physical keyboard navigation, and additional DPI settings remain unverified.",
-        "The immediate compact capture after a period switch could miss SVG provider marks. The visual check waited for the marks to load."
-      ]
-    },
     {
       "id": "maintenance-2026-11-17",
       "title": "Update provider pricing and review stable dependencies",
@@ -353,68 +217,6 @@
       "nextAction": "Await a user or external-state change: screen control must remain stopped by explicit user choice, and the exact approved staging deletion is rejected by tool policy. Do not retry deletion through another method, resume screen control, repeat completed checks, push or publish."
     },
     {
-      "id": "statusline-hangs-and-readme-captures-2026-10-30",
-      "title": "Stop hung status line and hook processes, and refresh README captures from sample data",
-      "status": "in_review",
-      "steps": [
-        "Stop the 27 orphaned claude statusline processes.",
-        "Bound status line and hook input reads with a deadline; coalesce overlapping hook refreshes.",
-        "Make --test-use-sample apply before the first dashboard pass and keep sample callbacks on the UI thread.",
-        "Capture the tray view and report from sample and synthetic data; replace the old report PNGs.",
-        "Reinstall as 0.0.1.32 and refresh the docs site captures in light theme, fitted to the 5:6 frames.",
-        "Remove the dead Report charts appearance option and the chart styles only it could select; reinstall as 0.0.1.33; replace the stale catalog stat on the site."
-      ],
-      "decisions": [
-        "Ghostex runs the status line through gxserver; when a slow call is abandoned, tokenusage was orphaned with the pipe still open and read until an end of stream that never came.",
-        "Blocked console and pipe reads ignore cancellation, so the 2-second deadline is raced and the abandoned read ends with the process.",
-        "Hook refreshes share a named semaphore per data directory plus a pending event, so at most one refresh runs and one more pass follows.",
-        "README captures use a synthetic data folder written through the real repository and history APIs; the folder was checked unchanged after capture.",
-        "The provider trend is the only chart left, so it keeps the smooth line and a single bar for a one-day window; stacked areas, steps, straight lines, multi-day bars, and two-hour slots were removed with the option."
-      ],
-      "nextAction": "Review the diff and commit.",
-      "validation": {
-        "tests": "1194 tests passed across 5 projects after the chart option removal.",
-        "process": "Installed pre-fix build waited 12.5 s on a 12 s open pipe; fixed build exited at 2.4 s (status line) and 2.5 s (hook). Three overlapping hook stops: two exited in under 1.3 s, one refreshed in 6.3 s.",
-        "captures": "Tray view from sample mode and report from a synthetic data folder; the folder held only its 2142 synthetic events after capture.",
-        "installation": "Registered 0.0.1.33; 571375 events retained, 0 recorded-price changes, 7 SQLite quick checks passed, 3 Codex profiles; the saved appearance file loads unchanged. Installed status line with an open pipe exits in 2.6 s.",
-        "site": "Edge headless render of docs/index.html: dashboard and donut captures fill their 5:6 frames.",
-        "ui": "Appearance options without Report charts and the Claude provider trend rendered from a portable build on a scratch data folder."
-      }
-    },
-    {
-      "id": "slim-providers-and-ui-2026-10-29",
-      "title": "Slim providers and UI, rebuild the report, add claude-swap accounts, and remove attribution",
-      "status": "in_review",
-      "steps": [
-        "Commit the pending work as a baseline.",
-        "Remove leftover prepared, blocked, and opt-in provider code, strings, docs, and tests.",
-        "Remove the usage, providers, cursor, grok, and zcode management commands and the redundant claude subcommands.",
-        "Show today, the 30-day period, the per-agent list, and quota on the dashboard by default.",
-        "Move screenshots, Claude history, and dashboard layout to an Advanced tab.",
-        "Rebuild the report: quota pace to the reset, a change waterfall, tokens per day, recent resets with tokens per 1%, and a detail table.",
-        "Add claude-swap (cswap list --json) accounts next to code-swap accounts.",
-        "Remove session, project, and operation attribution, saved comparisons, and their views; schema 13 drops the tables.",
-        "Run build and tests, refresh the code map, capture the report, dashboard, and accounts, and replace the local install."
-      ],
-      "decisions": [
-        "No OpenRouter or Vercel key exists on this machine, so both opt-in connections stay removed.",
-        ".roadtrip calls tokenusage.exe report --from --to [--agent] --format json (tokenusage.report.v1); report is unchanged.",
-        "Installed ZCode hooks call zcode stop-hook, so that one entry point stays and routes to hook stop.",
-        "The donut and heatmap views stay as an opt-in header toggle; the list is the default.",
-        "Report cycles follow the provider schedule (expected reset minus the window); the stored start is used only when later.",
-        "Account quotas show no token ratio because local logs cannot be assigned to one account.",
-        "Claude parser 4 already stored message timestamps; schema 13 marks them as timestamped instead of bumping the parser, because a parser change with partial reads withholds batches and would stall a large Claude history.",
-        "claude-swap usage is read from its own cache; TokenUsage sends no request and opens no profile credentials."
-      ],
-      "nextAction": "Review the diff and decide on commit; regenerate README report screenshots with synthetic data if wanted.",
-      "validation": {
-        "build": "dotnet build TokenUsage.slnx -c Debug -p:Platform=x64 passed; Release MSIX built.",
-        "tests": "1195 tests passed across 5 projects (Architecture 89, CLI 96, Windows 183, Core 291, Providers 536). Claude source tests need CLAUDE_CONFIG_DIR unset.",
-        "ui": "Portable Debug build on a scratch LocalState copy: report (top, change, resets, detail), dashboard with claude-swap accounts, and Options accounts captured.",
-        "installation": "Registered 0.0.1.31; usage DB migrated to schema 13; 561760 events retained, 0 recorded-price changes, no token regressions, 6 SQLite quick checks passed, 3 Codex profiles preserved. Backup in .local/backups/report-cswap-20261030."
-      }
-    },
-    {
       "id": "project-refresh-2026-10-19",
       "title": "Refresh dependencies and providers, replace the local build, and review cleanup",
       "status": "in_progress",
@@ -525,31 +327,6 @@
       "result": "GitHub still distributes preview.5 without a signed MSIX. The release signing environment variables and GitHub WINDOWS_CERTIFICATE secrets are not configured.",
       "nextAction": "Choose the signing channel and configure its credentials in a secure store, then qualify the exact release assets before publication.",
       "limit": "Keep the existing package identity and publisher. Publication requires explicit authority."
-    },
-    {
-      "id": "prototype-ui-polish-2026-12-04",
-      "title": "Bring the compact and report views closer to the Fluent prototypes",
-      "status": "in_review",
-      "objective": "Match the A · Fluent compact prototype and the report prototype. Keep glass mode, light and dark themes, motion, and window corners correct.",
-      "evidence": ".scratch/ui-polish-20261204",
-      "decisions": [
-        "Round the tray windows with the DWM round corner preference instead of a window region. Set it once with the borderless frame. The shell radius is 8 to match.",
-        "Glass mode swaps each surface brush between its solid and glass color in both themes. Shared images use the opaque shell color of the current theme.",
-        "The compact view uses a segmented period bar, a large total with a split unit, a provider share bar, and cards with uppercase section labels for local usage, provider share, the activity map, and live quotas. Depleted quotas get a red tint.",
-        "Quota rings and bars ease to new values when Windows animations are on. The report uses segmented tabs, larger KPI values, legend pills, hover rows without dividers, and a share bar in the detail table.",
-        "Icon buttons use an explicit press-release storyboard instead of a generated visual transition."
-      ],
-      "validation": [
-        "Passed all 91 architecture tests and all 179 Platform.Windows tests. The Debug x64 app build passed.",
-        "Rendered the three compact periods, the donut view, and all three report sections in an isolated WinUI build in dark and light themes. The dark run had motion on; the compact settled 945 to 1,067 ms after three rapid view changes. The light report header wraps at 630 DIPs.",
-        "The x64 Release gate passed 1,256 tests and built the MSIX. Installed x64 version 0.0.1.48 under the existing package identity after an exact data backup. Verified 513 payload files, eight SQLite databases, app startup, and a seven-day report from the registered CLI. All 978,302 historical events kept their tokens and prices after launch. Evidence is in .scratch/ui-polish-20261204/install-0.0.1.48."
-      ],
-      "limits": [
-        "Glass mode and DWM window corners were not captured over a real desktop backdrop; the share capture flattens onto the shell color.",
-        "During startup refresh the fixture UI thread was busy for several seconds on a shared machine, which delays storyboard completion. The rapid-switch check passed, but the margin is small.",
-        "The share capture can miss SVG provider marks in list rows; the earlier build showed the same gap."
-      ],
-      "nextAction": "Use the installed 0.0.1.48 build and check glass mode, window corners, and motion on the real desktop."
     }
   ],
   "decisions": [
@@ -560,3 +337,4 @@
     "Local topic commits are authorized after final diff review. Preserve prior work; no branch change, push, publication, or screen control."
   ]
 }
+
