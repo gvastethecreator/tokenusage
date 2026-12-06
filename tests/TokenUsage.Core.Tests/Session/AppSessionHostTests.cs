@@ -10,13 +10,17 @@ public sealed class AppSessionHostTests
     private static readonly DateTimeOffset Now =
         new(2026, 7, 25, 18, 0, 0, TimeSpan.Zero);
 
-    [Fact]
-    public async Task StartRunsInitialAndPeriodicRefreshThenStopEndsLifetime()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StartRunsInitialAndPeriodicRefreshThenStopEndsLifetime(bool forceInitial)
     {
         using var folder = new TemporaryFolder();
         var provider = new RecordingProvider("codex", CreateSnapshot("codex", 20m));
+        var claude = new RecordingProvider("claude", CreateSnapshot("claude", 30m));
+        var grok = new RecordingProvider("grok", CreateSnapshot("grok", 40m));
         var delay = new ControlledDelay();
-        await using AppSessionHost host = CreateHost(folder, [provider], delay.DelayAsync);
+        await using AppSessionHost host = CreateHost(folder, [provider, claude, grok], delay.DelayAsync);
         var reasons = new List<AppSessionRefreshReason>();
         var periodicCompleted = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
@@ -32,7 +36,7 @@ public sealed class AppSessionHostTests
             }
         };
 
-        await host.StartAsync();
+        await host.StartAsync(forceRefresh: forceInitial);
         Assert.Equal(1, provider.RefreshCalls);
         await delay.Requested.Task.WaitAsync(TimeSpan.FromSeconds(2));
 
@@ -41,7 +45,11 @@ public sealed class AppSessionHostTests
         await host.RefreshAsync(AppSessionRefreshReason.Manual, forceRefresh: true);
         await host.StopAsync();
 
-        Assert.Equal(3, provider.RefreshCalls);
+        foreach (RecordingProvider reader in new[] { provider, claude, grok })
+        {
+            Assert.Equal(3, reader.RefreshCalls);
+            Assert.Equal([forceInitial, false, true], reader.ForceRequests);
+        }
         Assert.Equal(
             [
                 AppSessionRefreshReason.Initial,
@@ -212,6 +220,7 @@ public sealed class AppSessionHostTests
         public ProviderDescriptor Descriptor { get; }
 
         public int RefreshCalls { get; private set; }
+        public List<bool> ForceRequests { get; } = [];
 
         public TaskCompletionSource SecondCall { get; } = new(
             TaskCreationOptions.RunContinuationsAsynchronously);
@@ -222,6 +231,7 @@ public sealed class AppSessionHostTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             RefreshCalls++;
+            ForceRequests.Add(context.ForceRefresh);
             if (RefreshCalls >= 2)
             {
                 SecondCall.TrySetResult();

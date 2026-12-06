@@ -257,7 +257,6 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
             }
 
             // The preview reads all Claude history, so it runs only here, and recovery only when it finds records to add.
-            bool recovered = false;
             if (general.CanRecoverClaudeHistory)
             {
                 FixStatus = _getString("ProviderFixHistoryChecking");
@@ -271,7 +270,6 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
 
                 if (recovery is { Completed: true, Added: > 0 })
                 {
-                    recovered = true;
                     done.Add(Format("ProviderFixHistoryFormat", recovery.Added));
                 }
                 else if (preview is null || (preview.Added > 0 && recovery is not { Completed: true }))
@@ -281,7 +279,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
             }
 
             string[] incomplete = IncompleteProviders;
-            if ((incomplete.Length > 0 || recovered) && _refresh is not null)
+            if (_refresh is not null)
             {
                 FixStatus = _getString("ProviderFixRefreshing");
                 await _refresh();

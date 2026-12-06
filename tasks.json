@@ -43,7 +43,7 @@
         "After upgrading, the first refresh replays the Claude history once (about 70 s) because the receipt key changed; it does not repeat.",
         "Open follow-up: inside the app the local scan takes about 11-13 s against 3.3 s in the CLI; not yet investigated."
       ],
-      "next": "Review Phase E and its proposed commit before any installation change. The app-versus-CLI scan timing and live memory totals remain open performance follow-ups.",
+      "next": "Review Phase F, its proposed commits and isolated visual proof before any installation change. The app-versus-CLI scan timing and live memory totals remain open performance follow-ups.",
       "evidence": [
         "Code cleanup: removed dead code, test-only report surface, unreleased schema readers and pre-preview.6 migrations (net -1,750 lines). A fresh usage database matches the real migrated schema-14 database object for object. Core 286, Providers 595, Cli 100, Architecture 91 and Platform.Windows 179 tests passed.",
         "Tests and CI: the OpenCode opt-in smoke is excluded from the gate like the Windows opt-in tests; the pricing workflow test checks SHA pinning instead of fixed SHAs; about 37 implementation-text assertions were removed from the architecture rules with every test kept; CI cancels superseded runs; Dependabot is monthly and grouped. A single solution build in check.ps1 measured slower (67.1 s against 60.3 s) and was not kept. Architecture 91 and Providers 594 tests passed.",
@@ -61,7 +61,8 @@
         "Final round, Phase B: add Icons quota display with paired weekly and session values, account and scope badges, and structured tooltips. See .scratch/codex-final-20261206/B/REPORT.md for synthetic isolated proof, the projection test, gate log, and remaining limits.",
         "Final round, Phase C: add backdrop types, intensity, contrast-limited surface tint and native material sharing. See .scratch/codex-final-20261206/C/REPORT.md for the schema migration, isolated proof, idle measurements, gate log, and limits.",
         "Final round, Phase D: skip unchanged Antigravity, Cursor, Grok, Claude, claude-swap and Copilot refresh work, propagate forced refresh, and make the quota publication test wait for the host queue. See .scratch/codex-final-20261206/D/REPORT.md for the paired synthetic measurements, rejected idle release experiment, tests and remaining limits.",
-        "Final round, Phase E: remove explanatory quota lines from the compact dashboard and tray account list, retain source, status and last reading in structured tooltips and accessible names, and reveal the attention mark only on hover or keyboard focus. See .scratch/codex-final-20261206/E/REPORT.md for isolated proof, checks and limits."
+        "Final round, Phase E: remove explanatory quota lines from the compact dashboard and tray account list, retain source, status and last reading in structured tooltips and accessible names, and reveal the attention mark only on hover or keyboard focus. See .scratch/codex-final-20261206/E/REPORT.md for isolated proof, checks and limits.",
+        "Final round, Phase F: use Title Case captions, separate icon quota tiles with stacked weekly and session values, soften keyboard focus, and force live quota refresh including initial startup and Fix issues. See .scratch/codex-final-20261206/F/REPORT.md for proof, checks and limits."
       ]
     },
     {

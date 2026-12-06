@@ -218,7 +218,7 @@ public sealed class LiveDashboardSession : IDisposable
                     _startupLocalRefreshVersion = version;
                 }
 
-                await _host.StartAsync(cancellationToken).ConfigureAwait(true);
+                await _host.StartAsync(forceRefresh, cancellationToken).ConfigureAwait(true);
             }
             else
             {

@@ -20,7 +20,8 @@ public sealed class ClaudeUsageRuntimeTests
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(1) };
             var consent = new ClaudeLimitsConsentStore(ClaudeLimitsConsentStore.DefaultPath(root));
             var runtime = new ClaudeUsageRuntime(settings, consent, client, "UTC");
-            var context = new RefreshContext(TimeProvider.System, forceRefresh: true);
+            var clock = new TestClock(DateTimeOffset.UtcNow);
+            var context = new RefreshContext(clock, forceRefresh: true);
 
             Assert.IsType<ProviderOutcome.TransientFailure>(await runtime.RefreshAsync(context, default));
             Assert.Equal(0, handler.Calls);
@@ -47,7 +48,13 @@ public sealed class ClaudeUsageRuntimeTests
             var success = Assert.IsType<ProviderOutcome.Success>(await runtime.RefreshAsync(context, default));
             Assert.Equal("Max (5x)", success.Snapshot.PlanLabel);
             Assert.Equal(100m, Assert.Single(success.Snapshot.Metrics.OfType<ProgressMetricSnapshot>()).Used);
-            context = new RefreshContext(TimeProvider.System, success.Snapshot, forceRefresh: true);
+            context = new RefreshContext(clock, success.Snapshot, forceRefresh: true);
+            var limited = Assert.IsType<ProviderOutcome.Throttled>(await runtime.RefreshAsync(context, default));
+            Assert.Same(success.Snapshot, limited.LastGood);
+            Assert.Equal(clock.GetUtcNow().AddSeconds(30), limited.RetryAtUtc);
+            Assert.Same(success.Snapshot, Assert.IsType<ProviderOutcome.Success>(await runtime.RefreshAsync(
+                new RefreshContext(clock, success.Snapshot), default)).Snapshot);
+            Assert.Equal(1, handler.Calls);
             await File.WriteAllTextAsync(settings.SettingsPath,
                 """{"statusLine":{"type":"command","command":"wrapper --command 'tokenusage claude statusline'"}}""");
             Assert.Equal(ClaudeIntegrationStatus.NotInstalled, settings.GetStatusLineStatus());
@@ -58,6 +65,7 @@ public sealed class ClaudeUsageRuntimeTests
             Assert.Contains("sign in", unavailable.Error.Message, StringComparison.Ordinal);
             await File.WriteAllTextAsync(path, credentials);
 
+            clock.Advance(TimeSpan.FromSeconds(30));
             handler.Status = HttpStatusCode.Unauthorized;
             var failure = Assert.IsType<ProviderOutcome.TransientFailure>(await runtime.RefreshAsync(context, default));
             Assert.Same(success.Snapshot, failure.LastGood);
@@ -65,11 +73,13 @@ public sealed class ClaudeUsageRuntimeTests
             Assert.Contains("/login", failure.Error.Message, StringComparison.Ordinal);
             Assert.Equal(credentials, await File.ReadAllTextAsync(path));
 
+            clock.Advance(TimeSpan.FromSeconds(30));
             handler.Status = HttpStatusCode.OK;
             handler.Payload = "{\"limits\":[{\"kind\":\"weekly_scoped\",\"scope\":null,\"percent\":26}]}";
             var contract = Assert.IsType<ProviderOutcome.ContractFailure>(await runtime.RefreshAsync(context, default));
             Assert.Same(success.Snapshot, contract.LastGood);
 
+            clock.Advance(TimeSpan.FromSeconds(30));
             handler.StallBody = true;
             failure = Assert.IsType<ProviderOutcome.TransientFailure>(
                 await runtime.RefreshAsync(context, default).WaitAsync(TimeSpan.FromSeconds(5)));
@@ -84,17 +94,34 @@ public sealed class ClaudeUsageRuntimeTests
             Assert.Contains("expired", failure.Error.Message, StringComparison.Ordinal);
             Assert.Contains("/usage", failure.Error.Message, StringComparison.Ordinal);
             await File.WriteAllTextAsync(path, credentials);
+            clock.Advance(TimeSpan.FromSeconds(30));
+            handler.Status = HttpStatusCode.TooManyRequests;
+            handler.RetryAfter = TimeSpan.FromMinutes(2);
+            var throttled = Assert.IsType<ProviderOutcome.Throttled>(await runtime.RefreshAsync(context, default));
+            Assert.Equal(clock.GetUtcNow().AddMinutes(2), throttled.RetryAtUtc);
+            Assert.Same(success.Snapshot, throttled.LastGood);
+            clock.Advance(TimeSpan.FromSeconds(30));
+            Assert.IsType<ProviderOutcome.Throttled>(await runtime.RefreshAsync(context, default));
+            Assert.Equal(5, handler.Calls);
+            clock.Advance(TimeSpan.FromSeconds(90));
+            handler.Status = HttpStatusCode.OK;
             handler.Payload = "{\"limits\":[{\"kind\":\"weekly_all\",\"percent\":100,\"resets_at\":null}]}";
             handler.BeforeResponse = async () => { await consent.DisableAsync(); };
             Assert.IsType<ProviderOutcome.NotConfigured>(await runtime.RefreshAsync(context, default));
             await File.WriteAllTextAsync(path, "not-readable-credentials");
             Assert.IsType<ProviderOutcome.NotConfigured>(await runtime.RefreshAsync(context, default));
-            Assert.Equal(5, handler.Calls);
+            Assert.Equal(6, handler.Calls);
         }
         finally
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    private sealed class TestClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+        public void Advance(TimeSpan time) => now += time;
     }
 
     private sealed class StalledContent : HttpContent
@@ -112,6 +139,7 @@ public sealed class ClaudeUsageRuntimeTests
         public bool StallBody { get; set; }
         public Func<Task>? BeforeResponse { get; set; }
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
+        public TimeSpan? RetryAfter { get; set; }
         public string Payload { get; set; } = "{\"limits\":[{\"kind\":\"weekly_all\",\"percent\":100,\"resets_at\":null}]}";
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -124,11 +152,13 @@ public sealed class ClaudeUsageRuntimeTests
             Assert.Equal("oauth-2025-04-20", Assert.Single(request.Headers.GetValues("anthropic-beta")));
             if (BeforeResponse is not null)
                 await BeforeResponse();
-            return new HttpResponseMessage(Status)
+            var response = new HttpResponseMessage(Status)
             {
                 RequestMessage = request,
                 Content = StallBody ? new StalledContent() : new StringContent(Payload),
             };
+            if (RetryAfter is { } delay) response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(delay);
+            return response;
         }
     }
 }
