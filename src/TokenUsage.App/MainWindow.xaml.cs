@@ -156,6 +156,7 @@ public sealed partial class MainWindow : Window, IDisposable
         _trayIcon = new TrayIconHost(
             _windowHandle,
             GetIconPath(),
+            GetIconPath("AppIconLight.ico"),
             GetString("TrayTooltip"),
             new TrayMenuLabels(
                 GetString("TrayMenuUpdate"),
@@ -875,10 +876,10 @@ public sealed partial class MainWindow : Window, IDisposable
         _trayIcon = null;
     }
 
-    internal static string GetIconPath()
+    internal static string GetIconPath(string fileName = "AppIcon.ico")
     {
         var appLocalPath = Path.GetFullPath(
-            Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
+            Path.Combine(AppContext.BaseDirectory, "Assets", fileName));
         if (File.Exists(appLocalPath))
         {
             return appLocalPath;
@@ -887,7 +888,7 @@ public sealed partial class MainWindow : Window, IDisposable
         // WAP places app binaries in a child folder while package assets stay
         // at the package root.
         var packageRootPath = Path.GetFullPath(
-            Path.Combine(AppContext.BaseDirectory, "..", "Assets", "AppIcon.ico"));
+            Path.Combine(AppContext.BaseDirectory, "..", "Assets", fileName));
         return File.Exists(packageRootPath)
             ? packageRootPath
             : appLocalPath;
