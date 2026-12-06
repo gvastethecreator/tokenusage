@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.UI.Xaml;
 
 namespace TokenUsage.App.Views.Dashboard;
@@ -18,9 +17,6 @@ public sealed partial class CompactUsageDashboard
 
     public static string CostCurrency(string? text) =>
         TrySplitCurrency(text, out _, out string currency) ? " " + currency : string.Empty;
-
-    public static string Caps(string? text) =>
-        (text ?? string.Empty).ToUpper(CultureInfo.CurrentUICulture);
 
     public static double CostOpacity(bool hasCostData) => hasCostData ? 1 : 0.55;
 

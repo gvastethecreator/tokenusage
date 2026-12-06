@@ -78,11 +78,10 @@
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="MinWidth" Value="176" />
             </Style>
-            <!-- Uppercase section caption used inside cards. -->
+            <!-- Section caption used inside cards. -->
             <Style x:Key="TokenUsageSectionLabelStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="11.5" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="CharacterSpacing" Value="60" />
                 <Setter Property="Foreground" Value="{ThemeResource TokenUsageTextMutedBrush}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
