@@ -8,9 +8,11 @@ public sealed record QuotaIconGroup(string ProviderId, string Key, string Provid
     string Note = "");
 
 public sealed record QuotaIconTile(string ProviderId, string RevealKey, string Badge,
-    string LeftValue, string RightValue, QuotaUsageLevel LeftLevel, QuotaUsageLevel RightLevel,
+    string WeeklyValue, string SessionValue, QuotaUsageLevel WeeklyLevel, QuotaUsageLevel SessionLevel,
     bool HasAttention, bool IsDepleted, string AutomationName, TooltipContent Tooltip)
 {
+    public bool HasWeekly => WeeklyValue.Length > 0;
+    public bool HasSession => SessionValue.Length > 0;
     public bool HasBadge => Badge.Length > 0;
     public string AutomationId => "QuotaIcon." + RevealKey;
 }
