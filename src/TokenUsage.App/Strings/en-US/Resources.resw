@@ -616,7 +616,7 @@
   <data name="QuotaDisplayBars" xml:space="preserve"><value>Bars</value></data>
   <data name="QuotaDisplayNumbers" xml:space="preserve"><value>Numbers only</value></data>
   <data name="QuotaDisplayIcons" xml:space="preserve"><value>Icons</value></data>
-  <data name="QuotaDisplayDescription" xml:space="preserve"><value>Choose rings, bars, numbers, or a compact row of provider icons. Icons show the long window on the left and the session on the right; focus or click a tile for details.</value></data>
+  <data name="QuotaDisplayDescription" xml:space="preserve"><value>Choose rings, bars, numbers, or a compact row of provider icons. Icons show each provider mark with the weekly reading above the session reading; hover or focus a tile for details.</value></data>
   <data name="QuotaIconPayAsYouGoLabel" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="QuotaIconPlanLabel" xml:space="preserve"><value>Plan</value></data>
   <data name="AccountQuotaNoReading.Text" xml:space="preserve"><value>No reading</value></data>
