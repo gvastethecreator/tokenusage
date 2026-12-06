@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    x:Class="TokenUsage.App.Controls.QuotaRowResources"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TokenUsage.App.Controls"
+    xmlns:dashboard="using:TokenUsage.App.ViewModels.Dashboard">
+    <Style x:Key="QuotaRowGridStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="ColumnSpacing" Value="10" />
+        <Setter Property="RowSpacing" Value="2" />
+    </Style>
+    <Style x:Key="QuotaRowReadingStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <DataTemplate x:Key="QuotaWindowRowTemplate" x:DataType="dashboard:QuotaWindow">
+        <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True"
+            UseSystemFocusVisuals="True" Padding="0" HorizontalContentAlignment="Stretch"
+            AutomationProperties.Name="{x:Bind DisplayAutomationName}" AutomationProperties.HelpText="{x:Bind UsedText}">
+            <ToolTipService.ToolTip>
+                <ToolTip Style="{StaticResource TokenUsageRichToolTipStyle}">
+                    <controls:InfoTooltip Model="{x:Bind Tooltip}" />
+                </ToolTip>
+            </ToolTipService.ToolTip>
+            <Grid>
+                <Border Background="{ThemeResource TokenUsageDepletedBrush}"
+                    BorderBrush="{ThemeResource TokenUsageDepletedStrokeBrush}" BorderThickness="1"
+                    CornerRadius="14" Visibility="{x:Bind IsDepleted}" />
+                <Grid Style="{StaticResource QuotaRowGridStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="{x:Bind IndicatorWidth}" MinHeight="{x:Bind IndicatorWidth}" VerticalAlignment="Center">
+                        <controls:QuotaMeter Width="44" Height="44" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{x:Bind ShowRing}" RemainingValue="{x:Bind ColorRemainingPercent}"
+                            TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}"
+                            AutomationProperties.AutomationId="{x:Bind PaceAutomationId}" AutomationName="{x:Bind DisplayAutomationName}" />
+                        <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="22" Height="22"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <controls:QuotaTitleRow>
+                            <Grid HorizontalAlignment="Left" ColumnSpacing="5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <FontIcon Grid.Column="1" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                    Foreground="{ThemeResource QuotaCautionBrush}" Visibility="{x:Bind HasAttention}"
+                                    controls:QuotaAttention.Track="True" IsHitTestVisible="False"
+                                    AutomationProperties.AutomationId="QuotaAttention" AutomationProperties.AccessibilityView="Raw" />
+                            </Grid>
+                            <controls:QuotaMeter Height="5" IsBar="True" Visibility="{x:Bind ShowBar}"
+                                TargetValue="{x:Bind RemainingPercent}" RevealKey="{x:Bind RemainingMeterKey}"
+                                RemainingValue="{x:Bind ColorRemainingPercent}" AutomationName="{x:Bind DisplayAutomationName}" />
+                            <Grid>
+                                <!-- Reserve one decimal as well as the longest whole percentage, at the current text scale. -->
+                                <TextBlock x:Uid="QuotaReadingWidthProbe" Style="{StaticResource QuotaRowReadingStyle}"
+                                    Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Text="{x:Bind CompactRemainingText}" Style="{StaticResource QuotaRowReadingStyle}" />
+                            </Grid>
+                        </controls:QuotaTitleRow>
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind WindowDetailText}" FontSize="12.5"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ResetText}" FontSize="12.5"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ContentControl>
+    </DataTemplate>
+</ResourceDictionary>

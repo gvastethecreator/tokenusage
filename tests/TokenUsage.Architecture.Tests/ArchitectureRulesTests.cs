@@ -445,6 +445,7 @@ public sealed class ArchitectureRulesTests
         string[] compactQuotaSurfaces =
         [
             Path.Combine(appRoot, "App.xaml"),
+            Path.Combine(appRoot, "Controls", "QuotaRowResources.xaml"),
             Path.Combine(appRoot, "Views", "Dashboard", "CompactUsageDashboard.xaml"),
         ];
 

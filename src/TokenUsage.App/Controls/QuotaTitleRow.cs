@@ -6,8 +6,8 @@ namespace TokenUsage.App.Controls;
 
 /// <summary>
 /// The title line of a quota row: a label, a thin meter and the reading, in that child order.
-/// The label keeps its natural width up to <see cref="MaximumLabelShare"/> of the line (a longer
-/// label trims there), the reading sits at the right edge, and the meter takes the space between
+/// The inline label column is shared across rows, capped by <see cref="MaximumLabelShare"/> of
+/// the line (longer labels trim), the measured reading column sits at the right edge, and the meter takes the space between
 /// them, centered on the label's line. When that space would fall under <see cref="MinimumMeterWidth"/>
 /// at a large Windows text size, the meter moves to its own full-width line below. With normal
 /// text, trim the label to preserve the inline meter. A collapsed meter (ring display) leaves
@@ -26,6 +26,7 @@ public sealed partial class QuotaTitleRow : Panel
 
     /// <summary>The narrowest label share beside a meter, for a very narrow line.</summary>
     private const double MinimumLabelWidth = 56;
+    private const double PreferredLabelWidth = 96;
 
     /// <summary>The label's largest share of the line beside a meter, so the meter still reads as a bar.</summary>
     public const double MaximumLabelShare = 0.6;
@@ -71,9 +72,11 @@ public sealed partial class QuotaTitleRow : Panel
 
         double besideReading = Math.Max(0, width - readingWidth - spacing);
         double besideMeter = Math.Max(0, besideReading - spacing - MinimumMeterWidth);
+        // Reserve the same label column for short and long titles; the reading probe grows with text scale.
         // Keep the bar inline even when a normal-size label needs to trim. Large text can move
         // the meter below rather than compressing the label to a few characters.
-        double inlineLabel = Math.Min(natural, Math.Max(MinimumLabelWidth, width * MaximumLabelShare));
+        double inlineLabel = Math.Min(Math.Max(PreferredLabelWidth, readingWidth * 1.25),
+            Math.Max(MinimumLabelWidth, width * MaximumLabelShare));
         bool largeText = Math.Max(label.DesiredSize.Height, reading.DesiredSize.Height) > 24;
         _stacked = hasMeter && largeText && besideMeter < inlineLabel;
         _labelWidth = !hasMeter || _stacked ? Math.Min(natural, besideReading) : Math.Min(inlineLabel, besideMeter);

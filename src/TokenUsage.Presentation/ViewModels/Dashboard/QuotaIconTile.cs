@@ -55,7 +55,7 @@ public static class QuotaIconProjector
                     .Concat(rows.Select(r => $"{r.Label}: {r.Value}")).Append(note));
                 string key = $"{group.Key}|{left?.LayoutMetricId}|{right?.LayoutMetricId}|{scope}";
                 tiles.Add(new(group.ProviderId, key, "", Value(left), Value(right), Level(left), Level(right),
-                    attention, windows.Any(w => w.CompactRemainingLabel is null && w.ColorRemainingPercent <= 0),
+                    attention, windows.Any(w => w.IsDepleted),
                     accessible, tooltip));
             }
         }

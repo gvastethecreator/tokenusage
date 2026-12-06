@@ -146,12 +146,13 @@ public sealed record QuotaWindow(
     string LabelEvidenceText = "")
 {
     public QuotaDisplayStyle DisplayStyle { get; init; } = QuotaDisplayStyle.Rings;
-    public bool ShowRing => DisplayStyle == QuotaDisplayStyle.Rings;
-    public bool ShowBar => DisplayStyle == QuotaDisplayStyle.Bars;
+    public bool ShowRing => DisplayStyle == QuotaDisplayStyle.Rings && CompactRemainingLabel is null;
+    public bool ShowBar => DisplayStyle == QuotaDisplayStyle.Bars && CompactRemainingLabel is null;
     // The detailed quota rows retain their numeric text when neither meter is shown.
     public bool ShowIcons => DisplayStyle == QuotaDisplayStyle.Icons;
     public QuotaIconWindowRole IconRole { get; init; } = QuotaIconWindowRole.Weekly;
-    public double IndicatorWidth => ShowRing ? 44 : 24;
+    public double IndicatorWidth => DisplayStyle == QuotaDisplayStyle.Rings ? 44 : 24;
+    public bool IsDepleted => CompactRemainingLabel is null && ColorRemainingPercent <= 0;
 
     public bool IsWithinLimit => !IsNearLimit;
 

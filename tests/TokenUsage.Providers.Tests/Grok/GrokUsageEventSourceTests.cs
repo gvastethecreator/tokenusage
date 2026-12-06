@@ -96,6 +96,8 @@ public sealed class GrokUsageEventSourceTests
         Assert.True(expired.Window.HasAttention);
         Assert.Equal("GrokQuotaWaitingForReading", expired.Window.RemainingText);
         Assert.False(expired.Window.ShowRing || expired.Window.ShowBar);
+        Assert.Equal(44d, expired.Window.IndicatorWidth);
+        Assert.False(expired.Window.IsDepleted);
     }
 
     [Fact]

@@ -46,6 +46,10 @@ public sealed class TooltipProjectionTests
              new TooltipRow("Weekly · Fable", "100% left · resets in 6 d 7 h")],
             tooltip.Rows);
         Assert.False(tooltip.HasNote);
+        var noWindows = account with { Windows = [] };
+        var bars = noWindows with { DisplayStyle = TokenUsage.Core.Appearance.QuotaDisplayStyle.Bars };
+        Assert.Equal((44d, 24d), (noWindows.IndicatorWidth, bars.IndicatorWidth));
+        Assert.False(noWindows.HasSameContent(bars));
         Assert.All(account.Windows, window =>
         {
             Assert.True(window.HasAttention);

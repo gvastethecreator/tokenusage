@@ -422,6 +422,7 @@
   <data name="AppearanceUnavailable" xml:space="preserve"><value>Appearance settings cannot be read. Changes are disabled.</value></data>
   <data name="AppearanceSaveFailed" xml:space="preserve"><value>Appearance settings could not be saved.</value></data>
   <data name="AppearanceRemainingPercentFormat" xml:space="preserve"><value>{0:0.#}% left</value></data>
+  <data name="QuotaReadingWidthProbe.Text" xml:space="preserve"><value>99.9% used</value></data>
   <data name="AppearanceUsedPercentFormat" xml:space="preserve"><value>{0:0.#}% used</value></data>
   <data name="AppearanceResetExactFormat" xml:space="preserve"><value>Resets {0}</value></data>
   <data name="AppearanceResetExactUnavailable" xml:space="preserve"><value>Exact reset unavailable</value></data>

@@ -4,6 +4,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Align compact live quota rows across providers and accounts, with uniform spacing, icon positions and shared inline bar and percentage columns.
+
 - Use Title Case for compact and settings section captions, with quiet keyboard focus rings in light and dark themes.
 - Put the provider mark to the left of stacked weekly and session percentages in Icons mode, with individual tile boundaries and readable wrapping.
 - Refresh reloads live quota readers even during first startup; Fix issues always refreshes them too. Claude requests respect a 30-second minimum interval and server retry limits.
