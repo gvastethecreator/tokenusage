@@ -44,7 +44,11 @@ internal static class NativeMethods
     internal const uint NifTip = 0x00000004;
     internal const uint ImageIcon = 1;
     internal const uint LrLoadFromFile = 0x00000010;
-    internal const uint LrDefaultSize = 0x00000040;
+    internal const int SmCxSmallIcon = 49;
+    internal const uint WmSettingChange = 0x001A;
+    internal const uint WmDisplayChange = 0x007E;
+    internal const uint WmDpiChanged = 0x02E0;
+    internal const int MonitorDpiTypeEffective = 0;
 
     internal const uint MfString = 0x00000000;
     internal const uint MfSeparator = 0x00000800;
@@ -189,6 +193,12 @@ internal static class NativeMethods
 
     [DllImport("user32.dll", SetLastError = true)]
     internal static extern uint GetDpiForWindow(nint window);
+
+    [DllImport("user32.dll")]
+    internal static extern int GetSystemMetricsForDpi(int index, uint dpi);
+
+    [DllImport("shcore.dll")]
+    internal static extern int GetDpiForMonitor(nint monitor, int dpiType, out uint dpiX, out uint dpiY);
 
     [DllImport("user32.dll")]
     internal static extern nint GetForegroundWindow();

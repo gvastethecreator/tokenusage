@@ -19,7 +19,10 @@ public sealed class TrayIconHost : IDisposable
     private readonly string _tooltip;
     private readonly TrayMenuLabels _menuLabels;
     private readonly NativeMethods.SubclassProcedure _subclassProcedure;
+    private readonly string _darkTaskbarIconPath;
+    private readonly string _lightTaskbarIconPath;
     private nint _iconHandle;
+    private TrayIconChoice _loadedIcon;
     private bool _iconAdded;
     private bool _subclassInstalled;
     private bool _disposed;
@@ -27,7 +30,8 @@ public sealed class TrayIconHost : IDisposable
 
     public TrayIconHost(
         nint windowHandle,
-        string iconPath,
+        string darkTaskbarIconPath,
+        string lightTaskbarIconPath,
         string tooltip,
         TrayMenuLabels menuLabels)
     {
@@ -48,15 +52,11 @@ public sealed class TrayIconHost : IDisposable
                 "The tray host must be created on the window's owning thread.");
         }
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(iconPath);
+        ValidateIconPath(darkTaskbarIconPath, nameof(darkTaskbarIconPath));
+        ValidateIconPath(lightTaskbarIconPath, nameof(lightTaskbarIconPath));
         ArgumentException.ThrowIfNullOrWhiteSpace(tooltip);
         ArgumentNullException.ThrowIfNull(menuLabels);
         ValidateLabels(menuLabels);
-
-        if (!Path.IsPathFullyQualified(iconPath))
-        {
-            throw new ArgumentException("The tray icon path must be fully qualified.", nameof(iconPath));
-        }
 
         if (tooltip.Length > MaxTooltipLength)
         {
@@ -70,6 +70,8 @@ public sealed class TrayIconHost : IDisposable
         _windowThreadId = windowThreadId;
         _tooltip = tooltip;
         _menuLabels = menuLabels;
+        _darkTaskbarIconPath = darkTaskbarIconPath;
+        _lightTaskbarIconPath = lightTaskbarIconPath;
         _subclassProcedure = WindowSubclassProcedure;
 
         _taskbarCreatedMessage = NativeMethods.RegisterWindowMessage("TaskbarCreated");
@@ -80,7 +82,7 @@ public sealed class TrayIconHost : IDisposable
 
         try
         {
-            Install(iconPath, tooltip);
+            Install(tooltip);
         }
         catch
         {
@@ -160,16 +162,10 @@ public sealed class TrayIconHost : IDisposable
         ReleaseNativeResources();
     }
 
-    private void Install(string iconPath, string tooltip)
+    private void Install(string tooltip)
     {
-        _iconHandle = NativeMethods.LoadImage(
-            0,
-            iconPath,
-            NativeMethods.ImageIcon,
-            0,
-            0,
-            NativeMethods.LrLoadFromFile | NativeMethods.LrDefaultSize);
-
+        _loadedIcon = SelectIcon();
+        _iconHandle = LoadIcon(_loadedIcon);
         if (_iconHandle == 0)
         {
             throw CreateWin32Exception("The tray icon could not be loaded.");
@@ -187,6 +183,10 @@ public sealed class TrayIconHost : IDisposable
         _subclassInstalled = true;
 
         AddIcon(tooltip);
+
+        // The first load used the window DPI; now that the icon has a place on the
+        // taskbar, switch to that monitor's DPI if it differs.
+        RefreshIcon();
     }
 
     private void AddIcon(string tooltip)
@@ -252,6 +252,11 @@ public sealed class TrayIconHost : IDisposable
                 RecoverIcon();
                 return 0;
             }
+
+            if (!_disposed && TrayIconChoice.ShouldReselect(message))
+            {
+                RefreshIcon();
+            }
         }
         catch (Exception)
         {
@@ -268,6 +273,81 @@ public sealed class TrayIconHost : IDisposable
         // the missing notification entry.
         _iconAdded = false;
         AddIcon(_tooltip);
+        RefreshIcon();
+    }
+
+    private TrayIconChoice SelectIcon()
+    {
+        string path = TaskbarUsesLightTheme() ? _lightTaskbarIconPath : _darkTaskbarIconPath;
+        int size = NativeMethods.GetSystemMetricsForDpi(NativeMethods.SmCxSmallIcon, GetTaskbarDpi());
+        return new TrayIconChoice(path, size > 0 ? size : TrayIconChoice.DefaultSize);
+    }
+
+    private uint GetTaskbarDpi()
+    {
+        // The shell draws the icon at the DPI of the monitor that shows it, which
+        // can differ from the DPI of the (often hidden) main window.
+        if (_iconAdded && TryGetIconBounds(out PlatformRect bounds))
+        {
+            var rect = new NativeMethods.NativeRect(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+            nint monitor = NativeMethods.MonitorFromRect(ref rect, NativeMethods.MonitorDefaultToNearest);
+            if (monitor != 0
+                && NativeMethods.GetDpiForMonitor(monitor, NativeMethods.MonitorDpiTypeEffective, out uint dpi, out _) == 0
+                && dpi > 0)
+            {
+                return dpi;
+            }
+        }
+
+        uint windowDpi = NativeMethods.GetDpiForWindow(_windowHandle);
+        return windowDpi > 0 ? windowDpi : TrayIconChoice.DefaultDpi;
+    }
+
+    private static bool TaskbarUsesLightTheme()
+    {
+        // The taskbar follows the Windows mode, not the app theme.
+        return Microsoft.Win32.Registry.GetValue(
+            @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+            "SystemUsesLightTheme",
+            0) is int value && value != 0;
+    }
+
+    private static nint LoadIcon(TrayIconChoice choice)
+    {
+        return NativeMethods.LoadImage(
+            0,
+            choice.Path,
+            NativeMethods.ImageIcon,
+            choice.Size,
+            choice.Size,
+            NativeMethods.LrLoadFromFile);
+    }
+
+    private void RefreshIcon()
+    {
+        TrayIconChoice choice = SelectIcon();
+        if (choice == _loadedIcon)
+        {
+            return;
+        }
+
+        nint icon = LoadIcon(choice);
+        if (icon == 0)
+        {
+            // Keep showing the current icon if the new size or theme cannot be loaded.
+            return;
+        }
+
+        nint previous = _iconHandle;
+        _iconHandle = icon;
+        _loadedIcon = choice;
+        if (_iconAdded)
+        {
+            var data = CreateNotifyIconData(_tooltip);
+            _ = NativeMethods.Shell_NotifyIcon(NativeMethods.NimModify, ref data);
+        }
+
+        _ = NativeMethods.DestroyIcon(previous);
     }
 
     private void HandleTrayMessage(nuint wParam, nint lParam)
@@ -381,6 +461,15 @@ public sealed class TrayIconHost : IDisposable
         finally
         {
             _ = NativeMethods.DestroyMenu(menu);
+        }
+    }
+
+    private static void ValidateIconPath(string path, string parameterName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path, parameterName);
+        if (!Path.IsPathFullyQualified(path))
+        {
+            throw new ArgumentException("The tray icon path must be fully qualified.", parameterName);
         }
     }
 
