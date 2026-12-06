@@ -92,7 +92,9 @@ public sealed record AppearanceSettings
         ResetTimeDisplayMode resetTimeDisplay,
         DashboardVisualizationMode dashboardVisualization = DashboardVisualizationMode.List,
         TrayPopoverSettings? trayPopover = null,
-        QuotaDisplayStyle quotaDisplay = QuotaDisplayStyle.Rings)
+        QuotaDisplayStyle quotaDisplay = QuotaDisplayStyle.Rings,
+        BackdropType backdropType = BackdropType.Acrylic,
+        SurfaceTintSettings? surfaceTint = null)
     {
         if (!Enum.IsDefined(theme))
         {
@@ -130,6 +132,9 @@ public sealed record AppearanceSettings
         if (!Enum.IsDefined(quotaDisplay))
             throw new ArgumentOutOfRangeException(nameof(quotaDisplay));
 
+        if (!Enum.IsDefined(backdropType)) throw new ArgumentOutOfRangeException(nameof(backdropType));
+        BackdropType = backdropType;
+        SurfaceTint = surfaceTint ?? SurfaceTintSettings.Default;
         QuotaDisplay = quotaDisplay;
         Theme = theme;
         Density = density;
@@ -156,4 +161,6 @@ public sealed record AppearanceSettings
     public TrayPopoverSettings TrayPopover { get; }
 
     public QuotaDisplayStyle QuotaDisplay { get; }
+    public BackdropType BackdropType { get; }
+    public SurfaceTintSettings SurfaceTint { get; }
 }

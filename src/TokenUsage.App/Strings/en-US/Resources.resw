@@ -352,7 +352,34 @@
   <data name="DashboardLayoutSaveFailed" xml:space="preserve"><value>Layout settings could not be saved. Your previous settings remain.</value></data>
   <data name="AppearanceThemeLabel.Text" xml:space="preserve"><value>Theme</value></data>
   <data name="AppearanceDensityLabel.Text" xml:space="preserve"><value>Density</value></data>
-  <data name="AppearanceTransparencyLabel.Text" xml:space="preserve"><value>Transparency</value></data>
+  <data name="BackdropTypeLabel.Text" xml:space="preserve"><value>Backdrop</value></data>
+  <data name="BackdropTypeSelector.AutomationProperties.Name" xml:space="preserve"><value>Backdrop type</value></data>
+  <data name="BackdropTypeDescription" xml:space="preserve"><value>Choose Acrylic, Acrylic Thin, Mica or Mica Alt. Mica uses the desktop wallpaper rather than windows behind the app.</value></data>
+  <data name="BackdropTypeAcrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="BackdropTypeAcrylicThin" xml:space="preserve"><value>Acrylic Thin</value></data>
+  <data name="BackdropTypeMica" xml:space="preserve"><value>Mica</value></data>
+  <data name="BackdropTypeMicaAlt" xml:space="preserve"><value>Mica Alt</value></data>
+  <data name="SurfaceTintLabel.Text" xml:space="preserve"><value>Surface tint</value></data>
+  <data name="SurfaceTintSelector.AutomationProperties.Name" xml:space="preserve"><value>Surface tint source</value></data>
+  <data name="SurfaceTintDescription" xml:space="preserve"><value>Apply a color to the window surface and subtly to cards. Off uses the normal material.</value></data>
+  <data name="SurfaceTintSourceOff" xml:space="preserve"><value>Off</value></data>
+  <data name="SurfaceTintSourceAccent" xml:space="preserve"><value>Windows accent</value></data>
+  <data name="SurfaceTintSourceSlate" xml:space="preserve"><value>Slate</value></data>
+  <data name="SurfaceTintSourceOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="SurfaceTintSourceSage" xml:space="preserve"><value>Sage</value></data>
+  <data name="SurfaceTintSourceRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="SurfaceTintSourceAmber" xml:space="preserve"><value>Amber</value></data>
+  <data name="SurfaceTintSourceViolet" xml:space="preserve"><value>Violet</value></data>
+  <data name="SurfaceTintSourceCustom" xml:space="preserve"><value>Custom…</value></data>
+  <data name="SurfaceTintCustomLabel.Text" xml:space="preserve"><value>Custom color</value></data>
+  <data name="SurfaceTintColorButton.AutomationProperties.Name" xml:space="preserve"><value>Choose custom surface color</value></data>
+  <data name="SurfaceTintColorPicker.AutomationProperties.Name" xml:space="preserve"><value>Surface tint color</value></data>
+  <data name="SurfaceTintStrengthLabel.Text" xml:space="preserve"><value>Tint strength</value></data>
+  <data name="SurfaceTintStrengthDescription" xml:space="preserve"><value>Adjust the tint from 0 to 100 percent. The effective strength is automatically limited to preserve body text contrast. Windows high contrast or disabled transparency effects turn tint off.</value></data>
+  <data name="SurfaceTintLimitedStatusFormat" xml:space="preserve"><value>Requested {0}%, applied {1}% to keep text contrast.</value></data>
+  <data name="SurfaceTintLimitedFormat" xml:space="preserve"><value>{0}% → {1}%</value></data>
+  <data name="TrayOptionBackdropType" xml:space="preserve"><value>Backdrop type</value></data>
+  <data name="AppearanceTransparencyLabel.Text" xml:space="preserve"><value>Backdrop intensity</value></data>
   <data name="AppearanceTransparencyOff" xml:space="preserve"><value>Off</value></data>
   <data name="AppearanceTransparencyValueFormat" xml:space="preserve"><value>{0}%</value></data>
   <data name="AppearanceUsageLabel.Text" xml:space="preserve"><value>Show usage as</value></data>
@@ -712,7 +739,7 @@
   <data name="ReportNoUsageYet" xml:space="preserve"><value>No usage recorded yet. The report fills in after TokenUsage reads your tools for the first time.</value></data>
   <data name="ReportLoadFailed" xml:space="preserve"><value>The report could not read local usage. Try again after the next refresh.</value></data>
   <data name="CloseWhenInactiveDescription" xml:space="preserve"><value>Close the panel when you click outside it.</value></data>
-  <data name="AppearanceTransparencyDescription" xml:space="preserve"><value>How much of the desktop shows through the panel. Off keeps it solid.</value></data>
+  <data name="AppearanceTransparencyDescription" xml:space="preserve"><value>Controls acrylic tint and luminosity or Mica tint opacity. Off keeps the surface solid.</value></data>
   <data name="AppearanceTrayPopoverDescription" xml:space="preserve"><value>Show a short summary when you hover over the tray icon.</value></data>
   <data name="OptionsGroupCollection.Text" xml:space="preserve"><value>COLLECTION</value></data>
   <data name="OptionsGroupClaude.Text" xml:space="preserve"><value>CLAUDE</value></data>

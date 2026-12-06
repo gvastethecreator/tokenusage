@@ -26,8 +26,6 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
     private readonly nint _windowHandle;
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _systemSettings = new();
-    private DesktopAcrylicController? _acrylic;
-    private SystemBackdropConfiguration? _backdropConfiguration;
     private Storyboard? _visibilityTransition;
     private bool _disposed;
     private bool _contentInitialized;
@@ -112,33 +110,10 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
 
     private void ApplyBackdrop(AppearanceSettings appearance)
     {
-        int amount = TransparencyMaterial.EffectiveAmount(
-            appearance, _accessibility.HighContrast, _systemSettings.AdvancedEffectsEnabled);
-        if (amount == 0)
-        {
-            _acrylic?.Dispose();
-            _acrylic = null;
-            _backdropConfiguration = null;
-            SummaryView.SetTransparency(false);
-            return;
-        }
-
-        // The preview tracks the pointer without taking activation from the foreground app.
-        _backdropConfiguration ??= new SystemBackdropConfiguration { IsInputActive = true };
-        bool light = SummaryView.ActualTheme == ElementTheme.Light;
-        _backdropConfiguration.Theme = light ? SystemBackdropTheme.Light : SystemBackdropTheme.Dark;
-        if (_acrylic is null)
-        {
-            _acrylic = new DesktopAcrylicController();
-            TransparencyMaterial.Tune(_acrylic, amount, light);
-            _acrylic.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
-            _acrylic.SetSystemBackdropConfiguration(_backdropConfiguration);
-        }
-        else
-        {
-            TransparencyMaterial.Tune(_acrylic, amount, light);
-        }
-        SummaryView.SetTransparency(true);
+        // The preview remains non-activating while it is visible.
+        App.ApplyWindowMaterial(this, appearance, _accessibility.HighContrast,
+            _systemSettings.AdvancedEffectsEnabled, _systemSettings.GetColorValue(UIColorType.Accent),
+            forceInputActive: true);
     }
 
     private void AnimateOpacity(double target)
@@ -273,7 +248,7 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
         _disposed = true;
         IsVisible = false;
         StopTransition();
-        _acrylic?.Dispose();
+        SystemBackdrop = null;
         Close();
         GC.SuppressFinalize(this);
     }

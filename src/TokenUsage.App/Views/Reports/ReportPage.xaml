@@ -9,7 +9,7 @@
 
     <Page.Style>
         <Style TargetType="Page">
-            <Setter Property="Background" Value="{ThemeResource TokenUsageShellBrush}" />
+            <Setter Property="Background" Value="{ThemeResource TokenUsageBackdropBrush}" />
         </Style>
     </Page.Style>
 

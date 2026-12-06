@@ -1,26 +1,26 @@
 # Code map: tokenusage
 
-Generated: 2026-12-06T06:30:35Z | Commit: `0e797debb7b9` | Schema: 2
-Generation: `5d180d4df5c1e07b5731ce1d9f11a16ab748b8cee980f69c9b18a4e57602882b`
+Generated: 2026-12-06T07:02:55Z | Commit: `3fffa88775e1` | Schema: 2
+Generation: `0834ed9153e9f4304768b92b34d31b4f4f6554ba2e9c966cdccbf3c2b30a2476`
 Scope: BuildAndRun.ps1, Directory.Build.props, TokenUsage.slnx, scripts, src, tests | Inventory: working-tree
-Nodes: 518 | Edges: 3359 | Flows: 0
+Nodes: 528 | Edges: 3447 | Flows: 0
 
 ## Coverage
 
-- Analysis: **partial**; 473 analyzed of 510 included files.
+- Analysis: **partial**; 483 analyzed of 520 included files.
 - Configuration files: 0; omitted untracked files: 0.
-- Unresolved references and analysis limits: 1500.
+- Unresolved references and analysis limits: 1510.
 - Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
 
 - `BuildAndRun.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- `external:csharp:CommunityToolkit` | external | External | callers: src/TokenUsage.App/ViewModels/FlyoutViewModel.cs, src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs, src/TokenUsage.App/ViewModels/Surfaces/UpdateOptionsViewModel.cs, src/TokenUsage.Presentation/ViewModels/Surfaces/AppearanceSurfaceViewModel.cs | callees: none | tests: 0 | entry: none
-- `external:csharp:Microsoft` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs, src/TokenUsage.App/Controls/CaptionButtons.xaml.cs, src/TokenUsage.App/Controls/ContentMotion.Views.cs | callees: none | tests: 9 | entry: none
+- `external:csharp:CommunityToolkit` | external | External | callers: src/TokenUsage.App/ViewModels/FlyoutViewModel.cs, src/TokenUsage.App/ViewModels/Reports/ReportViewModel.cs, src/TokenUsage.App/ViewModels/Surfaces/UpdateOptionsViewModel.cs, src/TokenUsage.Presentation/ViewModels/Surfaces/AppearanceSurfaceViewModel.Materials.cs | callees: none | tests: 0 | entry: none
+- `external:csharp:Microsoft` | external | External | callers: src/TokenUsage.App/App.Materials.cs, src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/AccountQuotaList.xaml.cs, src/TokenUsage.App/Controls/CaptionButtons.xaml.cs | callees: none | tests: 9 | entry: none
 - `external:csharp:System` | external | External | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/Controls/ContentMotion.Views.cs, src/TokenUsage.App/Controls/ContentMotion.cs, src/TokenUsage.App/Controls/DataReveal.CountUp.cs | callees: none | tests: 62 | entry: none
 - `external:csharp:TokenUsage` | external | External | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:WinRT` | external | External | callers: src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/Services/ShareCaptureService.cs, src/TokenUsage.App/TraySummaryWindow.xaml.cs | callees: none | tests: 0 | entry: none
-- `external:csharp:Windows` | external | External | callers: src/TokenUsage.App/Controls/DataReveal.cs, src/TokenUsage.App/Controls/MotionSettings.cs, src/TokenUsage.App/Controls/OptionRowPanel.cs, src/TokenUsage.App/Controls/ProviderColorPalette.cs | callees: none | tests: 0 | entry: none
+- `external:csharp:Windows` | external | External | callers: src/TokenUsage.App/App.Materials.cs, src/TokenUsage.App/Controls/DataReveal.cs, src/TokenUsage.App/Controls/MotionSettings.cs, src/TokenUsage.App/Controls/OptionRowPanel.cs | callees: none | tests: 0 | entry: none
 - `external:csharp:Xunit` | external | External | callers: tests/TokenUsage.Platform.Windows.Tests/AssemblyInfo.cs | callees: none | tests: 1 | entry: none
 - `external:csharp:ZstdSharp` | external | External | callers: src/TokenUsage.Providers/Codex/CodexUsageEventSource.Scan.cs | callees: none | tests: 0 | entry: none
 - `scripts/audit.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
@@ -32,16 +32,27 @@ Nodes: 518 | Edges: 3359 | Flows: 0
 - `scripts/store/Build-StoreUpload.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/store/Test-StoreReadiness.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
 - `scripts/ui-proof.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `src/TokenUsage.App/App.Materials.cs` | module | Repository | callers: src/TokenUsage.App/App.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:Windows, src/TokenUsage.App/Controls/TransparencyMaterial.cs, src/TokenUsage.App/Controls/TransparencyMaterial.cs | tests: 0 | entry: none
 - `src/TokenUsage.App/App.xaml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
-- `src/TokenUsage.App/App.xaml.cs` | module | Repository | callers: src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainPage.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs, src/TokenUsage.App/MainWindow.xaml.cs | callees: external:csharp:Microsoft, external:csharp:System, src/TokenUsage.App/Localization/AppLanguageRuntime.cs, src/TokenUsage.App/Localization/AppLanguageRuntime.cs | tests: 0 | entry: none
-- Showing 20 of 518 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
+- Showing 20 of 528 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
+- `src/TokenUsage.App/App.Materials.cs` -> `external:csharp:Microsoft` | imports (type only)
+- `src/TokenUsage.App/App.Materials.cs` -> `external:csharp:Windows` | imports (type only)
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.App/Controls/TransparencyMaterial.cs` | calls
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.App/Controls/TransparencyMaterial.cs` | imports (type only)
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.App/Controls/TunableMaterialBackdrop.cs` | imports (type only)
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.Core/Appearance/BackdropSettings.cs` | calls
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.Core/Appearance/BackdropSettings.cs` | imports (type only)
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.Core/Appearance/SurfaceTintPolicy.cs` | calls
+- `src/TokenUsage.App/App.Materials.cs` -> `src/TokenUsage.Core/Appearance/SurfaceTintPolicy.cs` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `external:csharp:Microsoft` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `external:csharp:System` | imports (type only)
+- `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/App.Materials.cs` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/Localization/AppLanguageRuntime.cs` | calls
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/Localization/AppLanguageRuntime.cs` | imports (type only)
+- `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/MainWindow.Materials.cs` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/MainWindow.Resize.cs` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/MainWindow.TrayOptions.cs` | imports (type only)
 - `src/TokenUsage.App/App.xaml.cs` -> `src/TokenUsage.App/MainWindow.Updates.cs` | imports (type only)
@@ -77,18 +88,7 @@ Nodes: 518 | Edges: 3359 | Flows: 0
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `external:csharp:Windows` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/ContentMotion.Views.cs` | imports (type only)
 - `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/ContentMotion.cs` | calls
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/ContentMotion.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/DataReveal.CountUp.cs` | calls
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/DataReveal.CountUp.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/MotionSettings.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/QuotaMeter.Motion.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/QuotaMeter.xaml.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/SpendDonutChart.xaml.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageHeatmap.xaml.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Hover.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Rendering.cs` | imports (type only)
-- `src/TokenUsage.App/Controls/DataReveal.cs` -> `src/TokenUsage.App/Controls/UsageTrendChart.Story.cs` | imports (type only)
-- Showing 50 of 3359 edges; JSON contains every edge and its evidence.
+- Showing 50 of 3447 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
@@ -103,7 +103,7 @@ Nodes: 518 | Edges: 3359 | Flows: 0
 - `scripts/store/Test-StoreReadiness.ps1:1`: unsupported-language (.ps1)
 - `scripts/ui-proof.ps1:1`: unsupported-language (.ps1)
 - `src/TokenUsage.App/App.xaml:1`: unsupported-language (.xaml)
-- `src/TokenUsage.App/App.xaml.cs:62`: call-target-symbol-not-resolved (notifications)
+- `src/TokenUsage.App/App.xaml.cs:37`: call-target-symbol-not-resolved (notifications)
 
 ## Flows
 
@@ -111,8 +111,8 @@ Nodes: 518 | Edges: 3359 | Flows: 0
 
 ## Architecture changes
 
-- Nodes: +0 / -0; edges: +0 / -0.
-- Boundary changes: 0; new cycles: 0.
+- Nodes: +10 / -0; edges: +94 / -6.
+- Boundary changes: 0; new cycles: 2.
 
 ## Read next
 

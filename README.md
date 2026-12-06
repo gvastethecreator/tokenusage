@@ -59,7 +59,7 @@ Choose 7, 30, or 90 days to compare with the preceding period. **All history** s
 
 See the [model breakdown](docs/assets/screenshots/report-models.webp), [Cost report](docs/assets/screenshots/report-cost.webp), and [Limits report](docs/assets/screenshots/report-limits.webp).
 
-The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose acrylic or opaque backgrounds and rings, bars, numbers, or icons for compact quota. Advanced options include the screenshot folder.
+The report keeps its cards and previous reading visible while it loads the next period. The share button saves the full selected tab as a PNG and copies it to the clipboard. When allowed by Windows, a notification shows a preview. In Options > Appearance, choose Acrylic, Acrylic Thin, Mica, or Mica Alt, set the backdrop intensity (Off to 100%), and optionally tint the surface with the Windows accent, a preset, or a custom color. Tint strength is limited automatically for readable text. Choose rings, bars, numbers, or icons for compact quota. Advanced options include the screenshot folder.
 
 The screenshots show the current development build with synthetic data and Windows acrylic enabled. See the tray hover in [dark](docs/assets/screenshots/tray-hover.webp) and [light](docs/assets/screenshots/tray-hover-light.webp).
 

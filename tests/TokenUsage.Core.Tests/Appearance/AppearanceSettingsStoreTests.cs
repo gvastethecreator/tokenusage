@@ -35,7 +35,25 @@ public sealed class AppearanceSettingsStoreTests
     }
 
     [Fact]
-    public async Task SaveAndLoadRoundTripUsesVersionSixContract()
+    public async Task SchemaSixMigrationKeepsAmountAndUsesDefaultMaterial()
+    {
+        using var directory = new TempDirectory();
+        var store = CreateStore(directory);
+        const string legacy = """{"schemaVersion":6,"theme":"light","density":"compact","transparencyAmount":80,"usageDisplay":"used","resetTimeDisplay":"exact","quotaDisplay":"icons","dashboardVisualization":"donut","trayPopover":{"primaryMetric":"spendlast30days","secondaryMetric":"none","providerCount":3,"showProviderName":true,"isEnabled":false}}""";
+        await File.WriteAllTextAsync(store.DocumentPath, legacy);
+        var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
+        Assert.Equal(80, loaded.Settings.TransparencyAmount);
+        Assert.Equal(QuotaDisplayStyle.Icons, loaded.Settings.QuotaDisplay);
+        Assert.Equal(BackdropType.Acrylic, loaded.Settings.BackdropType);
+        Assert.Equal(SurfaceTintSettings.Default, loaded.Settings.SurfaceTint);
+        using JsonDocument migrated = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath));
+        Assert.Equal(7, migrated.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal("acrylic", migrated.RootElement.GetProperty("backdropType").GetString());
+        Assert.Equal("off", migrated.RootElement.GetProperty("surfaceTint").GetProperty("source").GetString());
+    }
+
+    [Fact]
+    public async Task SaveAndLoadRoundTripUsesVersionSevenContract()
     {
         using var directory = new TempDirectory();
         var store = CreateStore(directory);
@@ -52,14 +70,16 @@ public sealed class AppearanceSettingsStoreTests
                 providerCount: 2,
                 showProviderName: true,
                 isEnabled: false),
-            quotaDisplay: QuotaDisplayStyle.Bars);
+            quotaDisplay: QuotaDisplayStyle.Bars,
+            backdropType: BackdropType.MicaAlt,
+            surfaceTint: new SurfaceTintSettings(SurfaceTintSource.Custom, 80, 0xAE3555));
 
         Assert.IsType<AppearanceSettingsSaveResult.Saved>(await store.SaveAsync(expected));
         var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
 
         Assert.Equal(expected, loaded.Settings);
         using JsonDocument json = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath));
-        Assert.Equal(6, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(7, json.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(35, json.RootElement.GetProperty("transparencyAmount").GetInt32());
         Assert.False(json.RootElement.TryGetProperty("increaseTransparency", out _));
         Assert.Equal("bars", json.RootElement.GetProperty("quotaDisplay").GetString());
@@ -100,7 +120,7 @@ public sealed class AppearanceSettingsStoreTests
         Assert.Equal(3, loaded.Settings.TrayPopover.ProviderCount);
         using (JsonDocument json = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath)))
         {
-            Assert.Equal(6, json.RootElement.GetProperty("schemaVersion").GetInt32());
+            Assert.Equal(7, json.RootElement.GetProperty("schemaVersion").GetInt32());
             Assert.Equal(amount, json.RootElement.GetProperty("transparencyAmount").GetInt32());
             Assert.False(json.RootElement.TryGetProperty("increaseTransparency", out _));
         }

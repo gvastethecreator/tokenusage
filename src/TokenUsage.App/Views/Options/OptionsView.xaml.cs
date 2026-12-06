@@ -226,6 +226,7 @@ public sealed partial class OptionsView : UserControl
     {
         ArgumentNullException.ThrowIfNull(settings);
         OptionsStack.Spacing = settings.Density == AppDensityMode.Compact ? 8 : 12;
+        AppearanceView.UpdateTintReading();
     }
 
     private string GetString(string key)

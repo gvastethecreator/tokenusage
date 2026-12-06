@@ -10,7 +10,7 @@
     <UserControl.Resources>
         <converters:QuotaUsageLevelToBrushConverter x:Key="QuotaUsageLevelToBrushConverter" />
         <Style x:Key="TraySummaryChrome" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource TokenUsageShellBrush}" />
+            <Setter Property="Background" Value="{ThemeResource TokenUsageBackdropBrush}" />
         </Style>
     </UserControl.Resources>
 

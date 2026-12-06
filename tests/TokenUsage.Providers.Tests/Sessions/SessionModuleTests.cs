@@ -74,6 +74,20 @@ public sealed class SessionModuleTests
         surface.SelectedDashboardVisualization = surface.DashboardVisualizationOptions.Single(
             option => option.Value == DashboardVisualizationMode.Heatmap);
         surface.SelectedQuotaDisplay = surface.QuotaDisplayOptions.Single(option => option.Value == QuotaDisplayStyle.Numbers);
+        surface.SelectedBackdropType = surface.BackdropOptions.Single(option => option.Value == BackdropType.MicaAlt);
+        surface.SelectedTintSource = surface.TintSourceOptions.Single(option => option.Value == SurfaceTintSource.Custom);
+        surface.CustomTintRgb = 0x204080;
+        surface.TintStrength = 80;
+        surface.PreviewTransparencyAmount(72);
+        Assert.Equal(BackdropType.MicaAlt, surface.Settings.BackdropType);
+        Assert.Equal(new SurfaceTintSettings(SurfaceTintSource.Custom, 80, 0x204080), surface.Settings.SurfaceTint);
+        surface.TransparencyAmount = 70;
+        surface.PreviewTint(55, 0x304060);
+        Assert.Equal(55, surface.Settings.SurfaceTint.Strength);
+        Assert.Equal(0x304060u, surface.Settings.SurfaceTint.CustomRgb);
+        surface.CustomTintRgb = 0x304060;
+        surface.TintStrength = 55;
+
         await surface.WaitForPendingSaveAsync();
 
         Assert.Equal(AppThemeMode.Dark, surface.Settings.Theme);
@@ -87,6 +101,8 @@ public sealed class SessionModuleTests
             new AppearanceSettingsStore(path, TimeProvider.System));
         await reloaded.InitializeAsync();
         Assert.Equal(QuotaDisplayStyle.Numbers, reloaded.Settings.QuotaDisplay);
+        Assert.Equal(BackdropType.MicaAlt, reloaded.Settings.BackdropType);
+        Assert.Equal(new SurfaceTintSettings(SurfaceTintSource.Custom, 55, 0x304060), reloaded.Settings.SurfaceTint);
         Assert.Equal(70, reloaded.Settings.TransparencyAmount);
         Assert.Equal(AppThemeMode.Dark, reloaded.Settings.Theme);
         Assert.Equal(AppDensityMode.Compact, reloaded.Settings.Density);

@@ -31,6 +31,7 @@ public sealed partial class AppearanceOptionsView : UserControl
             PointerCaptureLostEvent,
             new PointerEventHandler((_, _) => CommitTransparency()),
             handledEventsToo: true);
+        InitializeTintControls();
         _isInitialized = true;
     }
 

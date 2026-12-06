@@ -52,6 +52,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             .Select(style => new AppearanceOption<QuotaDisplayStyle>(style, _getString("QuotaDisplay" + style)))
             .ToArray();
         SelectedQuotaDisplay = QuotaDisplayOptions[0];
+        InitializeMaterialOptions();
         TrayPopoverPrimaryOptions = CreateTrayMetricOptions(includeNone: false);
         TrayPopoverSecondaryOptions = CreateTrayMetricOptions(includeNone: true);
         TrayPopoverProviderCountOptions = Enumerable
@@ -194,7 +195,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             current.ResetTimeDisplay,
             current.DashboardVisualization,
             current.TrayPopover,
-            current.QuotaDisplay);
+            current.QuotaDisplay, current.BackdropType, current.SurfaceTint);
         Settings = settings;
         SettingsChanged?.Invoke(this, settings);
     }
@@ -295,6 +296,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             SelectedTheme = ThemeOptions.Single(option => option.Value == settings.Theme);
             SelectedDensity = DensityOptions.Single(option => option.Value == settings.Density);
             TransparencyAmount = settings.TransparencyAmount;
+            ApplyMaterialSettings(settings);
             SelectedUsageDisplay = UsageDisplayOptions.Single(
                 option => option.Value == settings.UsageDisplay);
             SelectedResetTimeDisplay = ResetTimeDisplayOptions.Single(
@@ -315,75 +317,6 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
         finally
         {
             _isApplyingSettings = false;
-        }
-    }
-
-    private void QueueSave()
-    {
-        if (_isApplyingSettings
-            || _session.IsReadOnly
-            || SelectedQuotaDisplay is null
-            || SelectedTheme is null
-            || SelectedDensity is null
-            || SelectedUsageDisplay is null
-            || SelectedResetTimeDisplay is null
-            || SelectedDashboardVisualization is null
-            || SelectedTrayPopoverPrimary is null
-            || SelectedTrayPopoverSecondary is null
-            || SelectedTrayPopoverProviderCount is null)
-        {
-            return;
-        }
-
-        var settings = new AppearanceSettings(
-            SelectedTheme.Value,
-            SelectedDensity.Value,
-            TransparencyAmount,
-            SelectedUsageDisplay.Value,
-            SelectedResetTimeDisplay.Value,
-            SelectedDashboardVisualization.Value,
-            new TrayPopoverSettings(
-                SelectedTrayPopoverPrimary.Value,
-                SelectedTrayPopoverSecondary.Value,
-                SelectedTrayPopoverProviderCount.Value,
-                ShowTrayPopoverProviderName,
-                ShowTrayPopover),
-            SelectedQuotaDisplay.Value);
-        Settings = settings;
-        SettingsChanged?.Invoke(this, settings);
-        IsBusy = true;
-        int version = ++_saveVersion;
-        lock (_saveSync)
-        {
-            _pendingSave = SaveAfterAsync(_pendingSave, settings, version);
-        }
-    }
-
-    private async Task SaveAfterAsync(
-        Task previous,
-        AppearanceSettings settings,
-        int version)
-    {
-        await previous.ConfigureAwait(true);
-        await Initialization.ConfigureAwait(true);
-        AppearanceSessionSaveKind kind = await _session
-            .SaveAsync(settings)
-            .ConfigureAwait(true);
-        StatusText = kind switch
-        {
-            AppearanceSessionSaveKind.RefusedUnsupportedVersion
-                when _session.UnsupportedSchemaVersion is int schemaVersion =>
-                string.Format(
-                    CultureInfo.CurrentCulture,
-                    _getString("AppearanceNewerVersionFormat"),
-                    schemaVersion),
-            AppearanceSessionSaveKind.Failed => _getString("AppearanceSaveFailed"),
-            _ => string.Empty,
-        };
-        if (version == _saveVersion)
-        {
-            IsBusy = false;
-            OnPropertyChanged(nameof(IsEditable));
         }
     }
 }

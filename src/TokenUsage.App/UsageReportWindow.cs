@@ -75,15 +75,10 @@ public sealed class UsageReportWindow : Window, IDisposable
 
     public void ApplyAppearance(AppearanceSettings settings)
     {
-        int amount = TransparencyMaterial.EffectiveAmount(
-            settings, _accessibilitySettings.HighContrast, _uiSettings.AdvancedEffectsEnabled);
-        if (amount == 0)
-            SystemBackdrop = null;
-        else if (SystemBackdrop is TunableAcrylicBackdrop backdrop)
-            backdrop.Amount = amount;
-        else
-            SystemBackdrop = new TunableAcrylicBackdrop(amount);
-        _page.ApplyAppearance(settings, amount > 0);
+        _ = App.ApplyWindowMaterial(this, settings,
+            _accessibilitySettings.HighContrast, _uiSettings.AdvancedEffectsEnabled,
+            _uiSettings.GetColorValue(UIColorType.Accent));
+        _page.ApplyAppearance(settings);
     }
 
     /// <summary>Reads usage and quota histories again after the main panel published new ones.</summary>
