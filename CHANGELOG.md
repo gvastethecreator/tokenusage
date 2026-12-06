@@ -8,6 +8,7 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
 - Replace the transparency switch with a **Transparency** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
 - Refine motion in the tray and report with spring movement, eased fades, staggered rows, and animated numbers. Windows animation settings still apply.
+- Align the report window controls with its header. Minimize, maximize, restore, and close are now in the same row as the report controls.
 - Move setting descriptions that only repeat their label into tooltips, which also open on keyboard focus and stay available to screen readers. Consent, privacy, status and warning text stays visible.
 - Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
 

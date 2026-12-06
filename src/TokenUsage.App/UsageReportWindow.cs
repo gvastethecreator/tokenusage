@@ -1,7 +1,7 @@
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using TokenUsage.App.Controls;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Windows.Graphics;
 using Windows.UI.ViewManagement;
@@ -22,6 +22,7 @@ public sealed class UsageReportWindow : Window, IDisposable
     private readonly ReportPage _page;
     private bool _disposed;
     private bool _reloadQueued;
+    private RectInt32[] _titleBarControlRects = [];
 
     public UsageReportWindow(
         string databasePath,
@@ -33,15 +34,13 @@ public sealed class UsageReportWindow : Window, IDisposable
         _viewModel = new ReportViewModel(databasePath, getQuotaSources, GetString);
         _page = new ReportPage(_viewModel);
         Content = _page;
+        // The header row is the title bar and draws its own caption buttons beside its controls;
+        // the window keeps its system frame, menu (Alt+Space), snapping and resize borders.
         ExtendsContentIntoTitleBar = true;
-        if (AppWindowTitleBar.IsCustomizationSupported())
-        {
-            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        }
-
-        SetTitleBar(_page.DragRegion);
-        _page.Loaded += (_, _) => UpdateCaptionInset();
-        _page.SizeChanged += (_, _) => UpdateCaptionInset();
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
+        SetTitleBar(_page.TitleBar);
+        _page.CaptionButtons.Attach(this, GetString);
+        _page.TitleBar.LayoutUpdated += (_, _) => UpdateTitleBarControls();
         Title = GetString("UsageReportWindowTitle");
         AppWindow.Title = Title;
         AppWindow.SetIcon(MainWindow.GetIconPath());
@@ -50,8 +49,29 @@ public sealed class UsageReportWindow : Window, IDisposable
         Closed += OnClosed;
     }
 
-    private void UpdateCaptionInset() =>
-        _page.SetCaptionInset(AppWindow.TitleBar.RightInset / (_page.XamlRoot?.RasterizationScale ?? 1));
+    // The header's controls take clicks instead of dragging the window. Layout passes run often;
+    // the regions are sent only when a control moved, resized, showed or hid.
+    private void UpdateTitleBarControls()
+    {
+        if (_disposed || _page.XamlRoot is not { } root) return;
+        double scale = root.RasterizationScale;
+        RectInt32[] rects = _page.TitleBarControls
+            .Where(control => control.Visibility == Visibility.Visible && control.ActualWidth > 0)
+            .Select(control =>
+            {
+                Windows.Foundation.Rect bounds = control.TransformToVisual(null).TransformBounds(
+                    new Windows.Foundation.Rect(0, 0, control.ActualWidth, control.ActualHeight));
+                return new RectInt32(
+                    (int)Math.Floor(bounds.X * scale),
+                    (int)Math.Floor(bounds.Y * scale),
+                    (int)Math.Ceiling(bounds.Width * scale),
+                    (int)Math.Ceiling(bounds.Height * scale));
+            })
+            .ToArray();
+        if (rects.SequenceEqual(_titleBarControlRects)) return;
+        _titleBarControlRects = rects;
+        InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, rects);
+    }
 
     public void ApplyAppearance(AppearanceSettings settings)
     {
@@ -64,7 +84,6 @@ public sealed class UsageReportWindow : Window, IDisposable
         else
             SystemBackdrop = new TunableAcrylicBackdrop(amount);
         _page.ApplyAppearance(settings, amount > 0);
-        ApplyTitleBarAppearance(settings);
     }
 
     /// <summary>Reads usage and quota histories again after the main panel published new ones.</summary>
@@ -90,47 +109,6 @@ public sealed class UsageReportWindow : Window, IDisposable
             presenter.IsMaximizable = true;
             presenter.IsMinimizable = true;
         }
-    }
-
-    private void ApplyTitleBarAppearance(AppearanceSettings settings)
-    {
-        if (!AppWindowTitleBar.IsCustomizationSupported())
-        {
-            return;
-        }
-
-        bool highContrast = _accessibilitySettings.HighContrast;
-        bool dark = settings.Theme switch
-        {
-            AppThemeMode.Dark => true,
-            AppThemeMode.Light => false,
-            _ => Application.Current.RequestedTheme == ApplicationTheme.Dark,
-        };
-        Windows.UI.Color background = highContrast
-            ? _uiSettings.GetColorValue(UIColorType.Background)
-            : App.GetShellColor(dark ? ElementTheme.Dark : ElementTheme.Light);
-        Windows.UI.Color foreground = highContrast
-            ? _uiSettings.GetColorValue(UIColorType.Foreground)
-            : dark
-                ? Microsoft.UI.Colors.White
-                : Microsoft.UI.Colors.Black;
-
-        AppWindowTitleBar titleBar = AppWindow.TitleBar;
-        titleBar.BackgroundColor = SystemBackdrop is not null ? Microsoft.UI.Colors.Transparent : background;
-        titleBar.ForegroundColor = foreground;
-        titleBar.InactiveBackgroundColor = titleBar.BackgroundColor;
-        titleBar.InactiveForegroundColor = foreground;
-        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.ButtonForegroundColor = foreground;
-        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.ButtonInactiveForegroundColor = foreground;
-        titleBar.ButtonHoverBackgroundColor = highContrast ? foreground : WithAlpha(foreground, 0x17);
-        titleBar.ButtonHoverForegroundColor = highContrast ? background : foreground;
-        titleBar.ButtonPressedBackgroundColor = highContrast ? foreground : WithAlpha(foreground, 0x0F);
-        titleBar.ButtonPressedForegroundColor = highContrast ? background : foreground;
-
-        static Windows.UI.Color WithAlpha(Windows.UI.Color color, byte alpha) =>
-            Windows.UI.Color.FromArgb(alpha, color.R, color.G, color.B);
     }
 
     private void OnClosed(object sender, WindowEventArgs args)
