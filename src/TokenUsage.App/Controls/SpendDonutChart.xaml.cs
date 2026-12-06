@@ -41,7 +41,6 @@ public sealed partial class SpendDonutChart : UserControl
     private SliceVisualState[] _sliceVisualState = [];
     private Storyboard? _storyboard;
     private bool _isLoaded;
-    private int _lastRevealToken = int.MinValue;
 
     public static readonly DependencyProperty AccessibleNameProperty =
         DependencyProperty.Register(
@@ -131,22 +130,16 @@ public sealed partial class SpendDonutChart : UserControl
 
     public event EventHandler<ProviderInvokedEventArgs>? ProviderInvoked;
 
-    public void PlayReveal(int token)
-    {
-        if (token == _lastRevealToken)
-        {
-            return;
-        }
+    /// <summary>Sweeps the slices in clockwise, one after another, starting after <paramref name="delay"/>.</summary>
+    public void PlayReveal(TimeSpan delay) => BeginReveal(delay);
 
-        _lastRevealToken = token;
-        BeginReveal();
-    }
+    private void BeginReveal() => BeginReveal(TimeSpan.Zero);
 
-    private void BeginReveal()
+    private void BeginReveal(TimeSpan delay)
     {
         _storyboard?.Stop();
 
-        if (!MotionSettings.AreAnimationsEnabled() || Slices is null || Slices.Count == 0)
+        if (!ContentMotion.CanAnimate(this) || Slices is null || Slices.Count == 0)
         {
             RevealProgress = 1;
             return;
@@ -155,9 +148,12 @@ public sealed partial class SpendDonutChart : UserControl
         RevealProgress = 0;
         var animation = new DoubleAnimation
         {
+            From = 0,
             To = 1,
+            BeginTime = delay,
             Duration = MotionSettings.DonutRevealDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            // Fluent decelerate: the sweep starts quickly and lands softly on the last slice.
+            EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 4 },
             EnableDependentAnimation = true,
         };
 
@@ -213,7 +209,7 @@ public sealed partial class SpendDonutChart : UserControl
             }
         }
         chart.RebuildArcVisuals();
-        chart.RevealProgress = MotionSettings.AreAnimationsEnabled() ? 0 : 1;
+        chart.RevealProgress = ContentMotion.CanAnimate(chart) ? 0 : 1;
         chart.UpdateArcVisuals();
         if (chart._isLoaded)
         {
@@ -320,8 +316,8 @@ public sealed partial class SpendDonutChart : UserControl
         {
             SpendDonutArc arc = _arcs[index];
             ArcVisual visual = _arcVisuals[index];
-            double endFraction = arc.StartFraction
-                + ((arc.EndFraction - arc.StartFraction) * progress);
+            // One clockwise sweep: each slice starts where the previous one ends.
+            double endFraction = Math.Min(arc.EndFraction, progress);
             double start = (-Math.PI / 2)
                 + (arc.StartFraction * 2 * Math.PI)
                 + halfGapRadians;

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -132,39 +133,25 @@ public sealed partial class CompactUsageDashboard
             targetStartOpacity,
             1);
 
-        var height = new DoubleAnimation
-        {
-            From = startHeight,
-            To = targetHeight,
-            Duration = MotionSettings.VisualizationSwitchDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = true,
-        };
+        DoubleAnimationUsingKeyFrames height = ContentMotion.CreateDecelerateAnimation(
+            startHeight, targetHeight, MotionSettings.LayoutResizeDuration, dependent: true);
         Storyboard.SetTarget(height, VisualizationTransitionHost);
         Storyboard.SetTargetProperty(height, nameof(Height));
         storyboard.Children.Add(height);
 
         if (activityVisibilityChanges)
         {
-            var activityHeight = new DoubleAnimation
-            {
-                From = activityStartHeight,
-                To = activityTargetHeight,
-                Duration = MotionSettings.VisualizationSwitchDuration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                EnableDependentAnimation = true,
-            };
+            DoubleAnimationUsingKeyFrames activityHeight = ContentMotion.CreateDecelerateAnimation(
+                activityStartHeight, activityTargetHeight, MotionSettings.LayoutResizeDuration, dependent: true);
             Storyboard.SetTarget(activityHeight, ActivitySummaryTransitionHost);
             Storyboard.SetTargetProperty(activityHeight, nameof(Height));
             storyboard.Children.Add(activityHeight);
 
-            var activityOpacity = new DoubleAnimation
-            {
-                From = activityStartOpacity,
-                To = shouldShowActivity ? 1 : 0,
-                Duration = MotionSettings.VisualizationSwitchDuration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            };
+            DoubleAnimationUsingKeyFrames activityOpacity = ContentMotion.CreateDecelerateAnimation(
+                activityStartOpacity,
+                shouldShowActivity ? 1 : 0,
+                shouldShowActivity ? MotionSettings.EntranceFadeMinimum : MotionSettings.ExitDuration,
+                dependent: false);
             Storyboard.SetTarget(activityOpacity, ActivitySummaryTransitionHost);
             Storyboard.SetTargetProperty(activityOpacity, nameof(Opacity));
             storyboard.Children.Add(activityOpacity);
@@ -192,13 +179,8 @@ public sealed partial class CompactUsageDashboard
         double from,
         double to)
     {
-        var opacity = new DoubleAnimation
-        {
-            From = from,
-            To = to,
-            Duration = MotionSettings.VisualizationSwitchDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
+        DoubleAnimationUsingKeyFrames opacity = ContentMotion.CreateDecelerateAnimation(
+            from, to, to > from ? MotionSettings.EntranceFadeMinimum : MotionSettings.ExitDuration, dependent: false);
         Storyboard.SetTarget(opacity, target);
         Storyboard.SetTargetProperty(opacity, nameof(Opacity));
         storyboard.Children.Add(opacity);
@@ -289,242 +271,138 @@ public sealed partial class CompactUsageDashboard
             Math.Max(0, width),
             Math.Max(0, height));
 
-    private void PlayProviderContentTransition(Action commit, int direction)
+    /// <summary>
+    /// Plays the first-open reveal with the window's first frame: the period selector, totals,
+    /// the chosen visualization and limits in the global scope, or the provider card and its
+    /// limits in a provider scope, one group per card, rising from below. It starts compositor
+    /// animations and nothing else, so the first frame is not delayed and already shows the
+    /// data in place, faint. A group cut off by a short screen animates unseen, at no cost.
+    /// </summary>
+    internal bool PlayDataReveal() =>
+        DataReveal.PlayFirst(
+            GetRevealRoots(includeChrome: true),
+            this,
+            new Vector2(0, MotionSettings.StaggerOffset),
+            MotionSettings.RevealFromOpacity);
+
+    private IEnumerable<UIElement> GetRevealRoots(bool includeChrome)
     {
-        int transitionToken = ++_providerTransitionToken;
-        _providerTransitionStoryboard?.Stop();
-        _providerTransitionStoryboard = null;
-        FrameworkElement[] targets = GetProviderContentTransitionTargets();
-        var storyboard = new Storyboard();
-        foreach (FrameworkElement target in targets)
+        if (ViewModel.IsProviderScope)
         {
-            double currentOpacity = Math.Clamp(target.Opacity, 0, 1);
-            target.Opacity = currentOpacity;
-            target.IsHitTestVisible = false;
-            var opacity = new DoubleAnimation
+            if (includeChrome)
             {
-                From = currentOpacity,
-                To = 0,
-                Duration = MotionSettings.ProviderSwitchExitDuration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            };
-            Storyboard.SetTarget(opacity, target);
-            Storyboard.SetTargetProperty(opacity, nameof(Opacity));
-            storyboard.Children.Add(opacity);
+                foreach (UIElement chrome in ProviderScopeStack.Children.Take(2)) yield return chrome;
+            }
+
+            foreach (UIElement content in GetProviderContentTargets()) yield return content;
+            if (ProviderLimitsRevealHost.Visibility == Visibility.Visible && double.IsNaN(ProviderLimitsRevealHost.Height))
+            {
+                yield return ProviderLimitsStack;
+            }
+
+            yield break;
         }
 
-        storyboard.Completed += (_, _) =>
+        if (ActivitySummaryTransitionHost.Visibility == Visibility.Visible)
         {
-            if (transitionToken != _providerTransitionToken
-                || !ReferenceEquals(_providerTransitionStoryboard, storyboard))
-            {
-                return;
-            }
+            if (includeChrome) yield return PeriodSelectorHost;
+            yield return HeroTotalsGrid;
+            yield return GlobalSpendBar;
+        }
 
-            storyboard.Stop();
-            _providerTransitionStoryboard = null;
-            commit();
-            foreach (FrameworkElement target in targets)
-            {
-                target.Opacity = 0;
-            }
-
-            _ = DispatcherQueue.TryEnqueue(() =>
-                PlayProviderContentTransitionEntry(targets, transitionToken, direction));
-        };
-        _providerTransitionStoryboard = storyboard;
-        storyboard.Begin();
+        foreach (UIElement item in GetVisualizationRevealRoots()) yield return item;
+        if (includeChrome && GlobalLimitsCard.Visibility == Visibility.Visible)
+        {
+            yield return GlobalLimitsStack;
+        }
     }
 
-    private void PlayProviderContentTransitionEntry(
-        FrameworkElement[] targets,
-        int transitionToken,
-        int direction)
+    // The card frames stay; their content arrives as one group. The donut and its legend
+    // arrive apart, so the legend follows the sweep.
+    private IEnumerable<UIElement> GetVisualizationRevealRoots()
     {
-        if (transitionToken != _providerTransitionToken)
+        Border content = GetVisualizationContent(ViewModel.Visualization);
+        if (content.Child is not StackPanel stack) yield break;
+        if (ReferenceEquals(content, DonutVisualizationContent))
         {
-            return;
+            yield return stack.Children[0];
+            yield return GlobalSpendDonut;
+            yield return SpendProviderRepeater;
+            yield break;
         }
 
-        var storyboard = new Storyboard();
-        for (int index = 0; index < targets.Length; index++)
-        {
-            FrameworkElement target = targets[index];
-            // The next provider slides in from its side; the storyboard owns the fade.
-            ContentMotion.PlayEntrance(
-                target,
-                new System.Numerics.Vector2((float)(MotionSettings.ProviderCarouselOffset * direction), 0),
-                MotionSettings.ProviderSwitchDuration,
-                fromOpacity: null,
-                delay: TimeSpan.FromMilliseconds(index * 20));
-            var opacity = new DoubleAnimation
-            {
-                From = Math.Clamp(target.Opacity, 0, 1),
-                To = 1,
-                BeginTime = TimeSpan.FromMilliseconds(index * 20),
-                Duration = MotionSettings.ProviderSwitchDuration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            };
-            Storyboard.SetTarget(opacity, target);
-            Storyboard.SetTargetProperty(opacity, nameof(Opacity));
-            storyboard.Children.Add(opacity);
-        }
-
-        storyboard.Completed += (_, _) =>
-        {
-            if (transitionToken != _providerTransitionToken
-                || !ReferenceEquals(_providerTransitionStoryboard, storyboard))
-            {
-                return;
-            }
-
-            storyboard.Stop();
-            foreach (FrameworkElement target in targets)
-            {
-                target.Opacity = 1;
-                target.IsHitTestVisible = true;
-            }
-
-            _providerTransitionStoryboard = null;
-        };
-        _providerTransitionStoryboard = storyboard;
-        storyboard.Begin();
+        yield return stack;
     }
 
-    private FrameworkElement[] GetProviderContentTransitionTargets() =>
+    private FrameworkElement[] GetProviderContentTargets() =>
         [ProviderIdentityContent, ProviderMetricsContent, ProviderTrendContent];
 
-    private void PlayProviderTransition(
-        FrameworkElement transitionElement,
-        CompositeTransform transitionTransform,
-        Action commit,
-        int direction)
+    private FrameworkElement RevealViewport => XamlRoot?.Content as FrameworkElement ?? this;
+
+    /// <summary>
+    /// Swaps data in place: <paramref name="commit"/> replaces the values at once, and the new
+    /// items reveal in a stagger from the side of <paramref name="direction"/>, starting
+    /// partly visible so the swap never shows an empty card. Input is never blocked.
+    /// </summary>
+    private void SwapContentWithReveal(Action commit, Func<IEnumerable<UIElement>> revealRoots, int direction)
     {
-        int transitionToken = ++_providerTransitionToken;
-        double currentOpacity = Math.Clamp(transitionElement.Opacity, 0, 1);
-        double currentOffset = transitionTransform.TranslateX;
-        _providerTransitionStoryboard?.Stop();
-        _providerTransitionStoryboard = null;
-        transitionElement.Opacity = currentOpacity;
-        transitionElement.IsHitTestVisible = false;
-        transitionTransform.TranslateX = currentOffset;
-        var opacity = new DoubleAnimation
-        {
-            From = currentOpacity,
-            To = MotionSettings.ProviderSwitchMinimumOpacity,
-            Duration = MotionSettings.ProviderSwitchExitDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = false,
-        };
-        var translation = new DoubleAnimation
-        {
-            From = currentOffset,
-            To = -8 * direction,
-            Duration = MotionSettings.ProviderSwitchExitDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
-        Storyboard.SetTarget(opacity, transitionElement);
-        Storyboard.SetTargetProperty(opacity, nameof(Opacity));
-        Storyboard.SetTarget(translation, transitionTransform);
-        Storyboard.SetTargetProperty(translation, nameof(CompositeTransform.TranslateX));
-
-        var storyboard = new Storyboard();
-        storyboard.Children.Add(opacity);
-        storyboard.Children.Add(translation);
-        storyboard.Completed += (_, _) =>
-        {
-            if (transitionToken != _providerTransitionToken
-                || !ReferenceEquals(_providerTransitionStoryboard, storyboard))
-            {
-                return;
-            }
-
-            storyboard.Stop();
-            _providerTransitionStoryboard = null;
-            commit();
-            transitionElement.Opacity = MotionSettings.ProviderSwitchMinimumOpacity;
-            transitionTransform.TranslateX = 10 * direction;
-            _ = DispatcherQueue.TryEnqueue(() => PlayProviderTransitionEntry(
-                transitionElement,
-                transitionTransform,
-                transitionToken));
-        };
-        _providerTransitionStoryboard = storyboard;
-        storyboard.Begin();
-    }
-
-    private void PlayProviderTransitionEntry(
-        FrameworkElement transitionElement,
-        CompositeTransform transitionTransform,
-        int transitionToken)
-    {
-        if (transitionToken != _providerTransitionToken)
+        _contentSwapToken++;
+        commit();
+        if (!ContentMotion.CanAnimate(this))
         {
             return;
         }
 
-        var opacity = new DoubleAnimation
-        {
-            From = MotionSettings.ProviderSwitchMinimumOpacity,
-            To = 1,
-            Duration = MotionSettings.ProviderSwitchDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
-        var translation = new DoubleAnimation
-        {
-            From = transitionTransform.TranslateX,
-            To = 0,
-            Duration = MotionSettings.ProviderSwitchDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
-        Storyboard.SetTarget(opacity, transitionElement);
-        Storyboard.SetTargetProperty(opacity, nameof(Opacity));
-        Storyboard.SetTarget(translation, transitionTransform);
-        Storyboard.SetTargetProperty(translation, nameof(CompositeTransform.TranslateX));
-
-        var storyboard = new Storyboard();
-        storyboard.Children.Add(opacity);
-        storyboard.Children.Add(translation);
-        storyboard.Completed += (_, _) =>
-        {
-            if (transitionToken != _providerTransitionToken
-                || !ReferenceEquals(_providerTransitionStoryboard, storyboard))
-            {
-                return;
-            }
-
-            storyboard.Stop();
-            transitionElement.Opacity = 1;
-            transitionElement.IsHitTestVisible = true;
-            transitionTransform.TranslateX = 0;
-            _providerTransitionStoryboard = null;
-        };
-        _providerTransitionStoryboard = storyboard;
-        storyboard.Begin();
+        UpdateLayout();
+        _ = DataReveal.Play(
+            revealRoots(),
+            RevealViewport,
+            new Vector2(MotionSettings.StaggerOffset * direction, 0),
+            MotionSettings.RevealFromOpacity);
     }
 
-    private void CancelProviderTransition()
+    /// <summary>
+    /// Moves between the global and a provider scope: the scope that leaves fades and drifts
+    /// on its own exit while the next one fades in over it. A provider's card then reveals in a
+    /// stagger from the right; the global scope slides back in from the left.
+    /// </summary>
+    private void SwitchScopeWithMotion(Action commit, bool toProvider)
     {
-        _providerTransitionToken++;
-        _providerTransitionStoryboard?.Stop();
-        _providerTransitionStoryboard = null;
-        StopProviderLimitsTransition();
-        ScopeTransitionRoot.Opacity = 1;
-        ScopeTransitionRoot.IsHitTestVisible = true;
-        ScopeTransitionTransform.TranslateX = 0;
-        foreach (FrameworkElement target in GetProviderContentTransitionTargets())
+        _contentSwapToken++;
+        if (toProvider)
         {
-            target.Opacity = 1;
-            target.IsHitTestVisible = true;
-            ContentMotion.Settle(target);
+            ContentMotion.SetViewEntrance(ProviderScopeStack, Vector2.Zero);
         }
+        else
+        {
+            ContentMotion.SetViewEntrance(RootStack, new Vector2((float)-MotionSettings.ViewTransitionOffset, 0));
+        }
+
+        commit();
+        if (!toProvider || !ContentMotion.CanAnimate(this))
+        {
+            return;
+        }
+
+        UpdateLayout();
+        _ = DataReveal.Play(
+            GetRevealRoots(includeChrome: true),
+            RevealViewport,
+            new Vector2(MotionSettings.StaggerOffset, 0));
     }
 
-    private void PlayProviderLimitsTransition(bool shouldShow, bool forceReveal)
+    private void CancelContentTransitions()
+    {
+        _contentSwapToken++;
+        StopProviderLimitsTransition();
+        DataReveal.CompleteAll(XamlRoot);
+    }
+
+    private void PlayProviderLimitsTransition(bool shouldShow)
     {
         StopProviderLimitsTransition();
         // A data refresh while the flyout is hidden settles without motion.
-        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
+        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.CanAnimate(this))
         {
             SynchronizeProviderLimitsImmediately();
             return;
@@ -532,18 +410,18 @@ public sealed partial class CompactUsageDashboard
 
         if (shouldShow)
         {
-            PlayProviderLimitsReveal(forceReveal);
+            PlayProviderLimitsReveal();
             return;
         }
 
         PlayProviderLimitsCollapse();
     }
 
-    private void PlayProviderLimitsReveal(bool forceReveal)
+    private void PlayProviderLimitsReveal()
     {
         bool wasVisible = ProviderLimitsRevealHost.Visibility == Visibility.Visible
             && ProviderLimitsRevealHost.ActualHeight > 0;
-        if (wasVisible && !forceReveal && double.IsNaN(ProviderLimitsRevealHost.Height))
+        if (wasVisible && double.IsNaN(ProviderLimitsRevealHost.Height))
         {
             ProviderLimitsRevealHost.Opacity = 1;
             ProviderLimitsRevealHost.IsHitTestVisible = true;
@@ -563,10 +441,10 @@ public sealed partial class CompactUsageDashboard
             return;
         }
 
-        double startHeight = forceReveal || !wasVisible
+        double startHeight = !wasVisible
             ? 0
             : Math.Min(ProviderLimitsRevealHost.ActualHeight, targetHeight);
-        double startOpacity = forceReveal || !wasVisible
+        double startOpacity = !wasVisible
             ? 0
             : Math.Clamp(ProviderLimitsRevealHost.Opacity, 0, 1);
         ProviderLimitsRevealHost.Height = startHeight;
@@ -614,21 +492,10 @@ public sealed partial class CompactUsageDashboard
     {
         int transitionToken = ++_providerLimitsTransitionToken;
         _isProviderLimitsHeightAnimating = true;
-        var height = new DoubleAnimation
-        {
-            From = fromHeight,
-            To = toHeight,
-            Duration = MotionSettings.ProviderLimitsRevealDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-            EnableDependentAnimation = true,
-        };
-        var opacity = new DoubleAnimation
-        {
-            From = fromOpacity,
-            To = toOpacity,
-            Duration = MotionSettings.ProviderLimitsFadeDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-        };
+        DoubleAnimationUsingKeyFrames height = ContentMotion.CreateDecelerateAnimation(
+            fromHeight, toHeight, MotionSettings.LayoutResizeDuration, dependent: true);
+        DoubleAnimationUsingKeyFrames opacity = ContentMotion.CreateDecelerateAnimation(
+            fromOpacity, toOpacity, expanding ? MotionSettings.EntranceFadeMinimum : MotionSettings.ExitDuration, dependent: false);
         Storyboard.SetTarget(height, ProviderLimitsRevealHost);
         Storyboard.SetTargetProperty(height, nameof(Height));
         Storyboard.SetTarget(opacity, ProviderLimitsRevealHost);

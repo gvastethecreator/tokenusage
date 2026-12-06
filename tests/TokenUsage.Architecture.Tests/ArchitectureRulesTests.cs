@@ -534,7 +534,11 @@ public sealed class ArchitectureRulesTests
             "TokenUsage.App",
             "MainPage.xaml.cs"));
 
-        Assert.Contains("MotionSettings.AreAnimationsEnabled()", pageCode, StringComparison.Ordinal);
+        // Navigation delegates to the shared entrance, which owns the reduced-motion gate.
+        Assert.Contains("ContentMotion.SetViewEntrance(", pageCode, StringComparison.Ordinal);
+        string viewMotion = File.ReadAllText(Path.Combine(
+            repoRoot, "src", "TokenUsage.App", "Controls", "ContentMotion.Views.cs"));
+        Assert.Contains("!MotionSettings.AreAnimationsEnabled()", viewMotion, StringComparison.Ordinal);
         Assert.Contains("CycleVisualizationWithTransition()", pageCode, StringComparison.Ordinal);
 
         string compactCode = ReadCsharpSources(

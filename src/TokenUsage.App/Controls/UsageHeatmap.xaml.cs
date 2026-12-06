@@ -4,7 +4,9 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Composition;
+using System.Numerics;
 using System.Globalization;
 using TokenUsage.App.ViewModels.Sample;
 using Windows.UI.ViewManagement;
@@ -26,9 +28,7 @@ public sealed partial class UsageHeatmap : UserControl
     private const int ColumnCount = 7;
     private readonly AccessibilitySettings _accessibilitySettings = new();
     private readonly List<Button> _visuals = [];
-    private Storyboard? _storyboard;
     private ToolTip? _openToolTip;
-    private int _lastRevealToken = int.MinValue;
 
     public static readonly DependencyProperty DataProperty =
         DependencyProperty.Register(
@@ -91,46 +91,40 @@ public sealed partial class UsageHeatmap : UserControl
 
     public event EventHandler<UsageHeatmapDayInvokedEventArgs>? DayInvoked;
 
-    public void PlayReveal(int token)
+    /// <summary>
+    /// Days arrive in one diagonal wave from the top-left, each diagonal a short step after the
+    /// last, so the whole grid lands in about half a second. Runs on the compositor.
+    /// </summary>
+    public void PlayWave(TimeSpan delay)
     {
-        if (token == _lastRevealToken)
+        if (_visuals.Count == 0 || !ContentMotion.CanAnimate(this))
         {
             return;
         }
 
-        _lastRevealToken = token;
-        _storyboard?.Stop();
-        _storyboard = null;
-        if (!MotionSettings.AreAnimationsEnabled())
+        Compositor compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
+        CompositionEasingFunction decelerate = ContentMotion.Decelerate(compositor);
+        foreach (Button cell in _visuals)
         {
-            foreach (Button visual in _visuals)
-            {
-                visual.Opacity = 1;
-            }
-
-            return;
+            int diagonal = Grid.GetRow(cell) + Grid.GetColumn(cell);
+            TimeSpan start = delay + (MotionSettings.HeatmapWaveStep * diagonal);
+            ElementCompositionPreview.SetIsTranslationEnabled(cell, true);
+            Visual visual = ElementCompositionPreview.GetElementVisual(cell);
+            ScalarKeyFrameAnimation fade = compositor.CreateScalarKeyFrameAnimation();
+            fade.Duration = MotionSettings.HeatmapCellDuration;
+            fade.DelayTime = start;
+            fade.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+            fade.InsertKeyFrame(0, 0);
+            fade.InsertKeyFrame(1, 1, decelerate);
+            visual.StartAnimation(nameof(Visual.Opacity), fade);
+            Vector3KeyFrameAnimation rise = compositor.CreateVector3KeyFrameAnimation();
+            rise.Duration = MotionSettings.HeatmapCellDuration;
+            rise.DelayTime = start;
+            rise.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+            rise.InsertKeyFrame(0, new Vector3(0, 6, 0));
+            rise.InsertKeyFrame(1, Vector3.Zero, decelerate);
+            visual.StartAnimation("Translation", rise);
         }
-
-        var storyboard = new Storyboard();
-        for (int index = 0; index < _visuals.Count; index++)
-        {
-            Button visual = _visuals[index];
-            visual.Opacity = 0;
-            var animation = new DoubleAnimation
-            {
-                To = 1,
-                BeginTime = TimeSpan.FromMilliseconds(index * 10),
-                Duration = TimeSpan.FromMilliseconds(180),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                EnableDependentAnimation = true,
-            };
-            Storyboard.SetTarget(animation, visual);
-            Storyboard.SetTargetProperty(animation, nameof(Opacity));
-            storyboard.Children.Add(animation);
-        }
-
-        _storyboard = storyboard;
-        storyboard.Begin();
     }
 
     private static void OnDataChanged(
@@ -147,17 +141,13 @@ public sealed partial class UsageHeatmap : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        _storyboard?.Stop();
-        _storyboard = null;
-        CloseOpenToolTip();
+        FinishReveal();
     }
 
     internal void FinishReveal()
     {
-        _storyboard?.Stop();
-        _storyboard = null;
         CloseOpenToolTip();
-        foreach (Button visual in _visuals) visual.Opacity = 1;
+        foreach (Button cell in _visuals) ContentMotion.Settle(cell);
     }
 
     private void BuildCells()
@@ -167,7 +157,6 @@ public sealed partial class UsageHeatmap : UserControl
             return;
         }
 
-        _storyboard?.Stop();
         CloseOpenToolTip();
         _visuals.Clear();
         CellGrid.Children.Clear();

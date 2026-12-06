@@ -32,12 +32,19 @@ public sealed partial class OptionsView : UserControl
         _isInitialized = true;
         Loaded += (_, _) => UpdatePanelHeight(animate: false);
         Unloaded += (_, _) => StopPanelTransition();
-        SizeChanged += (_, e) => { if (e.PreviousSize.Width != e.NewSize.Width) QueuePanelMeasure(); };
+        SizeChanged += (_, e) =>
+        {
+            if (e.PreviousSize.Width == e.NewSize.Width) return;
+            if (_targetHeight <= 0) UpdatePanelHeight(animate: false);
+            else QueuePanelMeasure();
+        };
         foreach (ScrollViewer scroll in Panels)
         {
             ((FrameworkElement)scroll.Content).SizeChanged += (_, _) => QueuePanelMeasure();
         }
     }
+
+    internal bool IsHeightAnimating => _panelTransition is not null;
 
     public OptionsSurfaceViewModel? ViewModel
     {
@@ -52,7 +59,8 @@ public sealed partial class OptionsView : UserControl
         }
     }
 
-    public UIElement GetPrimaryAction(OptionsSection section)
+    /// <summary>Selects the tab for <paramref name="section"/>, with the tab crossfade when <paramref name="animate"/>, and returns its first control.</summary>
+    public UIElement GetPrimaryAction(OptionsSection section, bool animate = false)
     {
         int index = section switch
         {
@@ -63,7 +71,7 @@ public sealed partial class OptionsView : UserControl
             OptionsSection.Personalization => 4,
             _ => _selectedTab,
         };
-        SelectPanel(index);
+        SelectPanel(index, slideIn: animate);
 
         if (section == OptionsSection.Personalization)
         {
@@ -114,8 +122,23 @@ public sealed partial class OptionsView : UserControl
     {
         if (index == _selectedTab) return;
         int direction = index > _selectedTab ? 1 : -1;
+        ScrollViewer previous = Panels[_selectedTab];
         _selectedTab = index;
         ContentMotion.SuspendHide(DispatcherQueue);
+        // The old tab fades and drifts away from the new one while the new one slides in over
+        // it from its side, so the switch never shows an empty frame.
+        if (slideIn)
+        {
+            ContentMotion.SetViewExit(previous, -direction);
+            ContentMotion.SetViewEntrance(
+                Panels[index],
+                new System.Numerics.Vector2((float)(MotionSettings.ViewTransitionOffset * direction), 0));
+        }
+        else
+        {
+            ContentMotion.ClearViewExit(previous);
+            ContentMotion.SetViewEntrance(Panels[index], null);
+        }
         RadioButton[] tabs = [GeneralTab, NotificationsTab, AppearanceTab, ProvidersTab, AdvancedTab];
         for (int slot = 0; slot < tabs.Length; slot++)
         {
@@ -123,20 +146,6 @@ public sealed partial class OptionsView : UserControl
             Panels[slot].Visibility = slot == index ? Visibility.Visible : Visibility.Collapsed;
         }
         UpdatePanelHeight(animate: true);
-        var content = (UIElement)Panels[index].Content;
-        if (slideIn)
-        {
-            // A tab to the right slides in from the right, one to the left from the left.
-            ContentMotion.PlayEntrance(
-                content,
-                new System.Numerics.Vector2((float)(MotionSettings.ViewTransitionOffset * direction), 0),
-                MotionSettings.ContentEntranceDuration);
-        }
-        else
-        {
-            ContentMotion.Settle(content);
-        }
-
         AttachPanelMotion(index);
     }
 
@@ -169,9 +178,10 @@ public sealed partial class OptionsView : UserControl
         double height = Math.Clamp(content.DesiredSize.Height, 120, 540);
         if (Math.Abs(_targetHeight - height) < 0.5 && _panelTransition is not null) return;
         double start = OptionsContentHost.ActualHeight;
+        bool hadTarget = _targetHeight > 0;
         StopPanelTransition();
         _targetHeight = height;
-        if (!animate || !IsLoaded || !MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive
+        if (!animate || !IsLoaded || !MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive || !hadTarget || start <= 0
             || Math.Abs(start - height) < 0.5)
         {
             OptionsContentHost.Height = height;
@@ -179,12 +189,8 @@ public sealed partial class OptionsView : UserControl
         }
 
         var storyboard = new Storyboard();
-        var resize = new DoubleAnimation
-        {
-            From = start, To = height, Duration = MotionSettings.LayoutShiftDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = true,
-        };
+        DoubleAnimationUsingKeyFrames resize = ContentMotion.CreateDecelerateAnimation(
+            start, height, MotionSettings.LayoutResizeDuration, dependent: true);
         Storyboard.SetTarget(resize, OptionsContentHost);
         Storyboard.SetTargetProperty(resize, nameof(Height));
         storyboard.Children.Add(resize);

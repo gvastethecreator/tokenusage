@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Input;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -30,8 +29,8 @@ public sealed partial class MainPage : Page, IDisposable
 {
     private readonly ResourceLoader _resources = new();
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _relativeTimeTimer;
-    private Storyboard? _viewTransitionStoryboard;
-    private int _viewTransitionToken;
+    // The first data the flyout shows arrives in a staggered reveal; later refreshes do not.
+    private bool _revealPending = true;
     private FlyoutSurfaceState _lastSurfaceState;
     private OptionsSection _lastOptionsSection;
     private bool _disposed;
@@ -58,6 +57,8 @@ public sealed partial class MainPage : Page, IDisposable
         ApplyBodyScrollMode();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         KeyDown += OnKeyDown;
+        Loaded += OnLoaded;
+        ContentMotion.ActiveChanged += OnMotionActiveChanged;
         _relativeTimeTimer = DispatcherQueue.CreateTimer();
         _relativeTimeTimer.Interval = TimeSpan.FromSeconds(30);
         _relativeTimeTimer.Tick += OnRelativeTimeTimerElapsed;
@@ -109,7 +110,8 @@ public sealed partial class MainPage : Page, IDisposable
         _relativeTimeTimer.Tick -= OnRelativeTimeTimerElapsed;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         KeyDown -= OnKeyDown;
-        _viewTransitionStoryboard?.Stop();
+        Loaded -= OnLoaded;
+        ContentMotion.ActiveChanged -= OnMotionActiveChanged;
         _shareStatusToken++;
         ViewModel.Dispose();
         GC.SuppressFinalize(this);
@@ -139,12 +141,12 @@ public sealed partial class MainPage : Page, IDisposable
         try
         {
             MotionSettings.IsCapturing = true;
-            _viewTransitionToken++;
-            _viewTransitionStoryboard?.Stop();
-            _viewTransitionStoryboard = null;
-            BodyScrollViewer.Opacity = 1;
-            BodyTransitionTransform.TranslateX = 0;
-            ContentMotion.Settle(CompactCaptureRoot);
+            DataReveal.CompleteAll(XamlRoot);
+            foreach (UIElement view in new UIElement[] { CardSurface, OptionsSurfaceView, DashboardSurfaceView })
+            {
+                ContentMotion.Settle(view);
+            }
+
             DashboardSurfaceView.SettleForCapture();
             if (source is not null)
             {
@@ -195,7 +197,7 @@ public sealed partial class MainPage : Page, IDisposable
         UsageReportRequested?.Invoke(this, e);
 
     private void OnDashboardLayoutAnimationProgressed(object? sender, EventArgs e) =>
-        LayoutAnimationProgressed?.Invoke(this, EventArgs.Empty);
+        LayoutAnimationProgressed?.Invoke(sender, EventArgs.Empty);
 
     public void ApplyAppearance(
         AppearanceSettings settings,
@@ -235,6 +237,12 @@ public sealed partial class MainPage : Page, IDisposable
         _motionAttached = true;
         ContentMotion.AttachReveal(HeaderBar, includeHide: false);
         ContentMotion.AttachReveal(HeaderScanStatus, includeHide: true);
+        // Views leave on their own exit while the next one arrives over them: the dashboard
+        // drifts left toward the options it opens, options drift right back to the dashboard.
+        ContentMotion.SetViewExit(HeaderBar, 0);
+        ContentMotion.SetViewExit(CardSurface, 0);
+        ContentMotion.SetViewExit(DashboardSurfaceView, -1);
+        ContentMotion.SetViewExit(OptionsSurfaceView, 1);
         OptionsSurfaceView.AttachMotion();
         DashboardSurfaceView.AttachMotion();
     }
@@ -242,14 +250,15 @@ public sealed partial class MainPage : Page, IDisposable
     /// <summary>Switches the panel views to their stacked layouts for a large Windows text size.</summary>
     public void ApplyTextScale(bool isLargeText) => DashboardSurfaceView.ApplyTextScale(isLargeText);
 
-    public void FocusPrimaryAction() => FocusPrimaryAction(remainingAttempts: 2);
+    public void FocusPrimaryAction() => FocusPrimaryAction(remainingAttempts: 2, animatePanel: false);
 
-    private void FocusPrimaryAction(int remainingAttempts)
+    private void FocusPrimaryAction(int remainingAttempts, bool animatePanel)
     {
         UIElement target = ViewModel.SurfaceState switch
         {
             FlyoutSurfaceState.Options => OptionsSurfaceView.GetPrimaryAction(
-                ViewModel.ActiveOptionsSection),
+                ViewModel.ActiveOptionsSection,
+                animatePanel),
             FlyoutSurfaceState.Loading => HeaderRefreshButton,
             FlyoutSurfaceState.Sample => HeaderRefreshButton,
             FlyoutSurfaceState.SampleUnavailable => SampleRetryButton,
@@ -259,7 +268,7 @@ public sealed partial class MainPage : Page, IDisposable
         if (!target.Focus(FocusState.Programmatic) && remainingAttempts > 0)
         {
             _ = DispatcherQueue.TryEnqueue(
-                () => FocusPrimaryAction(remainingAttempts - 1));
+                () => FocusPrimaryAction(remainingAttempts - 1, animatePanel: false));
         }
     }
 
@@ -317,39 +326,40 @@ public sealed partial class MainPage : Page, IDisposable
             _lastSurfaceState = nextSurface;
             _lastOptionsSection = nextSection;
             ApplyBodyScrollMode();
-            bool isNavigationChange = optionsSectionChanged
-                || (surfaceChanged
-                    && (previousSurface == FlyoutSurfaceState.Options
-                        || nextSurface == FlyoutSurfaceState.Options));
-            double transitionOffset = GetViewTransitionOffset(
-                previousSurface,
-                previousSection,
-                nextSurface,
-                nextSection);
-            int transitionToken = 0;
-            if (isNavigationChange)
+            bool surfaceNavigation = surfaceChanged
+                && (previousSurface == FlyoutSurfaceState.Options
+                    || nextSurface == FlyoutSurfaceState.Options);
+            bool isNavigationChange = optionsSectionChanged || surfaceNavigation;
+            if (surfaceNavigation)
             {
-                transitionToken = ++_viewTransitionToken;
-                PrepareViewTransition(transitionOffset);
+                // The next view slides in over the one leaving, in the direction of travel.
+                float offset = (float)GetViewTransitionOffset(
+                    previousSurface,
+                    previousSection,
+                    nextSurface,
+                    nextSection);
+                ContentMotion.SetViewEntrance(GetSurfaceView(nextSurface), new System.Numerics.Vector2(offset, 0));
             }
+            else if (surfaceChanged && nextSurface == FlyoutSurfaceState.Sample && _revealPending)
+            {
+                // Data arrived: the card fades on its exit while the data reveals over it.
+                ContentMotion.SetViewEntrance(DashboardSurfaceView, null);
+                QueueDataReveal();
+            }
+            else if (surfaceChanged)
+            {
+                // Loading, empty and unavailable swap in place: rise in gently.
+                ContentMotion.SetViewEntrance(GetSurfaceView(nextSurface), new System.Numerics.Vector2(0, 10));
+            }
+
+            // A section change inside options switches its tab with the tab's own crossfade.
+            bool animatePanel = optionsSectionChanged && !surfaceChanged;
             _ = DispatcherQueue.TryEnqueue(() =>
             {
                 BodyScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
-                if (isNavigationChange && transitionToken == _viewTransitionToken)
-                {
-                    PlayViewTransition();
-                }
-                else if (!isNavigationChange)
-                {
-                    // Loading, empty, unavailable and data swap in place: rise in gently.
-                    ContentMotion.PlayEntrance(
-                        CompactCaptureRoot,
-                        new System.Numerics.Vector2(0, 10),
-                        MotionSettings.ContentEntranceDuration);
-                }
                 if (isNavigationChange)
                 {
-                    FocusPrimaryAction();
+                    FocusPrimaryAction(remainingAttempts: 2, animatePanel);
                 }
             });
 
@@ -368,6 +378,44 @@ public sealed partial class MainPage : Page, IDisposable
         }
     }
 
+    private UIElement GetSurfaceView(FlyoutSurfaceState surface) => surface switch
+    {
+        FlyoutSurfaceState.Options => OptionsSurfaceView,
+        FlyoutSurfaceState.Sample => DashboardSurfaceView,
+        _ => CardSurface,
+    };
+
+    private void OnLoaded(object sender, RoutedEventArgs e) => ContentMotion.RegisterFlyoutRoot(XamlRoot);
+
+    // The flyout is about to show: data it has not revealed yet reveals with its first frame.
+    // A flyout hidden first shows its dashboard as it is.
+    private void OnMotionActiveChanged(object? sender, EventArgs e)
+    {
+        if (ContentMotion.IsActive && _revealPending && ViewModel.IsSample)
+        {
+            QueueDataReveal();
+        }
+    }
+
+    /// <summary>
+    /// Starts the first data reveal. It only starts compositor animations, so the window's
+    /// first frame is not delayed and already draws the data in place, faint. A hidden flyout
+    /// keeps the reveal for its next open.
+    /// </summary>
+    private void QueueDataReveal()
+    {
+        if (XamlRoot is null)
+        {
+            return;
+        }
+
+        ContentMotion.RegisterFlyoutRoot(XamlRoot);
+        if (DashboardSurfaceView.PlayDataReveal())
+        {
+            _revealPending = false;
+        }
+    }
+
     private void ApplyBodyScrollMode()
     {
         bool allowScrolling = !ViewModel.IsSample;
@@ -377,74 +425,6 @@ public sealed partial class MainPage : Page, IDisposable
         BodyScrollViewer.VerticalScrollBarVisibility = allowScrolling
             ? ScrollBarVisibility.Auto
             : ScrollBarVisibility.Hidden;
-    }
-
-    private void PrepareViewTransition(double startOffset)
-    {
-        bool interrupted = _viewTransitionStoryboard is not null;
-        double currentOpacity = BodyScrollViewer.Opacity;
-        double currentOffset = BodyTransitionTransform.TranslateX;
-        _viewTransitionStoryboard?.Stop();
-        _viewTransitionStoryboard = null;
-        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
-        {
-            BodyScrollViewer.Opacity = 1;
-            BodyTransitionTransform.TranslateX = 0;
-            return;
-        }
-
-        BodyScrollViewer.Opacity = interrupted ? currentOpacity : 0;
-        BodyTransitionTransform.TranslateX = interrupted ? currentOffset : startOffset;
-    }
-
-    private void PlayViewTransition()
-    {
-        _viewTransitionStoryboard?.Stop();
-        _viewTransitionStoryboard = null;
-        if (!MotionSettings.AreAnimationsEnabled() || !ContentMotion.IsActive)
-        {
-            BodyScrollViewer.Opacity = 1;
-            BodyTransitionTransform.TranslateX = 0;
-            return;
-        }
-
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var opacity = new DoubleAnimation
-        {
-            From = BodyScrollViewer.Opacity,
-            To = 1,
-            Duration = MotionSettings.ViewTransitionDuration,
-            EasingFunction = easing,
-        };
-        Storyboard.SetTarget(opacity, BodyScrollViewer);
-        Storyboard.SetTargetProperty(opacity, nameof(Opacity));
-        var translation = new DoubleAnimation
-        {
-            From = BodyTransitionTransform.TranslateX,
-            To = 0,
-            Duration = MotionSettings.ViewTransitionDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            EnableDependentAnimation = true,
-        };
-        Storyboard.SetTarget(translation, BodyTransitionTransform);
-        Storyboard.SetTargetProperty(translation, nameof(CompositeTransform.TranslateX));
-        var storyboard = new Storyboard();
-        storyboard.Children.Add(opacity);
-        storyboard.Children.Add(translation);
-        storyboard.Completed += (_, _) =>
-        {
-            if (!ReferenceEquals(_viewTransitionStoryboard, storyboard))
-            {
-                return;
-            }
-
-            storyboard.Stop();
-            BodyScrollViewer.Opacity = 1;
-            BodyTransitionTransform.TranslateX = 0;
-            _viewTransitionStoryboard = null;
-        };
-        _viewTransitionStoryboard = storyboard;
-        storyboard.Begin();
     }
 
     private static double GetViewTransitionOffset(
@@ -507,8 +487,7 @@ public sealed partial class MainPage : Page, IDisposable
         // Queued, so it runs after a capture has ended and motion is allowed again.
         _ = DispatcherQueue.TryEnqueue(() => ContentMotion.PlayEntrance(
             ShareStatusInfoBar,
-            new System.Numerics.Vector2(0, -8),
-            MotionSettings.RevealDuration));
+            new System.Numerics.Vector2(0, -8)));
         await Task.Delay(TimeSpan.FromSeconds(5));
         if (token == _shareStatusToken)
         {

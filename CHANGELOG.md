@@ -7,7 +7,7 @@ User-facing changes for TokenUsage. Release notes include installation details a
 - Read the Grok Build quota from `grok usage --json`, because the CLI no longer writes its billing log. Prepaid credit is no longer shown; pay-as-you-go spend appears when it is above zero. A stale or failed Grok reading shows "!" with what to do.
 - Add **Fix issues** to Options › Providers. It refreshes incomplete providers, recovers missing Claude history, and installs missing refresh hooks while background collection is on.
 - Replace the transparency switch with a **Transparency** slider from Off to 100% in Options › Appearance, with presets in the tray menu. Saved settings keep their choice: on becomes 60%, off stays off.
-- Add motion to options tabs, period and provider switches, report sections, rows that appear or leave, and panel resizes. With Windows animation effects off, the same changes happen at once.
+- Refine motion in the tray and report with spring movement, eased fades, staggered rows, and animated numbers. Windows animation settings still apply.
 - Move setting descriptions that only repeat their label into tooltips, which also open on keyboard focus and stay available to screen readers. Consent, privacy, status and warning text stays visible.
 - Upgrades now require 0.0.1 Preview 6 or later. Data from an earlier release stays unchanged and reports that it needs Preview 6 first.
 

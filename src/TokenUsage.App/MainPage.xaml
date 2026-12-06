@@ -179,14 +179,12 @@
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Auto"
                 ZoomMode="Disabled">
-                <ScrollViewer.RenderTransform>
-                    <CompositeTransform x:Name="BodyTransitionTransform" />
-                </ScrollViewer.RenderTransform>
                 <Grid
                     x:Name="CompactCaptureRoot"
                     MinHeight="112"
                     Background="Transparent">
                     <Border
+                        x:Name="CardSurface"
                         MinHeight="112"
                         Padding="18"
                         Style="{StaticResource TokenUsageCardStyle}"
