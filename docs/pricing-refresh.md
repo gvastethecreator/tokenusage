@@ -35,7 +35,13 @@ Expected markers are present. This check does not compare model-price rows or de
 
 ## Evidence candidates
 
-No source review date needs an update.
+- Review and re-date `cursor-gemini-3-8-pricing`.
+- Review and re-date `cursor-grok-4-7-pricing`.
+- Review and re-date `cursor-muse-spark-pricing`.
+- Review and re-date `cursor-muse-wonder-pricing`.
+- Review and re-date `openai-astra-pricing`.
+- Review and re-date `openai-cyber-pricing`.
+- Review and re-date `xai-model-pricing`.
 
 ## Scheduled transitions
 
@@ -45,4 +51,4 @@ No source review date needs an update.
 
 ## Result
 
-Markers match. Manual review is still required to verify prices and model coverage.
+Review required. The workflow may update one draft pull request; a human must edit, approve, and merge it.
