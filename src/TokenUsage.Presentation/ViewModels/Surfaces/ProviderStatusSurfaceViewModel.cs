@@ -26,6 +26,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     private Func<Task>? _refresh;
     private ProviderOutcome? _codexOutcome;
     private bool _hasPublishedDashboard;
+    private bool _hasUpdated;
     private SampleDataState _dataState;
     private IReadOnlyList<ProviderStatusRow> _localProviders = [];
     private ProviderSnapshot? _claudeQuota;
@@ -36,13 +37,22 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     private ProviderHookRepair? _hooks;
     private IReadOnlyList<string> _missingHooks = [];
 
+    private readonly Func<IReadOnlyDictionary<string, string>>? _readIdentities;
+    private readonly Dictionary<string, AccountIdentity> _identities = new(StringComparer.Ordinal);
+
     public ProviderStatusSurfaceViewModel(
         Func<string, string> getString,
         IProviderAccountService? accounts = null,
-        Func<Task>? refreshAccounts = null)
+        Func<Task>? refreshAccounts = null,
+        Func<IReadOnlyDictionary<string, string>>? readIdentities = null)
     {
         _getString = getString ?? throw new ArgumentNullException(nameof(getString));
+        _readIdentities = readIdentities;
         Accounts = new ProviderAccountsViewModel(accounts, getString, refreshAccounts);
+        Accounts.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ProviderAccountsViewModel.Choices) && _hasUpdated) Project();
+        };
     }
 
     public ProviderAccountsViewModel Accounts { get; }
@@ -93,6 +103,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
         _hasPublishedDashboard = hasPublishedDashboard;
         _dataState = dataState;
         _localProviders = localProviders;
+        _hasUpdated = true;
         Project();
     }
 
@@ -130,22 +141,61 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                     && CliQuotaStatus(quota) is { } status => WithQuota(row, status),
                 _ => row,
             }));
+        for (int index = 0; index < providers.Count; index++)
+        {
+            ProviderStatusRow row = providers[index];
+            IReadOnlyList<ProviderAccountChoice> choices = Accounts.For(row.ProviderId);
+            providers[index] = row with
+            {
+                Accounts = choices,
+                AccountsSummary = choices.Count > 1
+                    ? string.Format(CultureInfo.CurrentCulture, _getString("ProviderStatusAccountsFormat"), choices.Count)
+                    : "",
+                Identity = choices.Count == 0 && _identities.TryGetValue(row.ProviderId, out AccountIdentity? identity)
+                    ? identity : null,
+            };
+        }
+
         Providers = providers;
-        PrimaryProviders = PrimaryProviderIds
-            .Select(id => providers.FirstOrDefault(provider => string.Equals(
-                provider.ProviderId,
-                id,
-                StringComparison.Ordinal)))
-            .Where(provider => provider is not null)
-            .Cast<ProviderStatusRow>()
+        // Detected sources come first, in the usual order; the ones not found wait behind "Not detected".
+        int Rank(ProviderStatusRow row) => Array.IndexOf(PrimaryProviderIds, row.ProviderId) is var index and >= 0
+            ? index : PrimaryProviderIds.Length;
+        PrimaryProviders = providers
+            .Where(provider => provider.StatusKind != ProviderStatusKind.Missing)
+            .Select((provider, order) => (provider, order))
+            .OrderBy(item => Rank(item.provider))
+            .ThenBy(item => item.order)
+            .Select(item => item.provider)
             .ToArray();
-        HashSet<string> primaryIds = PrimaryProviders
-            .Select(provider => provider.ProviderId)
-            .ToHashSet(StringComparer.Ordinal);
         AdditionalProviders = providers
-            .Where(provider => !primaryIds.Contains(provider.ProviderId))
+            .Where(provider => provider.StatusKind == ProviderStatusKind.Missing)
             .ToArray();
         UpdateIssues();
+    }
+
+    /// <summary>
+    /// Reads the address or login each tool is signed in with, off the UI thread. A reveal the user
+    /// already made stays while the address is unchanged.
+    /// </summary>
+    public async Task LoadIdentitiesAsync()
+    {
+        if (_readIdentities is null) return;
+        IReadOnlyDictionary<string, string> read;
+        try { read = await Task.Run(_readIdentities); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        { return; }
+
+        bool changed = false;
+        foreach (string id in _identities.Keys.Except(read.Keys).ToArray())
+            changed |= _identities.Remove(id);
+        foreach ((string id, string value) in read)
+        {
+            if (_identities.TryGetValue(id, out AccountIdentity? current) && current.Matches(value)) continue;
+            _identities[id] = new AccountIdentity(value);
+            changed = true;
+        }
+
+        if (changed && _hasUpdated) Project();
     }
 
     public void BindRefresh(Func<Task> refresh)
@@ -177,10 +227,12 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task RefreshAsync()
+    private async Task RefreshAsync()
     {
         CheckHooks();
-        return _refresh?.Invoke() ?? Task.CompletedTask;
+        await LoadIdentitiesAsync();
+        if (Accounts.IsAvailable) await Accounts.DiscoverCommand.ExecuteAsync(null);
+        if (_refresh is not null) await _refresh();
     }
 
     /// <summary>Shows Fix issues for anomalies it can act on. Background collection decides whether hooks count.</summary>

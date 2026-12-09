@@ -450,6 +450,19 @@ public sealed record ProviderStatusRow(
 
     public string CompactState { get; init; } = RootState;
 
+    /// <summary>The claude-swap or code-swap accounts listed under this provider.</summary>
+    public IReadOnlyList<ProviderAccountChoice> Accounts { get; init; } = [];
+    public bool HasAccounts => Accounts.Count > 0;
+
+    /// <summary>The one account the tool is signed in with, when it has no switcher accounts.</summary>
+    public AccountIdentity? Identity { get; init; }
+    public bool HasIdentity => Identity is not null && !HasAccounts;
+    public string IdentityAutomationId => $"{AutomationId}.Identity";
+
+    /// <summary>"3 accounts" under the name of a provider with switcher accounts.</summary>
+    public string AccountsSummary { get; init; } = "";
+    public bool HasAccountsSummary => AccountsSummary.Length > 0;
+
     /// <summary>The coverage is a kept earlier reading because the latest read did not complete.</summary>
     public bool IsLastReliable { get; init; }
 
