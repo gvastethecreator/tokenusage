@@ -165,7 +165,7 @@ BuildTools package.
 
 ## December 5 maintenance
 
-`global.json` pins .NET SDK `10.0.404` with `latestPatch` roll-forward. A
+`global.json` pinned .NET SDK `10.0.404` with `latestPatch` roll-forward. A
 machine with a newer SDK, such as .NET 11, otherwise builds with it while CI and
 the `net10.0` targets use .NET 10. The app stays on the .NET 10 LTS line until a
 reviewed update moves the targets, CI, and packaging together. Update
@@ -173,3 +173,11 @@ reviewed update moves the targets, CI, and packaging together. Update
 
 The five test projects use
 [`xunit.v3.mtp-off` `4.0.4`](https://xunit.net/releases/v3/4.0.4) with VSTest.
+
+## December 8 maintenance
+
+`global.json` now pins .NET SDK `10.0.405`, which ships runtime `10.0.16`; the
+official installer applied it through WinGet. Update the WinUI and Runtime
+references together to Windows App SDK `2.7.2`, Microsoft.Data.Sqlite to
+`11.0.1`, and Microsoft.NET.Test.Sdk to `18.13.0` in the five test projects.
+These are servicing releases with the same target frameworks.
