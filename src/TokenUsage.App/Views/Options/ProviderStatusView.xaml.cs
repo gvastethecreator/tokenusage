@@ -48,9 +48,12 @@ public sealed partial class ProviderStatusView : UserControl
         }
     }
 
-    private void OnAccountsExpanding(Expander sender, ExpanderExpandingEventArgs args)
+    // The accounts appear under their providers as soon as the page opens.
+    private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (ViewModel?.Accounts is { HasLoaded: false } accounts && accounts.DiscoverCommand.CanExecute(null))
+        if (ViewModel is not null)
+            _ = ViewModel.LoadIdentitiesAsync();
+        if (ViewModel?.Accounts is { IsAvailable: true, HasLoaded: false } accounts && accounts.DiscoverCommand.CanExecute(null))
             accounts.DiscoverCommand.Execute(null);
     }
 

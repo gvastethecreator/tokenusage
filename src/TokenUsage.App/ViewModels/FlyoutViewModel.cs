@@ -14,6 +14,7 @@ using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
 using TokenUsage.Providers.Claude;
 using TokenUsage.Runtime.Windows;
+using TokenUsage.Runtime.Windows.Accounts;
 using TokenUsage.Runtime.Windows.Claude;
 
 namespace TokenUsage.App.ViewModels;
@@ -70,7 +71,8 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
         ProviderStatus = new ProviderStatusSurfaceViewModel(
             GetString,
             accounts,
-            RefreshDashboardAsync);
+            RefreshDashboardAsync,
+            LocalAccountIdentities.Read);
         ConfigureProviderFixes(claudeSettings);
         Options = new OptionsSurfaceViewModel(
             OptionsNavigation,

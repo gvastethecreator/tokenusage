@@ -11,6 +11,7 @@
     xmlns:options="using:TokenUsage.App.Views.Options"
     xmlns:viewModels="using:TokenUsage.App.ViewModels"
     xmlns:surfaces="using:TokenUsage.App.ViewModels.Surfaces"
+    Loaded="OnLoaded"
     mc:Ignorable="d">
 
     <UserControl.Resources>
@@ -25,6 +26,7 @@
                 BorderThickness="0,1,0,0"
                 MinHeight="40"
                 Padding="16,6,10,6">
+                <StackPanel>
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="20" />
@@ -37,12 +39,28 @@
                         ProviderId="{x:Bind ProviderId, Mode=OneTime}"
                         VerticalAlignment="Center"
                         Width="20" />
-                    <TextBlock
-                        Grid.Column="1"
-                        Style="{StaticResource OptionsRowTitleStyle}"
-                        Text="{x:Bind Name, Mode=OneTime}"
-                        TextTrimming="CharacterEllipsis"
-                        VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock
+                            Style="{StaticResource OptionsRowTitleStyle}"
+                            Text="{x:Bind Name, Mode=OneTime}"
+                            TextTrimming="CharacterEllipsis" />
+                        <!-- The signed-in address stays masked until the user clicks it. -->
+                        <HyperlinkButton
+                            x:Uid="ProviderIdentityButton"
+                            AutomationProperties.AutomationId="{x:Bind IdentityAutomationId, Mode=OneTime}"
+                            Command="{x:Bind Identity.ToggleCommand, Mode=OneTime}"
+                            Content="{x:Bind Identity.Text, Mode=OneWay, FallbackValue=''}"
+                            FontSize="12"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            MinHeight="0"
+                            Padding="0,1"
+                            Visibility="{x:Bind HasIdentity, Mode=OneTime}" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind AccountsSummary, Mode=OneTime}"
+                            Visibility="{x:Bind HasAccountsSummary, Mode=OneTime}" />
+                    </StackPanel>
                     <TextBlock
                         Grid.Column="2"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -132,6 +150,83 @@
                         </Button.Flyout>
                     </Button>
                 </Grid>
+                <!-- claude-swap and code-swap accounts. What shows on the dashboard is chosen in Advanced › Dashboard layout. -->
+                <ItemsControl
+                    Margin="32,6,38,2"
+                    ItemsSource="{x:Bind Accounts, Mode=OneTime}"
+                    Visibility="{x:Bind HasAccounts, Mode=OneTime}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="dashboard:ProviderAccountChoice">
+                            <Grid
+                                AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                                AutomationProperties.Name="{x:Bind Label}"
+                                ColumnSpacing="10"
+                                MinHeight="28"
+                                Opacity="{x:Bind ListOpacity, Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                    BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Height="20"
+                                    VerticalAlignment="Center"
+                                    Width="20">
+                                    <TextBlock
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        HorizontalAlignment="Center"
+                                        Text="{x:Bind NumberText}"
+                                        VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock FontSize="13" Text="{x:Bind Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Border
+                                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                        CornerRadius="4"
+                                        Padding="5,0,5,1"
+                                        VerticalAlignment="Center"
+                                        Visibility="{x:Bind IsActive}">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                            Text="{x:Bind ActiveText}" />
+                                    </Border>
+                                </StackPanel>
+                                <HyperlinkButton
+                                    x:Uid="ProviderIdentityButton"
+                                    Grid.Column="2"
+                                    Command="{x:Bind Identity.ToggleCommand}"
+                                    Content="{x:Bind Identity.Text, Mode=OneWay, FallbackValue=''}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    HorizontalAlignment="Left"
+                                    MinHeight="0"
+                                    Padding="0,1"
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind HasIdentity}" />
+                                <TextBlock
+                                    Grid.Column="3"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    MaxWidth="180"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind Status}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center">
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip Content="{x:Bind Status}" />
+                                    </ToolTipService.ToolTip>
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </StackPanel>
             </Border>
         </DataTemplate>
     </UserControl.Resources>
@@ -191,35 +286,15 @@
                 TextWrapping="WrapWholeWords"
                 Visibility="{x:Bind ViewModel.HasFixStatus, Mode=OneWay}" />
 
-            <Expander x:Uid="CodexAccountsSection" HorizontalAlignment="Stretch"
-                      BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0"
-                      HorizontalContentAlignment="Stretch" Visibility="{x:Bind ViewModel.Accounts.IsAvailable}"
-                      Expanding="OnAccountsExpanding">
-                <StackPanel Spacing="8">
-                    <TextBlock x:Uid="CodexAccountsDescription" TextWrapping="Wrap" />
-                    <Button x:Uid="CodexAccountsDiscover" AutomationProperties.AutomationId="CodexAccountsDiscover"
-                            Command="{x:Bind ViewModel.Accounts.DiscoverCommand}" />
-                    <ProgressRing IsActive="{x:Bind ViewModel.Accounts.IsBusy, Mode=OneWay}" Width="20" Height="20" />
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.Accounts.Choices, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="surfaces:ProviderAccountChoice">
-                                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind CanSelect}"
-                                          AutomationProperties.AutomationId="{x:Bind AutomationId}"
-                                          AutomationProperties.Name="{x:Bind Label}">
-                                    <StackPanel><TextBlock Text="{x:Bind Label}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{x:Bind Status}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </CheckBox>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button x:Uid="CodexAccountsSave" AutomationProperties.AutomationId="CodexAccountsSave"
-                            IsEnabled="{x:Bind ViewModel.Accounts.CanSave, Mode=OneWay}"
-                            Command="{x:Bind ViewModel.Accounts.SaveCommand}" />
-                    <TextBlock Text="{x:Bind ViewModel.Accounts.StatusText, Mode=OneWay}" TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite" />
-                </StackPanel>
-            </Expander>
+            <TextBlock
+                AutomationProperties.AutomationId="ProviderAccountsStatus"
+                AutomationProperties.LiveSetting="Polite"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Padding="16,0,16,8"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.Accounts.StatusText, Mode=OneWay}"
+                TextWrapping="WrapWholeWords"
+                Visibility="{x:Bind ViewModel.Accounts.HasStatusText, Mode=OneWay}" />
 
             <ItemsControl
                 x:Name="ProviderStatusList"

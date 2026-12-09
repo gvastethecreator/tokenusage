@@ -112,10 +112,9 @@ Local detail reads both JSONL rollouts and Zstandard-compressed
 rollouts. Both representations share the same usage identity and the
 35-day reconciliation window. An incomplete compressed read remains partial.
 
-Settings → Providers → Accounts can show quotas for selected code-swap
-profiles. Use **Find accounts**, select the profiles, then **Save selection**.
-With no saved selection, TokenUsage reads the active xswap profile when it can
-verify it. If no managed profile is usable, it reads the standard Codex profile.
+Each readable code-swap profile shows its own quotas; hide one in
+Advanced › Dashboard layout. Without profiles, TokenUsage reads the active xswap
+profile when it can verify it. If no managed profile is usable, it reads the standard Codex profile.
 Each account shows its available windows, plan,
 reset times, active state, and reading status. Percentages are never added across
 accounts. Failed updates retain the last reading and its observation time.
@@ -138,7 +137,8 @@ The official local `app-server` handles login and renewal. TokenUsage uses
 `account/read` with `refreshToken: false`, `account/rateLimits/read`, and
 `account/usage/read`. It keeps only the admitted account type, plan, auth status,
 limits, and numeric usage. It does not retain email, account identifiers,
-tokens, raw responses, or `codexHome`, and does not open `auth.json`.
+tokens, raw responses, or `codexHome`. The quota path does not open `auth.json`;
+only the settings identity line below reads its email claim.
 
 Optional local detail comes from `CODEX_HOME/sessions` and `archived_sessions`.
 The `state_5.sqlite` index is merged with those folders so index lag does not
@@ -208,8 +208,8 @@ without changing the command. `CLAUDE_CONFIG_DIR` applies to both settings
 and the credential file. Token reads and responses are limited to 64 KiB, and
 requests have a 15-second timeout with redirects disabled.
 
-Settings → Providers → Accounts can also show quotas for selected claude-swap
-profiles. Discovery runs `cswap list --json` (schema 1) from `PATH` or
+Each readable claude-swap profile also shows its own quotas; hide one in
+Advanced › Dashboard layout. Discovery runs `cswap list --json` (schema 1) from `PATH` or
 `%USERPROFILE%\.local\bin`. TokenUsage reads the usage that claude-swap already
 cached for each profile. It sends no request of its own and does not open profile
 credentials. Missing usage falls back to claude-swap's last good reading and its
@@ -233,6 +233,8 @@ from `cursorDiskKV`: `composerData:` and `bubbleId:` metadata only. It does not
 return full JSON values, prompts, responses, paths, commands, transcript,
 credentials, or unhashed IDs. Other tables, search databases, AI Code Tracking,
 private dashboard routes, RPCs, cookies, and credential stores are excluded.
+The one exception is the settings identity line below, which reads
+`cursorAuth/cachedEmail` from `ItemTable`.
 
 On December 1, a read-only check of the Windows x64 desktop app, version
 `3.32.24`, found the database at the existing Cursor path. The current reader
@@ -298,7 +300,25 @@ covers the AI credits recorded in local VS Code sessions.
 Copilot CLI telemetry remains blocked: its exporter mixes metrics with other
 signals and identity. It requires a documented metrics-only export that filters
 content and identity before writing. Apart from the quota request above,
-TokenUsage never borrows editor authentication or reads `hosts.yml`.
+TokenUsage never borrows editor authentication. It reads `hosts.yml` only for
+the settings identity line below.
+
+## Signed-in account in settings
+
+Options › Providers shows the account each tool is signed in with, masked until
+the user clicks it. It is read when the page opens or refreshes, kept only in
+memory, and never written to a snapshot, log, alert, or settings file. Token
+values read along the way are dropped at once.
+
+| Tool | Source | Field |
+| --- | --- | --- |
+| Claude | `CLAUDE_CONFIG_DIR/.claude.json`, else `~/.claude.json` | `oauthAccount.emailAddress` |
+| Codex | `CODEX_HOME/auth.json` | `email` claim of `tokens.id_token` |
+| Copilot | `GH_CONFIG_DIR/hosts.yml`, else `%APPDATA%\GitHub CLI\hosts.yml` | `github.com` `user` |
+| Grok | `GROK_HOME/auth.json` | `email` of the `https://auth.x.ai` entry |
+| Cursor | `state.vscdb` `ItemTable` | `cursorAuth/cachedEmail` |
+
+claude-swap and code-swap accounts show the email their switcher lists.
 
 ## Other local sources
 
@@ -326,7 +346,8 @@ service. The output has no prepaid balance.
 
 TokenUsage runs `GROK_HOME\bin\grok.exe usage --json` without a shell or
 input, with bounded output and a 30-second limit. A run that times out is
-killed. It reads no Grok credential or log file. A reading younger than the
+killed. The quota reads no Grok credential or log file; only the settings
+identity line below reads the email in `auth.json`. A reading younger than the
 stale age is reused until a forced refresh, because the command takes several
 seconds. A missing executable means not configured. A failed status, a
 timeout, or unreadable output keeps the last good reading. The global panel
