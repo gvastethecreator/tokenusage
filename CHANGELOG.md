@@ -4,11 +4,26 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+## 0.0.1 Preview 9 — Unsigned portable
+
+Released 2026-12-09.
+
 - Show Antigravity limits from `agy usage --json` (Antigravity CLI 1.5.22 or later): 5-hour and weekly windows for Gemini and for Claude/GPT models.
 - Show GitHub Copilot monthly limits for premium requests, chat, and completions. TokenUsage reads the GitHub CLI sign-in (`gh auth token`) in memory for each request and never stores it.
-- Show every readable claude-swap and code-swap account without selecting it first, including new profiles. **Accounts** in Options now lists them as soon as it opens; clear an account to hide it. The earlier opt-in selection is no longer read, so previously unselected accounts appear.
+- Show every readable claude-swap and code-swap account without selecting it first, including new profiles. The earlier opt-in selection is no longer read, so previously unselected accounts appear. The separate Accounts section and its save button are gone.
+- Options › Providers lists the detected sources first; the ones not found wait under **Not detected**. Each source shows the account it is signed in with (Claude, Codex, Copilot, Grok, and Cursor), and a provider with claude-swap or code-swap accounts lists each one with its number, active mark, and state. Addresses are masked; click one to show it. TokenUsage reads them from the tools' own local files and keeps them only in memory.
+- **Advanced › Dashboard layout** lists the accounts under their provider. Use the eye to hide an account, or one of its quota bars, and the change applies at once. Hiding a provider also hides its accounts, and accounts follow their provider's place in the order.
+- A provider whose scan finished and simply has no usage shows Detected. Pending stays for a source that has not been read yet.
+- Live quota tooltips in the compact view close when the pointer leaves the row or tile. A tooltip opened from the keyboard stays until focus moves on.
+- The tray hover keeps a long account list inside the work area and scrolls the rows that do not fit. It waits 0.4 seconds before opening; Appearance can choose Immediately, 0.25 seconds, 0.7 seconds, or 1.2 seconds instead.
+- Drop a claude-swap account's windows once their reset time has passed, instead of showing usage from an old reading.
+- A refresh no longer closes the panel when the Antigravity editor is open. Reading `agy usage` let the editor take the foreground, which hid the panel when **Hide when inactive** was on.
 - In **Icons**, the number on a provider mark is now its claude-swap or code-swap account number. A letter before each percentage names the window: S for session, W for weekly, M for a model limit, and P, C, or A for Copilot premium requests, chat, and completions.
+- In **Icons**, each tile centers its mark and values, and a short last row sits in the middle.
+- Option descriptions in General, Updates, and Dashboard layout moved into the option's tooltip, so the settings pages read faster.
 - Update the .NET SDK to 10.0.405, the Windows App SDK to 2.7.2, Microsoft.Data.Sqlite to 11.0.1, and Microsoft.NET.Test.Sdk to 18.13.0.
+
+Read the [Preview 9 release notes](docs/releases/0.0.1-preview.9.md).
 
 ## 0.0.1 Preview 8 — Unsigned portable
 
