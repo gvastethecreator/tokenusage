@@ -12,7 +12,8 @@ bars. A tool with tokens but no known price stays in the list.
 The donut shows the spending share of each tool. The activity map shows token
 activity across days, including usage with no known price.
 
-Hover over the tray icon for a short quota summary. The tray icon follows the
+Hover over the tray icon for a short quota summary. It opens after 0.4 seconds;
+choose another delay in **Options › Appearance**. The tray icon follows the
 light or dark taskbar theme.
 
 If the content is taller than the screen, scroll the tray view.
@@ -37,6 +38,19 @@ keyboard focus.
 
 **Show usage as** switches between remaining and used. **Reset times** switches
 between relative and exact times.
+
+## Providers and accounts
+
+**Options › Providers** lists the detected sources first; the others wait under
+**Not detected**. Each source shows the account it is signed in with, masked
+until you click it. TokenUsage reads the address from the tool's own local files
+and keeps it only in memory.
+
+Every readable claude-swap and code-swap account appears in the tray view with
+its number. In **Options › Advanced › Dashboard layout**, each provider lists its
+accounts. Use the eye to hide an account or one of its quota bars. Accounts
+follow their provider's place in the order, and hiding a provider hides its
+accounts.
 
 ## Report
 
