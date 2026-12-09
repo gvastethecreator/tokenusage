@@ -17,7 +17,7 @@
         <Setter Property="TextAlignment" Value="Right" />
     </Style>
     <DataTemplate x:Key="QuotaWindowRowTemplate" x:DataType="dashboard:QuotaWindow">
-        <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True"
+        <ContentControl controls:QuotaAttention.IsOwner="True" controls:QuotaToolTip.CloseOnExit="True" Background="Transparent" IsTabStop="True"
             UseSystemFocusVisuals="True" Padding="0" HorizontalContentAlignment="Stretch"
             AutomationProperties.Name="{x:Bind DisplayAutomationName}" AutomationProperties.HelpText="{x:Bind UsedText}">
             <ToolTipService.ToolTip>

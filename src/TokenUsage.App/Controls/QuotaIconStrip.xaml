@@ -24,12 +24,13 @@
     </UserControl.Resources>
     <ItemsRepeater x:Name="Tiles" HorizontalAlignment="Stretch">
         <ItemsRepeater.Layout>
+            <!-- Full rows share the width; a short last row sits in the middle instead of the left. -->
             <UniformGridLayout Orientation="Horizontal" MinColumnSpacing="4" MinRowSpacing="4"
-                ItemsStretch="Fill" ItemsJustification="Start" />
+                ItemsStretch="Fill" ItemsJustification="Center" />
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="dashboard:QuotaIconTile">
-                <Button controls:QuotaAttention.IsOwner="True" Style="{StaticResource TokenUsageRowButtonStyle}" MinWidth="0" MinHeight="36" CornerRadius="6" Background="{ThemeResource TokenUsageCardBrush}"
+                <Button controls:QuotaAttention.IsOwner="True" controls:QuotaToolTip.CloseOnExit="True" Style="{StaticResource TokenUsageRowButtonStyle}" MinWidth="0" MinHeight="36" CornerRadius="6" Background="{ThemeResource TokenUsageCardBrush}"
                     Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
                     AutomationProperties.Name="{x:Bind AutomationName}"
@@ -46,6 +47,14 @@
                         <Border Background="{ThemeResource TokenUsageDepletedBrush}"
                             BorderBrush="{ThemeResource TokenUsageDepletedStrokeBrush}"
                             BorderThickness="1" CornerRadius="6" Visibility="{x:Bind IsDepleted}" />
+                        <!-- Every tile measures as wide as the widest content, "W 100%", so the uniform grid
+                             never clips one. It is invisible and outside the centered content below. -->
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="3,2" Opacity="0" IsHitTestVisible="False"
+                            AutomationProperties.AccessibilityView="Raw">
+                            <Border Width="26" Height="26" />
+                            <TextBlock Text="W" Style="{StaticResource IconQuotaLetter}" />
+                            <TextBlock Text="100%" Style="{StaticResource IconQuotaNumber}" Margin="-2,0,0,0" />
+                        </StackPanel>
                         <Grid ColumnSpacing="4" Margin="3,2" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -75,8 +84,6 @@
                                     <TextBlock Text="{x:Bind WeeklyLetter}" Style="{StaticResource IconQuotaLetter}" Visibility="{x:Bind HasWeekly}" />
                                     <TextBlock Text="{x:Bind SessionLetter}" Style="{StaticResource IconQuotaLetter}" Visibility="{x:Bind HasSession}" />
                                 </StackPanel>
-                                <!-- Measure the percentage column at the current text scale, even if a window is absent. -->
-                                <TextBlock Grid.Column="1" Text="100%" Style="{StaticResource IconQuotaNumber}" Opacity="0" IsHitTestVisible="False" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind WeeklyValue}" Style="{StaticResource IconQuotaNumber}" Visibility="{x:Bind HasWeekly}"
                                         Foreground="{x:Bind WeeklyLevel, Converter={StaticResource IconQuotaBrush}}" />
