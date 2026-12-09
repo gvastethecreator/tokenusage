@@ -27,6 +27,8 @@ public sealed partial class MainWindow : Window, IDisposable
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _activationGuardTimer;
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _systemVisualSettingsTimer;
     private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _traySummaryDismissTimer;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _trayHoverTimer;
+    private PlatformRect _pendingHoverBounds;
     private readonly AccessibilitySettings _accessibilitySettings = new();
     private readonly UISettings _uiSettings = new();
     private readonly nint _windowHandle;
@@ -84,6 +86,9 @@ public sealed partial class MainWindow : Window, IDisposable
         _traySummaryDismissTimer.Interval = TimeSpan.FromMilliseconds(120);
         _traySummaryDismissTimer.IsRepeating = true;
         _traySummaryDismissTimer.Tick += OnTraySummaryDismissTimerElapsed;
+        _trayHoverTimer = DispatcherQueue.CreateTimer();
+        _trayHoverTimer.IsRepeating = false;
+        _trayHoverTimer.Tick += OnTrayHoverDelayElapsed;
 
         _windowHandle = WindowNative.GetWindowHandle(this);
         ConfigureFlyoutWindow();
@@ -193,14 +198,51 @@ public sealed partial class MainWindow : Window, IDisposable
         {
             if (_disposed
                 || !RootPage.ViewModel.Appearance.TrayPopover.IsEnabled
-                || _isFlyoutVisible
-                || _traySummaryWindow?.IsVisible is true)
+                || _isFlyoutVisible)
+            {
+                _trayHoverTimer.Stop();
+                return;
+            }
+
+            if (_traySummaryWindow?.IsVisible is true)
             {
                 return;
             }
 
-            ShowTraySummary(e.IconBounds);
+            _pendingHoverBounds = e.IconBounds;
+            int delay = RootPage.ViewModel.Appearance.TrayPopover.HoverDelayMilliseconds;
+            if (delay <= 0)
+            {
+                _trayHoverTimer.Stop();
+                ShowTraySummary(e.IconBounds);
+                return;
+            }
+
+            // Mouse-move events continue while the pointer rests. Restarting the timer would
+            // keep the popover from ever opening.
+            if (_trayHoverTimer.IsRunning)
+            {
+                return;
+            }
+
+            _trayHoverTimer.Interval = TimeSpan.FromMilliseconds(delay);
+            _trayHoverTimer.Start();
         });
+    }
+
+    private void OnTrayHoverDelayElapsed(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (_disposed
+            || _traySummaryWindow?.IsVisible is true
+            || !RootPage.ViewModel.Appearance.TrayPopover.IsEnabled
+            || _isFlyoutVisible
+            || _trayIcon is null
+            || !_trayIcon.IsPointerOverIcon())
+        {
+            return;
+        }
+
+        ShowTraySummary(_pendingHoverBounds);
     }
 
     private void OnTrayContextMenuOpening(object? sender, EventArgs e)
@@ -532,6 +574,7 @@ public sealed partial class MainWindow : Window, IDisposable
             return;
         }
 
+        _trayHoverTimer.Stop();
         _traySummaryDismissTimer.Stop();
         _traySummaryWindow?.Hide(immediate: force);
         if (!_isFlyoutVisible)
@@ -829,6 +872,8 @@ public sealed partial class MainWindow : Window, IDisposable
         _systemVisualSettingsTimer.Tick -= OnSystemVisualSettingsTimerElapsed;
         _uiSettings.ColorValuesChanged -= OnSystemColorsChanged;
         _uiSettings.AdvancedEffectsEnabledChanged -= OnSystemColorsChanged;
+        _trayHoverTimer.Stop();
+        _trayHoverTimer.Tick -= OnTrayHoverDelayElapsed;
         _traySummaryDismissTimer.Stop();
         _traySummaryDismissTimer.Tick -= OnTraySummaryDismissTimerElapsed;
         RootPage.ViewModel.PropertyChanged -= OnViewModelPropertyChanged;

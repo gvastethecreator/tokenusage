@@ -97,6 +97,7 @@ public sealed class AppearanceSettingsStoreTests
         Assert.Equal(2, popover.GetProperty("providerCount").GetInt32());
         Assert.True(popover.GetProperty("showProviderName").GetBoolean());
         Assert.False(popover.GetProperty("isEnabled").GetBoolean());
+        Assert.Equal(TrayPopoverSettings.DefaultHoverDelayMilliseconds, popover.GetProperty("hoverDelayMilliseconds").GetInt32());
         Assert.Empty(Directory.GetFiles(directory.Path, "*.tmp"));
     }
 
@@ -221,6 +222,48 @@ public sealed class AppearanceSettingsStoreTests
             () => store.SaveAsync(AppearanceSettings.Default, cancellation.Token));
 
         Assert.False(File.Exists(store.DocumentPath));
+    }
+
+    [Fact]
+    public async Task MissingHoverDelayKeepsTheCurrentSchemaAndUsesTheDefault()
+    {
+        using var directory = new TempDirectory();
+        var store = CreateStore(directory);
+        const string document = """
+            {"schemaVersion":7,"theme":"system","density":"regular","transparencyAmount":0,"backdropType":"acrylic","surfaceTint":{"source":"off","strength":30,"customRgb":4617893},"usageDisplay":"remaining","resetTimeDisplay":"relative","dashboardVisualization":"list","trayPopover":{"primaryMetric":"sessionquota","secondaryMetric":"periodquota","providerCount":4,"showProviderName":false,"isEnabled":true}}
+            """;
+        await File.WriteAllTextAsync(store.DocumentPath, document);
+
+        var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
+
+        Assert.Equal(TrayPopoverSettings.DefaultHoverDelayMilliseconds, loaded.Settings.TrayPopover.HoverDelayMilliseconds);
+        using JsonDocument saved = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath));
+        Assert.Equal(7, saved.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.False(saved.RootElement.GetProperty("trayPopover").TryGetProperty("hoverDelayMilliseconds", out _));
+    }
+
+    [Fact]
+    public async Task HoverDelayRoundTrips()
+    {
+        using var directory = new TempDirectory();
+        var store = CreateStore(directory);
+        var settings = new AppearanceSettings(
+            AppThemeMode.System,
+            AppDensityMode.Regular,
+            0,
+            UsageDisplayMode.Remaining,
+            ResetTimeDisplayMode.Relative,
+            trayPopover: new TrayPopoverSettings(
+                TrayPopoverMetric.SessionQuota,
+                TrayPopoverMetric.PeriodQuota,
+                TrayPopoverSettings.MaxProviderCount,
+                false,
+                hoverDelayMilliseconds: 0));
+
+        Assert.IsType<AppearanceSettingsSaveResult.Saved>(await store.SaveAsync(settings));
+        var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
+
+        Assert.Equal(0, loaded.Settings.TrayPopover.HoverDelayMilliseconds);
     }
 
     private static AppearanceSettingsStore CreateStore(TempDirectory directory) =>
