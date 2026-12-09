@@ -59,12 +59,9 @@
                     <Grid ColumnSpacing="14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE896;" Style="{StaticResource OptionsRowIconStyle}" AutomationProperties.AccessibilityView="Raw" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock x:Uid="UpdateAutomaticLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                            <TextBlock x:Uid="UpdateAutomaticDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" x:Uid="UpdateAutomaticLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     </Grid>
-                    <ToggleSwitch x:Name="AutomaticUpdatesToggle" x:Uid="AutomaticUpdatesToggle"
+                    <ToggleSwitch x:Name="AutomaticUpdatesToggle" x:Uid="AutomaticUpdatesToggle" controls:OptionHelp.Key="UpdateAutomaticDescription"
                         AutomationProperties.AutomationId="AutomaticUpdatesToggle" Style="{StaticResource OptionsInlineToggleStyle}"
                         IsEnabled="{x:Bind ViewModel.CanChangePreference, Mode=OneWay}"
                         IsOn="{x:Bind ViewModel.AutomaticUpdatesEnabled, Mode=TwoWay}" />
