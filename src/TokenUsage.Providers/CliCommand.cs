@@ -12,6 +12,12 @@ public static class CliCommand
     public const int DefaultMaximumOutputBytes = 64 * 1024;
 
     /// <summary>
+    /// Set by the Windows host: held while a tool runs, so the tool, or an app it wakes, cannot
+    /// pull the foreground away from TokenUsage.
+    /// </summary>
+    public static Func<IDisposable>? ForegroundGuard { get; set; }
+
+    /// <summary>
     /// The tool's standard output after a zero exit code.
     /// </summary>
     /// <exception cref="TimeoutException">The tool did not finish within <paramref name="timeout"/>.</exception>
@@ -38,6 +44,7 @@ public static class CliCommand
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(timeout);
         using var process = new Process { StartInfo = start };
+        using IDisposable? foreground = ForegroundGuard?.Invoke();
         bool started = false;
         try
         {

@@ -55,6 +55,8 @@ public partial class App : Application
 
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        // A provider tool must not hand the foreground to another app and close the panel.
+        TokenUsage.Providers.CliCommand.ForegroundGuard = TokenUsage.Platform.Windows.Processes.ForegroundLock.Enter;
 #if DEBUG || UI_TEST_FIXTURES
         string[] launchArguments = Environment.GetCommandLineArgs()[1..];
         string? claudeConfigForTest = launchArguments.FirstOrDefault(argument =>
