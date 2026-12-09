@@ -24,9 +24,15 @@ public sealed record TrayPopoverSettings
     public const int MinProviderCount = 1;
     public const int MaxProviderCount = DashboardLayout.MaxHighlightedProviders;
 
+    /// <summary>How long the pointer must rest on the tray icon before the popover opens.</summary>
+    public const int DefaultHoverDelayMilliseconds = 400;
+
+    /// <summary>Delays the appearance page can store. Zero opens the popover on the first move.</summary>
+    public static IReadOnlyList<int> HoverDelayChoices { get; } = [0, 250, 400, 700, 1200];
+
     /// <summary>
     /// Default popover: enabled, session quota over period quota, four providers,
-    /// no provider name.
+    /// no provider name, and a short hover delay.
     /// </summary>
     public static TrayPopoverSettings Default { get; } = new(
         TrayPopoverMetric.SessionQuota,
@@ -39,7 +45,8 @@ public sealed record TrayPopoverSettings
         TrayPopoverMetric secondaryMetric,
         int providerCount,
         bool showProviderName,
-        bool isEnabled = true)
+        bool isEnabled = true,
+        int hoverDelayMilliseconds = DefaultHoverDelayMilliseconds)
     {
         if (!Enum.IsDefined(primaryMetric))
         {
@@ -61,6 +68,13 @@ public sealed record TrayPopoverSettings
 
         ArgumentOutOfRangeException.ThrowIfLessThan(providerCount, MinProviderCount);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(providerCount, MaxProviderCount);
+        if (!HoverDelayChoices.Contains(hoverDelayMilliseconds))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(hoverDelayMilliseconds),
+                hoverDelayMilliseconds,
+                "The hover delay must be one of the offered choices.");
+        }
 
         PrimaryMetric = primaryMetric;
         SecondaryMetric = secondaryMetric == primaryMetric
@@ -69,6 +83,7 @@ public sealed record TrayPopoverSettings
         ProviderCount = providerCount;
         ShowProviderName = showProviderName;
         IsEnabled = isEnabled;
+        HoverDelayMilliseconds = hoverDelayMilliseconds;
     }
 
     public TrayPopoverMetric PrimaryMetric { get; }
@@ -80,6 +95,8 @@ public sealed record TrayPopoverSettings
     public bool ShowProviderName { get; }
 
     public bool IsEnabled { get; }
+
+    public int HoverDelayMilliseconds { get; }
 
     public bool HasSecondaryMetric => SecondaryMetric != TrayPopoverMetric.None;
 }

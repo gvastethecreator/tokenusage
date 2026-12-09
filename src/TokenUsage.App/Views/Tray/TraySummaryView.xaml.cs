@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using TokenUsage.App.ViewModels.Tray;
 using TokenUsage.App.ViewModels;
 using TokenUsage.Core.Appearance;
+using TokenUsage.Platform.Windows.Placement;
 
 namespace TokenUsage.App.Views.Tray;
 
@@ -16,6 +17,7 @@ public sealed partial class TraySummaryView : UserControl
     private double _providersWidth;
     private double _providersHeight;
     private int _accountCount;
+    private double _accountDesired;
     private double _accountHeight;
 
     public TraySummaryView()
@@ -77,7 +79,24 @@ public sealed partial class TraySummaryView : UserControl
         _providersHeight = ProviderStrip.DesiredSize.Height;
         AccountQuotas.InvalidateMeasure();
         AccountQuotas.Measure(new Windows.Foundation.Size(ContentWidthDips, double.PositiveInfinity));
-        _accountHeight = Math.Min(360d, AccountQuotas.DesiredSize.Height);
+        _accountDesired = AccountQuotas.DesiredSize.Height;
+        ApplyAccountHeight(double.PositiveInfinity);
+    }
+
+    /// <summary>Shrinks the account list so the popover stays inside the work area and the rest scrolls.</summary>
+    public void FitToHeight(double maxContentHeightDips)
+    {
+        MeasureContent();
+        ApplyAccountHeight(maxContentHeightDips);
+    }
+
+    private void ApplyAccountHeight(double maxContentHeightDips)
+    {
+        _accountHeight = TrayPopoverPlacement.AccountViewportDips(
+            _accountDesired, _providersHeight, maxContentHeightDips, _accountCount > 0);
         AccountScroll.Height = _accountHeight;
+        AccountScroll.VerticalScrollBarVisibility = _accountDesired > _accountHeight + 0.5
+            ? ScrollBarVisibility.Auto
+            : ScrollBarVisibility.Hidden;
     }
 }

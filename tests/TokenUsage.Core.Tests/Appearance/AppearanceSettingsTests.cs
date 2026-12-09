@@ -29,6 +29,7 @@ public sealed class AppearanceSettingsTests
         Assert.True(popover.HasSecondaryMetric);
         Assert.Equal(TrayPopoverSettings.MaxProviderCount, popover.ProviderCount);
         Assert.False(popover.ShowProviderName);
+        Assert.Equal(TrayPopoverSettings.DefaultHoverDelayMilliseconds, popover.HoverDelayMilliseconds);
     }
 
     [Fact]
@@ -94,6 +95,13 @@ public sealed class AppearanceSettingsTests
                 TrayPopoverMetric.PeriodQuota,
                 TrayPopoverSettings.MaxProviderCount + 1,
                 false)).ParamName);
+        Assert.Equal("hoverDelayMilliseconds", Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new TrayPopoverSettings(
+                TrayPopoverMetric.SessionQuota,
+                TrayPopoverMetric.PeriodQuota,
+                1,
+                false,
+                hoverDelayMilliseconds: 300)).ParamName);
     }
 
     [Fact]

@@ -183,6 +183,10 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
     private void PositionAndShow(PlatformRect iconBounds)
     {
         MonitorPlacementContext display = MonitorPlacementContextProvider.Resolve(iconBounds);
+        uint windowDpi = MonitorPlacementContextProvider.GetWindowDpi(_windowHandle);
+        if (windowDpi == 0) windowDpi = 96;
+        double workHeightDips = display.WorkArea.Height * 96d / windowDpi;
+        SummaryView.FitToHeight(Math.Max(28d, workHeightDips - VerticalChromeDips));
         double widthDips = SummaryView.ContentWidthDips + HorizontalChromeDips;
         double heightDips = SummaryView.ContentHeightDips + VerticalChromeDips;
         FlyoutPlacementResult initial = FlyoutPlacementCalculator.Calculate(
@@ -192,11 +196,13 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
             heightDips,
             96,
             display.FallbackAnchor);
-        PlatformRect initialBounds = TrayPopoverPlacement.MoveNextToIcon(
-            initial.Bounds,
-            iconBounds,
-            initial.AnchorEdge,
-            FlyoutPlacementCalculator.DipsToPixels(IconGapDips, 96));
+        PlatformRect initialBounds = TrayPopoverPlacement.Contain(
+            TrayPopoverPlacement.MoveNextToIcon(
+                initial.Bounds,
+                iconBounds,
+                initial.AnchorEdge,
+                FlyoutPlacementCalculator.DipsToPixels(IconGapDips, 96)),
+            display.WorkArea);
         AppWindow.MoveAndResize(new RectInt32(
             initialBounds.Left,
             initialBounds.Top,
@@ -211,11 +217,13 @@ public sealed partial class TraySummaryWindow : Window, IDisposable
             heightDips,
             dpi,
             display.FallbackAnchor);
-        PlatformRect finalBounds = TrayPopoverPlacement.MoveNextToIcon(
-            final.Bounds,
-            iconBounds,
-            final.AnchorEdge,
-            FlyoutPlacementCalculator.DipsToPixels(IconGapDips, dpi));
+        PlatformRect finalBounds = TrayPopoverPlacement.Contain(
+            TrayPopoverPlacement.MoveNextToIcon(
+                final.Bounds,
+                iconBounds,
+                final.AnchorEdge,
+                FlyoutPlacementCalculator.DipsToPixels(IconGapDips, dpi)),
+            display.WorkArea);
         if (!_contentInitialized)
         {
             // WinUI must activate the XAML window once to connect its content tree.

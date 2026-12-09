@@ -74,6 +74,13 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             option.Value == TrayPopoverSettings.Default.SecondaryMetric);
         SelectedTrayPopoverProviderCount = TrayPopoverProviderCountOptions.Single(option =>
             option.Value == TrayPopoverSettings.Default.ProviderCount);
+        TrayPopoverHoverDelayOptions = TrayPopoverSettings.HoverDelayChoices
+            .Select(delay => new AppearanceOption<int>(
+                delay,
+                _getString("AppearanceTrayHoverDelay" + delay.ToString(CultureInfo.InvariantCulture))))
+            .ToArray();
+        SelectedTrayPopoverHoverDelay = TrayPopoverHoverDelayOptions.Single(option =>
+            option.Value == TrayPopoverSettings.DefaultHoverDelayMilliseconds);
         ShowTrayPopoverProviderName = TrayPopoverSettings.Default.ShowProviderName;
         ShowTrayPopover = TrayPopoverSettings.Default.IsEnabled;
         _isApplyingSettings = false;
@@ -107,6 +114,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
 
     public IReadOnlyList<AppearanceOption<int>> TrayPopoverProviderCountOptions { get; }
 
+    public IReadOnlyList<AppearanceOption<int>> TrayPopoverHoverDelayOptions { get; }
+
     [ObservableProperty]
     public partial AppearanceSettings Settings { get; private set; } = AppearanceSettings.Default;
 
@@ -137,6 +146,9 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
 
     [ObservableProperty]
     public partial AppearanceOption<int> SelectedTrayPopoverProviderCount { get; set; }
+
+    [ObservableProperty]
+    public partial AppearanceOption<int> SelectedTrayPopoverHoverDelay { get; set; }
 
     [ObservableProperty]
     public partial bool ShowTrayPopoverProviderName { get; set; }
@@ -237,6 +249,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
     partial void OnSelectedTrayPopoverProviderCountChanged(
         AppearanceOption<int> value) => QueueSave();
 
+    partial void OnSelectedTrayPopoverHoverDelayChanged(AppearanceOption<int> value) => QueueSave();
+
     partial void OnShowTrayPopoverProviderNameChanged(bool value) => QueueSave();
 
     partial void OnShowTrayPopoverChanged(bool value) => QueueSave();
@@ -311,6 +325,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
                 option => option.Value == settings.TrayPopover.ProviderCount);
             ShowTrayPopoverProviderName = settings.TrayPopover.ShowProviderName;
             ShowTrayPopover = settings.TrayPopover.IsEnabled;
+            SelectedTrayPopoverHoverDelay = TrayPopoverHoverDelayOptions.Single(option =>
+                option.Value == settings.TrayPopover.HoverDelayMilliseconds);
             Settings = settings;
             SettingsChanged?.Invoke(this, settings);
         }

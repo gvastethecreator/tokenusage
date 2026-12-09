@@ -18,7 +18,8 @@ public sealed partial class AppearanceSurfaceViewModel
             || SelectedDashboardVisualization is null
             || SelectedTrayPopoverPrimary is null
             || SelectedTrayPopoverSecondary is null
-            || SelectedTrayPopoverProviderCount is null)
+            || SelectedTrayPopoverProviderCount is null
+            || SelectedTrayPopoverHoverDelay is null)
         {
             return;
         }
@@ -35,7 +36,8 @@ public sealed partial class AppearanceSurfaceViewModel
                 SelectedTrayPopoverSecondary.Value,
                 SelectedTrayPopoverProviderCount.Value,
                 ShowTrayPopoverProviderName,
-                ShowTrayPopover),
+                ShowTrayPopover,
+                SelectedTrayPopoverHoverDelay.Value),
             SelectedQuotaDisplay.Value, SelectedBackdropType.Value,
             new SurfaceTintSettings(SelectedTintSource.Value, TintStrength, CustomTintRgb));
         Settings = settings;

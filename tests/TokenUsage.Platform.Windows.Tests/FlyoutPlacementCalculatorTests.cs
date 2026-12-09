@@ -196,4 +196,15 @@ public sealed class FlyoutPlacementCalculatorTests
                 FlyoutAnchorEdge.Overflow,
                 gapPixels: 8));
     }
+
+    [Fact]
+    public void TrayPopoverContainPullsAHangingWindowBackInsideTheWorkArea()
+    {
+        var work = new PlatformRect(0, 0, 400, 300);
+        PlatformRect contained = TrayPopoverPlacement.Contain(new PlatformRect(10, -80, 200, 220), work);
+
+        Assert.Equal(new PlatformRect(10, 0, 200, 300), contained);
+        Assert.Equal(0, TrayPopoverPlacement.AccountViewportDips(0, 40, 200, hasAccounts: true));
+        Assert.Equal(120, TrayPopoverPlacement.AccountViewportDips(800, 40, 168, hasAccounts: true));
+    }
 }

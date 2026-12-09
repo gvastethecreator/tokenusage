@@ -287,6 +287,20 @@
                                 IsOn="{x:Bind ViewModel.ShowTrayPopoverProviderName, Mode=TwoWay}" />
                         </controls:OptionRowPanel>
                     </Border>
+                    <Border Style="{StaticResource AppearanceDependentRowStyle}" Visibility="{x:Bind ViewModel.ShowTrayPopover, Mode=OneWay}">
+                        <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceTrayHoverDelayLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceTrayHoverDelaySelector"
+                                x:Uid="AppearanceTrayHoverDelaySelector"
+                                AutomationProperties.AutomationId="AppearanceTrayHoverDelaySelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.TrayPopoverHoverDelayOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedTrayPopoverHoverDelay, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
                 </StackPanel>
             </ContentControl>
             <InfoBar

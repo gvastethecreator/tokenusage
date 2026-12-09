@@ -68,7 +68,8 @@ public sealed partial class AppearanceSettingsStore
                 ReadRequiredEnum<TrayPopoverMetric>(popover, "secondaryMetric"),
                 providerCount,
                 ReadRequiredBoolean(popover, "showProviderName"),
-                isEnabled: ReadRequiredBoolean(popover, "isEnabled"));
+                isEnabled: ReadRequiredBoolean(popover, "isEnabled"),
+                hoverDelayMilliseconds: ReadHoverDelay(popover));
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -112,6 +113,21 @@ public sealed partial class AppearanceSettingsStore
         }
 
         return value.GetBoolean();
+    }
+
+    private static int ReadHoverDelay(JsonElement popover)
+    {
+        if (!popover.TryGetProperty("hoverDelayMilliseconds", out JsonElement value))
+        {
+            return TrayPopoverSettings.DefaultHoverDelayMilliseconds;
+        }
+
+        if (!value.TryGetInt32(out int delay))
+        {
+            throw new AppearanceDocumentFormatException();
+        }
+
+        return delay;
     }
 
     private static bool ReadOptionalBoolean(
@@ -190,6 +206,7 @@ public sealed partial class AppearanceSettingsStore
             writer.WriteNumber("providerCount", settings.TrayPopover.ProviderCount);
             writer.WriteBoolean("showProviderName", settings.TrayPopover.ShowProviderName);
             writer.WriteBoolean("isEnabled", settings.TrayPopover.IsEnabled);
+            writer.WriteNumber("hoverDelayMilliseconds", settings.TrayPopover.HoverDelayMilliseconds);
             writer.WriteEndObject();
             writer.WriteEndObject();
         }
