@@ -118,7 +118,21 @@ public sealed class GrokUsageEventSourceTests
             await runtime.RefreshAsync(new RefreshContext(GrokCorpus.FixtureClock, lastGood, forceRefresh: true),
                 CancellationToken.None));
         Assert.Same(lastGood, failure.LastGood);
-        File.Delete(executable); // Only possible once the timed-out process is gone.
+        // Deleting the image is only possible once the timed-out process is gone. Windows signals a
+        // killed process before it unmaps its image, so a loaded machine needs a moment for that.
+        DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+        while (true)
+        {
+            try
+            {
+                File.Delete(executable);
+                break;
+            }
+            catch (UnauthorizedAccessException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(100);
+            }
+        }
     }
 
     [Fact]
