@@ -13,7 +13,8 @@ public static class ProviderStatusPolicy
 {
     /// <summary>
     /// Status of a local source. An issue outranks the read status, because a tool that is not
-    /// installed is not "waiting", and a scan that could not finish is not "complete".
+    /// installed is not "waiting", a finished scan with no usage is not "pending", and a scan
+    /// that could not finish is not "complete".
     /// </summary>
     public static ProviderStatusKind FromLocalDiagnostic(
         UsageSourceReadStatus status,
@@ -24,6 +25,8 @@ public static class ProviderStatusPolicy
                 or UsageSourceIssueKind.PartialScan
                 or UsageSourceIssueKind.AccessBlocked
                 or UsageSourceIssueKind.ReadFailed => ProviderStatusKind.Partial,
+            // The scan finished and the source is there; it simply has no usage yet.
+            UsageSourceIssueKind.Empty => ProviderStatusKind.Available,
             _ => status switch
             {
                 UsageSourceReadStatus.Complete => ProviderStatusKind.Available,

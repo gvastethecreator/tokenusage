@@ -117,7 +117,7 @@ public sealed class ProviderPresentationTests
     [Theory]
     [InlineData(UsageSourceReadStatus.Complete, UsageSourceIssueKind.None, ProviderStatusKind.Available)]
     [InlineData(UsageSourceReadStatus.Partial, UsageSourceIssueKind.None, ProviderStatusKind.Partial)]
-    [InlineData(UsageSourceReadStatus.NoData, UsageSourceIssueKind.Empty, ProviderStatusKind.Pending)]
+    [InlineData(UsageSourceReadStatus.NoData, UsageSourceIssueKind.Empty, ProviderStatusKind.Available)]
     [InlineData(UsageSourceReadStatus.NoData, UsageSourceIssueKind.RootUnavailable, ProviderStatusKind.Missing)]
     [InlineData(UsageSourceReadStatus.Complete, UsageSourceIssueKind.RootUnavailable, ProviderStatusKind.Missing)]
     [InlineData(UsageSourceReadStatus.NoData, UsageSourceIssueKind.AccessBlocked, ProviderStatusKind.Partial)]

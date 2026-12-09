@@ -33,12 +33,10 @@
             </Border>
             <Border Style="{StaticResource OptionsRowStyle}">
                 <controls:OptionRowPanel>
-                    <StackPanel>
-                        <TextBlock x:Name="DataCollectionBackgroundLabel" x:Uid="DataCollectionBackgroundLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                        <TextBlock x:Uid="DataCollectionBackgroundDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                    </StackPanel>
+                    <TextBlock x:Name="DataCollectionBackgroundLabel" x:Uid="DataCollectionBackgroundLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}" x:Name="DataCollectionBackgroundToggle"
                         x:Uid="DataCollectionBackgroundToggle"
+                        controls:OptionHelp.Key="DataCollectionBackgroundDescription"
                         AutomationProperties.AutomationId="DataCollectionBackgroundToggle"
                         AutomationProperties.LabeledBy="{Binding ElementName=DataCollectionBackgroundLabel}"
                         IsOn="{x:Bind ViewModel.IsBackgroundCollectionEnabled, Mode=TwoWay}" />
@@ -65,12 +63,10 @@
             </Border>
             <Border Style="{StaticResource OptionsRowStyle}">
                 <controls:OptionRowPanel>
-                    <StackPanel>
-                        <TextBlock x:Name="ClaudeLimitsLabel" x:Uid="ClaudeLimitsLabel" Style="{StaticResource OptionsRowTitleStyle}" />
-                        <TextBlock x:Uid="ClaudeLimitsDescription" Style="{StaticResource OptionsRowDescriptionStyle}" />
-                    </StackPanel>
+                    <TextBlock x:Name="ClaudeLimitsLabel" x:Uid="ClaudeLimitsLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                     <ToggleSwitch Style="{StaticResource OptionsInlineToggleStyle}" x:Name="ClaudeLimitsToggle"
                         x:Uid="ClaudeLimitsToggle"
+                        controls:OptionHelp.Key="ClaudeLimitsDescription"
                         AutomationProperties.AutomationId="ClaudeLimitsToggle"
                         AutomationProperties.LabeledBy="{Binding ElementName=ClaudeLimitsLabel}"
                         IsEnabled="{x:Bind ViewModel.IsClaudeLimitsAvailable, Mode=OneWay}"
