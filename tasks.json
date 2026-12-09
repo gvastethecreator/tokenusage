@@ -1,13 +1,13 @@
 {
-  "updatedOn": "2026-12-08",
+  "updatedOn": "2026-12-09",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "47ef4017aa0f7480afd09af94e8a98908a6385ac",
-    "publishedRelease": "v0.0.1-preview.8",
+    "publicHead": "Commit tagged v0.0.1-preview.9",
+    "publishedRelease": "v0.0.1-preview.9",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "Clean after the Preview 8 release; shipped review tasks archived.",
+    "workingTree": "Clean after the Preview 9 release.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
-    "releaseCheckedOn": "2026-12-06"
+    "releaseCheckedOn": "2026-12-09"
   },
   "lastMaintenance": {
     "date": "2026-12-08",
