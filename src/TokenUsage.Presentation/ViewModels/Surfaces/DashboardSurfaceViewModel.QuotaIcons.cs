@@ -16,7 +16,8 @@ public sealed partial class DashboardSurfaceViewModel
         {
             if (!IsIconsQuotaMode) return [];
             var groups = new List<QuotaIconGroup>();
-            foreach (AccountQuota account in AccountQuotas)
+            // An account whose bars are all hidden leaves the icons too, as it leaves the list.
+            foreach (AccountQuota account in AccountQuotas.Where(account => account.IsShown))
                 groups.Add(new(account.ProviderId, account.Key, account.ProviderName, account.Title,
                     account.Plan, account.Reading, account.Windows, AccountNumber: account.Number));
 

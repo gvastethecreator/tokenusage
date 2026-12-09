@@ -1,47 +1,42 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TokenUsage.App.ViewModels;
+using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.Core.Providers;
 
 namespace TokenUsage.App.ViewModels.Surfaces;
 
-public sealed partial class ProviderAccountChoice : ObservableObject
-{
-    public ProviderAccountChoice(ProviderAccountInfo account, Func<string, string> text)
-    {
-        Key = account.InstanceKey.AccountKey!;
-        string provider = account.InstanceKey.ProviderId.Value == "claude" ? "Claude" : "Codex";
-        Label = provider + " · " + (account.Alias
-            ?? string.Format(CultureInfo.CurrentCulture, text("CodexAccountProfileFormat"), account.Number));
-        if (account.IsActive) Label += " · " + text("CodexAccountActive");
-        IsSelected = account.IsSelected;
-        CanSelect = account.CanReadQuota || account.IsSelected;
-        Status = text(account.Status switch
-        {
-            ProviderAccountStatus.Available => "CodexAccountAvailable",
-            ProviderAccountStatus.LoginRequired when account.HasSavedQuota => "ClaudeAccountSavedQuota",
-            ProviderAccountStatus.LoginRequired => "CodexAccountLoginRequired",
-            ProviderAccountStatus.IdentityChanged => "CodexAccountIdentityChanged",
-            _ => "CodexAccountUnavailable",
-        });
-    }
-    public string Key { get; }
-    public string Label { get; }
-    public string Status { get; }
-    public bool CanSelect { get; }
-    public string AutomationId => "CodexAccountChoice." + Key;
-    [ObservableProperty] public partial bool IsSelected { get; set; }
-}
-
+/// <summary>
+/// Lists the claude-swap and code-swap accounts under their providers. Every readable account is shown
+/// until the user clears it; each change is saved at once.
+/// </summary>
 public sealed partial class ProviderAccountsViewModel(
     IProviderAccountService? service, Func<string, string> text, Func<Task>? refresh) : ObservableObject
 {
+    private bool _savePending;
+
     public bool IsAvailable => service is not null;
     [ObservableProperty] public partial IReadOnlyList<ProviderAccountChoice> Choices { get; private set; } = [];
-    [ObservableProperty] public partial string StatusText { get; private set; } = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanSave))] public partial bool IsBusy { get; private set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanSave))] public partial bool HasLoaded { get; private set; }
-    public bool CanSave => HasLoaded && !IsBusy;
+    /// <summary>Empty unless discovery or saving failed.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasStatusText))]
+    public partial string StatusText { get; private set; } = "";
+    public bool HasStatusText => StatusText.Length > 0;
+    [ObservableProperty] public partial bool IsBusy { get; private set; }
+    [ObservableProperty] public partial bool HasLoaded { get; private set; }
+
+    public IReadOnlyList<ProviderAccountChoice> For(string providerId) =>
+        Choices.Where(choice => choice.ProviderId == providerId).ToArray();
+
+    /// <summary>Lists each account's quota bars from the latest reading, so a bar can be hidden on its own.</summary>
+    public void SetWindows(IReadOnlyList<AccountQuota> accounts)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        if (Choices.Count == 0) return;
+        foreach (ProviderAccountChoice choice in Choices)
+        {
+            choice.SetWindows(accounts.FirstOrDefault(account => account.Key == choice.Key)?.WindowChoices ?? []);
+        }
+    }
 
     [RelayCommand]
     private async Task DiscoverAsync(CancellationToken token)
@@ -51,9 +46,8 @@ public sealed partial class ProviderAccountsViewModel(
         try
         {
             IReadOnlyList<ProviderAccountInfo> accounts = await service.DiscoverAsync(token);
-            Choices = accounts.Select(account => new ProviderAccountChoice(account, text)).ToArray();
-            StatusText = text(service.DiscoveryUnavailable ? "CodexAccountsDiscoveryFailed"
-                : accounts.Count == 0 ? "CodexAccountsEmpty" : "CodexAccountsSelectionHint");
+            Choices = accounts.Select(account => new ProviderAccountChoice(account, text, OnChoiceChanged)).ToArray();
+            StatusText = service.DiscoveryUnavailable ? text("CodexAccountsDiscoveryFailed") : "";
             HasLoaded = true;
         }
         catch (OperationCanceledException) { StatusText = text("CodexAccountsUpdateInterrupted"); }
@@ -61,15 +55,28 @@ public sealed partial class ProviderAccountsViewModel(
         finally { IsBusy = false; }
     }
 
-    [RelayCommand]
-    private async Task SaveAsync(CancellationToken token)
+    private void OnChoiceChanged(ProviderAccountChoice choice) => _ = SaveAsync();
+
+    private async Task SaveAsync()
     {
-        if (service is null || !HasLoaded || IsBusy) return;
+        if (service is null || !HasLoaded) return;
+        if (IsBusy) { _savePending = true; return; }
         IsBusy = true;
         try
         {
-            await service.SaveSelectionAsync(Choices.Where(choice => choice.IsSelected).Select(choice => choice.Key).ToArray(), token);
-            StatusText = text("CodexAccountsSaved");
+            do
+            {
+                _savePending = false;
+                var hiddenWindows = Choices.ToDictionary(
+                    choice => choice.Key,
+                    choice => (IReadOnlyCollection<string>)choice.HiddenWindowIds,
+                    StringComparer.Ordinal);
+                await service.SaveSelectionAsync(
+                    Choices.Where(choice => choice.IsSelected).Select(choice => choice.Key).ToArray(),
+                    hiddenWindows);
+            }
+            while (_savePending);
+            StatusText = "";
             if (refresh is not null) await refresh();
         }
         catch (OperationCanceledException) { StatusText = text("CodexAccountsUpdateInterrupted"); }

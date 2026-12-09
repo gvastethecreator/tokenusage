@@ -17,6 +17,8 @@ internal abstract class SwapAccount
     public required ProviderInstanceKey InstanceKey { get; init; }
     public required int Number { get; init; }
     public string? Alias { get; init; }
+    /// <summary>Kept in memory for the settings list. Discovery never writes it to disk.</summary>
+    public string? Email { get; init; }
     public bool IsActive { get; init; }
     public ProviderAccountStatus Status { get; init; }
     public required string Fingerprint { get; init; }
@@ -78,14 +80,19 @@ internal sealed class SwapAccountService
 
     private async Task<IReadOnlyList<ProviderAccountInfo>> DiscoverCoreAsync(bool forceRefresh, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProviderAccountSelection> hidden = await _selection.LoadHiddenAsync(cancellationToken).ConfigureAwait(false);
+        ProviderAccountPreferences preferences = await _selection.LoadAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             IReadOnlyList<SwapAccount> discovered = await _source.ReadAsync(_getKeys(WasActivated), forceRefresh, cancellationToken).ConfigureAwait(false);
             _accounts = discovered.Select(account => new ProviderAccountInfo(account.InstanceKey,
                 account.Number, account.Alias, account.IsActive,
-                hidden.All(item => item.AccountKey != account.InstanceKey.AccountKey), account.Status)
-                { HasSavedQuota = account.HasSavedQuota })
+                preferences.HiddenAccounts.All(item => item.AccountKey != account.InstanceKey.AccountKey), account.Status)
+                {
+                    HasSavedQuota = account.HasSavedQuota,
+                    Email = account.Email,
+                    HiddenWindowIds = preferences.HiddenWindows.TryGetValue(account.InstanceKey.AccountKey!, out IReadOnlyList<string>? hidden)
+                        ? hidden : [],
+                })
                 .OrderBy(item => item.Number).ToArray();
             DiscoveryUnavailable = false;
         }
@@ -98,7 +105,9 @@ internal sealed class SwapAccountService
     }
 
     /// <summary>Shows <paramref name="accountKeys"/> and hides every other discovered account.</summary>
-    public async Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys, CancellationToken cancellationToken = default)
+    public async Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys,
+        IReadOnlyDictionary<string, IReadOnlyCollection<string>>? hiddenWindows = null,
+        CancellationToken cancellationToken = default)
     {
         await using IAsyncDisposable lease = await _gate.EnterAsync(cancellationToken).ConfigureAwait(false);
         IReadOnlyList<ProviderAccountInfo> discovered = await DiscoverAsync(cancellationToken).ConfigureAwait(false);
@@ -106,8 +115,30 @@ internal sealed class SwapAccountService
             throw new IOException("The account selection contains an unavailable or changed account.");
         ProviderAccountSelection[] hidden = discovered.Where(item => !accountKeys.Contains(item.InstanceKey.AccountKey!))
             .Select(item => new ProviderAccountSelection(item.InstanceKey.AccountKey!, item.Number, item.Alias)).ToArray();
-        await _selection.SaveHiddenAsync(hidden, cancellationToken).ConfigureAwait(false);
-        _accounts = _accounts.Select(item => item with { IsSelected = accountKeys.Contains(item.InstanceKey.AccountKey!) }).ToArray();
+        if (hiddenWindows is null)
+            await _selection.SaveHiddenAsync(hidden, cancellationToken).ConfigureAwait(false);
+        else
+        {
+            var owned = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            foreach ((string key, IReadOnlyCollection<string> windows) in hiddenWindows)
+            {
+                if (discovered.Any(item => item.InstanceKey.AccountKey == key))
+                    owned[key] = windows.ToArray();
+            }
+
+            await _selection.SaveAsync(hidden, owned, cancellationToken).ConfigureAwait(false);
+        }
+
+        _accounts = _accounts.Select(Apply).ToArray();
+        // Quota rows are a separate copy. Leaving it stale put every bar back on the next refresh.
+        _quotaAccounts = _quotaAccounts.Select(Apply).ToArray();
+
+        ProviderAccountInfo Apply(ProviderAccountInfo item) => item with
+        {
+            IsSelected = accountKeys.Contains(item.InstanceKey.AccountKey!),
+            HiddenWindowIds = hiddenWindows is null ? item.HiddenWindowIds
+                : hiddenWindows.TryGetValue(item.InstanceKey.AccountKey!, out IReadOnlyCollection<string>? ids) ? ids.ToArray() : [],
+        };
     }
 
     public async Task<IReadOnlyList<ProviderRefreshRegistration>> ResolveAsync(
@@ -222,13 +253,15 @@ public sealed class ProviderAccountServices : IProviderAccountService
         return Accounts;
     }
 
-    public async Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys, CancellationToken cancellationToken = default)
+    public async Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys,
+        IReadOnlyDictionary<string, IReadOnlyCollection<string>>? hiddenWindows = null,
+        CancellationToken cancellationToken = default)
     {
         foreach (SwapAccountService service in _services)
         {
             if (service.Accounts.Count == 0) continue;
             string[] owned = accountKeys.Where(key => service.Accounts.Any(item => item.InstanceKey.AccountKey == key)).ToArray();
-            await service.SaveSelectionAsync(owned, cancellationToken).ConfigureAwait(false);
+            await service.SaveSelectionAsync(owned, hiddenWindows, cancellationToken).ConfigureAwait(false);
         }
     }
 
