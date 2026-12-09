@@ -38,8 +38,8 @@
   <data name="TraySummaryTokensLabel" xml:space="preserve"><value>Tokens, last 30 days</value></data>
   <data name="TraySummaryTokensShortLabel" xml:space="preserve"><value>T</value></data>
   <data name="TraySummaryEmptyState.Text" xml:space="preserve"><value>No AI coding tool detected on this computer.</value></data>
-  <data name="ProviderStatusShowMoreFormat" xml:space="preserve"><value>Show more providers ({0})</value></data>
-  <data name="ProviderStatusShowLessFormat" xml:space="preserve"><value>Show fewer providers ({0})</value></data>
+  <data name="ProviderStatusShowMoreFormat" xml:space="preserve"><value>Not detected ({0})</value></data>
+  <data name="ProviderStatusShowLessFormat" xml:space="preserve"><value>Hide not detected ({0})</value></data>
   <data name="ProviderHeader.Text" xml:space="preserve"><value>TokenUsage</value></data>
   <data name="CompactProviderTrendTitle.Text" xml:space="preserve"><value>Tokens per Day</value></data>
   <data name="CompactActivityToday" xml:space="preserve"><value>Today</value></data>
@@ -307,7 +307,7 @@
   <data name="LiveDashboardPeriod" xml:space="preserve"><value>Live provider data</value></data>
   <data name="DashboardLayoutExpander.Header" xml:space="preserve"><value>Dashboard layout</value></data>
   <data name="DashboardLayoutExpander.AutomationProperties.Name" xml:space="preserve"><value>Dashboard layout</value></data>
-  <data name="DashboardLayoutDescription.Text" xml:space="preserve"><value>Choose provider cards and the metrics shown in each one.</value></data>
+  <data name="DashboardLayoutDescription" xml:space="preserve"><value>Choose which providers, accounts, and quota bars the dashboard shows, and in what order.</value></data>
   <data name="DashboardProviderMoveUpAutomationNameFormat" xml:space="preserve"><value>Move {0} up</value></data>
   <data name="DashboardProviderMoveUpButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Move up</value></data>
   <data name="DashboardProviderMoveDownAutomationNameFormat" xml:space="preserve"><value>Move {0} down</value></data>
@@ -412,6 +412,13 @@
   <data name="AppearanceTrayProviderCountSelector.AutomationProperties.Name" xml:space="preserve"><value>Providers shown in the tray hover popover</value></data>
   <data name="AppearanceTrayProviderNameLabel.Text" xml:space="preserve"><value>Show the provider name</value></data>
   <data name="AppearanceTrayProviderNameToggle.AutomationProperties.Name" xml:space="preserve"><value>Show the provider name in the tray hover popover</value></data>
+  <data name="AppearanceTrayHoverDelayLabel.Text" xml:space="preserve"><value>Show after</value></data>
+  <data name="AppearanceTrayHoverDelaySelector.AutomationProperties.Name" xml:space="preserve"><value>Delay before the tray hover popover</value></data>
+  <data name="AppearanceTrayHoverDelay0" xml:space="preserve"><value>Immediately</value></data>
+  <data name="AppearanceTrayHoverDelay250" xml:space="preserve"><value>0.25 seconds</value></data>
+  <data name="AppearanceTrayHoverDelay400" xml:space="preserve"><value>0.4 seconds</value></data>
+  <data name="AppearanceTrayHoverDelay700" xml:space="preserve"><value>0.7 seconds</value></data>
+  <data name="AppearanceTrayHoverDelay1200" xml:space="preserve"><value>1.2 seconds</value></data>
   <data name="AppearanceTrayMetricNone" xml:space="preserve"><value>Nothing</value></data>
   <data name="AppearanceTrayMetricSessionQuota" xml:space="preserve"><value>Session quota</value></data>
   <data name="AppearanceTrayMetricPeriodQuota" xml:space="preserve"><value>Weekly or monthly quota</value></data>
@@ -530,7 +537,7 @@
   <data name="AboutGitHubLink.AutomationProperties.Name" xml:space="preserve"><value>Open gvastethecreator on GitHub</value></data>
   <data name="NotificationsSaveError.Message" xml:space="preserve"><value>Notifications could not be saved. Check folder permissions and try again.</value></data>
   <data name="DataCollectionBackgroundLabel.Text" xml:space="preserve"><value>Collect after each task</value></data>
-  <data name="DataCollectionBackgroundDescription.Text" xml:space="preserve"><value>Collect usage when a task ends, even with TokenUsage closed. The interval below applies only while the app is open.</value></data>
+  <data name="DataCollectionBackgroundDescription" xml:space="preserve"><value>Collect usage when a task ends, even with TokenUsage closed. The interval below applies only while the app is open.</value></data>
   <data name="UsageReportMoreModelsFormat" xml:space="preserve"><value>+{0} models · see the legend</value></data>
   <data name="UsageReportKnownOnly" xml:space="preserve"><value>known values</value></data>
   <data name="DashboardLayoutCardsTitle.Text" xml:space="preserve"><value>Provider cards</value></data>
@@ -548,7 +555,7 @@
   <data name="UpdateCurrentVersionFormat" xml:space="preserve"><value>v{0}</value></data>
   <data name="UpdateAutomaticLabel.Text" xml:space="preserve"><value>Automatic updates</value></data>
   <data name="AutomaticUpdatesToggle.AutomationProperties.Name" xml:space="preserve"><value>Download and install app updates automatically</value></data>
-  <data name="UpdateAutomaticDescription.Text" xml:space="preserve"><value>Checks GitHub once a day while TokenUsage runs. Downloads stable releases and installs them after you exit. No usage data is sent.</value></data>
+  <data name="UpdateAutomaticDescription" xml:space="preserve"><value>Checks GitHub once a day while TokenUsage runs. Downloads stable releases and installs them after you exit. No usage data is sent.</value></data>
   <data name="UpdateDownloadProgress.AutomationProperties.Name" xml:space="preserve"><value>App update download progress</value></data>
   <data name="UpdateSettingsError.Text" xml:space="preserve"><value>The update preference could not be saved. Check access to the app data folder and try again.</value></data>
   <data name="CheckAppUpdatesButton.Content" xml:space="preserve"><value>Check updates</value></data>
@@ -591,19 +598,12 @@
   <data name="CodexAccountNoReading" xml:space="preserve"><value>No reading yet</value></data>
   <data name="CodexAccountStale" xml:space="preserve"><value>Out of date</value></data>
   <data name="CodexAccountCurrent" xml:space="preserve"><value>Up to date</value></data>
-  <data name="CodexAccountAvailable" xml:space="preserve"><value>Ready to select</value></data>
+  <data name="CodexAccountAvailable" xml:space="preserve"><value>Ready</value></data>
   <data name="CodexAccountsDiscoveryFailed" xml:space="preserve"><value>Accounts could not be verified. Existing selection and readings were preserved.</value></data>
-  <data name="CodexAccountsEmpty" xml:space="preserve"><value>No code-swap or claude-swap accounts found.</value></data>
-  <data name="CodexAccountsSelectionHint" xml:space="preserve"><value>Every readable account is shown, including new profiles. Clear an account to hide its quotas.</value></data>
-  <data name="CodexAccountsSaved" xml:space="preserve"><value>Selection saved.</value></data>
   <data name="CodexAccountsUpdateInterrupted" xml:space="preserve"><value>Update interrupted. Last valid readings were retained.</value></data>
   <data name="CodexAccountsSaveFailed" xml:space="preserve"><value>Selection could not be saved. Existing data was preserved.</value></data>
-  <data name="CodexAccountsSection.Header" xml:space="preserve"><value>Accounts</value></data>
-  <data name="CodexAccountsDescription.Text" xml:space="preserve"><value>code-swap (Codex) and claude-swap (Claude) accounts show separate quotas. Local tokens and costs stay shared; percentages are never added across accounts.</value></data>
-  <data name="CodexAccountsDiscover.Content" xml:space="preserve"><value>Find accounts</value></data>
-  <data name="CodexAccountsSave.Content" xml:space="preserve"><value>Save selection</value></data>
   <data name="ClaudeLimitsLabel.Text" xml:space="preserve"><value>Account limits</value></data>
-  <data name="ClaudeLimitsDescription.Text" xml:space="preserve"><value>Uses your Claude Code session. Renew it in Claude.</value></data>
+  <data name="ClaudeLimitsDescription" xml:space="preserve"><value>Uses your Claude Code session. Renew it in Claude.</value></data>
   <data name="ClaudeLimitsToggle.AutomationProperties.Name" xml:space="preserve"><value>Read Claude limits</value></data>
   <data name="ClaudeLimitsUpdateFailed" xml:space="preserve"><value>The Claude limits preference could not be saved.</value></data>
   <data name="ClaudeOpenButton.Content" xml:space="preserve"><value>Open Claude</value></data>
@@ -770,4 +770,12 @@
   <data name="WeeklyBarsTooltipTitle" xml:space="preserve"><value>Last 7 days</value></data>
   <data name="UsageHeatmapNoActivity" xml:space="preserve"><value>No activity</value></data>
   <data name="CompactCoverageTitleFormat" xml:space="preserve"><value>About the {0} numbers</value></data>
+  <data name="ProviderStatusAccountsFormat" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="ProviderIdentityButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide the signed-in account</value></data>
+  <data name="ProviderIdentityButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Shows or hides the signed-in account</value></data>
+  <data name="DashboardProviderAccountsExpander.Header" xml:space="preserve"><value>Accounts</value></data>
+  <data name="DashboardAccountVisibilityButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide this account</value></data>
+  <data name="DashboardAccountWindowVisibilityButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide this bar for this account</value></data>
+  <data name="DashboardAccountVisibilityAutomationNameFormat" xml:space="preserve"><value>Show or hide {0}</value></data>
+  <data name="DashboardAccountsAutomationNameFormat" xml:space="preserve"><value>Accounts for {0}</value></data>
 </root>

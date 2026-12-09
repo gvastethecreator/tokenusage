@@ -47,6 +47,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     private ProviderOutcome? _lastCodexOutcome;
     private DashboardSnapshot? _rawDashboard;
     private DashboardSnapshot? _appearanceDashboard;
+    // The same dashboard after the layout: live quotas and the tray leave out the bars and providers it hides.
+    private DashboardSnapshot? _layoutDashboard;
     private DateTimeOffset? _lastRefreshedAtUtc;
     private bool _disposed;
 
@@ -75,6 +77,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         _lastAppearanceSettings = _appearance.Settings;
         _liveSession.Appearance = _appearance.Settings;
         _providerStatus.BindRefresh(() => RunRefreshAsync(scenario: null, forceRefresh: true));
+        _personalization.BindAccounts(_providerStatus.Accounts);
         _general.SampleModeChanged += OnSampleModeChanged;
         _general.SampleScenarioChanged += OnSampleScenarioChanged;
         _appearance.SettingsChanged += OnAppearanceChanged;
@@ -656,7 +659,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                 return cachedLimits;
             }
 
-            DashboardSnapshot source = _appearanceDashboard ?? ActiveSample;
+            DashboardSnapshot source = _layoutDashboard ?? ActiveSample;
             ProviderCard? providerCard = source.Providers.FirstOrDefault(card =>
                 string.Equals(card.ProviderId, providerId, StringComparison.Ordinal));
             QuotaReading? reading = providerCard is null ? null
@@ -1053,12 +1056,14 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             _appearance.Settings,
             GetClock(IsSampleModeEnabled ? _activeScenario : null).GetUtcNow(),
             _getString);
+        DashboardSnapshot layoutDashboard = _personalization.Apply(appearanceDashboard);
         lock (_providerLimitsGate)
         {
             _appearanceDashboard = appearanceDashboard;
+            _layoutDashboard = layoutDashboard;
             _providerLimitsById.Clear();
         }
-        ActiveSample = _personalization.Apply(appearanceDashboard);
+        ActiveSample = layoutDashboard;
         RebuildCompactProjection();
         if (_rawLocalUsage is not null)
         {
@@ -1140,6 +1145,12 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         if (_rawDashboard is not null)
         {
             PublishActiveDashboard(_rawDashboard);
+        }
+
+        // Account rows follow their provider's place and visibility in the layout.
+        if (!IsSampleModeEnabled)
+        {
+            AccountQuotas = StyleAccounts(_liveSession.AccountQuotas);
         }
     }
 
@@ -1278,11 +1289,15 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             : windows.Select(window => window with { DisplayStyle = style }).ToArray();
     }
 
-    private IReadOnlyList<AccountQuota> StyleAccounts(IReadOnlyList<AccountQuota> accounts) =>
-        accounts.All(account => account.DisplayStyle == _appearance.Settings.QuotaDisplay
+    private IReadOnlyList<AccountQuota> StyleAccounts(IReadOnlyList<AccountQuota> accounts)
+    {
+        IReadOnlyList<AccountQuota> styled = accounts.All(account => account.DisplayStyle == _appearance.Settings.QuotaDisplay
             && account.Windows.All(window => window.DisplayStyle == _appearance.Settings.QuotaDisplay)) ? accounts
             : accounts.Select(account => account with
             { Windows = StyleWindows(account.Windows), DisplayStyle = _appearance.Settings.QuotaDisplay }).ToArray();
+        _providerStatus.Accounts.SetWindows(styled);
+        return _personalization.Apply(styled);
+    }
 
     private void ApplySelectedProviderProjection(CompactSelectedProviderProjection projection)
     {
