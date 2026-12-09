@@ -36,7 +36,7 @@ No TokenUsage account or test credentials are required.
 - TokenUsage reads only bounded, documented local usage sources for installed developer tools.
 - It does not intentionally store prompts, responses, conversations, command contents, source files, emails, or credentials owned by another application.
 - Provider-reported values, locally estimated values, partial data, stale data, unavailable values, and unpriced tokens are presented as distinct states.
-- Network-enabled provider connections are opt-in and remain disabled unless the user explicitly configures them.
+- Network-enabled provider connections are opt-in and remain disabled unless the user explicitly configures them. The one exception is the GitHub Copilot quota request, which runs only when the GitHub CLI is already signed in; see the privacy policy.
 - The application functions without network access, with the expected limitation that remote or opt-in data cannot refresh.
 
 ### Environment-dependent behavior

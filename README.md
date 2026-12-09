@@ -60,8 +60,9 @@ The [provider matrix](docs/PROVIDER-MATRIX.md) lists each source and its limits.
 ## Privacy
 
 - No TokenUsage account. Usage storage holds numbers only: no prompts, responses, commands, or account IDs.
-- TokenUsage never copies another app's session token or reads its credential store. Copilot quota asks the GitHub CLI for its sign-in (`gh auth token`) and keeps it in memory for one request.
-- Claude quota, automatic updates, local API access, and telemetry are off until you turn them on.
+- TokenUsage never saves or copies another app's tokens. Claude quota reads the Claude Code access token, and Copilot quota asks the GitHub CLI for its sign-in (`gh auth token`); both stay in memory for one request.
+- **Options › Providers** shows the account each tool is signed in with. TokenUsage reads only the email or login from the tool's own files, keeps it in memory, and masks it until you click it.
+- Claude quota, automatic updates, local API access, and telemetry are off until you turn them on. Copilot quota runs when the GitHub CLI is signed in.
 
 Read [SECURITY.md](SECURITY.md) to report a vulnerability.
 
