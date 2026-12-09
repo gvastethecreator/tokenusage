@@ -31,6 +31,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
     private ProviderSnapshot? _claudeQuota;
     private ProviderOutcome? _claudeOutcome;
     private GrokQuotaCard? _grokQuota;
+    private IReadOnlyDictionary<string, ProviderQuotaState> _cliQuotas = new Dictionary<string, ProviderQuotaState>();
     private GeneralOptionsViewModel? _general;
     private ProviderHookRepair? _hooks;
     private IReadOnlyList<string> _missingHooks = [];
@@ -80,12 +81,14 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
         IReadOnlyList<ProviderStatusRow> localProviders,
         ProviderSnapshot? claudeQuota = null,
         ProviderOutcome? claudeOutcome = null,
-        GrokQuotaCard? grokQuota = null)
+        GrokQuotaCard? grokQuota = null,
+        IReadOnlyDictionary<string, ProviderQuotaState>? cliQuotas = null)
     {
         ArgumentNullException.ThrowIfNull(localProviders);
         _claudeQuota = claudeQuota;
         _claudeOutcome = claudeOutcome;
         _grokQuota = grokQuota;
+        _cliQuotas = cliQuotas ?? new Dictionary<string, ProviderQuotaState>();
         _codexOutcome = codexOutcome;
         _hasPublishedDashboard = hasPublishedDashboard;
         _dataState = dataState;
@@ -121,12 +124,10 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
             .Select(row => row.ProviderId switch
             {
                 "claude" => WithClaudeQuota(row),
-                "grok" when _grokQuota is { } reading => row with
-                {
-                    Capabilities = row.Capabilities.Select(capability => capability.AutomationId == "ProviderStatus.grok.Quota"
-                        ? capability with { Value = reading.Window.Reading?.AutomationDescription ?? string.Empty }
-                        : capability).ToArray(),
-                },
+                "grok" when _grokQuota is { } reading =>
+                    WithQuota(row, reading.Window.Reading?.AutomationDescription ?? string.Empty),
+                _ when _cliQuotas.TryGetValue(row.ProviderId, out ProviderQuotaState? quota)
+                    && CliQuotaStatus(quota) is { } status => WithQuota(row, status),
                 _ => row,
             }));
         Providers = providers;
@@ -402,6 +403,22 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                 .ToArray(),
         };
     }
+
+    private static ProviderStatusRow WithQuota(ProviderStatusRow row, string value) => row with
+    {
+        Capabilities = row.Capabilities.Select(capability => capability.AutomationId == $"ProviderStatus.{row.ProviderId}.Quota"
+            ? capability with { Value = value }
+            : capability).ToArray(),
+    };
+
+    /// <summary>A quota read through the provider's CLI or sign-in: why it failed, else whether a reading exists.</summary>
+    private string? CliQuotaStatus(ProviderQuotaState quota) => quota.Outcome switch
+    {
+        null or ProviderOutcome.Success or ProviderOutcome.PartialSuccess => quota.Snapshot is null
+            ? null
+            : _getString("ProviderStatusAvailable"),
+        { } outcome => GetQuotaStatus(outcome, _dataState),
+    };
 
     private string GetQuotaStatus(ProviderOutcome? outcome, SampleDataState dataState) =>
         outcome switch

@@ -443,10 +443,10 @@
                             </ItemsRepeater.Layout>
                         </ItemsRepeater>
                         <ItemsRepeater
-                            x:Name="GlobalZcodeQuotaTilesRepeater"
+                            x:Name="GlobalOtherQuotaTilesRepeater"
                             ItemTemplate="{StaticResource QuotaWindowRowTemplate}"
-                            ItemsSource="{x:Bind ViewModel.GlobalZcodeLimits, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.HasGlobalZcodeLimits, Mode=OneWay}">
+                            ItemsSource="{x:Bind ViewModel.GlobalOtherLimits, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasGlobalOtherLimits, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Vertical" Spacing="0" />
                             </ItemsRepeater.Layout>

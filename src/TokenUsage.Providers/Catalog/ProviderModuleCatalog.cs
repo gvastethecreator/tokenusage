@@ -8,8 +8,7 @@ public sealed record ProviderModuleDefinition
         string id,
         string displayName,
         IEnumerable<ProviderCapability> capabilities,
-        IEnumerable<string>? aliases = null,
-        bool isQuotaBlocked = false)
+        IEnumerable<string>? aliases = null)
     {
         Id = new ProviderId(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
@@ -32,17 +31,9 @@ public sealed record ProviderModuleDefinition
             throw new ArgumentException("A provider alias cannot equal its canonical ID.", nameof(aliases));
         }
 
-        if (isQuotaBlocked && capabilityArray.Contains(ProviderCapability.Limits))
-        {
-            throw new ArgumentException(
-                "A provider that reports limits cannot also have its quota blocked.",
-                nameof(isQuotaBlocked));
-        }
-
         DisplayName = displayName;
         Capabilities = Array.AsReadOnly(capabilityArray);
         Aliases = Array.AsReadOnly(aliasArray);
-        IsQuotaBlocked = isQuotaBlocked;
     }
 
     public ProviderId Id { get; }
@@ -52,14 +43,6 @@ public sealed record ProviderModuleDefinition
     public IReadOnlyList<ProviderCapability> Capabilities { get; }
 
     public IReadOnlyList<string> Aliases { get; }
-
-    /// <summary>
-    /// The tool has a quota, and no apt public interface or its own policy lets the app read
-    /// it. This is a claim about the provider, so it belongs with the provider definition and
-    /// not in a screen: a status row says "blocked by provider policy" only for these.
-    /// See <c>docs/PROVIDER-MATRIX.md</c>.
-    /// </summary>
-    public bool IsQuotaBlocked { get; }
 
     /// <summary>Position in provider lists; a lower rank comes first.</summary>
     public int Rank { get; init; } = int.MaxValue;
@@ -82,10 +65,10 @@ public static class ProviderModuleCatalog
             new("claude", "Claude", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["claude-code"]) { Rank = 6, MarkFileName = "claude.svg" },
             new("codex", "Codex", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 0, MarkFileName = "codex.svg" },
             new("cursor", "Grok Build (ex Cursor)", LocalSpend) { Rank = 4, MarkFileName = "cursor.svg" },
-            new("antigravity", "Antigravity", LocalSpend, isQuotaBlocked: true) { Rank = 2, MarkFileName = "antigravity.svg" },
+            new("antigravity", "Antigravity", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 2, MarkFileName = "antigravity.svg" },
             new("grok", "Grok Build", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["grok-build"]) { Rank = 3, MarkFileName = "grok.svg" },
             new("opencode", "OpenCode", LocalSpend) { Rank = 1, MarkFileName = "opencode.svg" },
-            new("copilot", "GitHub Copilot", [ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 5, MarkFileName = "copilot.svg" },
+            new("copilot", "GitHub Copilot", [ProviderCapability.Limits, ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 5, MarkFileName = "copilot.svg" },
             new("amp", "Amp", LocalSpend) { Rank = 7, MarkFileName = "amp.svg" },
             new("goose", "Goose", LocalSpend) { Rank = 9, MarkFileName = "goose.svg" },
             new("hermes", "Hermes", LocalSpend) { Rank = 10, MarkFileName = "hermes.svg" },

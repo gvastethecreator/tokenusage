@@ -334,15 +334,6 @@ public static class LocalUsageCardProjector
     private static string GetAgentName(string agentId, Func<string, string> getString) =>
         ProviderDisplayName.Resolve(agentId, getString);
 
-    /// <summary>
-    /// Whether the provider itself keeps its quota out of reach. The catalog answers this, so
-    /// a new blocked provider needs no change here.
-    /// </summary>
-    private static bool IsQuotaBlocked(string providerId) => ProviderModuleCatalog.Entries
-        .FirstOrDefault(entry => string.Equals(entry.Id.Value, providerId, StringComparison.Ordinal))
-        ?.IsQuotaBlocked
-        ?? false;
-
     private static ProviderStatusRow[] CreateProviderStatuses(
         IReadOnlyList<DailyUsageRollup> rollups,
         IReadOnlyList<UsageSourceDiagnostic> diagnostics,
@@ -408,9 +399,7 @@ public static class LocalUsageCardProjector
                     [
                         new(
                             getString("ProviderStatusQuota"),
-                            getString(IsQuotaBlocked(providerId)
-                                ? "ProviderStatusBlocked"
-                                : "ProviderStatusUnavailable"),
+                            getString("ProviderStatusUnavailable"),
                             $"ProviderStatus.{providerId}.Quota"),
                         new(getString("ProviderStatusUsage"), usage, $"ProviderStatus.{providerId}.Usage"),
                         new(getString("ProviderStatusSpend"), spend, $"ProviderStatus.{providerId}.Spend"),

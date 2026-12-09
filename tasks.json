@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-06",
+  "updatedOn": "2026-12-08",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "47ef4017aa0f7480afd09af94e8a98908a6385ac",
@@ -8,6 +8,22 @@
     "workingTree": "Clean after the Preview 8 release; shipped review tasks archived.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
     "releaseCheckedOn": "2026-12-06"
+  },
+  "lastMaintenance": {
+    "date": "2026-12-08",
+    "head": "59e5b95",
+    "evidence": ".scratch/maintenance-20261208",
+    "providers": [
+      "Claude Code 2.1.339 fixes duplicate sends counted toward usage and a text field in Stop hooks. TokenUsage uses recorded message IDs and ignores the hook payload. https://github.com/anthropics/claude-code/releases/tag/v2.1.339",
+      "OpenCode 2.4.6 adds artifact and Code Mode tables. The inspected session columns, database path, and numeric usage projection remain compatible with the reader. https://github.com/anomalyco/opencode/releases/tag/v2.4.6",
+      "The provider matrix now records Antigravity 2.39.0 conversation forks and OpenTelemetry export. Fork storage needs a sanitized fixture before changing event identity. The public Grok Build release remains 2.0.13, which the current quota reader already covers.",
+      "Evening check: Claude Code 2.1.340 and Codex 0.175.0 change no log or rate-limit field the readers use. Hermes 1.0.0 keeps state.db schema 35 with every sessions and session_model_usage column the reader selects. https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0",
+      "Antigravity quota now comes from agy usage --json (CLI 1.5.27 checked live) and Copilot quota from copilot_internal/user with the GitHub CLI sign-in, which the user approved on 2026-12-08. Both follow Ghostex's mapping."
+    ],
+    "pricing": "The checkout CLI matched the same 22 projections as December 7. The Standard rates and context rules reviewed still agree with the catalog. The January 1 Gemini Flash successor rates are already scheduled.",
+    "dependencies": "Evening update: .NET SDK 10.0.405 (runtime 10.0.16) installed through WinGet and pinned in global.json; Windows App SDK 2.7.2, Microsoft.Data.Sqlite 11.0.1 and Microsoft.NET.Test.Sdk 18.13.0 applied. The seven workflow pins were verified this morning.",
+    "architectureAndPerformance": "Reviewed refresh registration, source receipts, provider projection and package boundaries. The previous measurements remain valid for the tested workloads. No new defect or measured runtime improvement was found.",
+    "limits": "Release notes and source inspection do not verify live data for Claude, Codex or Hermes. Antigravity and Copilot quotas were read live through the CLI with an isolated data folder. The Release x64 gate in .scratch/quota-cli-20261208 is the build evidence."
   },
   "tasks": [
     {

@@ -92,11 +92,11 @@ display. These checks used published source and release notes.
 | Codex | Official local `app-server` and bounded session logs | Reported or estimated; account-day totals remain separate | Official account limits for a suitable ChatGPT account |
 | Claude | Claude Code project logs | Reported or estimated; excludes sessions that were not saved | Opt-in account usage; private endpoint used by Claude Code |
 | Cursor (Grok Build desktop) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
-| GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Unavailable |
+| GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Experimental monthly quota from GitHub's Copilot user endpoint, signed in through the GitHub CLI |
 | Grok Build CLI | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental quota from `grok usage --json` |
 | OpenCode | Read-only `opencode.db` and legacy JSON storage | Reported cost when present, estimated otherwise | No common source across providers and plans |
 | ZCode | Read-only `model_usage` table | Per-request counters and estimated API cost | Blocked without an approved interface |
-| Antigravity | Read-only generation metadata in local databases | Experimental, partial tokens and estimated cost | Blocked under the current source policy |
+| Antigravity | Read-only generation metadata in local databases | Experimental, partial tokens and estimated cost | Experimental model-group quota from `agy usage --json` |
 | Amp | `ledger.jsonl` | Partial tokens; credits are not USD | No stable public source |
 | Mux / Xum | `session-usage.json` | Tokens and reported aggregate cost by model | No common source |
 | Goose | Read-only numeric query of `sessions.db` | Cumulative session tokens; estimated cost when priced | No common source |
@@ -273,9 +273,22 @@ Raw files are never copied into usage storage.
 
 Output tokens and credits are measured. Input is a lower bound unless the
 request supplies per-model totals. One recorded AI credit is valued at $0.01
-before the plan allowance; that is not the net account charge. Remaining quota
-is unavailable. The [VS Code source gate](source-gates/COPILOT-VSCODE.md)
-defines the allowlist, format limits, and privacy boundary.
+before the plan allowance; that is not the net account charge. The
+[VS Code source gate](source-gates/COPILOT-VSCODE.md) defines the allowlist,
+format limits, and privacy boundary.
+
+**Copilot account quota.** The user approved this source on December 8, 2026.
+TokenUsage reads the GitHub CLI sign-in with `gh auth token --hostname
+github.com` for each request and keeps it in memory only. It sends one `GET`
+to `https://api.github.com/copilot_internal/user`, the endpoint Copilot
+editors read, at most every 30 seconds. Premium requests, chat, and completions
+become monthly windows from `quota_snapshots`; unlimited pools and pools with no
+allowance are left out. Free plans without snapshots use `monthly_quotas` and
+`limited_user_quotas`. The reset comes from `quota_reset_date_utc`. A missing
+or signed-out GitHub CLI means not configured; a 403 or 404 means the account
+has no Copilot plan. This reader lives apart from the local VS Code reader,
+which stays free of network and credential access. The endpoint is private and
+can change without notice.
 
 Copilot cloud sandbox compute has its own billing meter. GitHub started
 billing for that compute on November 23, 2026. The TokenUsage cost estimate
@@ -284,8 +297,8 @@ covers the AI credits recorded in local VS Code sessions.
 
 Copilot CLI telemetry remains blocked: its exporter mixes metrics with other
 signals and identity. It requires a documented metrics-only export that filters
-content and identity before writing. TokenUsage never borrows editor
-or GitHub CLI authentication, `hosts.yml`, or private Copilot endpoints.
+content and identity before writing. Apart from the quota request above,
+TokenUsage never borrows editor authentication or reads `hosts.yml`.
 
 ## Other local sources
 
@@ -362,6 +375,25 @@ counts (interrupted or failed) are skipped. Unknown rows stay partial and
 unknown models stay unpriced. Encrypted `.pb` files, transcript,
 decryption, helper daemons, tokens, CSRF values, private RPCs, and automated TUI
 access are excluded. Local tokens do not establish quota or credits.
+
+**Antigravity account quota.** Antigravity CLI `1.5.22` added `agy usage`,
+which prints the signed-in account's quota and exits without starting a session
+or MCP servers. On December 8, 2026, CLI `1.5.27` on Windows printed
+`command.data.groups[].buckets[]` with `id` (`gemini-5h`, `gemini-weekly`,
+`3p-5h`, `3p-weekly`), `window`, `remaining_fraction`, and `reset_time`.
+TokenUsage runs `agy usage --json` from `PATH` or `%LOCALAPPDATA%\agy\bin`
+without a shell or input, with bounded output, a 30-second limit, and
+`AGY_CLI_DISABLE_AUTO_UPDATE=true`. It reads no Antigravity credential. Each
+bucket becomes a 5-hour or weekly window per model group (Gemini, Claude/GPT).
+Proto3 omits a zero fraction, so a bucket with a reset time and no fraction is
+exhausted; a bucket with neither is unused. Caching, failure handling, and
+display follow the Grok quota below.
+
+[Antigravity App 2.39.0](https://antigravity.google/releases/?tab=hub&version=2.39.0)
+adds local conversation forks and optional OpenTelemetry export. TokenUsage
+continues to read local generation metadata. Forked usage has yet to be
+verified with a sanitized fixture. The exporter requires a configured collector
+and falls outside the current reader's coverage.
 
 **Amp** uses the ledger without opening threads. **Mux / Xum** uses aggregate
 `session-usage.json` without transcripts. Root discovery follows version `0.32.1`,

@@ -7,6 +7,7 @@ using TokenUsage.Providers.Amp;
 using TokenUsage.Providers.Antigravity;
 using TokenUsage.Providers.Claude;
 using TokenUsage.Providers.Codex;
+using TokenUsage.Providers.Copilot;
 using TokenUsage.Providers.CopilotVsCode;
 using TokenUsage.Providers.Cursor;
 using TokenUsage.Providers.Catalog;
@@ -248,10 +249,16 @@ public static class WindowsProviderCatalog
                 localUsageFactory: timeZoneId => new OpenCodeUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("antigravity"),
-                cacheDirectoryName: null,
+                cacheDirectoryName: "antigravity",
                 localUsageAgentId: "antigravity",
                 detectionCheckId: null,
                 dataCheckId: "local-usage-antigravity",
+                compose: context => new ProviderBinding(
+                    RefreshRegistration: QuotaRegistration(context, "antigravity", new AntigravityQuotaRuntime(
+                        AntigravityQuotaRuntime.FindExecutable(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),
+                        context.TimeZoneId)),
+                    LocalUsageSource: new AntigravityUsageEventSource(context.TimeZoneId)),
                 localUsageFactory: timeZoneId => new AntigravityUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("cursor"),
@@ -294,11 +301,15 @@ public static class WindowsProviderCatalog
                 localUsageFactory: timeZoneId => new HermesUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("copilot"),
-                cacheDirectoryName: null,
+                cacheDirectoryName: "copilot",
                 localUsageAgentId: "copilot",
                 detectionCheckId: null,
                 dataCheckId: "local-usage-copilot",
                 compose: context => new ProviderBinding(
+                    RefreshRegistration: QuotaRegistration(context, "copilot", new CopilotQuotaRuntime(
+                        CopilotQuotaRuntime.GitHubCliToken(CopilotQuotaRuntime.FindGitHubCli(
+                            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles))),
+                        context.TimeZoneId)),
                     LocalUsageSource: new CopilotVsCodeUsageEventSource(
                         context.TimeZoneId,
                         clock: context.Clock)),
@@ -320,6 +331,12 @@ public static class WindowsProviderCatalog
         return new ProviderRefreshRegistration(new GrokQuotaRuntime(home, context.TimeZoneId),
             new SnapshotStore(snapshot, context.Clock), emitAlerts: false);
     }
+
+    /// <summary>A quota read through the provider's own CLI or sign-in, cached under its provider folder.</summary>
+    private static ProviderRefreshRegistration QuotaRegistration(CompositionContext context, string providerId,
+        IProviderRuntime runtime) =>
+        new(runtime, new SnapshotStore(Path.Combine(context.CacheDirectory(providerId), SnapshotStore.DefaultFileName),
+            context.Clock), emitAlerts: false);
 
     public static WindowsProviderComposition CreateComposition(
         string dataDirectory,

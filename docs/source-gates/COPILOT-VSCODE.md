@@ -17,9 +17,12 @@ also holds prompts, responses, tool calls and results, file references, and
 paths. Those values are skipped while parsing and are never materialized,
 stored, logged, or shown.
 
-This gate covers only VS Code. Copilot CLI is not read. The quota stays
-unavailable: VS Code does not cache `quota_snapshots` on disk, and
-`/copilot_internal/user` stays forbidden.
+This gate covers only VS Code. Copilot CLI is not read. VS Code does not cache
+`quota_snapshots` on disk, so this reader has no quota. The separate account
+quota reader in `src/TokenUsage.Providers/Copilot` asks
+`/copilot_internal/user` with the GitHub CLI sign-in; see the
+[provider matrix](../PROVIDER-MATRIX.md#github-copilot). This local reader
+never uses the network or a credential.
 
 ## Roots
 
@@ -70,7 +73,7 @@ session id, and model ids. Every other value is skipped without being decoded.
 - `workspace.json` and any other workspace descriptor or path.
 - `GitHub.copilot-chat` extension storage: `session-store.db`, transcripts, debug logs, embeddings, and caches.
 - VS Code and extension host logs, `state.vscdb`, settings, and authentication state.
-- Copilot CLI files, Credential Manager, `hosts.yml`, and `gh auth`.
+- Copilot CLI files, Credential Manager, `hosts.yml`, and `gh auth` (only the separate quota reader runs `gh auth token`).
 
 ## Mapping
 

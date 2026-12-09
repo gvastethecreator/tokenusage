@@ -442,7 +442,7 @@
   <data name="NextProviderTabButton.AutomationProperties.Name" xml:space="preserve"><value>Next provider</value></data>
   <data name="NextProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next provider</value></data>
   <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Daily totals are official; model mix and cost are estimated. Cost can differ from your plan charge.</value></data>
-  <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge.</value></data>
+  <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge. Monthly limits come from GitHub through the GitHub CLI sign-in.</value></data>
   <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
   <data name="GrokQuotaHeading" xml:space="preserve"><value>Grok Build</value></data>
   <data name="GrokQuotaWeekly" xml:space="preserve"><value>Shared weekly quota</value></data>
@@ -453,7 +453,7 @@
   <data name="GrokQuotaAttention" xml:space="preserve"><value>Open Grok Build and run /usage, then refresh.</value></data>
   <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Usage is read from local logs. Official quota is unavailable.</value></data>
   <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
-  <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
+  <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices. Limits come from the Antigravity CLI (agy usage).</value></data>
   <data name="CompactProviderClaudeCoverageHint" xml:space="preserve"><value>Tokens come from local logs. Provider-reported cost wins when present; otherwise known API prices provide an estimate.</value></data>
   <data name="CompactProviderAmpCoverageHint" xml:space="preserve"><value>Numeric token counters come from ledger.jsonl. Amp credits are not treated as USD; known models can show estimated API value.</value></data>
   <data name="CompactProviderMuxCoverageHint" xml:space="preserve"><value>Aggregate tokens and cost come from session-usage.json. Transcripts are not read.</value></data>
@@ -467,6 +467,15 @@
   <data name="ClaudeWindowWeeklyAll" xml:space="preserve"><value>Weekly · all models</value></data>
   <data name="ClaudeWindowWeeklyScopeFormat" xml:space="preserve"><value>Weekly · {0}</value></data>
   <data name="ClaudeWindowSpendLimit" xml:space="preserve"><value>Spend limit</value></data>
+  <data name="AntigravityQuotaSourceValue" xml:space="preserve"><value>Antigravity CLI usage</value></data>
+  <data name="AntigravityCapabilityLimits" xml:space="preserve"><value>Model group limits reported by the Antigravity CLI</value></data>
+  <data name="CopilotQuotaSourceValue" xml:space="preserve"><value>GitHub Copilot account</value></data>
+  <data name="CopilotCapabilityLimits" xml:space="preserve"><value>Monthly limits reported by GitHub</value></data>
+  <data name="CopilotWindowPremium" xml:space="preserve"><value>Premium requests · monthly</value></data>
+  <data name="CopilotWindowChat" xml:space="preserve"><value>Chat · monthly</value></data>
+  <data name="CopilotWindowCompletions" xml:space="preserve"><value>Completions · monthly</value></data>
+  <data name="QuotaWindowFiveHourScopeFormat" xml:space="preserve"><value>{0} · 5-hour</value></data>
+  <data name="QuotaWindowWeeklyScopeFormat" xml:space="preserve"><value>{0} · weekly</value></data>
   <data name="ClaudeQuotaUsedTokensFormat" xml:space="preserve"><value>{0} observed Claude tokens in this time range; pool attribution unknown</value></data>
   <data name="ProviderStatusClaudeQuotaSetup" xml:space="preserve"><value>Turn on Claude limits in Settings</value></data>
   <data name="DataCollectionBackgroundToggle.AutomationProperties.Name" xml:space="preserve"><value>Collect usage after each task</value></data>

@@ -171,36 +171,42 @@ public sealed class CompactDashboardProjectorTests
         Assert.Equal("codex", projection.SelectedProviderId);
         Assert.Same(projection.SelectedProviderLimits, projection.GlobalCodexLimits);
         Assert.NotEmpty(projection.GlobalCodexLimits);
-        // Codex, Claude, and ZCode each read once through the per-provider cache.
-        Assert.Equal(3, providerLimitReads);
+        // Codex, Claude, ZCode, Antigravity and Copilot each read once through the per-provider cache.
+        Assert.Equal(5, providerLimitReads);
     }
 
     [Fact]
-    public void ZcodeQuotaWindowsKeepTheirOwnGlobalGroup()
+    public void ZcodeAntigravityAndCopilotWindowsShareTheOtherGlobalGroupInOrder()
     {
         var today = new DateOnly(2026, 8, 26);
 
         CompactDashboardProjection projection = CompactDashboardProjector.Create(
             today,
             [],
-            ["zcode"],
+            ["copilot", "zcode", "antigravity"],
             isSampleMode: false,
             activeSample: null,
             EmptyLocalUsage(),
             selectedProviderId: null,
             getString: key => key,
-            getProviderLimits: id => id == "zcode"
-                ?
+            getProviderLimits: id => id switch
+            {
+                "zcode" =>
                 [
                     new QuotaWindow("5-hour credits (estimated)", 75, "75%", "rolling", "ZCode 5h", false, LayoutMetricId: "quota.primary"),
                     new QuotaWindow("Weekly credits (estimated)", 40, "40%", "weekly", "ZCode weekly", false, LayoutMetricId: "quota.secondary"),
-                ]
-                : []);
+                ],
+                "antigravity" => [new QuotaWindow("Gemini · 5-hour", 35, "35%", "soon", "Antigravity Gemini 5h", false)],
+                "copilot" => [new QuotaWindow("Chat · monthly", 100, "100%", "Jan 1", "Copilot chat", false)],
+                _ => [],
+            });
 
         Assert.Collection(
-            projection.GlobalZcodeLimits,
+            projection.GlobalOtherLimits,
             fiveHour => Assert.Equal("5-hour credits (estimated)", fiveHour.Title),
-            weekly => Assert.Equal("Weekly credits (estimated)", weekly.Title));
+            weekly => Assert.Equal("Weekly credits (estimated)", weekly.Title),
+            gemini => Assert.Equal("Gemini · 5-hour", gemini.Title),
+            chat => Assert.Equal("Chat · monthly", chat.Title));
         Assert.Empty(projection.GlobalCodexLimits);
         Assert.Empty(projection.GlobalClaudeLimits);
     }

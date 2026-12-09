@@ -234,9 +234,9 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGlobalProviderLimits))]
-    [NotifyPropertyChangedFor(nameof(HasGlobalZcodeLimits))]
+    [NotifyPropertyChangedFor(nameof(HasGlobalOtherLimits))]
     [NotifyPropertyChangedFor(nameof(GlobalQuotaIconTiles))]
-    public partial IReadOnlyList<QuotaWindow> GlobalZcodeLimits { get; private set; } = [];
+    public partial IReadOnlyList<QuotaWindow> GlobalOtherLimits { get; private set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGrokQuota))]
@@ -389,7 +389,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     public bool SelectedProviderHasLimits => SelectedProviderLimits.Count > 0 || SelectedAccountQuotas.Count > 0;
 
     public bool HasGlobalProviderLimits => HasAccountQuotas || HasGlobalCodexLimits || HasGlobalClaudeLimits
-        || HasGlobalZcodeLimits || HasGrokQuota;
+        || HasGlobalOtherLimits || HasGrokQuota;
 
     public bool HasGrokQuota => GrokQuota is not null;
 
@@ -397,7 +397,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
 
     public bool HasGlobalClaudeLimits => GlobalClaudeLimits.Count > 0;
 
-    public bool HasGlobalZcodeLimits => GlobalZcodeLimits.Count > 0;
+    public bool HasGlobalOtherLimits => GlobalOtherLimits.Count > 0;
 
     public bool SelectedProviderHasCoverageHint => SelectedProvider is not null;
 
@@ -886,6 +886,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         if (!HasGrokQuota && session.GetQuota("codex").Snapshot is null
             && session.AccountQuotas.Count == 0
             && session.GetQuota("claude").Snapshot is null
+            && CliQuotaDashboardProjector.ProviderIds.All(id => session.GetQuota(id).Snapshot is null)
             && session.HasLocalUsage
             && (session.RawLocalUsage is null
                 || session.RawLocalUsage.SpendBreakdown.AgentSlices.Count == 0))
@@ -935,6 +936,12 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                 _getString,
                 claude.WindowUsedTokens,
                 claude.Outcome));
+        }
+
+        foreach (string providerId in CliQuotaDashboardProjector.ProviderIds)
+        {
+            if (_liveSession.GetQuota(providerId) is { Snapshot: { } snapshot } quota)
+                providers.Add(CliQuotaDashboardProjector.Create(snapshot, _liveSession.Clock, _getString, quota.Outcome));
         }
 
         IReadOnlyList<SpendSlice> spendSlices = _hasLocalUsage && _rawLocalUsage is not null
@@ -1025,7 +1032,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             LocalUsage.ProviderStatuses,
             claude.Snapshot,
             claude.Outcome,
-            GrokQuota);
+            GrokQuota,
+            IsSampleModeEnabled ? null : CliQuotaDashboardProjector.ProviderIds.ToDictionary(id => id, _liveSession.GetQuota));
     }
 
     private void RebuildSamplePreview() => InOnePass(() =>
@@ -1219,7 +1227,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
         GlobalCodexLimits = KeepIfUnchanged(GlobalCodexLimits, StyleWindows(projection.GlobalCodexLimits));
         GlobalClaudeLimits = KeepIfUnchanged(GlobalClaudeLimits, StyleWindows(projection.GlobalClaudeLimits));
-        GlobalZcodeLimits = KeepIfUnchanged(GlobalZcodeLimits, StyleWindows(projection.GlobalZcodeLimits));
+        GlobalOtherLimits = KeepIfUnchanged(GlobalOtherLimits, StyleWindows(projection.GlobalOtherLimits));
         // Plan and observed-time text can change even when the windows themselves have not.
         if (IsIconsQuotaMode) OnPropertyChanged(nameof(GlobalQuotaIconTiles));
 

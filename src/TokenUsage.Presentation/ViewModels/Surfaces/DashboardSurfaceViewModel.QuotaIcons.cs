@@ -22,7 +22,8 @@ public sealed partial class DashboardSurfaceViewModel
 
             AddProvider("codex", GlobalCodexLimits);
             AddProvider("claude", GlobalClaudeLimits);
-            AddProvider("zcode", GlobalZcodeLimits);
+            foreach (string id in CompactDashboardProjector.OtherLimitProviderIds)
+                AddProvider(id, GlobalOtherLimits.Where(window => window.ProviderId == id).ToArray());
             if (GrokQuota is { } grok)
             {
                 var snapshot = _liveSession.GetQuota("grok").Snapshot;

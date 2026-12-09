@@ -394,7 +394,8 @@ public sealed class LiveDashboardSession : IDisposable
                 PublishChanged(version);
                 break;
 
-            case CacheFirstEvent.ProviderCompleted provider when provider.ProviderId.Value == "grok":
+            case CacheFirstEvent.ProviderCompleted provider when provider.ProviderId.Value == "grok"
+                || CliQuotaDashboardProjector.ProviderIds.Contains(provider.ProviderId.Value, StringComparer.Ordinal):
                 PublishChanged(version);
                 break;
 

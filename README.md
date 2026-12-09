@@ -46,10 +46,10 @@ It runs on Windows 10 version 1809 or later and includes .NET. The preview is un
 | Claude Code | Yes | Reported or estimated | Yes, opt-in |
 | Cursor (now Grok Build desktop) | Partial | Estimated | No |
 | Grok Build CLI | Yes | Reported or estimated | Experimental |
-| GitHub Copilot (VS Code) | Partial | Credits before plan allowance | No |
+| GitHub Copilot (VS Code) | Partial | Credits before plan allowance | Experimental, through the GitHub CLI sign-in |
 | OpenCode | Yes | Reported or estimated | No |
 | ZCode | Yes | Estimated | No |
-| Antigravity | Partial, experimental | Estimated | No |
+| Antigravity | Partial, experimental | Estimated | Experimental, from `agy usage` |
 | Amp | Partial | Credits, not USD | No |
 | Mux / Xum | Yes | Reported | No |
 | Goose | Yes | Estimated | No |
@@ -60,7 +60,7 @@ The [provider matrix](docs/PROVIDER-MATRIX.md) lists each source and its limits.
 ## Privacy
 
 - No TokenUsage account. Usage storage holds numbers only: no prompts, responses, commands, or account IDs.
-- TokenUsage never copies another app's session token or reads its credential store.
+- TokenUsage never copies another app's session token or reads its credential store. Copilot quota asks the GitHub CLI for its sign-in (`gh auth token`) and keeps it in memory for one request.
 - Claude quota, automatic updates, local API access, and telemetry are off until you turn them on.
 
 Read [SECURITY.md](SECURITY.md) to report a vulnerability.
