@@ -21,10 +21,9 @@ public sealed partial class QuotaIconStrip : UserControl
     private void OnTileClick(object sender, RoutedEventArgs e)
     {
         // The quota rows are read-only; the compact tile exposes the same detail on activation.
-        if (sender is FrameworkElement element && ToolTipService.GetToolTip(element) is ToolTip tip)
+        if (sender is FrameworkElement element)
         {
-            tip.PlacementTarget = element;
-            tip.IsOpen = true;
+            QuotaToolTip.Show(element);
         }
     }
 }

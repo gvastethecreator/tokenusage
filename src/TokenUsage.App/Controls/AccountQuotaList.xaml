@@ -9,10 +9,11 @@
             <DataTemplate x:DataType="viewModels:AccountQuota">
                 <ContentControl Padding="0"
                         HorizontalContentAlignment="Stretch" IsTabStop="False"
+                        Visibility="{x:Bind IsShown}"
                         AutomationProperties.AutomationId="{x:Bind AutomationId}"
                         AutomationProperties.Name="{x:Bind AutomationName}">
                     <StackPanel Spacing="0">
-                        <ContentControl controls:QuotaAttention.IsOwner="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True"
+                        <ContentControl controls:QuotaAttention.IsOwner="True" controls:QuotaToolTip.CloseOnExit="True" Background="Transparent" IsTabStop="True" UseSystemFocusVisuals="True"
                             Padding="0" HorizontalContentAlignment="Stretch" Visibility="{x:Bind HasNoWindows}"
                             AutomationProperties.Name="{x:Bind AutomationName}">
                             <ToolTipService.ToolTip>
