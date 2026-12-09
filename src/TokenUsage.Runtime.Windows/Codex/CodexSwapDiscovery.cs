@@ -8,7 +8,6 @@ namespace TokenUsage.Runtime.Windows.Codex;
 internal sealed class CodexSwapAccount : SwapAccount
 {
     public required string Home { get; init; }
-    public required string Email { get; init; }
     public override string ToString() => $"Codex profile {Number}";
 }
 

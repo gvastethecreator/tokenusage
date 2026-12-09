@@ -23,7 +23,12 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
     /// <summary>The switcher profile number, as code-swap or claude-swap lists it.</summary>
     public int Number { get; init; }
     public double IndicatorWidth => DisplayStyle == QuotaDisplayStyle.Rings ? 44 : 24;
-    public bool HasNoWindows => Windows.Count == 0;
+    public IReadOnlyList<AccountWindowOption> WindowChoices { get; init; } = [];
+    /// <summary>True when the user hid at least one bar and the account shows fewer bars, or none at all while healthy.</summary>
+    public bool HasHiddenWindows { get; init; }
+    public bool HasNoWindows => Windows.Count == 0 && !HasHiddenWindows;
+    /// <summary>An account with every bar hidden leaves the list; one with no reading stays, so its state is visible.</summary>
+    public bool IsShown => Windows.Count > 0 || HasNoWindows;
     public bool NeedsAttention => Reading.NeedsAttention;
 
     /// <summary>The account and plan, its reading state, then one aligned row per quota window.</summary>
@@ -36,7 +41,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
         && Title == other.Title && Plan == other.Plan && Reading == other.Reading && Number == other.Number
-        && DisplayStyle == other.DisplayStyle && Windows.SequenceEqual(other.Windows);
+        && DisplayStyle == other.DisplayStyle && HasHiddenWindows == other.HasHiddenWindows && Windows.SequenceEqual(other.Windows)
+        && WindowChoices.SequenceEqual(other.WindowChoices);
 
     public static AccountQuota Create(ProviderAccountInfo account, ProviderSnapshot? snapshot,
         ProviderOutcome? outcome, TimeProvider clock, Func<string, string> text, bool hasMultipleProfiles,
@@ -74,16 +80,33 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
             .FirstOrDefault(metric => metric.Id.Value == CodexRateLimitsSnapshotMapper.ResetCreditsAvailableMetricId)?.Value;
         string bankedText = banked is null ? "" : banked == 1m ? text("CodexAccountBankedResetOne")
             : string.Format(CultureInfo.CurrentCulture, text("CodexAccountBankedResetsFormat"), banked);
+        HashSet<string> hiddenWindows = account.HiddenWindowIds.Count == 0
+            ? []
+            : account.HiddenWindowIds.ToHashSet(StringComparer.Ordinal);
         QuotaWindow[] windows = card is null ? [] : AppearanceDashboardProjector.TransformWindows(
                 card.Windows.Concat(card.SecondaryWindowItems)
-                    .Where(window => !isClaude || account.Status == ProviderAccountStatus.Available
+                    // claude-swap can hand back an old reading; a window past its reset no longer applies.
+                    .Where(window => !isClaude
                         || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
                     .ToArray(),
                 appearance, clock.GetUtcNow(), text)
             .Select((window, index) => window with { AutomationName = TextParts.Sentences(providerName, title, card.PlanLabel, window.AutomationName, index == 0 ? bankedText : null),
                 ProviderId = providerId, ProfileLabel = title, TooltipProfilePlan = card.PlanLabel, Reading = reading, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();
-        return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", reading, windows)
-        { DisplayStyle = appearance.QuotaDisplay, Number = account.Number };
+        AccountWindowOption[] choices = windows.Where(window => window.LayoutMetricId.Length > 0)
+            .Select(window => new AccountWindowOption(window.LayoutMetricId, window.Title, !hiddenWindows.Contains(window.LayoutMetricId)))
+            .ToArray();
+        QuotaWindow[] visible = hiddenWindows.Count == 0 ? windows
+            : windows.Where(window => window.LayoutMetricId.Length == 0 || !hiddenWindows.Contains(window.LayoutMetricId)).ToArray();
+        return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", reading, visible)
+        {
+            DisplayStyle = appearance.QuotaDisplay,
+            Number = account.Number,
+            WindowChoices = choices,
+            // With no bar left to show, hidden bars keep a healthy account out of view;
+            // one that needs attention stays, so its sign-in or failure is visible.
+            HasHiddenWindows = visible.Length < windows.Length
+                || (windows.Length == 0 && hiddenWindows.Count > 0 && !needsAttention),
+        };
     }
 }

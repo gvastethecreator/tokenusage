@@ -75,7 +75,9 @@ public sealed class ReportQuotaReaderTests
         public bool DiscoveryUnavailable => false;
         public Task<IReadOnlyList<ProviderAccountInfo>> DiscoverAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(Accounts);
-        public Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys, CancellationToken cancellationToken = default) =>
+        public Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys,
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>>? hiddenWindows = null,
+            CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
         public IReadOnlyList<ProviderAccountHistory> SelectedHistories() => [history];
     }

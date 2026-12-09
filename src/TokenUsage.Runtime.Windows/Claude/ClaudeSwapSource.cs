@@ -115,7 +115,7 @@ internal sealed class ClaudeSwapSource(ClaudeLimitsConsentStore? consent = null)
                 accounts.Add(new ClaudeSwapAccount
                 {
                     InstanceKey = new ProviderInstanceKey(new ProviderId("claude"), keys.Derive("quota-account", "claude", owner).Value),
-                    Number = number, Alias = alias, IsActive = active, Status = status,
+                    Number = number, Alias = alias, Email = email, IsActive = active, Status = status,
                     Fingerprint = keys.Derive("quota-discovery", "claude",
                         JsonSerializer.Serialize(new { owner, active, usageStatus })).Value,
                     LimitsJson = limits, ObservedAtUtc = observed,
