@@ -85,6 +85,13 @@ internal static class NativeMethods
         ref uint value,
         uint valueSize);
 
+    internal const uint LockSetForegroundLock = 1;
+    internal const uint LockSetForegroundUnlock = 2;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool LockSetForegroundWindow(uint lockCode);
+
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     internal static extern nint GetWindowLongPtr(nint window, int index);
 
