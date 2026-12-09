@@ -91,6 +91,14 @@ public static class CliQuotaDashboardProjector
             LabelEvidenceText: text("CodexLabelProviderSupplied"))
         {
             IconRole = isSession ? QuotaIconWindowRole.Session : QuotaIconWindowRole.Weekly,
+            // Copilot's limits are monthly, so the weekly and model letters would misname them.
+            IconLetter = metric.Id.Value switch
+            {
+                CopilotQuotaRuntime.PremiumMetricId => text("CopilotIconLetterPremium"),
+                CopilotQuotaRuntime.ChatMetricId => text("CopilotIconLetterChat"),
+                CopilotQuotaRuntime.CompletionsMetricId => text("CopilotIconLetterCompletions"),
+                _ => null,
+            },
         };
     }
 

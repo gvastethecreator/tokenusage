@@ -472,6 +472,9 @@
   <data name="CopilotQuotaSourceValue" xml:space="preserve"><value>GitHub Copilot account</value></data>
   <data name="CopilotCapabilityLimits" xml:space="preserve"><value>Monthly limits reported by GitHub</value></data>
   <data name="CopilotWindowPremium" xml:space="preserve"><value>Premium requests · monthly</value></data>
+  <data name="CopilotIconLetterPremium" xml:space="preserve"><value>P</value></data>
+  <data name="CopilotIconLetterChat" xml:space="preserve"><value>C</value></data>
+  <data name="CopilotIconLetterCompletions" xml:space="preserve"><value>A</value></data>
   <data name="CopilotWindowChat" xml:space="preserve"><value>Chat · monthly</value></data>
   <data name="CopilotWindowCompletions" xml:space="preserve"><value>Completions · monthly</value></data>
   <data name="QuotaWindowFiveHourScopeFormat" xml:space="preserve"><value>{0} · 5-hour</value></data>
@@ -591,12 +594,12 @@
   <data name="CodexAccountAvailable" xml:space="preserve"><value>Ready to select</value></data>
   <data name="CodexAccountsDiscoveryFailed" xml:space="preserve"><value>Accounts could not be verified. Existing selection and readings were preserved.</value></data>
   <data name="CodexAccountsEmpty" xml:space="preserve"><value>No code-swap or claude-swap accounts found.</value></data>
-  <data name="CodexAccountsSelectionHint" xml:space="preserve"><value>Select the accounts whose quotas you want to show. New profiles stay unselected.</value></data>
+  <data name="CodexAccountsSelectionHint" xml:space="preserve"><value>Every readable account is shown, including new profiles. Clear an account to hide its quotas.</value></data>
   <data name="CodexAccountsSaved" xml:space="preserve"><value>Selection saved.</value></data>
   <data name="CodexAccountsUpdateInterrupted" xml:space="preserve"><value>Update interrupted. Last valid readings were retained.</value></data>
   <data name="CodexAccountsSaveFailed" xml:space="preserve"><value>Selection could not be saved. Existing data was preserved.</value></data>
   <data name="CodexAccountsSection.Header" xml:space="preserve"><value>Accounts</value></data>
-  <data name="CodexAccountsDescription.Text" xml:space="preserve"><value>Choose code-swap (Codex) or claude-swap (Claude) accounts to show separate quotas. Local tokens and costs stay shared; percentages are never added across accounts.</value></data>
+  <data name="CodexAccountsDescription.Text" xml:space="preserve"><value>code-swap (Codex) and claude-swap (Claude) accounts show separate quotas. Local tokens and costs stay shared; percentages are never added across accounts.</value></data>
   <data name="CodexAccountsDiscover.Content" xml:space="preserve"><value>Find accounts</value></data>
   <data name="CodexAccountsSave.Content" xml:space="preserve"><value>Save selection</value></data>
   <data name="ClaudeLimitsLabel.Text" xml:space="preserve"><value>Account limits</value></data>
@@ -628,6 +631,9 @@
   <data name="QuotaDisplayDescription" xml:space="preserve"><value>Choose rings, bars, numbers, or a compact row of provider icons. Icons show each provider mark with the weekly reading above the session reading; hover or focus a tile for details.</value></data>
   <data name="QuotaIconPayAsYouGoLabel" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="QuotaIconPlanLabel" xml:space="preserve"><value>Plan</value></data>
+  <data name="QuotaIconSessionLetter" xml:space="preserve"><value>S</value></data>
+  <data name="QuotaIconWeeklyLetter" xml:space="preserve"><value>W</value></data>
+  <data name="QuotaIconModelLetter" xml:space="preserve"><value>M</value></data>
   <data name="AccountQuotaNoReading.Text" xml:space="preserve"><value>No reading</value></data>
   <data name="QuotaReadingQuotaLabel" xml:space="preserve"><value>Quota</value></data>
   <data name="QuotaReadingDetailLabel" xml:space="preserve"><value>Reason</value></data>

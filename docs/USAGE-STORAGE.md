@@ -45,9 +45,11 @@ logs, credentials, or other application data.
 ## Account quotas
 
 Account quotas are additive. They do not migrate the usage database or change
-event keys, prices, totals, or scanner checkpoints. Selection is in
-`accounts/codex/selection.v1.json` for code-swap profiles and
-`accounts/claude/selection.v1.json` for claude-swap profiles. Each opaque account
+event keys, prices, totals, or scanner checkpoints. Every readable code-swap or
+claude-swap profile is shown, including new ones. Profiles the user hides are
+listed in `accounts/codex/hidden.v1.json` and `accounts/claude/hidden.v1.json`.
+Earlier releases kept an opt-in `selection.v1.json` there; it is no longer read.
+Each opaque account
 directory contains its own
 snapshot cache, quota reset history, observation journal, and alert decision
 state. Documents bind their schema version, provider, and account key. The
@@ -58,10 +60,9 @@ or with the old global quota history. Renaming or reordering a profile does not
 move its data. Removing and selecting it again uses the same identity. New quota
 observations do not assign shared tokens or costs to account cycles.
 
-The account namespace marks activation even with an empty selection. Do not
-delete it to disable queries: save an empty selection in Settings. Missing or
-invalid selection data must not restart the old global history writer for that
-provider.
+The account namespace marks activation. Do not delete it to disable queries:
+clear the accounts in Settings instead. Missing or invalid account data must not
+restart the old global history writer for that provider.
 Other providers and local usage collection continue. Corrupt, mismatched, and
 future documents are preserved for recovery; they are not replaced with empty
 state. Writes use existing atomic file replacement and document locks.

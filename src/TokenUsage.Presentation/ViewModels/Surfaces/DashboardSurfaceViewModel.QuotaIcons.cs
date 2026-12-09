@@ -18,7 +18,7 @@ public sealed partial class DashboardSurfaceViewModel
             var groups = new List<QuotaIconGroup>();
             foreach (AccountQuota account in AccountQuotas)
                 groups.Add(new(account.ProviderId, account.Key, account.ProviderName, account.Title,
-                    account.Plan, account.Reading, account.Windows));
+                    account.Plan, account.Reading, account.Windows, AccountNumber: account.Number));
 
             AddProvider("codex", GlobalCodexLimits);
             AddProvider("claude", GlobalClaudeLimits);

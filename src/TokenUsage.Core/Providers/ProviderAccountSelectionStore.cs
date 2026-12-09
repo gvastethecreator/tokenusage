@@ -5,7 +5,10 @@ namespace TokenUsage.Core.Providers;
 
 public sealed record ProviderAccountSelection(string AccountKey, int Number, string? Alias);
 
-/// <summary>Only opaque identities and user-facing labels belong in this document.</summary>
+/// <summary>
+/// The switcher accounts the user hid. Every other readable account is shown, so new profiles
+/// appear without a manual step. Only opaque identities and user-facing labels belong in this document.
+/// </summary>
 public sealed class ProviderAccountSelectionStore
 {
     private const int MaximumBytes = 64 * 1024;
@@ -16,8 +19,8 @@ public sealed class ProviderAccountSelectionStore
     {
         _provider = provider;
         Root = Path.Combine(Path.GetFullPath(localState), "accounts", provider.Value);
-        _document = new VersionedDocumentFile(Path.Combine(Root, "selection.v1.json"),
-            "TokenUsage.AccountSelection", clock ?? TimeProvider.System);
+        _document = new VersionedDocumentFile(Path.Combine(Root, "hidden.v1.json"),
+            "TokenUsage.HiddenAccounts", clock ?? TimeProvider.System);
     }
 
     public string Root { get; }
@@ -37,10 +40,10 @@ public sealed class ProviderAccountSelectionStore
 
     public string AccountDirectory(string key) => Path.Combine(Root, new ProviderInstanceKey(_provider, key).AccountKey!);
 
-    public Task<IReadOnlyList<ProviderAccountSelection>> LoadAsync(CancellationToken token = default) =>
+    public Task<IReadOnlyList<ProviderAccountSelection>> LoadHiddenAsync(CancellationToken token = default) =>
         _document.RunLockedAsync(LoadCore, token);
 
-    public Task SaveAsync(IReadOnlyList<ProviderAccountSelection> selection, CancellationToken token = default) =>
+    public Task SaveHiddenAsync(IReadOnlyList<ProviderAccountSelection> selection, CancellationToken token = default) =>
         _document.RunLockedAsync(() =>
         {
             _ = LoadCore(); // An unreadable or future document cannot be overwritten.

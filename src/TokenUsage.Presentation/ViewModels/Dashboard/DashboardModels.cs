@@ -151,6 +151,8 @@ public sealed record QuotaWindow(
     // The detailed quota rows retain their numeric text when neither meter is shown.
     public bool ShowIcons => DisplayStyle == QuotaDisplayStyle.Icons;
     public QuotaIconWindowRole IconRole { get; init; } = QuotaIconWindowRole.Weekly;
+    /// <summary>Replaces the session, weekly or model letter for a window that is none of those.</summary>
+    public string? IconLetter { get; init; }
     public double IndicatorWidth => DisplayStyle == QuotaDisplayStyle.Rings ? 44 : 24;
     public bool IsDepleted => CompactRemainingLabel is null && ColorRemainingPercent <= 0;
 

@@ -20,6 +20,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
             .Append(Windows.Count > 0 ? Windows[0].BankedResetsText : null));
 
     public QuotaDisplayStyle DisplayStyle { get; init; } = QuotaDisplayStyle.Rings;
+    /// <summary>The switcher profile number, as code-swap or claude-swap lists it.</summary>
+    public int Number { get; init; }
     public double IndicatorWidth => DisplayStyle == QuotaDisplayStyle.Rings ? 44 : 24;
     public bool HasNoWindows => Windows.Count == 0;
     public bool NeedsAttention => Reading.NeedsAttention;
@@ -33,7 +35,7 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
     };
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
-        && Title == other.Title && Plan == other.Plan && Reading == other.Reading
+        && Title == other.Title && Plan == other.Plan && Reading == other.Reading && Number == other.Number
         && DisplayStyle == other.DisplayStyle && Windows.SequenceEqual(other.Windows);
 
     public static AccountQuota Create(ProviderAccountInfo account, ProviderSnapshot? snapshot,
@@ -82,6 +84,6 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
                 ProviderId = providerId, ProfileLabel = title, TooltipProfilePlan = card.PlanLabel, Reading = reading, BankedResetsText = index == 0 ? bankedText : "",
                 PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();
         return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", reading, windows)
-        { DisplayStyle = appearance.QuotaDisplay };
+        { DisplayStyle = appearance.QuotaDisplay, Number = account.Number };
     }
 }

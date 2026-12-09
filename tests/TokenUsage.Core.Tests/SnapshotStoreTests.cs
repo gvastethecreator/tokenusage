@@ -37,21 +37,21 @@ public sealed class SnapshotStoreTests
     }
 
     [Fact]
-    public async Task AccountSelectionCanBeRenamedRemovedAndRestoredWithoutChangingItsStore()
+    public async Task HiddenAccountsCanBeRenamedRemovedAndRestoredWithoutChangingTheirStore()
     {
         using var folder = new TemporaryFolder();
         var selection = new ProviderAccountSelectionStore(Path.GetDirectoryName(folder.DocumentPath)!, new ProviderId("codex"));
         string key = new('a', 64);
         Assert.False(selection.WasActivated);
-        await selection.SaveAsync([new(key, 1, "Work")]);
+        await selection.SaveHiddenAsync([new(key, 1, "Work")]);
         string accountPath = selection.AccountDirectory(key);
-        await selection.SaveAsync([new(key, 3, "Renamed")]);
-        await selection.SaveAsync([]);
+        await selection.SaveHiddenAsync([new(key, 3, "Renamed")]);
+        await selection.SaveHiddenAsync([]);
         Assert.True(selection.WasActivated);
-        await selection.SaveAsync([new(key, 2, null)]);
-        Assert.Equal(accountPath, selection.AccountDirectory(Assert.Single(await selection.LoadAsync()).AccountKey));
-        await selection.SaveAsync([new(key, 2, null)]);
-        Assert.Single(await selection.LoadAsync());
+        await selection.SaveHiddenAsync([new(key, 2, null)]);
+        Assert.Equal(accountPath, selection.AccountDirectory(Assert.Single(await selection.LoadHiddenAsync()).AccountKey));
+        await selection.SaveHiddenAsync([new(key, 2, null)]);
+        Assert.Single(await selection.LoadHiddenAsync());
     }
 
     [Fact]
