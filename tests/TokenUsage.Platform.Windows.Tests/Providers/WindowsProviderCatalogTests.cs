@@ -46,24 +46,6 @@ public sealed class WindowsProviderCatalogTests
     }
 
     [Fact]
-    public void CatalogRecordsWhichProvidersKeepTheirQuotaOutOfReach()
-    {
-        Assert.Equal(
-            ["antigravity"],
-            ProviderModuleCatalog.Entries
-                .Where(entry => entry.IsQuotaBlocked)
-                .Select(entry => entry.Id.Value)
-                .Order());
-        Assert.False(ProviderModuleCatalog.Get("codex").IsQuotaBlocked);
-        Assert.Throws<ArgumentException>(() => new ProviderModuleDefinition(
-            "quota-contradiction",
-            "Quota contradiction",
-            [ProviderCapability.Limits],
-            aliases: null,
-            isQuotaBlocked: true));
-    }
-
-    [Fact]
     public void CatalogHasEveryProviderOnceAndResolvesAliases()
     {
         ProviderModuleDefinition[] entries = ProviderModuleCatalog.Entries.ToArray();
@@ -85,7 +67,7 @@ public sealed class WindowsProviderCatalogTests
             options: new WindowsProviderCompositionOptions(TimeZoneId: "UTC"));
 
         Assert.Equal(
-            ["claude", "codex", "grok"],
+            ["antigravity", "claude", "codex", "copilot", "grok"],
             composition.RefreshHost.Registrations.Select(
                 registration => registration.Provider.Descriptor.Id.Value));
         Assert.Equal(

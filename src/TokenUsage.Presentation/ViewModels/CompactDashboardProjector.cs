@@ -18,7 +18,7 @@ public sealed record CompactDashboardProjection(
     IReadOnlyList<DashboardActivitySummary> GlobalActivity,
     IReadOnlyList<QuotaWindow> GlobalCodexLimits,
     IReadOnlyList<QuotaWindow> GlobalClaudeLimits,
-    IReadOnlyList<QuotaWindow> GlobalZcodeLimits,
+    IReadOnlyList<QuotaWindow> GlobalOtherLimits,
     string GlobalCostText,
     string GlobalDonutCenterText,
     string GlobalFooterText,
@@ -32,6 +32,10 @@ public sealed record CompactDashboardProjection(
 
 public static class CompactDashboardProjector
 {
+    /// <summary>Providers whose windows share one global group after Codex and Claude, in display order.</summary>
+    public static IReadOnlyList<string> OtherLimitProviderIds { get; } =
+        ["zcode", .. CliQuotaDashboardProjector.ProviderIds];
+
     public static CompactDashboardProjection Create(
         DateOnly today,
         IReadOnlyList<DailyUsageRollup> rollups,
@@ -191,7 +195,7 @@ public static class CompactDashboardProjector
                     !isSampleMode),
             GetLimitsOnce("codex"),
             GetLimitsOnce("claude"),
-            GetLimitsOnce("zcode"),
+            OtherLimitProviderIds.SelectMany(GetLimitsOnce).ToArray(),
             globalCostText,
             hasCostData || lastActivity is not null || (isSampleMode && activeSample is not null)
                 ? globalCostText.Replace(" USD", "\nUSD", StringComparison.Ordinal)
