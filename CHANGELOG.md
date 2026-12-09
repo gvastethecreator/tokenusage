@@ -6,6 +6,8 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 - Show Antigravity limits from `agy usage --json` (Antigravity CLI 1.5.22 or later): 5-hour and weekly windows for Gemini and for Claude/GPT models.
 - Show GitHub Copilot monthly limits for premium requests, chat, and completions. TokenUsage reads the GitHub CLI sign-in (`gh auth token`) in memory for each request and never stores it.
+- Show every readable claude-swap and code-swap account without selecting it first, including new profiles. **Accounts** in Options now lists them as soon as it opens; clear an account to hide it. The earlier opt-in selection is no longer read, so previously unselected accounts appear.
+- In **Icons**, the number on a provider mark is now its claude-swap or code-swap account number. A letter before each percentage names the window: S for session, W for weekly, M for a model limit, and P, C, or A for Copilot premium requests, chat, and completions.
 - Update the .NET SDK to 10.0.405, the Windows App SDK to 2.7.2, Microsoft.Data.Sqlite to 11.0.1, and Microsoft.NET.Test.Sdk to 18.13.0.
 
 ## 0.0.1 Preview 8 — Unsigned portable

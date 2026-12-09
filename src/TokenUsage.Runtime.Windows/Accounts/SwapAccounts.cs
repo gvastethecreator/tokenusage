@@ -78,40 +78,35 @@ internal sealed class SwapAccountService
 
     private async Task<IReadOnlyList<ProviderAccountInfo>> DiscoverCoreAsync(bool forceRefresh, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProviderAccountSelection> selected = await _selection.LoadAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ProviderAccountSelection> hidden = await _selection.LoadHiddenAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             IReadOnlyList<SwapAccount> discovered = await _source.ReadAsync(_getKeys(WasActivated), forceRefresh, cancellationToken).ConfigureAwait(false);
             _accounts = discovered.Select(account => new ProviderAccountInfo(account.InstanceKey,
                 account.Number, account.Alias, account.IsActive,
-                selected.Any(item => item.AccountKey == account.InstanceKey.AccountKey), account.Status)
+                hidden.All(item => item.AccountKey != account.InstanceKey.AccountKey), account.Status)
                 { HasSavedQuota = account.HasSavedQuota })
-                .Concat(selected.Where(item => discovered.All(account => account.InstanceKey.AccountKey != item.AccountKey))
-                    .Select(Missing)).OrderBy(item => item.Number).ToArray();
+                .OrderBy(item => item.Number).ToArray();
             DiscoveryUnavailable = false;
         }
         catch (Exception exception) when (IsSourceFailure(exception))
         {
-            _accounts = selected.Select(Missing).ToArray();
+            _accounts = [];
             DiscoveryUnavailable = true;
         }
         return _accounts;
     }
 
+    /// <summary>Shows <paramref name="accountKeys"/> and hides every other discovered account.</summary>
     public async Task SaveSelectionAsync(IReadOnlyCollection<string> accountKeys, CancellationToken cancellationToken = default)
     {
         await using IAsyncDisposable lease = await _gate.EnterAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<ProviderAccountSelection> previous = await _selection.LoadAsync(cancellationToken).ConfigureAwait(false);
         IReadOnlyList<ProviderAccountInfo> discovered = await DiscoverAsync(cancellationToken).ConfigureAwait(false);
-        ProviderAccountSelection[] selection = accountKeys.Select(key =>
-        {
-            ProviderAccountInfo? account = discovered.FirstOrDefault(item => item.InstanceKey.AccountKey == key);
-            if (account is null || (!account.CanReadQuota
-                && previous.All(item => item.AccountKey != key)))
-                throw new IOException("The account selection contains an unavailable or changed account.");
-            return new ProviderAccountSelection(key, account.Number, account.Alias);
-        }).ToArray();
-        await _selection.SaveAsync(selection, cancellationToken).ConfigureAwait(false);
+        if (DiscoveryUnavailable || accountKeys.Any(key => discovered.All(item => item.InstanceKey.AccountKey != key)))
+            throw new IOException("The account selection contains an unavailable or changed account.");
+        ProviderAccountSelection[] hidden = discovered.Where(item => !accountKeys.Contains(item.InstanceKey.AccountKey!))
+            .Select(item => new ProviderAccountSelection(item.InstanceKey.AccountKey!, item.Number, item.Alias)).ToArray();
+        await _selection.SaveHiddenAsync(hidden, cancellationToken).ConfigureAwait(false);
         _accounts = _accounts.Select(item => item with { IsSelected = accountKeys.Contains(item.InstanceKey.AccountKey!) }).ToArray();
     }
 
@@ -130,7 +125,7 @@ internal sealed class SwapAccountService
             DiscoveryUnavailable = true;
             return registrations;
         }
-        bool requireSelection = WasActivated && !activeAccountOnly;
+        bool requireSelection = !activeAccountOnly;
         _quotaAccounts = _accounts.Where(item => item.CanReadQuota && (requireSelection ? item.IsSelected : item.IsActive)).ToArray();
         if (_quotaAccounts.Length == 0) return registrations;
 
@@ -168,10 +163,6 @@ internal sealed class SwapAccountService
     private Task<IReadOnlyList<SwapAccount>> ReadInventoryAsync(CancellationToken token) =>
         _source.ReadAsync(_getKeys(WasActivated), token);
 
-    private ProviderAccountInfo Missing(ProviderAccountSelection item) => new(
-        new ProviderInstanceKey(Provider, item.AccountKey), item.Number, item.Alias,
-        false, true, ProviderAccountStatus.Unavailable);
-
     internal static bool IsSourceFailure(Exception exception) => exception is IOException
         or UnauthorizedAccessException or InvalidOperationException or ArgumentException or TimeoutException
         or System.Runtime.InteropServices.COMException or System.Security.SecurityException;
@@ -184,7 +175,7 @@ internal sealed class SwapAccountService
         {
             try
             {
-                if (requireSelection && !(await service._selection.LoadAsync(cancellationToken).ConfigureAwait(false))
+                if (requireSelection && (await service._selection.LoadHiddenAsync(cancellationToken).ConfigureAwait(false))
                     .Any(item => item.AccountKey == identity.AccountKey)) return Failure(context);
                 IReadOnlyList<SwapAccount> before = await service.ReadInventoryAsync(cancellationToken).ConfigureAwait(false);
                 SwapAccount? account = before.SingleOrDefault(item => item.InstanceKey == identity);
@@ -235,10 +226,9 @@ public sealed class ProviderAccountServices : IProviderAccountService
     {
         foreach (SwapAccountService service in _services)
         {
+            if (service.Accounts.Count == 0) continue;
             string[] owned = accountKeys.Where(key => service.Accounts.Any(item => item.InstanceKey.AccountKey == key)).ToArray();
-            // A provider the user never selected stays on its single global reading.
-            if (owned.Length > 0 || service.WasActivated)
-                await service.SaveSelectionAsync(owned, cancellationToken).ConfigureAwait(false);
+            await service.SaveSelectionAsync(owned, cancellationToken).ConfigureAwait(false);
         }
     }
 

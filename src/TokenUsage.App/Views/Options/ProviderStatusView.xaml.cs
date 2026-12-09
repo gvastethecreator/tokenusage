@@ -48,6 +48,12 @@ public sealed partial class ProviderStatusView : UserControl
         }
     }
 
+    private void OnAccountsExpanding(Expander sender, ExpanderExpandingEventArgs args)
+    {
+        if (ViewModel?.Accounts is { HasLoaded: false } accounts && accounts.DiscoverCommand.CanExecute(null))
+            accounts.DiscoverCommand.Execute(null);
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (!string.Equals(

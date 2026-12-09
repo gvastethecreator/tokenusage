@@ -16,6 +16,11 @@
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
         </Style>
+        <Style x:Key="IconQuotaLetter" TargetType="TextBlock" BasedOn="{StaticResource IconQuotaNumber}">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
     </UserControl.Resources>
     <ItemsRepeater x:Name="Tiles" HorizontalAlignment="Stretch">
         <ItemsRepeater.Layout>
@@ -60,10 +65,19 @@
                                         AutomationProperties.AccessibilityView="Raw" />
                                 </Border>
                             </Grid>
-                            <Grid Grid.Column="1" VerticalAlignment="Center">
-                                <!-- Measure the percentage column at the current text scale, even if a window is absent. -->
-                                <TextBlock Text="100%" Style="{StaticResource IconQuotaNumber}" Opacity="0" IsHitTestVisible="False" />
+                            <Grid Grid.Column="1" VerticalAlignment="Center" ColumnSpacing="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- The letter names each value: session, weekly or model. -->
                                 <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind WeeklyLetter}" Style="{StaticResource IconQuotaLetter}" Visibility="{x:Bind HasWeekly}" />
+                                    <TextBlock Text="{x:Bind SessionLetter}" Style="{StaticResource IconQuotaLetter}" Visibility="{x:Bind HasSession}" />
+                                </StackPanel>
+                                <!-- Measure the percentage column at the current text scale, even if a window is absent. -->
+                                <TextBlock Grid.Column="1" Text="100%" Style="{StaticResource IconQuotaNumber}" Opacity="0" IsHitTestVisible="False" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind WeeklyValue}" Style="{StaticResource IconQuotaNumber}" Visibility="{x:Bind HasWeekly}"
                                         Foreground="{x:Bind WeeklyLevel, Converter={StaticResource IconQuotaBrush}}" />
                                     <TextBlock Text="{x:Bind SessionValue}" Style="{StaticResource IconQuotaNumber}" FontWeight="Normal" Visibility="{x:Bind HasSession}"

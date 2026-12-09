@@ -3,13 +3,17 @@ using TokenUsage.Core.Usage;
 
 namespace TokenUsage.App.ViewModels.Dashboard;
 
+/// <param name="AccountNumber">The switcher profile number; set only for account groups.</param>
 public sealed record QuotaIconGroup(string ProviderId, string Key, string ProviderName,
     string Profile, string Plan, QuotaReading? Reading, IReadOnlyList<QuotaWindow> Windows,
-    string Note = "");
+    string Note = "", int? AccountNumber = null);
 
+/// <param name="Badge">The account number, shown when a provider has more than one account.</param>
+/// <param name="WeeklyLetter">S, W or M before the upper value, so session, weekly and model limits stay apart.</param>
 public sealed record QuotaIconTile(string ProviderId, string RevealKey, string Badge,
     string WeeklyValue, string SessionValue, QuotaUsageLevel WeeklyLevel, QuotaUsageLevel SessionLevel,
-    bool HasAttention, bool IsDepleted, string AutomationName, TooltipContent Tooltip)
+    bool HasAttention, bool IsDepleted, string AutomationName, TooltipContent Tooltip,
+    string WeeklyLetter = "", string SessionLetter = "")
 {
     public bool HasWeekly => WeeklyValue.Length > 0;
     public bool HasSession => SessionValue.Length > 0;
@@ -17,22 +21,32 @@ public sealed record QuotaIconTile(string ProviderId, string RevealKey, string B
     public string AutomationId => "QuotaIcon." + RevealKey;
 }
 
-/// <summary>Pairs one long window with one session; additional scopes keep their own icon.</summary>
+/// <summary>
+/// Pairs one long window with one session; additional scopes keep their own icon. A number on the
+/// mark names the account and a letter before each value names the window: session, weekly or model.
+/// </summary>
 public static class QuotaIconProjector
 {
     public static IReadOnlyList<QuotaIconTile> Create(IEnumerable<QuotaIconGroup> groups, Func<string, string> text)
     {
+        QuotaIconGroup[] all = groups.ToArray();
+        HashSet<string> multiAccount = all.Where(g => g.AccountNumber is not null).GroupBy(g => g.ProviderId)
+            .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        string session = text("QuotaIconSessionLetter"), weekly = text("QuotaIconWeeklyLetter"),
+            model = text("QuotaIconModelLetter");
         var tiles = new List<QuotaIconTile>();
-        foreach (QuotaIconGroup group in groups)
+        foreach (QuotaIconGroup group in all)
         {
+            string badge = multiAccount.Contains(group.ProviderId)
+                ? group.AccountNumber!.Value.ToString(CultureInfo.CurrentCulture) : "";
             QuotaWindow[] longWindows = group.Windows.Where(w => w.IconRole == QuotaIconWindowRole.Weekly).ToArray();
             QuotaWindow[] sessions = group.Windows.Where(w => w.IconRole == QuotaIconWindowRole.Session).ToArray();
             // Keep the primary pair together. Scoped weekly and additional short windows must not disappear.
-            Add(longWindows.FirstOrDefault(), sessions.FirstOrDefault(), "");
-            foreach (QuotaWindow extra in longWindows.Skip(1)) Add(extra, null, extra.Title);
-            foreach (QuotaWindow extra in sessions.Skip(1)) Add(null, extra, extra.Title);
+            Add(longWindows.FirstOrDefault(), sessions.FirstOrDefault(), "", weekly, session);
+            foreach (QuotaWindow extra in longWindows.Skip(1)) Add(extra, null, extra.Title, model, "");
+            foreach (QuotaWindow extra in sessions.Skip(1)) Add(null, extra, extra.Title, "", model);
 
-            void Add(QuotaWindow? left, QuotaWindow? right, string scope)
+            void Add(QuotaWindow? left, QuotaWindow? right, string scope, string leftLetter, string rightLetter)
             {
                 QuotaWindow[] windows = new[] { left, right }.OfType<QuotaWindow>().ToArray();
                 string title = TextParts.Join(" · ", group.ProviderName,
@@ -54,19 +68,11 @@ public static class QuotaIconProjector
                 string accessible = TextParts.Sentences(new[] { title }
                     .Concat(rows.Select(r => $"{r.Label}: {r.Value}")).Append(note));
                 string key = $"{group.Key}|{left?.LayoutMetricId}|{right?.LayoutMetricId}|{scope}";
-                tiles.Add(new(group.ProviderId, key, "", Value(left), Value(right), Level(left), Level(right),
-                    attention, windows.Any(w => w.IsDepleted),
-                    accessible, tooltip));
+                tiles.Add(new(group.ProviderId, key, badge, Value(left), Value(right), Level(left), Level(right),
+                    attention, windows.Any(w => w.IsDepleted), accessible, tooltip,
+                    left is null ? "" : left.IconLetter ?? leftLetter,
+                    right is null ? "" : right.IconLetter ?? rightLetter));
             }
-        }
-
-        // A visible ordinal distinguishes every repeated mark, including accounts and scoped weekly windows.
-        foreach (var group in tiles.Select((tile, index) => (tile, index)).GroupBy(t => t.tile.ProviderId))
-        {
-            if (group.Count() < 2) continue;
-            int ordinal = 0;
-            foreach (var item in group)
-                tiles[item.index] = item.tile with { Badge = (++ordinal).ToString(CultureInfo.CurrentCulture) };
         }
         return tiles;
     }

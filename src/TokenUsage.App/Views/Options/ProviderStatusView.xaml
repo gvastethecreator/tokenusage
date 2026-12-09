@@ -193,7 +193,8 @@
 
             <Expander x:Uid="CodexAccountsSection" HorizontalAlignment="Stretch"
                       BorderBrush="{ThemeResource TokenUsageStrokeBrush}" BorderThickness="0,1,0,0"
-                      HorizontalContentAlignment="Stretch" Visibility="{x:Bind ViewModel.Accounts.IsAvailable}">
+                      HorizontalContentAlignment="Stretch" Visibility="{x:Bind ViewModel.Accounts.IsAvailable}"
+                      Expanding="OnAccountsExpanding">
                 <StackPanel Spacing="8">
                     <TextBlock x:Uid="CodexAccountsDescription" TextWrapping="Wrap" />
                     <Button x:Uid="CodexAccountsDiscover" AutomationProperties.AutomationId="CodexAccountsDiscover"
