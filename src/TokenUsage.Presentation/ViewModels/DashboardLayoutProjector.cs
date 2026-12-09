@@ -33,6 +33,13 @@ public sealed record DashboardProviderLayoutRow(
     public bool HasMetrics => Metrics.Count > 0;
     public DashboardProviderLayoutRow Self => this;
     public IReadOnlyList<DashboardMetricLayoutRow> ExpandedMetrics => IsMetricsExpanded ? Metrics : [];
+
+    /// <summary>The claude-swap or code-swap accounts of this provider; each can be hidden with its own bars.</summary>
+    public IReadOnlyList<ProviderAccountChoice> Accounts { get; init; } = [];
+    public bool HasAccounts => Accounts.Count > 0;
+    public bool IsAccountsExpanded { get; init; }
+    public string AccountsAutomationId => $"{AutomationId}.Accounts";
+    public string AccountsAutomationName { get; init; } = "";
 }
 
 public sealed record DashboardMetricLayoutRow(

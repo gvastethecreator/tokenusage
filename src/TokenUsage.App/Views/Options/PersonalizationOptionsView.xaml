@@ -10,6 +10,7 @@
     xmlns:dashboard="using:TokenUsage.App.ViewModels.Dashboard"
     xmlns:viewModels="using:TokenUsage.App.ViewModels"
     HorizontalContentAlignment="Stretch"
+    Loaded="OnLoaded"
     mc:Ignorable="d">
 
     <StackPanel AutomationProperties.AutomationId="PersonalizationSection">
@@ -25,7 +26,7 @@
                 IsExpanded="False">
                 <Expander.HeaderTemplate>
                     <DataTemplate>
-                        <Grid ColumnSpacing="14">
+                        <Grid ColumnSpacing="14" Background="Transparent" controls:OptionHelp.Key="DashboardLayoutDescription">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <FontIcon Glyph="&#xE8A9;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                             <TextBlock Grid.Column="1" FontSize="14" Text="{Binding}" VerticalAlignment="Center" />
@@ -33,11 +34,6 @@
                     </DataTemplate>
                 </Expander.HeaderTemplate>
                 <StackPanel Spacing="8">
-                    <TextBlock
-                        x:Uid="DashboardLayoutDescription"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        TextWrapping="WrapWholeWords" />
                     <InfoBar
                         x:Name="DashboardLayoutStatus"
                         AutomationProperties.AutomationId="DashboardLayoutStatus"
@@ -207,6 +203,122 @@
                                             </Button.Flyout>
                                         </Button>
                                     </Grid>
+                                    <!-- claude-swap and code-swap accounts: hide an account, or one of its bars. -->
+                                    <Expander
+                                        x:Uid="DashboardProviderAccountsExpander"
+                                        AutomationProperties.AutomationId="{x:Bind AccountsAutomationId}"
+                                        AutomationProperties.Name="{x:Bind AccountsAutomationName}"
+                                        Collapsed="OnDashboardProviderAccountsCollapsed"
+                                        Expanding="OnDashboardProviderAccountsExpanding"
+                                        IsExpanded="{x:Bind IsAccountsExpanded, Mode=OneTime}"
+                                        Margin="26,8,0,2"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                        Tag="{x:Bind Self}"
+                                        Visibility="{x:Bind HasAccounts}">
+                                        <ItemsControl ItemsSource="{x:Bind Accounts}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="dashboard:ProviderAccountChoice">
+                                                    <Border
+                                                        AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                                                        AutomationProperties.Name="{x:Bind Label}"
+                                                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                                        BorderThickness="0,1,0,0"
+                                                        Padding="0,3">
+                                                        <StackPanel>
+                                                            <Grid ColumnSpacing="8" MinHeight="36">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="20" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="32" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border
+                                                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                                                    BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="10"
+                                                                    Height="20"
+                                                                    VerticalAlignment="Center"
+                                                                    Width="20">
+                                                                    <TextBlock
+                                                                        FontSize="11"
+                                                                        FontWeight="SemiBold"
+                                                                        HorizontalAlignment="Center"
+                                                                        Text="{x:Bind NumberText}"
+                                                                        VerticalAlignment="Center" />
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                                    <TextBlock
+                                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                                        Text="{x:Bind Label}"
+                                                                        TextTrimming="CharacterEllipsis"
+                                                                        VerticalAlignment="Center" />
+                                                                    <Border
+                                                                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                                                        CornerRadius="4"
+                                                                        Padding="5,0,5,1"
+                                                                        VerticalAlignment="Center"
+                                                                        Visibility="{x:Bind IsActive}">
+                                                                        <TextBlock
+                                                                            FontSize="11"
+                                                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                                                            Text="{x:Bind ActiveText}" />
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <ToggleButton
+                                                                    x:Uid="DashboardAccountVisibilityButton"
+                                                                    Grid.Column="2"
+                                                                    AutomationProperties.AutomationId="{x:Bind VisibilityAutomationId}"
+                                                                    AutomationProperties.Name="{x:Bind VisibilityAutomationName}"
+                                                                    Click="OnDashboardAccountVisibilityClicked"
+                                                                    IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                                                                    IsEnabled="{x:Bind CanSelect}"
+                                                                    MinHeight="32"
+                                                                    MinWidth="32"
+                                                                    Padding="6"
+                                                                    Tag="{x:Bind}">
+                                                                    <FontIcon AutomationProperties.AccessibilityView="Raw" FontSize="11" Glyph="&#xE890;" IsTextScaleFactorEnabled="False" />
+                                                                </ToggleButton>
+                                                            </Grid>
+                                                            <ItemsControl
+                                                                ItemsSource="{x:Bind Windows, Mode=OneWay}"
+                                                                Margin="28,0,0,0"
+                                                                Visibility="{x:Bind ShowWindows, Mode=OneWay}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="dashboard:AccountWindowToggle">
+                                                                        <Grid ColumnSpacing="8" MinHeight="32">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="*" />
+                                                                                <ColumnDefinition Width="32" />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <TextBlock
+                                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                                Text="{x:Bind Title}"
+                                                                                TextTrimming="CharacterEllipsis"
+                                                                                VerticalAlignment="Center" />
+                                                                            <ToggleButton
+                                                                                x:Uid="DashboardAccountWindowVisibilityButton"
+                                                                                Grid.Column="1"
+                                                                                AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                                                                                AutomationProperties.Name="{x:Bind Title}"
+                                                                                Click="OnDashboardAccountWindowClicked"
+                                                                                IsChecked="{x:Bind IsShown, Mode=OneWay}"
+                                                                                MinHeight="28"
+                                                                                MinWidth="32"
+                                                                                Padding="6,4"
+                                                                                Tag="{x:Bind}">
+                                                                                <FontIcon AutomationProperties.AccessibilityView="Raw" FontSize="10" Glyph="&#xE890;" IsTextScaleFactorEnabled="False" />
+                                                                            </ToggleButton>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
                                     <Expander
                                         x:Name="ProviderMetricsExpander"
                                         x:Uid="DashboardProviderMetricsExpander"

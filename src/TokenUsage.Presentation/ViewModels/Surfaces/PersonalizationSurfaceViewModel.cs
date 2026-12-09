@@ -11,6 +11,10 @@ public sealed partial class PersonalizationSurfaceViewModel : ObservableObject
     private readonly DashboardLayoutEditor _editor;
     private readonly Func<string, string> _getString;
     private readonly HashSet<string> _expandedProviders = new(StringComparer.Ordinal);
+    // Account lists start open so the accounts are in view; the user can fold one away.
+    private readonly HashSet<string> _collapsedAccounts = new(StringComparer.Ordinal);
+    private IReadOnlyList<DashboardProviderLayoutRow> _projectedRows = [];
+    private ProviderAccountsViewModel? _accounts;
     private DashboardLayout _layout = DashboardLayout.Empty;
     private bool _hasDashboard;
 
@@ -87,13 +91,79 @@ public sealed partial class PersonalizationSurfaceViewModel : ObservableObject
                 _getString("DashboardMetricMoveToOnDemandAutomationNameFormat")),
             SummarizeSpend);
         _layout = projection.Layout;
-        Providers = projection.Providers
-            .Select(row => row with
+        _projectedRows = projection.Providers;
+        ProjectRows();
+        return projection.Dashboard;
+    }
+
+    /// <summary>
+    /// Lists each provider's switcher accounts under its card, sharing the same choices as provider
+    /// settings, so hiding an account or one of its bars here is saved the same way.
+    /// </summary>
+    public void BindAccounts(ProviderAccountsViewModel accounts)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        if (ReferenceEquals(_accounts, accounts)) return;
+        if (_accounts is not null) throw new InvalidOperationException("Accounts are already bound.");
+        _accounts = accounts;
+        accounts.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ProviderAccountsViewModel.Choices)) ProjectRows();
+        };
+    }
+
+    /// <summary>Reads the switcher accounts once, when the layout editor first opens.</summary>
+    public void EnsureAccountsLoaded()
+    {
+        if (_accounts is { IsAvailable: true, HasLoaded: false, IsBusy: false } accounts
+            && accounts.DiscoverCommand.CanExecute(null))
+            accounts.DiscoverCommand.Execute(null);
+    }
+
+    public void SetProviderAccountsExpanded(string providerId, bool isExpanded)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+        if (isExpanded) _collapsedAccounts.Remove(providerId);
+        else _collapsedAccounts.Add(providerId);
+    }
+
+    /// <summary>
+    /// Applies the provider order and visibility to the per-account quota rows: a hidden provider
+    /// hides its accounts too, and accounts follow their provider's place.
+    /// </summary>
+    public IReadOnlyList<AccountQuota> Apply(IReadOnlyList<AccountQuota> accounts)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        if (accounts.Count == 0 || _layout.Providers.Count == 0) return accounts;
+        var rank = new Dictionary<string, (int Rank, bool IsVisible)>(StringComparer.Ordinal);
+        for (int index = 0; index < _layout.Providers.Count; index++)
+            rank[_layout.Providers[index].ProviderId.Value] = (index, _layout.Providers[index].IsVisible);
+        AccountQuota[] projected = accounts
+            .Select((account, order) => (account, order))
+            .Where(item => !rank.TryGetValue(item.account.ProviderId, out var entry) || entry.IsVisible)
+            .OrderBy(item => rank.TryGetValue(item.account.ProviderId, out var entry) ? entry.Rank : int.MaxValue)
+            .ThenBy(item => item.order)
+            .Select(item => item.account)
+            .ToArray();
+        return projected.SequenceEqual(accounts) ? accounts : projected;
+    }
+
+    private void ProjectRows()
+    {
+        Providers = _projectedRows
+            .Select(row =>
             {
-                IsMetricsExpanded = _expandedProviders.Contains(row.ProviderId),
+                IReadOnlyList<ProviderAccountChoice> accounts = _accounts?.For(row.ProviderId) ?? [];
+                return row with
+                {
+                    IsMetricsExpanded = _expandedProviders.Contains(row.ProviderId),
+                    Accounts = accounts,
+                    IsAccountsExpanded = accounts.Count > 0 && !_collapsedAccounts.Contains(row.ProviderId),
+                    AccountsAutomationName = string.Format(CultureInfo.CurrentCulture,
+                        _getString("DashboardAccountsAutomationNameFormat"), row.Name),
+                };
             })
             .ToArray();
-        return projection.Dashboard;
     }
 
     public LocalUsageCard Apply(LocalUsageCard card)

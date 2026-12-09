@@ -189,15 +189,22 @@ public sealed class SessionModuleTests
     }
 
     [Fact]
-    public void ProviderStatusFocusExpandsAndSelectsTheMatchingProvider()
+    public void ProviderStatusListsDetectedSourcesFirstAndFocusExpandsTheRest()
     {
         var surface = new ProviderStatusSurfaceViewModel(key => key);
         surface.Update(
             codexOutcome: null,
             hasPublishedDashboard: false,
             SampleDataState.Idle,
-            [new ProviderStatusRow("amp", "Amp", "Detected", "Refresh", [], "ProviderStatus.amp")]);
+            [
+                new ProviderStatusRow("amp", "Amp", "Not found", "Refresh", [], "ProviderStatus.amp")
+                { StatusKind = ProviderStatusKind.Missing },
+                new ProviderStatusRow("hermes", "Hermes", "Detected", "Refresh", [], "ProviderStatus.hermes")
+                { StatusKind = ProviderStatusKind.Available },
+            ]);
 
+        Assert.Contains(surface.PrimaryProviders, provider => provider.ProviderId == "hermes");
+        Assert.Equal(["amp"], surface.AdditionalProviders.Select(provider => provider.ProviderId));
         surface.FocusProvider("amp");
 
         Assert.Equal("amp", surface.FocusedProviderId);
@@ -435,7 +442,9 @@ public sealed class SessionModuleTests
 
         Assert.Empty(surface.ActiveSample.Providers.Single(provider =>
             provider.ProviderId == "codex").Windows);
-        Assert.NotEmpty(surface.GetProviderLimits("codex"));
+        // Live quotas and the tray follow the layout: hidden bars leave them too.
+        Assert.Empty(surface.GetProviderLimits("codex"));
+        Assert.Empty(surface.GlobalCodexLimits);
     }
 
     [Fact]
@@ -644,19 +653,22 @@ public sealed class SessionModuleTests
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
         await live.WaitForPendingUpdatesAsync();
         Assert.Equal(2, surface.GlobalClaudeLimits.Count);
-        Assert.Equal(77d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
-        Assert.Equal("77% left", surface.GlobalClaudeLimits[0].CompactRemainingText);
-        Assert.StartsWith("ClaudeWindowFiveHour: 77% left.", surface.GlobalClaudeLimits[0].AutomationName, StringComparison.Ordinal);
+        // Live bars follow the layout order, and the five-hour bar arrived after the weekly one.
+        QuotaWindow FiveHour() => surface.GlobalClaudeLimits.Single(window =>
+            window.AutomationName.StartsWith("ClaudeWindowFiveHour:", StringComparison.Ordinal));
+        Assert.Equal(77d, FiveHour().ColorRemainingPercent);
+        Assert.Equal("77% left", FiveHour().CompactRemainingText);
+        Assert.StartsWith("ClaudeWindowFiveHour: 77% left.", FiveHour().AutomationName, StringComparison.Ordinal);
         claude.Windows = [
             new("five_hour", 38, clock.GetUtcNow().AddHours(3)),
             new("seven_day", 27, clock.GetUtcNow().AddDays(4))];
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
         await live.WaitForPendingUpdatesAsync();
-        Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
+        Assert.Equal(62d, FiveHour().ColorRemainingPercent);
         claude.Fail = true;
         await appSession.RefreshAsync(AppSessionRefreshReason.Manual, true, new ProviderId("claude"));
         await live.WaitForPendingUpdatesAsync();
-        Assert.Equal(62d, surface.GlobalClaudeLimits[0].ColorRemainingPercent);
+        Assert.Equal(62d, FiveHour().ColorRemainingPercent);
         Assert.All(surface.GetProviderLimits("claude"), window =>
         {
             Assert.True(window.HasAttention);

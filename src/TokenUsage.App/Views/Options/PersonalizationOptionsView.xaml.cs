@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using TokenUsage.App.Controls;
 using TokenUsage.App.ViewModels;
+using TokenUsage.App.ViewModels.Dashboard;
 using TokenUsage.App.ViewModels.Surfaces;
 using TokenUsage.Core.Layout;
 
@@ -249,6 +250,43 @@ public sealed partial class PersonalizationOptionsView : UserControl
             ViewModel.SetProviderMetricsExpanded(row.ProviderId, isExpanded);
         }
     }
+
+    private void OnDashboardProviderAccountsExpanding(object sender, ExpanderExpandingEventArgs e) =>
+        SetDashboardProviderAccountsExpanded(sender, isExpanded: true);
+
+    private void OnDashboardProviderAccountsCollapsed(object sender, ExpanderCollapsedEventArgs e) =>
+        SetDashboardProviderAccountsExpanded(sender, isExpanded: false);
+
+    // A row being replaced also collapses; only a collapse on the current row is the user's choice.
+    private void SetDashboardProviderAccountsExpanded(object sender, bool isExpanded)
+    {
+        if (ViewModel is not null
+            && sender is FrameworkElement { Tag: DashboardProviderLayoutRow row }
+            && (isExpanded || ViewModel.Providers.Any(current => ReferenceEquals(current, row))))
+        {
+            ViewModel.SetProviderAccountsExpanded(row.ProviderId, isExpanded);
+        }
+    }
+
+    // The toggles bind one way and write here: a two-way binding on these nested toggles did not save.
+    private void OnDashboardAccountVisibilityClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { Tag: ProviderAccountChoice account } toggle)
+        {
+            account.CommitSelected(toggle.IsChecked == true);
+            toggle.IsChecked = account.IsSelected;
+        }
+    }
+
+    private void OnDashboardAccountWindowClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { Tag: AccountWindowToggle window } toggle)
+        {
+            window.CommitShown(toggle.IsChecked == true);
+        }
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e) => ViewModel?.EnsureAccountsLoaded();
 
     private static void SetDashboardProviderMetricItems(object sender, bool loadItems)
     {
