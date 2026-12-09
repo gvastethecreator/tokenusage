@@ -1,6 +1,6 @@
 # TokenUsage Privacy Policy
 
-**Effective date:** October 2, 2026
+**Effective date:** December 9, 2026
 **Publisher:** GVASTETHECREATOR
 
 TokenUsage is a local-first Windows application that summarizes quota, token usage, cost, activity, and reset-cycle information made available by supported AI developer tools.
@@ -17,7 +17,9 @@ Depending on the providers installed and enabled by the user, TokenUsage may rea
 - timestamps, freshness indicators, and coverage metadata;
 - local application configuration required to locate an approved data source;
 - user-supplied API credentials only when the user explicitly enables an integration that requires them;
-- the existing Claude Code access token in memory when Claude account limits are enabled.
+- the existing Claude Code access token in memory when Claude account limits are enabled;
+- the GitHub CLI sign-in (`gh auth token`) in memory for each GitHub Copilot quota request;
+- the email address or login each tool is signed in with, read in memory from that tool's own local files to show it, masked, in Options › Providers. Token values read along the way are dropped at once.
 
 TokenUsage attempts to read the smallest source necessary to answer a usage question.
 
@@ -68,9 +70,9 @@ TokenUsage data remains on the user's device unless the user explicitly enables 
 
 When a user explicitly supplies a credential for a supported opt-in integration, TokenUsage uses Windows credential-protection facilities where supported. Credentials must not be written to ordinary logs, exported reports, screenshots, issue templates, or unprotected application settings.
 
-TokenUsage does not copy credentials from another application's private credential store.
+TokenUsage does not copy or save credentials from another application's private credential store. The in-memory reads listed in section 1 are the only exceptions.
 
-Codex and Claude accounts are optional. Settings discovers profiles through the
+Codex and Claude accounts are optional. TokenUsage discovers profiles through the
 installed `xswap list --json` (code-swap) and `cswap list --json` (claude-swap)
 commands. Email, source account IDs, and effective profile paths
 are used in memory to verify a reading. They are not saved in quota caches,
@@ -78,13 +80,15 @@ diagnostics, or exports. Account storage uses an opaque HMAC key derived from
 the source account and user IDs. Windows Credential Locker protects the local
 HMAC secret. An unreadable existing secret blocks account updates.
 
-Only selected profiles are queried. Each official Codex `app-server` child process
-receives its own `CODEX_HOME`. TokenUsage does not switch profiles, copy credentials,
-open `auth.json`, or use the private endpoint behind `xswap usage`. Additional
+Every readable profile is shown; profiles the user hides are not queried. Each
+official Codex `app-server` child process receives its own `CODEX_HOME`.
+TokenUsage does not switch profiles, copy credentials, open a profile's
+`auth.json`, or use the private endpoint behind `xswap usage`. Additional
 accounts use `account/read` and `account/rateLimits/read`; they do not add local
-session scans or account usage imports. Display aliases and profile numbers are
-saved with the selection. Aliases that contain email addresses, paths, or source
-identity values are replaced by a profile number.
+session scans or account usage imports. Display aliases, profile numbers, and
+hidden quota windows are saved with the list of hidden accounts. Aliases that
+contain email addresses, paths, or source identity values are replaced by a
+profile number.
 
 For Claude profiles, TokenUsage reads only the usage percentages and reset times
 that claude-swap already cached. It sends no request for those profiles, does
@@ -93,11 +97,14 @@ organization ID are used in memory to derive the opaque account key.
 
 ## 5. Network activity
 
-Network access is off by default for provider integrations unless the user enables a feature that clearly requires it.
+Network access is off by default for provider integrations unless the user enables a feature that clearly requires it. One exception: when the GitHub CLI is signed in, TokenUsage sends one request at most every 30 seconds to `https://api.github.com/copilot_internal/user` to read GitHub Copilot quota. It sends the GitHub CLI sign-in and stores only the quota numbers, the plan label, and the reset date.
+
+TokenUsage may also run a provider's own command-line tool, such as `agy usage --json` or `grok usage --json`, to read its quota. That tool contacts its provider itself.
 
 TokenUsage may use the network for the following documented purposes:
 
 - an explicitly enabled provider API or local service connection;
+- the GitHub Copilot quota request described above;
 - links the user chooses to open, such as project, documentation, support, or release pages;
 - Microsoft Store delivery, licensing, crash analytics, and update infrastructure that is operated by Microsoft rather than by TokenUsage.
 
@@ -149,7 +156,7 @@ Repository: `gvastethecreator/tokenusage`
 
 # Política de Privacidad de TokenUsage
 
-**Fecha de vigencia:** 17 de agosto de 2026  
+**Fecha de vigencia:** 9 de diciembre de 2026  
 **Publicador:** GVASTETHECREATOR
 
 TokenUsage es una aplicación local para Windows que resume información de cuota, uso de tokens, costos, actividad y ciclos de reinicio disponible en herramientas de desarrollo con IA compatibles.
@@ -165,7 +172,10 @@ Según los proveedores instalados y habilitados por el usuario, TokenUsage puede
 - totales de cuota, valores restantes y fechas de reinicio expuestos por una interfaz local aprobada;
 - marcas de tiempo, indicadores de actualidad y metadatos de cobertura;
 - configuración local necesaria para localizar una fuente aprobada;
-- credenciales proporcionadas por el usuario únicamente cuando habilita explícitamente una integración que las requiere.
+- credenciales proporcionadas por el usuario únicamente cuando habilita explícitamente una integración que las requiere;
+- el token de acceso existente de Claude Code, en memoria, cuando el usuario habilita los límites de cuenta de Claude;
+- la sesión de GitHub CLI (`gh auth token`), en memoria, para cada consulta de cuota de GitHub Copilot;
+- el correo o usuario con el que cada herramienta inició sesión, leído en memoria desde los archivos locales de esa herramienta para mostrarlo, enmascarado, en Opciones › Proveedores. Los tokens leídos en el camino se descartan de inmediato.
 
 TokenUsage intenta leer la fuente mínima necesaria para responder una consulta de uso.
 
@@ -210,15 +220,20 @@ Los datos permanecen en el dispositivo salvo que el usuario habilite explícitam
 
 Cuando el usuario proporciona una credencial para una integración opt-in compatible, TokenUsage utiliza mecanismos de protección de credenciales de Windows cuando están disponibles. Las credenciales no deben escribirse en logs comunes, reportes exportados, capturas, issues ni configuración sin protección.
 
-TokenUsage no copia credenciales desde el almacén privado de otra aplicación.
+TokenUsage no copia ni guarda credenciales desde el almacén privado de otra aplicación. Las lecturas en memoria de la sección 1 son las únicas excepciones.
+
+Las cuentas de claude-swap y code-swap son opcionales. TokenUsage muestra cada perfil legible y no consulta los perfiles que el usuario oculta. El correo y los identificadores de cuenta se usan en memoria para verificar una lectura y no se guardan en cachés, diagnósticos ni exportaciones. Se guardan los alias, los números de perfil, las ventanas de cuota ocultas y la lista de cuentas ocultas.
 
 ## 5. Actividad de red
 
-El acceso de red para integraciones de proveedores está desactivado de forma predeterminada, salvo que el usuario habilite una función que lo requiera claramente.
+El acceso de red para integraciones de proveedores está desactivado de forma predeterminada, salvo que el usuario habilite una función que lo requiera claramente. Una excepción: cuando GitHub CLI tiene una sesión iniciada, TokenUsage envía como máximo una solicitud cada 30 segundos a `https://api.github.com/copilot_internal/user` para leer la cuota de GitHub Copilot. Envía la sesión de GitHub CLI y guarda solo los números de cuota, la etiqueta del plan y la fecha de reinicio.
+
+TokenUsage también puede ejecutar la herramienta de línea de comandos de un proveedor, como `agy usage --json` o `grok usage --json`, para leer su cuota. Esa herramienta se comunica con su proveedor por su cuenta.
 
 TokenUsage puede utilizar la red para:
 
 - una API de proveedor o servicio local habilitado explícitamente;
+- la consulta de cuota de GitHub Copilot descrita arriba;
 - enlaces que el usuario decide abrir, como proyecto, documentación, soporte o releases;
 - distribución, licencias, análisis de fallos y actualizaciones de Microsoft Store operados por Microsoft.
 

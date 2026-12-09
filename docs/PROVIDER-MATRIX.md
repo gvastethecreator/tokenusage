@@ -128,10 +128,11 @@ use it to bind a profile. Code-swap remains responsible for login and switching.
 
 Local tokens, costs, and conversations keep their existing accounting. Extra
 profiles add quota observations only. The CLI JSON contract still has one Codex
-entry for the active account. Removing a selection stops its queries and retains
-its data. After first activation, the previous global Codex quota history remains
-available as history without an identified account; it does not resume writing
-if code-swap is missing or the selection becomes empty.
+entry for the active account. Hiding an account in Advanced › Dashboard layout
+stops its queries and retains its data. After first activation, the previous
+global Codex quota history remains available as history without an identified
+account; it does not resume writing if code-swap is missing or every account is
+hidden.
 
 The official local `app-server` handles login and renewal. TokenUsage uses
 `account/read` with `refreshToken: false`, `account/rateLimits/read`, and

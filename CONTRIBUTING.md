@@ -73,7 +73,7 @@ Document these items in the issue:
 - terms, policy, and privacy limits
 - reproducible commands or steps.
 
-Do not add reads of another application's credential store. The documented Claude account-limits opt-in reads only the existing Claude Code access token, expiry, and plan fields in memory; Claude Code owns renewal. It must never persist or log that token. Account-management flows must use their existing secure stores. Never store prompts, responses, commands, tool calls, emails, or full local paths in usage records or diagnostics.
+Do not add reads of another application's credential store. The [provider matrix](docs/PROVIDER-MATRIX.md) lists the only exceptions, all in memory: the Claude Code access token, expiry, and plan for the Claude account-limits opt-in (Claude Code owns renewal); the GitHub CLI sign-in for Copilot quota; and the email or login shown in **Options › Providers**, where token values read along the way are dropped at once. They must never be persisted or logged. Account-management flows must use their existing secure stores. Never store prompts, responses, commands, tool calls, emails, or full local paths in usage records or diagnostics.
 
 The [contributor testing guide](docs/CONTRIBUTOR-TESTING.md#provider-publication-gate) defines the publication gate and the evidence to supply when maintainers cannot access your provider. Keep original evidence outside the repository and commit only sanitized fixtures. Mocked data proves deterministic behavior; it does not prove discovery, permissions, compatibility, or real totals.
 

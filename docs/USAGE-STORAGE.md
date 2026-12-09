@@ -48,11 +48,10 @@ Account quotas are additive. They do not migrate the usage database or change
 event keys, prices, totals, or scanner checkpoints. Every readable code-swap or
 claude-swap profile is shown, including new ones. Profiles the user hides are
 listed in `accounts/codex/hidden.v1.json` and `accounts/claude/hidden.v1.json`.
-Earlier releases kept an opt-in `selection.v1.json` there; it is no longer read.
-Each opaque account
-directory contains its own
-snapshot cache, quota reset history, observation journal, and alert decision
-state. Documents bind their schema version, provider, and account key. The
+The same files keep the quota windows hidden for each account. Earlier releases
+kept an opt-in `selection.v1.json` there; it is no longer read. Each opaque
+account directory contains its own snapshot cache, quota reset history,
+observation journal, and alert decision state. Documents bind their schema version, provider, and account key. The
 observation journal stores the same binding in its metadata table.
 
 The first reading starts a baseline. It is never compared with another account
