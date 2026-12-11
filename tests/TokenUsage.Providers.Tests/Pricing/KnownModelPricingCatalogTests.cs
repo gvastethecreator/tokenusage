@@ -83,7 +83,7 @@ public sealed class KnownModelPricingCatalogTests
     [Theory]
     [InlineData("composer-2.5", "cursor-models-2026-11-19")]
     [InlineData("claude-4.5-sonnet", "anthropic-api-2026-11-09")]
-    [InlineData("gpt-5.1-codex", "openai-api-2026-11-17")]
+    [InlineData("gpt-5.1-codex", "openai-api-2026-12-11")]
     [InlineData("gemini-3.6-flash", "google-api-2026-11-19")]
     [InlineData("gemini-3.8-flash", "google-api-2026-11-19")]
     [InlineData("gemini-4-argon", "google-api-2026-11-19")]
@@ -456,25 +456,25 @@ public sealed class KnownModelPricingCatalogTests
             KnownModelPricingCatalog.Resolve(model, date, ambiguous, perRequestTokenCounters: true).Kind);
     }
 
-    [Fact]
-    public void PricesGptSixTwoFromLaunchAtStandardRequestRates()
+    [Theory]
+    [InlineData("gpt-6.2-astra", "2026-11-17T00:00:00Z", 5.56, 9.120016)]
+    [InlineData("gpt-6.2-sol", "2026-11-17T00:00:00Z", 1.390, 2.280004)]
+    [InlineData("gpt-6.3-astra", "2026-12-11T00:00:00Z", 5.56, 9.120016)]
+    public void PricesGptSixFromLaunchAtStandardRequestRates(
+        string model, string launchedAt, decimal shortCost, decimal longCost)
     {
-        var launch = new DateTimeOffset(2026, 11, 17, 0, 0, 0, TimeSpan.Zero);
+        var launch = DateTimeOffset.Parse(launchedAt, CultureInfo.InvariantCulture);
         var shortRequest = new TokenBreakdown(100_000, 100_000, 0, 100_000, 72_000);
         var longRequest = new TokenBreakdown(100_001, 100_000, 0, 100_000, 72_000);
 
         Assert.Equal(CostKind.Unavailable,
-            KnownModelPricingCatalog.Resolve("gpt-6.2-astra", launch.AddTicks(-1), shortRequest).Kind);
-        Assert.Equal(5.56m,
-            KnownModelPricingCatalog.Resolve("openai/gpt-6.2-astra", launch, shortRequest).EstimatedCostUsd);
-        Assert.Equal(9.120016m,
-            KnownModelPricingCatalog.Resolve("gpt-6.2-astra", launch, longRequest).EstimatedCostUsd);
-        Assert.Equal(1.390m,
-            KnownModelPricingCatalog.Resolve("gpt-6.2-sol", launch, shortRequest).EstimatedCostUsd);
-        Assert.Equal(2.280004m,
-            KnownModelPricingCatalog.Resolve("gpt-6.2-sol", launch, longRequest).EstimatedCostUsd);
+            KnownModelPricingCatalog.Resolve(model, launch.AddTicks(-1), shortRequest).Kind);
+        Assert.Equal(shortCost,
+            KnownModelPricingCatalog.Resolve("openai/" + model, launch, shortRequest).EstimatedCostUsd);
+        Assert.Equal(longCost,
+            KnownModelPricingCatalog.Resolve(model, launch, longRequest).EstimatedCostUsd);
         Assert.Equal(CostKind.Unavailable,
-            KnownModelPricingCatalog.Resolve("gpt-6.2-sol", launch, longRequest, perRequestTokenCounters: false).Kind);
+            KnownModelPricingCatalog.Resolve(model, launch, longRequest, perRequestTokenCounters: false).Kind);
     }
 
     [Fact]

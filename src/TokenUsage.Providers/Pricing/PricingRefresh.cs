@@ -132,6 +132,10 @@ public static class PricingRefreshManifest
             "openai-sol-6-2-pricing.html",
             ["GPT-6.2 Sol", "$2.00", "$0.10", "$2.50", "$10.00", "272K", "1.5 times"]),
         Define(
+            PricingOfficialSources.OpenAiAstraSixThree,
+            "openai-astra-6-3-pricing.html",
+            ["GPT-6.3 Astra", "$8.00", "$0.40", "$10.00", "$40.00", "272,000", "$16", "$0.80", "$20", "$60"]),
+        Define(
             PricingOfficialSources.OpenAiCyber,
             "openai-cyber-pricing.html",
             ["GPT-5.6 Cyber", "$12.50", "$1.25", "$75.00", "272K", "1.25x", "1.5x"]),

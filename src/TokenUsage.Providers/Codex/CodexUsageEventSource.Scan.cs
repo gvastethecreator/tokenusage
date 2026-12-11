@@ -821,7 +821,8 @@ public sealed partial class CodexUsageEventSource
             SourceInstance = checkpoints.SourceAuthority,
             ObservationMode = mode,
             Progress = _checkpointStore is null ? null : new UsageSourceProgress(
-                "codex/" + SourceAuthority.Value + "/" + ParserVersion + "/" + _groupingTimeZoneId,
+                // Replay retained counters once per catalog so newly priced models reach storage.
+                $"codex/{SourceAuthority.Value}/{ParserVersion}/{_groupingTimeZoneId}/{CodexPricingCatalog.Version}",
                 checkpoints.PreviousProgress, checkpoints.Progress!, Snapshot),
             Observations = mode == UsageObservationMode.Snapshot ? Snapshot()
                 : checkpoints.AddedObservations.Select(item => CreateObservationEvent(item.Observation, checkpoints.SourceAuthority))

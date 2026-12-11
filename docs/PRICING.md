@@ -134,13 +134,16 @@ GPT-6 Astra uses the [official OpenAI rates](https://developers.openai.com/api/d
 reviewed on 2026-10-02: $10 input, $1 cached input, $12.50 cache writes, and
 $50 output per million tokens. Input and cache rates double above 272,000 prompt
 tokens. Output, including reasoning, then uses 1.5 times the standard rate.
-The current catalog version is `openai-api-2026-11-17`.
+The current catalog version is `openai-api-2026-12-11`.
 
-GPT-6.2 Astra and Sol use OpenAI's Standard API rates from the November 17
-release date. Prices are USD per million text tokens.
+The 2026-12-11 review added GPT-6.3 Astra. Standard API rates apply from
+[OpenAI's release dates](https://developers.openai.com/api/docs/changelog)
+at 00:00 UTC on December 11, 2026 for GPT-6.3 Astra and November 17, 2026
+for GPT-6.2 Astra and Sol. Prices are USD per million text tokens.
 
 | Model | Input | Cache read | 30-minute cache write | Output |
 |---|---:|---:|---:|---:|
+| [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | 8.00 | 0.40 | 10.00 | 40.00 |
 | [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) | 8.00 | 0.40 | 10.00 | 40.00 |
 | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | 2.00 | 0.10 | 2.50 | 10.00 |
 

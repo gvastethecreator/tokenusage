@@ -241,6 +241,12 @@ public static class PricingOfficialSources
         new DateOnly(2026, 11, 17),
         PricingBillingScope.DirectProviderApi);
 
+    public static PricingSourceEvidence OpenAiAstraSixThree { get; } = new(
+        "openai-astra-6-3-pricing",
+        new Uri("https://developers.openai.com/api/docs/models/gpt-6.3-astra"),
+        new DateOnly(2026, 12, 11),
+        PricingBillingScope.DirectProviderApi);
+
     public static PricingSourceEvidence OpenAiCyber { get; } = new(
         "openai-cyber-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-5.6-cyber"),

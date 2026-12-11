@@ -18,6 +18,7 @@ Generated from bounded projections of allowlisted official pricing pages. No fet
 | google-gemini-api-pricing | directProviderApi | markers matched (22/22) | `60fd5ed5ba36` |
 | moonshot-model-pricing | directProviderApi | markers matched (15/15) | `aed7ab7ae76e` |
 | openai-astra-6-2-pricing | directProviderApi | markers matched (7/7) | `0b1147506c09` |
+| openai-astra-6-3-pricing | directProviderApi | markers matched (10/10) | `16b190f8b043` |
 | openai-astra-pricing | directProviderApi | markers matched (7/7) | `7fbd2f696250` |
 | openai-cyber-pricing | directProviderApi | markers matched (7/7) | `a524a5389215` |
 | openai-cyber-six-pricing | directProviderApi | markers matched (9/9) | `e7d9ebad83ba` |
@@ -35,7 +36,13 @@ Expected markers are present. This check does not compare model-price rows or de
 
 ## Evidence candidates
 
-No source review date needs an update.
+- Review and re-date `cursor-gemini-3-8-pricing`.
+- Review and re-date `cursor-grok-4-7-pricing`.
+- Review and re-date `cursor-muse-spark-pricing`.
+- Review and re-date `cursor-muse-wonder-pricing`.
+- Review and re-date `openai-astra-pricing`.
+- Review and re-date `openai-cyber-pricing`.
+- Review and re-date `xai-model-pricing`.
 
 ## Scheduled transitions
 
@@ -45,4 +52,4 @@ No source review date needs an update.
 
 ## Result
 
-Markers match. Manual review is still required to verify prices and model coverage.
+Review required. The workflow may update one draft pull request; a human must edit, approve, and merge it.

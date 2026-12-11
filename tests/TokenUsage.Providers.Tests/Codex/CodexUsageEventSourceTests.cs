@@ -736,6 +736,41 @@ public sealed class CodexUsageEventSourceTests
     }
 
     [Fact]
+    public async Task CatalogChangePricesRetainedObservationsOnceWithoutNewSessionData()
+    {
+        using var corpus = new CodexCorpus();
+        var day = new DateOnly(2026, 12, 11);
+        var start = new DateTimeOffset(2026, 12, 11, 0, 0, 0, TimeSpan.Zero);
+        var clock = new FixedTimeProvider(start.AddHours(12));
+        corpus.WriteSession("astra", Context("gpt-6.3-astra"), Usage("2026-12-11T09:00:00Z", 1_000, 0, 0, 0));
+        var source = corpus.CreateSource(checkpointPath: Path.Combine(corpus.Root, "checkpoint.json"), clock: clock);
+        var repository = await UsageRepository.OpenAsync(Path.Combine(corpus.Root, "usage.db"));
+        UsageSourceReadResult first = await source.ReadAsync();
+        UsageEvent row = Assert.Single(first.Events);
+        var unpriced = new UsageEvent(row.EventKey, row.AgentId, row.ModelProviderId, row.ModelId, row.OccurredAtUtc,
+            row.GroupingTimeZoneId, row.Tokens, CostObservation.Unavailable(), row.ParserVersion, CoverageKind.Unpriced,
+            row.TimePrecision, detailMetadata: row.DetailMetadata);
+        var legacy = first.Progress! with
+        {
+            CursorId = $"codex/{source.SourceAuthority.Value}/{source.EventParserVersion}/UTC",
+        };
+        await first.Checkpoint!.PersistAsync(async () =>
+        {
+            await repository.StoreSourceObservationsAsync(source.AgentId, source.SourceAuthority,
+                source.EventParserVersion, day, day, [unpriced], complete: true, progress: legacy);
+            return true;
+        });
+
+        await new LocalUsageRefresh(repository.DatabasePath, source, clock).RefreshAsync();
+        UsageEvent stored = Assert.Single(await repository.QueryUsageEventsAsync(start, start.AddDays(1)));
+        Assert.Equal(row.EventKey, stored.EventKey);
+        Assert.Equal(0.008m, stored.Cost.EstimatedCostUsd);
+        Assert.Equal(CodexPricingCatalog.Version, stored.Cost.CatalogVersion);
+        UsageSourceReadResult next = await repository.ResolveSourceReadAsync(await source.ReadAsync());
+        Assert.Equal(UsageObservationMode.Unchanged, next.ObservationMode);
+    }
+
+    [Fact]
     public async Task ObservationReplayPreservesResetSplitAndAccountSeparationAcrossModelChanges()
     {
         using var corpus = new CodexCorpus();
