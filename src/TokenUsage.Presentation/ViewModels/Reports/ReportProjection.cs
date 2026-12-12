@@ -96,7 +96,7 @@ public static class ReportProjection
         if (current is not null && previous is not null
             && (current.Totals.UnpricedTokens > 0 || previous.Totals.UnpricedTokens > 0))
             costDetail = text("ReportCostComparisonIncomplete");
-        else if (cost is decimal spend && previousCost is decimal priorSpend)
+        else if (cost is decimal spend && previousCost is decimal priorSpend && priorSpend > 0)
         {
             costDetail = Format(text("ReportCostDetailFormat"), Change(spend, priorSpend));
             costTone = Tone(spend, priorSpend);
@@ -114,7 +114,7 @@ public static class ReportProjection
         return
         [
             Card("ReportKpiTokens", TokenText(tokens),
-                tokens is long total && previous is not null
+                tokens is long total && previousTokens > 0
                     ? Format(text("ReportVsPreviousFormat"), Change(total, previousTokens)) : null,
                 Tone(tokens ?? 0, previousTokens)),
             Card("ReportKpiDaily", TokenText(tokens / (double)period.Days),

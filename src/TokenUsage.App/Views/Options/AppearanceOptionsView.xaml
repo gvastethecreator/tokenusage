@@ -211,6 +211,20 @@
                     </Border>
                     <Border Style="{StaticResource OptionsDividedRowStyle}">
                         <controls:OptionRowPanel>
+                            <TextBlock x:Uid="AppearanceDashboardPeriodLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="AppearanceDashboardPeriodSelector"
+                                x:Uid="AppearanceDashboardPeriodSelector"
+                                AutomationProperties.AutomationId="AppearanceDashboardPeriodSelector"
+                                DisplayMemberPath="DisplayName"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.DashboardPeriodOptions}"
+                                SelectedItem="{x:Bind ViewModel.SelectedDashboardPeriod, Mode=TwoWay}"
+                                Style="{StaticResource OptionsComboStyle}" />
+                        </controls:OptionRowPanel>
+                    </Border>
+                    <Border Style="{StaticResource OptionsDividedRowStyle}">
+                        <controls:OptionRowPanel>
                             <TextBlock x:Uid="QuotaDisplayLabel" Style="{StaticResource OptionsRowTitleStyle}" VerticalAlignment="Center" />
                             <ComboBox x:Uid="QuotaDisplaySelector" AutomationProperties.AutomationId="QuotaDisplaySelector" controls:OptionHelp.Key="QuotaDisplayDescription"
                                 HorizontalAlignment="Stretch" DisplayMemberPath="DisplayName"

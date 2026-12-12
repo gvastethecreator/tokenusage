@@ -225,7 +225,7 @@ public sealed class AppearanceSettingsStoreTests
     }
 
     [Fact]
-    public async Task MissingHoverDelayKeepsTheCurrentSchemaAndUsesTheDefault()
+    public async Task MissingDashboardPeriodAndHoverDelayUseDefaultsWithoutRewritingTheDocument()
     {
         using var directory = new TempDirectory();
         var store = CreateStore(directory);
@@ -237,7 +237,9 @@ public sealed class AppearanceSettingsStoreTests
         var loaded = Assert.IsType<AppearanceSettingsLoadResult.Loaded>(await store.LoadAsync());
 
         Assert.Equal(TrayPopoverSettings.DefaultHoverDelayMilliseconds, loaded.Settings.TrayPopover.HoverDelayMilliseconds);
+        Assert.Equal(7, loaded.Settings.DashboardPeriodDays);
         using JsonDocument saved = JsonDocument.Parse(await File.ReadAllBytesAsync(store.DocumentPath));
+        Assert.False(saved.RootElement.TryGetProperty("dashboardPeriodDays", out _));
         Assert.Equal(7, saved.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.False(saved.RootElement.GetProperty("trayPopover").TryGetProperty("hoverDelayMilliseconds", out _));
     }

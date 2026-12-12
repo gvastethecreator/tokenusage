@@ -75,6 +75,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             alertNotifications ?? NullAlertNotificationSink.Instance,
             _getString);
         _lastAppearanceSettings = _appearance.Settings;
+        _compactPeriodDays = _lastAppearanceSettings.DashboardPeriodDays;
         _liveSession.Appearance = _appearance.Settings;
         _providerStatus.BindRefresh(() => RunRefreshAsync(scenario: null, forceRefresh: true));
         _personalization.BindAccounts(_providerStatus.Accounts);
@@ -210,7 +211,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [ObservableProperty]
     public partial IReadOnlyList<DashboardActivitySummary> GlobalActivity { get; private set; } = [];
 
-    private int _compactPeriodDays = UsagePeriodPolicy.RollingDisplayDays;
+    private int _compactPeriodDays;
 
     public int CompactPeriodDays => IsSampleModeEnabled ? UsagePeriodPolicy.RollingDisplayDays : _compactPeriodDays;
 
@@ -625,7 +626,15 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
 
         _compactPeriodDays = days;
+        NotifyCompactPeriodChanged();
         RebuildCompactProjection();
+    }
+
+    private void NotifyCompactPeriodChanged()
+    {
+        OnPropertyChanged(nameof(CompactPeriodDays));
+        OnPropertyChanged(nameof(CompactPeriodText));
+        OnPropertyChanged(nameof(SelectedProviderPeriodText));
     }
 
     public void SelectProvider(string providerId)
@@ -778,7 +787,8 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             IsSampleModeEnabled ? [] : _localUsageRollups,
             DateOnly.FromDateTime(_liveSession.Clock.GetLocalNow().DateTime),
             _getString,
-            GetProviderLimits));
+            GetProviderLimits,
+            CompactPeriodDays));
     }
 
     [RelayCommand(CanExecute = nameof(CanRefresh))]
@@ -1088,6 +1098,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     {
         GrokQuota = null;
         OnPropertyChanged(nameof(IsSampleModeEnabled));
+        NotifyCompactPeriodChanged();
         OnPropertyChanged(nameof(IsSampleContext));
         OnPropertyChanged(nameof(IsLiveLoading));
         OnPropertyChanged(nameof(IsSampleLoading));
@@ -1117,6 +1128,13 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     {
         AppearanceSettings previous = _lastAppearanceSettings;
         _lastAppearanceSettings = settings;
+        if (previous.DashboardPeriodDays != settings.DashboardPeriodDays)
+        {
+            _compactPeriodDays = settings.DashboardPeriodDays;
+            NotifyCompactPeriodChanged();
+            if (!IsSampleModeEnabled) RebuildCompactProjection();
+        }
+
         OnPropertyChanged(nameof(Visualization));
         OnPropertyChanged(nameof(VisualizationToggleIcon));
         OnPropertyChanged(nameof(VisualizationToggleText));

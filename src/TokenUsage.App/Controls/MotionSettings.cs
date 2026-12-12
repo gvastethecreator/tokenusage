@@ -103,8 +103,8 @@ internal static class MotionSettings
 
     public static readonly TimeSpan DonutRevealDuration = TimeSpan.FromMilliseconds(260);
 
-    /// <summary>Weekly bars rise from their baseline with their row.</summary>
-    public static readonly TimeSpan WeeklyBarsGrowDuration = TimeSpan.FromMilliseconds(200);
+    /// <summary>Daily bars rise from their baseline with their row.</summary>
+    public static readonly TimeSpan DailyBarsGrowDuration = TimeSpan.FromMilliseconds(200);
 
     /// <summary>
     /// Rows that glide to a new place when a neighbor appears or leaves. Implicit motion runs

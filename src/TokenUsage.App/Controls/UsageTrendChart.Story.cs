@@ -149,33 +149,8 @@ public sealed partial class UsageTrendChart
             Opacity = IsHighContrast ? 1 : 0.75, IsHitTestVisible = false,
         });
 
-        string averageText = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+        AverageLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture,
             GetString("UsageReportChartAverageFormat"), FormatValue(average, data.Metric, exact: true));
-        AddMarkLabel(averageText, width, averageY);
-    }
-
-    // The label ends at x, so the average reads at the right edge of the line it describes.
-    private void AddMarkLabel(string text, double x, double y)
-    {
-        var label = new Border
-        {
-            Padding = new Thickness(5, 1, 5, 2),
-            CornerRadius = new CornerRadius(4),
-            Background = MarkLabelBrushProxy.Background,
-            IsHitTestVisible = false,
-            Child = new TextBlock
-            {
-                Text = text, FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = TextBrushProxy.Background,
-            },
-        };
-        label.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        double left = x - label.DesiredSize.Width;
-        left = Math.Clamp(left, 0, Math.Max(0, PlotCanvas.ActualWidth - label.DesiredSize.Width));
-        double top = Math.Max(0, y - label.DesiredSize.Height - 3);
-        Canvas.SetLeft(label, left);
-        Canvas.SetTop(label, top);
-        _marksLayer!.Children.Add(label);
     }
 
     /// <summary>Replays the entrance (bars rise or the series draws in) after <paramref name="delay"/>, as part of a data reveal.</summary>

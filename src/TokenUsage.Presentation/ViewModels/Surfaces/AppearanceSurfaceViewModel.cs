@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TokenUsage.Core.Appearance;
+using TokenUsage.Core.Usage;
 
 namespace TokenUsage.App.ViewModels.Surfaces;
 
@@ -48,6 +49,12 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             new(DashboardVisualizationMode.Donut, _getString("AppearanceVisualizationDonut")),
             new(DashboardVisualizationMode.Heatmap, _getString("AppearanceVisualizationHeatmap")),
         ];
+        DashboardPeriodOptions =
+        [
+            new(1, _getString("CompactActivityToday")),
+            new(7, _getString("LocalUsagePeriod7Days")),
+            new(UsagePeriodPolicy.RollingDisplayDays, _getString("CompactPeriod30Days")),
+        ];
         QuotaDisplayOptions = Enum.GetValues<QuotaDisplayStyle>()
             .Select(style => new AppearanceOption<QuotaDisplayStyle>(style, _getString("QuotaDisplay" + style)))
             .ToArray();
@@ -68,6 +75,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
         SelectedUsageDisplay = UsageDisplayOptions[0];
         SelectedResetTimeDisplay = ResetTimeDisplayOptions[0];
         SelectedDashboardVisualization = DashboardVisualizationOptions[0];
+        SelectedDashboardPeriod = DashboardPeriodOptions.Single(
+            option => option.Value == AppearanceSettings.DefaultDashboardPeriodDays);
         SelectedTrayPopoverPrimary = TrayPopoverPrimaryOptions.Single(option =>
             option.Value == TrayPopoverSettings.Default.PrimaryMetric);
         SelectedTrayPopoverSecondary = TrayPopoverSecondaryOptions.Single(option =>
@@ -108,6 +117,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
 
     public IReadOnlyList<AppearanceOption<DashboardVisualizationMode>> DashboardVisualizationOptions { get; }
 
+    public IReadOnlyList<AppearanceOption<int>> DashboardPeriodOptions { get; }
+
     public IReadOnlyList<AppearanceOption<TrayPopoverMetric>> TrayPopoverPrimaryOptions { get; }
 
     public IReadOnlyList<AppearanceOption<TrayPopoverMetric>> TrayPopoverSecondaryOptions { get; }
@@ -137,6 +148,9 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
 
     [ObservableProperty]
     public partial AppearanceOption<DashboardVisualizationMode> SelectedDashboardVisualization { get; set; }
+
+    [ObservableProperty]
+    public partial AppearanceOption<int> SelectedDashboardPeriod { get; set; }
 
     [ObservableProperty]
     public partial AppearanceOption<TrayPopoverMetric> SelectedTrayPopoverPrimary { get; set; }
@@ -207,7 +221,7 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
             current.ResetTimeDisplay,
             current.DashboardVisualization,
             current.TrayPopover,
-            current.QuotaDisplay, current.BackdropType, current.SurfaceTint);
+            current.QuotaDisplay, current.BackdropType, current.SurfaceTint, current.DashboardPeriodDays);
         Settings = settings;
         SettingsChanged?.Invoke(this, settings);
     }
@@ -220,6 +234,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
 
     partial void OnSelectedDashboardVisualizationChanged(
         AppearanceOption<DashboardVisualizationMode> value) => QueueSave();
+
+    partial void OnSelectedDashboardPeriodChanged(AppearanceOption<int> value) => QueueSave();
 
     partial void OnSelectedTrayPopoverPrimaryChanged(
         AppearanceOption<TrayPopoverMetric> value)
@@ -317,6 +333,8 @@ public sealed partial class AppearanceSurfaceViewModel : ObservableObject
                 option => option.Value == settings.ResetTimeDisplay);
             SelectedDashboardVisualization = DashboardVisualizationOptions.Single(
                 option => option.Value == settings.DashboardVisualization);
+            SelectedDashboardPeriod = DashboardPeriodOptions.Single(
+                option => option.Value == settings.DashboardPeriodDays);
             SelectedTrayPopoverPrimary = TrayPopoverPrimaryOptions.Single(
                 option => option.Value == settings.TrayPopover.PrimaryMetric);
             SelectedTrayPopoverSecondary = TrayPopoverSecondaryOptions.Single(

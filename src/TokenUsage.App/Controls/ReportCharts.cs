@@ -255,7 +255,8 @@ public abstract class TokenHistoryChart : ReportChart
             previous[index] = Cumulative ? previousTotal : day.PreviousTotal;
         }
 
-        bool compare = daily.HasComparison && !ByModel && !Cost;
+        bool compare = !ByModel && !Cost && daily.HasComparison;
+        bool labelBars = !Cumulative && current.Count(value => value > 0) <= 7;
         double peak = Math.Max(current.Max(), compare ? previous.Max() : 0);
         double roughStep = Math.Max(Cost ? 0.01 : 1, peak / 4);
         double magnitude = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
@@ -274,7 +275,8 @@ public abstract class TokenHistoryChart : ReportChart
         double dateWidth = dateSizes.Max(size => size.Width);
         double valueWidth = valueSizes.Max(size => size.Width), valueHeight = valueSizes.Max(size => size.Height);
         double left = Math.Max(valueWidth + 8, dateWidth / 2), right = width - dateWidth / 2 - 2;
-        double top = valueHeight / 2 + 4, bottom = height - dateSizes.Max(size => size.Height) - 12;
+        double top = (labelBars ? valueHeight : valueHeight / 2) + 4;
+        double bottom = height - dateSizes.Max(size => size.Height) - 12;
         if (right - left < 40 || bottom <= top) return;
 
         double slot = (right - left) / daily.Days.Count;
@@ -303,7 +305,7 @@ public abstract class TokenHistoryChart : ReportChart
         else
         {
             Color[] colors = series.Select(item => Hex(item.ColorHex)).ToArray();
-            double bar = slot * 0.75;
+            double bar = Math.Min(64, slot * 0.75);
             for (int index = 0; index < daily.Days.Count; index++)
             {
                 ReportDay day = daily.Days[index];
@@ -322,6 +324,27 @@ public abstract class TokenHistoryChart : ReportChart
                 {
                     double tickY = Math.Min(bottom - 1, Y(previous[index]));
                     Line(X(index) - bar / 2, tickY, X(index) + bar / 2, tickY, Text, 2);
+                }
+                if (labelBars && baseline > 0)
+                {
+                    string total = Cost ? UsageValueFormatter.CompactUsd(current[index])
+                        : UsageValueFormatter.CompactTokens(current[index]);
+                    var size = LabelSize(total);
+                    double x = X(index) - size.Width / 2;
+                    double y = Y(current[index]) - size.Height - 4;
+                    if (x < left || x + size.Width > width || y < 0) continue;
+                    // Only borrow space from empty buckets. Adjacent bars may also have labels.
+                    int reach = (int)Math.Floor((size.Width + 8) / slot);
+                    int start = Math.Max(0, index - reach), end = Math.Min(last, index + reach);
+                    if (Enumerable.Range(start, end - start + 1).Any(i => i != index &&
+                        (current[i] > 0 || (compare && daily.Days[i].HasPreviousUsage)))) continue;
+                    double marker = Y(previous[index]);
+                    if (compare && day.HasPreviousUsage && marker > y - 2 && marker < y + size.Height + 2)
+                    {
+                        y = marker - size.Height - 4;
+                        if (y < 0) continue;
+                    }
+                    Label(total, x, y, TextAlignment.Left, size.Width);
                 }
             }
         }

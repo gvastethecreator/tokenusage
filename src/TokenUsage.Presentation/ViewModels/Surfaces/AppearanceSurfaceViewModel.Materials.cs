@@ -55,7 +55,7 @@ public sealed partial class AppearanceSurfaceViewModel
         if (current.SurfaceTint == tint) return;
         Settings = new AppearanceSettings(current.Theme, current.Density, current.TransparencyAmount,
             current.UsageDisplay, current.ResetTimeDisplay, current.DashboardVisualization,
-            current.TrayPopover, current.QuotaDisplay, current.BackdropType, tint);
+            current.TrayPopover, current.QuotaDisplay, current.BackdropType, tint, current.DashboardPeriodDays);
         SettingsChanged?.Invoke(this, Settings);
     }
 }

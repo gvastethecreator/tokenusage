@@ -130,12 +130,14 @@ public sealed partial class ReportPage : Page
     private string NoResetsText => _resources.GetString("ReportNoResets");
 
     private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility ShowOverview(ReportSection section, ReportDaily? daily) => VisibleWhen(HasTokenData(section, daily));
     private static bool HasTokenData(ReportSection section, ReportDaily? daily) =>
         section == ReportSection.Tokens && daily?.Days.Any(day => day.HasUsage) == true;
     public static Visibility ShowTokensOrCost(ReportSection section) => VisibleWhen(section != ReportSection.Limits);
     public static Visibility ShowTokens(ReportSection section) => VisibleWhen(section == ReportSection.Tokens);
     public static Visibility ShowCost(ReportSection section) => VisibleWhen(section == ReportSection.Cost);
     public static Visibility ShowLimits(ReportSection section) => VisibleWhen(section == ReportSection.Limits);
+    public static Visibility ShowKpis(ReportSection section, bool hasPaces) => VisibleWhen(section != ReportSection.Limits || hasPaces);
     public static Visibility ShowWhenEmpty(bool hasRows) => VisibleWhen(!hasRows);
     public static Visibility ShowPlaceholder(bool isPlaceholder) => VisibleWhen(isPlaceholder);
     public static Visibility ShowNoCost(ReportDaily? daily) => VisibleWhen(daily?.HasCost != true);
@@ -154,9 +156,9 @@ public sealed partial class ReportPage : Page
     public static ReportSeries[] CostLegend(ReportDaily? daily) => daily is null ? []
         : daily.Series.Where((_, index) => daily.Days.Any(day => day.Costs[index].HasValue)).ToArray();
 
-    private string TokenHistoryLegend(ReportDaily? daily, bool showModels) => _resources.GetString(showModels
-        ? "ReportModelHistoryLegend"
-        : daily?.HasComparison == true ? "ReportDailyComparisonLegend" : "ReportDailyAgentsLegend");
+    private string TokenHistoryLegend(ReportDaily? daily, bool showModels) => showModels
+        ? _resources.GetString("ReportModelHistoryLegend")
+        : daily?.HasComparison == true ? _resources.GetString("ReportDailyComparisonLegend") : "";
 
     public static ReportDaily? AgentChartData(ReportDaily? daily, bool showModels, ReportSection section) =>
         showModels ? null : TokenChartData(daily, section);

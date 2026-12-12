@@ -16,7 +16,8 @@ public sealed partial class AppearanceSettingsStore
         root.TryGetProperty("quotaDisplay", out _)
             ? ReadRequiredEnum<QuotaDisplayStyle>(root, "quotaDisplay") : QuotaDisplayStyle.Rings,
         readMaterial ? ReadRequiredEnum<BackdropType>(root, "backdropType") : BackdropType.Acrylic,
-        readMaterial ? ReadSurfaceTint(root) : SurfaceTintSettings.Default);
+        readMaterial ? ReadSurfaceTint(root) : SurfaceTintSettings.Default,
+        ReadOptionalInt32(root, "dashboardPeriodDays", AppearanceSettings.DefaultDashboardPeriodDays));
 
     private static SurfaceTintSettings ReadSurfaceTint(JsonElement root)
     {
@@ -69,7 +70,8 @@ public sealed partial class AppearanceSettingsStore
                 providerCount,
                 ReadRequiredBoolean(popover, "showProviderName"),
                 isEnabled: ReadRequiredBoolean(popover, "isEnabled"),
-                hoverDelayMilliseconds: ReadHoverDelay(popover));
+                hoverDelayMilliseconds: ReadOptionalInt32(
+                    popover, "hoverDelayMilliseconds", TrayPopoverSettings.DefaultHoverDelayMilliseconds));
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -115,19 +117,19 @@ public sealed partial class AppearanceSettingsStore
         return value.GetBoolean();
     }
 
-    private static int ReadHoverDelay(JsonElement popover)
+    private static int ReadOptionalInt32(JsonElement root, string propertyName, int defaultValue)
     {
-        if (!popover.TryGetProperty("hoverDelayMilliseconds", out JsonElement value))
+        if (!root.TryGetProperty(propertyName, out JsonElement value))
         {
-            return TrayPopoverSettings.DefaultHoverDelayMilliseconds;
+            return defaultValue;
         }
 
-        if (!value.TryGetInt32(out int delay))
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out int number))
         {
             throw new AppearanceDocumentFormatException();
         }
 
-        return delay;
+        return number;
     }
 
     private static bool ReadOptionalBoolean(
@@ -196,6 +198,7 @@ public sealed partial class AppearanceSettingsStore
             writer.WriteString(
                 "dashboardVisualization",
                 ToStorageValue(settings.DashboardVisualization));
+            writer.WriteNumber("dashboardPeriodDays", settings.DashboardPeriodDays);
             writer.WriteStartObject("trayPopover");
             writer.WriteString(
                 "primaryMetric",

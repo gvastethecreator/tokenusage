@@ -176,7 +176,8 @@ public static class CompactDashboardProjector
             rollups,
             today,
             getString,
-            GetLimitsOnce) : new CompactSelectedProviderProjection(UsageHeatmapModel.Empty,
+            GetLimitsOnce,
+            periodDays) : new CompactSelectedProviderProjection(UsageHeatmapModel.Empty,
                 UsageReportTrendDataset.Empty, nextSelectedId is null ? [] : GetLimitsOnce(nextSelectedId));
         return new CompactDashboardProjection(
             summaries,
@@ -218,7 +219,8 @@ public static class CompactDashboardProjector
         IReadOnlyList<DailyUsageRollup> rollups,
         DateOnly today,
         Func<string, string> getString,
-        Func<string, IReadOnlyList<QuotaWindow>> getProviderLimits)
+        Func<string, IReadOnlyList<QuotaWindow>> getProviderLimits,
+        int periodDays)
     {
         ArgumentNullException.ThrowIfNull(rollups);
         ArgumentNullException.ThrowIfNull(getString);
@@ -234,13 +236,15 @@ public static class CompactDashboardProjector
                 providerId,
                 StringComparison.Ordinal))
             .ToArray();
-        UsageReportTrendDay[] days = Enumerable.Range(0, 30)
-            .Select(offset => today.AddDays(offset - 29))
+        DateOnly periodStart = today.AddDays(1 - periodDays);
+        UsageReportTrendDay[] days = Enumerable.Range(0, periodDays)
+            .Select(offset => periodStart.AddDays(offset))
             .Select(date => new UsageReportTrendDay(
                 date,
                 date.ToString("d MMM", CultureInfo.CurrentCulture)))
             .ToArray();
         var dailyTokens = providerRollups
+            .Where(rollup => rollup.Date >= periodStart && rollup.Date <= today)
             .GroupBy(rollup => rollup.Date)
             .ToDictionary(group => group.Key, group => group.Sum(item => item.Tokens.Total));
         (double Value, UsageTrendPointKind Kind)[] points = days
@@ -322,18 +326,32 @@ public static class CompactDashboardProjector
                 string detailText = !hasData ? "—"
                     : share is > 0d and < 0.1d ? string.Format(CultureInfo.CurrentCulture, "<{0:0.0}%", 0.1)
                     : string.Format(CultureInfo.CurrentCulture, "{0:0.#}%", share);
-                var week = new long?[7];
-                foreach (DailyUsageRollup item in history)
+                var daily = new long?[today.DayNumber - periodStart.DayNumber + 1];
+                foreach (DailyUsageRollup item in items)
                 {
-                    int index = item.Date.DayNumber - today.DayNumber + 6;
-                    if (index >= 0 && index < week.Length)
-                        week[index] = (week[index] ?? 0) + item.Tokens.Total;
+                    int index = item.Date.DayNumber - periodStart.DayNumber;
+                    daily[index] = (daily[index] ?? 0) + item.Tokens.Total;
                 }
-                TooltipRow[] weekRows = week.Select((value, index) => new TooltipRow(
-                    today.AddDays(index - 6).ToString("ddd d MMM", CultureInfo.CurrentCulture),
-                    value?.ToString("N0", CultureInfo.CurrentCulture) ?? getString("CodexUsageMissing"))).ToArray();
-                bool hasWeek = week.Any(value => value.HasValue);
-                string weekTitle = TextParts.Join(" · ", name, getString("WeeklyBarsTooltipTitle"));
+                // Keep the tooltip on screen for a month of readings.
+                int step = daily.Length > 7 ? 3 : 1;
+                var trendRows = new List<TooltipRow>();
+                for (int i = 0; i < daily.Length && hasData; i += step)
+                {
+                    DateOnly start = periodStart.AddDays(i);
+                    long?[] readings = daily[i..Math.Min(i + step, daily.Length)];
+                    string dates = step == 1 ? start.ToString("ddd d MMM", CultureInfo.CurrentCulture)
+                        : $"{start:d MMM} – {start.AddDays(readings.Length - 1):d MMM}";
+                    string value = readings.Any(v => v.HasValue)
+                        ? readings.Sum().GetValueOrDefault().ToString("N0", CultureInfo.CurrentCulture)
+                        : getString("CodexUsageMissing");
+                    trendRows.Add(new TooltipRow(dates, value));
+                }
+                string trendTitle = TextParts.Join(" · ", name, getString(daily.Length switch
+                {
+                    1 => "CompactActivityToday",
+                    7 => "LocalUsagePeriod7Days",
+                    _ => "CompactPeriod30Days",
+                }));
                 string[] coverage =
                 [
                     .. isPartial ? [getString("UsageReportCoveragePartial")] : Array.Empty<string>(),
@@ -372,9 +390,9 @@ public static class CompactDashboardProjector
                     hasUnpricedData)
                 {
                     UnpricedTokens = items.Sum(item => item.UnpricedTokens),
-                    WeekTokens = hasWeek ? week : [],
-                    WeekDetail = hasWeek ? TextParts.Sentences(weekRows.Select(row => $"{row.Label}: {row.Value}").Prepend(weekTitle)) : null,
-                    WeekTooltip = hasWeek ? new TooltipContent(weekTitle) { Rows = weekRows } : null,
+                    DailyTokens = hasData ? daily : [],
+                    TrendDetail = hasData ? TextParts.Sentences(trendRows.Select(row => $"{row.Label}: {row.Value}").Prepend(trendTitle)) : null,
+                    TrendTooltip = hasData ? new TooltipContent(trendTitle) { Rows = trendRows } : null,
                     Tooltip = tooltip,
                 };
             })
