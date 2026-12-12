@@ -26,7 +26,11 @@
                             <Grid Width="{x:Bind IndicatorWidth}" MinHeight="{x:Bind IndicatorWidth}" VerticalAlignment="Center">
                                 <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Grid Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ActiveSuffix}" FontSize="14" FontWeight="SemiBold" />
+                            </Grid>
                             <FontIcon Grid.Column="2" Glyph="&#xE171;" FontSize="13" Foreground="{ThemeResource QuotaCautionBrush}"
                                       Visibility="{x:Bind NeedsAttention}" controls:QuotaAttention.Track="True" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
                             <TextBlock Grid.Column="3" x:Uid="AccountQuotaNoReading" FontSize="12.5" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

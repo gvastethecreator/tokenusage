@@ -91,6 +91,17 @@ public static class ReportProjection
         long? tokens = current?.Totals.Tokens.Total;
         long previousTokens = previous?.Totals.Tokens.Total ?? 0;
         decimal? cost = KnownCost(current?.Totals), previousCost = KnownCost(previous?.Totals);
+        string? costDetail = null;
+        ReportTone costTone = ReportTone.Neutral;
+        if (current is not null && previous is not null
+            && (current.Totals.UnpricedTokens > 0 || previous.Totals.UnpricedTokens > 0))
+            costDetail = text("ReportCostComparisonIncomplete");
+        else if (cost is decimal spend && previousCost is decimal priorSpend)
+        {
+            costDetail = Format(text("ReportCostDetailFormat"), Change(spend, priorSpend));
+            costTone = Tone(spend, priorSpend);
+        }
+
         DateOnly today = DateOnly.FromDateTime(now.ToLocalTime().DateTime);
         long todayTokens = current?.Days.FirstOrDefault(day => day.Date == today)?.Metrics.Tokens.Total ?? 0;
         UsageDayReport? tokenPeak = current?.Days.MaxBy(day => day.Metrics.Tokens.Total);
@@ -111,10 +122,7 @@ public static class ReportProjection
             Card("ReportKpiPeakTokens", TokenText(tokenPeak?.Metrics.Tokens.Total),
                 tokenPeak is null ? null : UsageValueFormatter.ShortDate(tokenPeak.Date)),
             Card("ReportKpiProviders", current?.Agents.Count.ToString("N0", CultureInfo.CurrentCulture)),
-            Card("ReportKpiCost", CostText(cost),
-                cost is decimal spend && previousCost is decimal priorSpend
-                    ? Format(text("ReportCostDetailFormat"), Change(spend, priorSpend)) : null,
-                Tone(cost ?? 0, previousCost ?? 0), ReportSection.Cost),
+            Card("ReportKpiCost", CostText(cost), costDetail, costTone, ReportSection.Cost),
             Card("ReportKpiDailyCost", CostText(cost / period.Days),
                 cost.HasValue ? text("ReportKpiPerCalendarDay") : null, section: ReportSection.Cost),
             Card("ReportKpiPeakCost", CostText(costPeak?.Metrics.TotalCostUsd),

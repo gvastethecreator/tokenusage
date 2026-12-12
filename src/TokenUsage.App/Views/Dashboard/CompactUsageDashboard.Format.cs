@@ -4,6 +4,17 @@ namespace TokenUsage.App.Views.Dashboard;
 // and its unit can carry different type weights. Texts without that shape pass through whole.
 public sealed partial class CompactUsageDashboard
 {
+    public static string TabLabel(string providerId, string name) => providerId switch
+    {
+        "cursor" => "Cursor",
+        "copilot" => "Copilot",
+        "grok" => "Grok",
+        _ => name,
+    };
+
+    public static Microsoft.UI.Xaml.Visibility CaptionVisibility(string text) =>
+        string.IsNullOrEmpty(text) ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+
     public static string LeadingValue(string? text) =>
         TrySplitUnit(text, out string value, out _) ? value : text ?? string.Empty;
 

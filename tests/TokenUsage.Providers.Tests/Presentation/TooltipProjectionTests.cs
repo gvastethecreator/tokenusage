@@ -1,5 +1,8 @@
 using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Dashboard;
+using TokenUsage.Core.Appearance;
+using TokenUsage.Core.Providers;
+using TokenUsage.Providers.Codex;
 
 namespace TokenUsage.Architecture.Tests;
 
@@ -13,6 +16,29 @@ public sealed class TooltipProjectionTests
             TextParts.Sentences("Claude", "Claude", " ", null, "Subscription.", "It could not refresh this reading.."));
         Assert.Equal("57% left · resets in 6 d 7 h", TextParts.Join(" · ", "57% left", "", TextParts.Continue("Resets in 6 d 7 h")));
         Assert.Equal("API key", TextParts.Continue("API key"));
+    }
+
+    [Fact]
+    public void BankedResetFollowsTheFirstVisibleAccountWindow()
+    {
+        DateTimeOffset now = TimeProvider.System.GetUtcNow();
+        var limits = new CodexRateLimitsSnapshot(
+            new CodexRateLimitBucket("pro", new(10, now.AddHours(3), 300), new(20, now.AddDays(4), 10080)),
+            new Dictionary<string, CodexRateLimitBucket>(), new CodexResetCreditInventory(1, null));
+        ProviderSnapshot snapshot = Assert.IsType<CodexSnapshotMappingResult.Available>(
+            CodexRateLimitsSnapshotMapper.Map(limits, now, "UTC")).Snapshot;
+        var account = new ProviderAccountInfo(new ProviderInstanceKey(snapshot.ProviderId, new string('a', 64)),
+            1, "Work", IsActive: true, IsSelected: true, ProviderAccountStatus.Available)
+        { HiddenWindowIds = ["quota.primary"] };
+
+        AccountQuota quota = AccountQuota.Create(account, snapshot, null, TimeProvider.System, key => key,
+            hasMultipleProfiles: true, AppearanceSettings.Default);
+
+        QuotaWindow weekly = Assert.Single(quota.Windows);
+        Assert.Equal("quota.secondary", weekly.LayoutMetricId);
+        Assert.Contains("CodexAccountBankedResetOne", weekly.WindowDetailText, StringComparison.Ordinal);
+        Assert.Equal("CodexAccountBankedResetOne", quota.Tooltip.Note);
+        Assert.Contains("CodexAccountBankedResetOne", weekly.DisplayAutomationName, StringComparison.Ordinal);
     }
 
     [Fact]

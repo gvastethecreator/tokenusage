@@ -165,6 +165,16 @@ public sealed partial class UsageTrendChart : UserControl
     private void Rebuild()
     {
         HideHover();
+        // The flyout measures its content before the plot has a size.
+        UsageReportTrendDataset data = Data ?? UsageReportTrendDataset.Empty;
+        var legendKey = (data, ActualTheme, IsHighContrast);
+        if (_legendKey != legendKey)
+        {
+            _legendKey = legendKey;
+            BuildLegend(data);
+            BuildResetLegend(data);
+        }
+
         double width = PlotCanvas.ActualWidth;
         double height = PlotCanvas.ActualHeight;
         if (width <= 0 || height <= 0)
@@ -182,7 +192,6 @@ public sealed partial class UsageTrendChart : UserControl
         _crosshair = null;
         HoverCard.Visibility = Visibility.Collapsed;
 
-        UsageReportTrendDataset data = Data ?? UsageReportTrendDataset.Empty;
         _topPadding = UsageReportResetMarkers.TopPaddingFor(UsageReportResetMarkers.PackDays(data.Days));
         _fillBrushes.Clear();
         bool hasSeries = data.UnavailableText is null && data.Days.Count > 0 && data.Series.Count > 0;
@@ -192,14 +201,6 @@ public sealed partial class UsageTrendChart : UserControl
         HoverCard.Width = data.IsComparison ? Math.Min(400, Math.Max(260, ActualWidth)) : 260;
         UpdateDateLabels(data);
         UpdateDateTicks(data, width);
-        // Legends depend on the data and theme only; a resize keeps the rows it already has.
-        var legendKey = (data, ActualTheme, IsHighContrast);
-        if (_legendKey != legendKey)
-        {
-            _legendKey = legendKey;
-            BuildLegend(data);
-            BuildResetLegend(data);
-        }
         if (!hasSeries)
         {
             return;

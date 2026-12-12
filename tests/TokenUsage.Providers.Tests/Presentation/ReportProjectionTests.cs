@@ -33,6 +33,25 @@ public sealed class ReportProjectionTests
     }
 
     [Theory]
+    [InlineData(0, 0, "+100%", ReportTone.Up)]
+    [InlineData(100, 0, "ReportCostComparisonIncomplete", ReportTone.Neutral)]
+    [InlineData(0, 100, "ReportCostComparisonIncomplete", ReportTone.Neutral)]
+    public void SpendKeepsKnownAmountButComparesOnlyFullyPricedPeriods(
+        long unpricedNow, long unpricedBefore, string detail, ReportTone tone)
+    {
+        UsageReport current = Report() with { Totals = Metrics(2_000) with { UnpricedTokens = unpricedNow } };
+        UsageReport previous = Report() with { Totals = Metrics(1_000) with { UnpricedTokens = unpricedBefore } };
+        ReportPeriod period = ReportPeriod.LastDays(DateOnly.FromDateTime(Now.UtcDateTime), 7);
+        ReportKpi spend = Assert.Single(ReportProjection.Kpis(current, previous, period, Now, [],
+            key => key is "ReportCostDetailFormat" or "LocalUsageUsdFormat" ? "{0}" : key),
+            card => card.Label == "ReportKpiCost");
+
+        Assert.Equal("2", spend.Value);
+        Assert.Equal(detail, spend.Detail);
+        Assert.Equal(tone, spend.Tone);
+    }
+
+    [Theory]
     [InlineData(70, ReportTone.Warning)]
     [InlineData(100, ReportTone.Critical)]
     [InlineData(20, ReportTone.Neutral)]

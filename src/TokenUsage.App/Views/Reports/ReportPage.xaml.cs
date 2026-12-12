@@ -74,11 +74,11 @@ public sealed partial class ReportPage : Page
         // The shared backdrop brush handles the material and tint.
     }
 
-    public static Brush ToneBrush(ReportTone tone) => (Brush)Application.Current.Resources[tone switch
+    public static Style ToneStyle(ReportTone tone) => (Style)Application.Current.Resources[tone switch
     {
-        ReportTone.Up or ReportTone.Warning => "ReportToneAmberBrush",
-        ReportTone.Critical => "QuotaCriticalBrush",
-        _ => "TextFillColorSecondaryBrush",
+        ReportTone.Up or ReportTone.Warning => "ReportWarningTextStyle",
+        ReportTone.Critical => "ReportCriticalTextStyle",
+        _ => "ReportSecondaryTextStyle",
     }];
 
     private static readonly SolidColorBrush RowRestBrush = new(Microsoft.UI.Colors.Transparent);
@@ -104,7 +104,7 @@ public sealed partial class ReportPage : Page
 
     public static Visibility Show(string? value) => string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
 
-    public static Brush ChangeBrush(long tokens) => ToneBrush(tokens > 0 ? ReportTone.Up : ReportTone.Neutral);
+    public static Style ChangeStyle(long tokens) => ToneStyle(tokens > 0 ? ReportTone.Up : ReportTone.Neutral);
 
     public static string FormatTokenChange(long tokens) => tokens switch
     {

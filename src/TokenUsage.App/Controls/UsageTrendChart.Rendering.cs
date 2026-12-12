@@ -298,7 +298,20 @@ public sealed partial class UsageTrendChart
         LegendContent.ItemsSource = items.ToArray();
     }
 
-    private static bool HasUnobservedSpans(UsageReportTrendDataset data) =>
-        data.Series.Any(series => series.PointKinds.Any(kind => kind == UsageTrendPointKind.Unobserved)
-            || (series.PointKinds.Count == 0 && series.Values.Any(value => UsageTrendGeometry.ClassifyValue(value) == UsageTrendPointKind.Unobserved)));
+    private static bool HasUnobservedSpans(UsageReportTrendDataset data)
+    {
+        foreach (var series in data.Series)
+        {
+            int lastMeasured = -1;
+            for (int i = 0; i < series.Values.Count; i++)
+            {
+                var kind = UsageTrendGeometry.KindAt(series.Values, series.PointKinds, i);
+                if (kind == UsageTrendPointKind.Unavailable) lastMeasured = -1;
+                if (kind != UsageTrendPointKind.Measured) continue;
+                if (lastMeasured >= 0 && i > lastMeasured + 1) return true;
+                lastMeasured = i;
+            }
+        }
+        return false;
+    }
 }

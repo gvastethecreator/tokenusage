@@ -44,13 +44,15 @@
                     </Grid>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <controls:QuotaTitleRow>
-                            <Grid HorizontalAlignment="Left" ColumnSpacing="5">
+                            <Grid HorizontalAlignment="Left">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{x:Bind ProfileLabel}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <FontIcon Grid.Column="1" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                <TextBlock Grid.Column="1" Text="{x:Bind ActiveSuffix}" FontSize="14" FontWeight="SemiBold" />
+                                <FontIcon Grid.Column="2" Margin="5,0,0,0" Glyph="&#xE171;" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
                                     Foreground="{ThemeResource QuotaCautionBrush}" Visibility="{x:Bind HasAttention}"
                                     controls:QuotaAttention.Track="True" IsHitTestVisible="False"
                                     AutomationProperties.AutomationId="QuotaAttention" AutomationProperties.AccessibilityView="Raw" />
