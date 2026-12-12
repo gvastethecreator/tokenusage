@@ -1,13 +1,13 @@
 {
-  "updatedOn": "2026-12-09",
+  "updatedOn": "2026-12-11",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "Commit tagged v0.0.1-preview.9",
-    "publishedRelease": "v0.0.1-preview.9",
+    "publicHead": "Commit tagged v0.0.1-preview.10",
+    "publishedRelease": "v0.0.1-preview.10",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "Clean after the Preview 9 release.",
+    "workingTree": "Clean after the Preview 10 release.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
-    "releaseCheckedOn": "2026-12-09"
+    "releaseCheckedOn": "2026-12-11"
   },
   "lastMaintenance": {
     "date": "2026-12-08",
@@ -67,7 +67,7 @@
       "id": "stable-signed-release",
       "status": "blocked",
       "title": "Qualify a stable signed release",
-      "result": "GitHub distributes Preview 9 as an unsigned portable pre-release without a signed MSIX. The release signing environment variables and GitHub WINDOWS_CERTIFICATE secrets are not configured.",
+      "result": "GitHub distributes Preview 10 as an unsigned portable pre-release without a signed MSIX. The release signing environment variables and GitHub WINDOWS_CERTIFICATE secrets are not configured.",
       "nextAction": "Choose the signing channel and configure its credentials in a secure store, then qualify the exact release assets before publication.",
       "limit": "Keep the existing package identity and publisher. Publication requires explicit authority."
     }
