@@ -43,8 +43,8 @@
         <Border Grid.Row="1" Style="{StaticResource TokenUsageSegmentHostStyle}">
             <Grid ColumnSpacing="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="1.1*" /><ColumnDefinition Width="1.1*" />
                 </Grid.ColumnDefinitions>
                 <RadioButton x:Name="GeneralTab"
                     AutomationProperties.AutomationId="OptionsGeneralTab"
@@ -53,7 +53,7 @@
                     Tag="0" IsChecked="True" Checked="OnOptionTabChecked">
                     <StackPanel Spacing="4">
                         <FontIcon Glyph="&#xE713;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock x:Name="GeneralTabLabel" x:Uid="OptionsGeneralTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="GeneralTabLabel" x:Uid="OptionsGeneralTabLabel" HorizontalAlignment="Center" controls:TrimmedText.ShowToolTip="True" MaxLines="1" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="NotificationsTab" Grid.Column="1"
@@ -63,7 +63,7 @@
                     Tag="1" Checked="OnOptionTabChecked">
                     <StackPanel Spacing="4">
                         <controls:TablerIcon Kind="bell" Width="16" Height="16" HorizontalAlignment="Center" Foreground="{Binding Foreground, ElementName=NotificationsTabLabel}" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock x:Name="NotificationsTabLabel" x:Uid="OptionsNotificationsTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="NotificationsTabLabel" x:Uid="OptionsNotificationsTabLabel" HorizontalAlignment="Center" controls:TrimmedText.ShowToolTip="True" MaxLines="1" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="AppearanceTab" Grid.Column="2"
@@ -73,7 +73,7 @@
                     Tag="2" Checked="OnOptionTabChecked">
                     <StackPanel Spacing="4">
                         <FontIcon Glyph="&#xE790;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock x:Name="AppearanceTabLabel" x:Uid="OptionsAppearanceTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="AppearanceTabLabel" x:Uid="OptionsAppearanceTabLabel" HorizontalAlignment="Center" controls:TrimmedText.ShowToolTip="True" MaxLines="1" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="ProvidersTab" Grid.Column="3"
@@ -83,7 +83,7 @@
                     Tag="3" Checked="OnOptionTabChecked">
                     <StackPanel Spacing="4">
                         <FontIcon Glyph="&#xE774;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock x:Name="ProvidersTabLabel" x:Uid="OptionsProvidersTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ProvidersTabLabel" x:Uid="OptionsProvidersTabLabel" HorizontalAlignment="Center" controls:TrimmedText.ShowToolTip="True" MaxLines="1" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
                 <RadioButton x:Name="AdvancedTab" Grid.Column="4"
@@ -93,7 +93,7 @@
                     Tag="4" Checked="OnOptionTabChecked">
                     <StackPanel Spacing="4">
                         <FontIcon Glyph="&#xE9E9;" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
-                        <TextBlock x:Name="AdvancedTabLabel" x:Uid="OptionsAdvancedTabLabel" HorizontalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="AdvancedTabLabel" x:Uid="OptionsAdvancedTabLabel" HorizontalAlignment="Center" controls:TrimmedText.ShowToolTip="True" MaxLines="1" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
             </Grid>

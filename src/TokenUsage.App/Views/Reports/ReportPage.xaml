@@ -106,7 +106,7 @@
                         <Button x:Name="ReportShareButton" x:Uid="ReportShareButton" AutomationProperties.AutomationId="ReportShareButton" Click="OnShareClick"
                                 IsEnabled="{x:Bind ViewModel.CanCapture, Mode=OneWay}"
                                 Style="{StaticResource TokenUsageIconButtonStyle}" Width="36" Height="36">
-                            <controls:TablerIcon Kind="share" />
+                            <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="share" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -130,6 +130,7 @@
         </StackPanel>
 
         <ScrollViewer x:Name="ReportScrollViewer" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasError), Mode=OneWay}"
                       VerticalContentAlignment="Top">
             <StackPanel x:Name="ReportCaptureRoot" Padding="28,4,28,28" Spacing="14">
                 <ItemsRepeater x:Name="ReportKpis" ItemsSource="{x:Bind ViewModel.VisibleKpis, Mode=OneWay}" AutomationProperties.AutomationId="ReportKpis">
@@ -152,7 +153,7 @@
                                     </Grid>
                                     <Grid MinHeight="16">
                                         <TextBlock Text="{x:Bind Detail}" FontSize="12.5" TextWrapping="Wrap"
-                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(Tone)}"
+                                                   Style="{x:Bind views:ReportPage.ToneStyle(Tone)}"
                                                    Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(IsPlaceholder)}" />
                                         <Border Width="100" Height="7" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                 CornerRadius="3.5" Background="{ThemeResource TokenUsageTrackBrush}"
@@ -258,7 +259,7 @@
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{x:Bind views:ReportPage.FormatTokenChange(Tokens)}"
                                                    FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
-                                                   Foreground="{x:Bind views:ReportPage.ChangeBrush(Tokens)}" />
+                                                   Style="{x:Bind views:ReportPage.ChangeStyle(Tokens)}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
@@ -306,14 +307,15 @@
                                             <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="20" Height="20"
                                                                         Visibility="{x:Bind views:ReportPage.Show(ProviderId)}" />
-                                            <TextBlock Text="{x:Bind Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </Grid>
                                         <TextBlock Grid.Column="1" Text="{x:Bind Tokens}" HorizontalAlignment="Right" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2" Text="{x:Bind Delta}" HorizontalAlignment="Right" FontFamily="Consolas" VerticalAlignment="Center"
-                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(DeltaTone)}" />
+                                                   Style="{x:Bind views:ReportPage.ToneStyle(DeltaTone)}" />
                                         <Grid Grid.Column="3" ColumnSpacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="44" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <Grid Height="4" CornerRadius="2" Background="{ThemeResource TokenUsageTrackBrush}" VerticalAlignment="Center"
@@ -388,12 +390,12 @@
                                         <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <controls:ProviderMarkImage ProviderId="{x:Bind ProviderId}" Width="22" Height="22" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <TextBlock Grid.Column="2" Text="{x:Bind Used}" FontFamily="Consolas" FontWeight="SemiBold" />
                                         </Grid>
                                         <controls:PaceChart Height="150" Data="{x:Bind}" />
                                         <TextBlock Text="{x:Bind Verdict}" FontSize="13" TextWrapping="Wrap"
-                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(Tone)}" />
+                                                   Style="{x:Bind views:ReportPage.ToneStyle(Tone)}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
@@ -429,13 +431,13 @@
                                             <ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Bind Quota}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Quota}" FontWeight="Medium" TextWrapping="Wrap" />
                                         <TextBlock Grid.Column="1" Text="{x:Bind Cycle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         <TextBlock Grid.Column="2" Text="{x:Bind EndUsed}" HorizontalAlignment="Right" FontFamily="Consolas" />
                                         <TextBlock Grid.Column="3" Text="{x:Bind Tokens}" HorizontalAlignment="Right" FontFamily="Consolas" />
                                         <TextBlock Grid.Column="4" Text="{x:Bind TokensPerPercent}" HorizontalAlignment="Right" FontFamily="Consolas" />
                                         <TextBlock Grid.Column="5" Text="{x:Bind Change}" HorizontalAlignment="Right" FontFamily="Consolas"
-                                                   Foreground="{x:Bind views:ReportPage.ToneBrush(ChangeTone)}" />
+                                                   Style="{x:Bind views:ReportPage.ToneStyle(ChangeTone)}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>

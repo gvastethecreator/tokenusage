@@ -33,7 +33,7 @@
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="Margin" Value="0" />
-            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Padding" Value="1,2" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="CompactProviderCarouselButtonStyle" TargetType="Button" BasedOn="{StaticResource TokenUsageIconButtonStyle}">
@@ -68,7 +68,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <controls:ProviderMarkImage Grid.RowSpan="2" Height="28" ProviderId="{x:Bind ProviderId}" Width="28" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" FontSize="14.5" FontWeight="Medium" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" FontSize="14.5" FontWeight="Medium" Text="{x:Bind Name}" controls:TrimmedText.ShowToolTip="True" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="2" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold"
                                Opacity="{x:Bind views:CompactUsageDashboard.CostOpacity(HasCostData)}"
                                Text="{x:Bind views:CompactUsageDashboard.CostAmount(CostText)}"
@@ -101,6 +101,7 @@
                         <Setter Target="HeroCostText.(Grid.Row)" Value="1" />
                         <Setter Target="HeroCostText.Margin" Value="0,2,0,0" />
                         <Setter Target="HeroCostText.HorizontalAlignment" Value="Left" />
+                        <Setter Target="UnpricedCaption.HorizontalAlignment" Value="Left" />
                         <Setter Target="DonutLayoutGrid.Padding" Value="0" />
                         <Setter Target="DonutLayoutGrid.RowSpacing" Value="12" />
                         <Setter Target="DonutLayoutGrid.ColumnSpacing" Value="0" />
@@ -162,6 +163,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock
                                 AutomationProperties.AutomationId="CompactGlobalTokens"
@@ -178,6 +180,10 @@
                                         <controls:InfoTooltip Model="{x:Bind ViewModel.CoverageTooltip, Mode=OneWay}" />
                                     </ToolTip>
                                 </ToolTipService.ToolTip></TextBlock>
+                            <TextBlock x:Name="UnpricedCaption" Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Right"
+                                       Style="{StaticResource CompactCaptionStyle}"
+                                       Text="{x:Bind ViewModel.UnpricedCaption, Mode=OneWay}"
+                                       Visibility="{x:Bind views:CompactUsageDashboard.CaptionVisibility(ViewModel.UnpricedCaption), Mode=OneWay}" />
                         </Grid>
                         <controls:ProportionBar x:Name="GlobalSpendBar" Slices="{x:Bind ViewModel.GlobalSpendSlices, Mode=OneWay}" />
                     </StackPanel>
@@ -234,7 +240,7 @@
                                             </Grid.ColumnDefinitions>
                                             <controls:ProviderMarkImage Height="26" ProviderId="{x:Bind ProviderId}" Width="26" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" FontSize="14.5" FontWeight="Medium" Text="{x:Bind Name}"
-                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                       controls:TrimmedText.ShowToolTip="True" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             <controls:WeeklyUsageBars Grid.Column="2" Data="{x:Bind}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="3" FontFamily="Consolas" FontSize="13.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                        Text="{x:Bind views:CompactUsageDashboard.LeadingValue(TokensText)}" TextAlignment="Right" VerticalAlignment="Center" />
@@ -318,7 +324,7 @@
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
                                                     <controls:ProviderMarkImage Grid.RowSpan="2" Height="22" ProviderId="{x:Bind ProviderId}" Width="22" />
-                                                    <TextBlock Grid.Column="1" FontSize="13.5" FontWeight="Medium" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" FontSize="13.5" FontWeight="Medium" Text="{x:Bind Name}" controls:TrimmedText.ShowToolTip="True" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Grid.Column="2" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold" Text="{x:Bind DetailText}" TextAlignment="Right" />
                                                     <TextBlock Grid.Row="1" Grid.Column="1" FontFamily="Consolas" FontSize="11.5"
                                                                Foreground="{ThemeResource TokenUsageTextMutedBrush}"
@@ -545,30 +551,22 @@
                                             AutomationProperties.AutomationId="{x:Bind ProviderId}"
                                             AutomationProperties.Name="{x:Bind Name}"
                                             GroupName="CompactProviderTabs"
+                                            ToolTipService.ToolTip="{x:Bind Name}"
                                             HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center"
                                             Style="{StaticResource CompactProviderTabStyle}"
                                             Tag="{x:Bind ProviderId}"
                                             Click="OnProviderClick">
-                                            <StackPanel
-                                                HorizontalAlignment="Center"
-                                                Orientation="Horizontal"
-                                                Spacing="5"
-                                                VerticalAlignment="Center">
-                                                <controls:ProviderMarkImage
-                                                    Height="24"
-                                                    ProviderId="{x:Bind ProviderId}"
-                                                    Width="24" />
-                                                <TextBlock
-                                                    controls:TrimmedText.ShowToolTip="True"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    MaxLines="1"
-                                                    Text="{x:Bind Name}"
-                                                    TextAlignment="Center"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    VerticalAlignment="Center" />
-                                            </StackPanel>
+                                            <Grid ColumnSpacing="3" VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:ProviderMarkImage Height="24" Width="24" ProviderId="{x:Bind ProviderId}" />
+                                                <TextBlock Grid.Column="1" FontSize="11" FontWeight="SemiBold"
+                                                           Text="{x:Bind views:CompactUsageDashboard.TabLabel(ProviderId, Name)}"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </Grid>
                                         </RadioButton>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
@@ -597,7 +595,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <controls:ProviderMarkImage Height="26" ProviderId="{x:Bind ViewModel.SelectedProvider.ProviderId, Mode=OneWay}" Width="26" />
-                        <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Bind ViewModel.SelectedProviderName, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Text="{x:Bind ViewModel.SelectedProviderName, Mode=OneWay}" />
                         <Button
                             Grid.Column="2"
                             AutomationProperties.AutomationId="CompactProviderCoverageHint"
@@ -629,7 +627,7 @@
                         <Border Grid.Column="1" Background="{ThemeResource TokenUsageStrokeBrush}" />
                         <StackPanel Grid.Column="2" Spacing="2">
                             <TextBlock><Run FontFamily="Consolas" FontSize="21" FontWeight="SemiBold" Text="{x:Bind views:CompactUsageDashboard.CostAmount(ViewModel.SelectedProviderCostText), Mode=OneWay}" /><Run FontSize="12" Foreground="{ThemeResource TokenUsageTextMutedBrush}" Text="{x:Bind views:CompactUsageDashboard.CostCurrency(ViewModel.SelectedProviderCostText), Mode=OneWay}" /></TextBlock>
-                            <TextBlock FontSize="12.5" Text="{x:Bind ViewModel.SelectedProviderPeriodText, Mode=OneWay}" Foreground="{ThemeResource TokenUsageTextMutedBrush}" />
+                            <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="{x:Bind ViewModel.SelectedProviderCostCaption, Mode=OneWay}" Foreground="{ThemeResource TokenUsageTextMutedBrush}" />
                         </StackPanel>
                     </Grid>
 

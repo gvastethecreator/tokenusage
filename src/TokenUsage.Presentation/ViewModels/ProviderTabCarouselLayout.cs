@@ -9,7 +9,7 @@ public static class ProviderTabCarouselLayout
 {
     public const int MaximumPageSize = 4;
     public const int ReportMaximumPageSize = MaximumPageSize;
-    public const double MinimumItemWidth = 64;
+    public const double MinimumItemWidth = 80;
     public const double Spacing = 2;
     public const double NavigationWidth = 64;
     public const double ViewportInset = 2;

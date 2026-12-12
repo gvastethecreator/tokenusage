@@ -66,6 +66,7 @@ public sealed record DashboardProviderSummary(
     bool IsPartial = false,
     bool HasUnpricedData = false)
 {
+    public long UnpricedTokens { get; init; }
     public IReadOnlyList<long?> WeekTokens { get; init; } = [];
     public string? WeekDetail { get; init; }
 
@@ -164,6 +165,7 @@ public sealed record QuotaWindow(
 
     public string ProviderId { get; init; } = string.Empty;
     public string ProfileLabel { get; init; } = string.Empty;
+    public string ActiveSuffix { get; init; } = string.Empty;
     public string TooltipProfilePlan { get; init; } = string.Empty;
     public string BankedResetsText { get; init; } = string.Empty;
     public QuotaReading? Reading { get; init; }
@@ -201,7 +203,7 @@ public sealed record QuotaWindow(
     /// The window's hover card: who and which window, the reading, then the details the tile has
     /// no room for. The label-source evidence stays in the accessible name only.
     /// </summary>
-    public TooltipContent Tooltip => new(TextParts.Join(" · ", ProfileLabel, TooltipProfilePlan, Title))
+    public TooltipContent Tooltip => new(TextParts.Join(" · ", ProfileLabel + ActiveSuffix, TooltipProfilePlan, Title))
     {
         Rows = Reading is null ? [] : Reading.Rows.Append(new TooltipRow(Reading.QuotaLabel, SummaryText)).ToArray(),
         IsStatusAttention = HasAttention,

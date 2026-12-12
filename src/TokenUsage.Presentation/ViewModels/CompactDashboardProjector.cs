@@ -203,8 +203,7 @@ public static class CompactDashboardProjector
             string.Format(
                 CultureInfo.CurrentCulture,
                 getString("CompactGlobalFooterFormat"),
-                globalCostText,
-                summaries.Length),
+                globalCostText),
             globalTokensText,
             globalCostBreakdownText,
             nextSelectedId,
@@ -372,6 +371,7 @@ public static class CompactDashboardProjector
                     isPartial,
                     hasUnpricedData)
                 {
+                    UnpricedTokens = items.Sum(item => item.UnpricedTokens),
                     WeekTokens = hasWeek ? week : [],
                     WeekDetail = hasWeek ? TextParts.Sentences(weekRows.Select(row => $"{row.Label}: {row.Value}").Prepend(weekTitle)) : null,
                     WeekTooltip = hasWeek ? new TooltipContent(weekTitle) { Rows = weekRows } : null,

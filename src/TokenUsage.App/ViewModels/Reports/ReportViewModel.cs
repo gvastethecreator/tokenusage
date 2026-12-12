@@ -16,6 +16,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
     private readonly Func<IReadOnlyList<ReportQuotaSource>> _getQuotaSources;
     private readonly Func<string, string> _text;
     private readonly TimeProvider _clock;
+    private readonly IReadOnlyList<ReportKpi> _placeholders;
     private UsageReport? _current;
     private UsageReport? _previous;
     private bool _capturing;
@@ -34,8 +35,9 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         _clock = clock ?? TimeProvider.System;
         DateTimeOffset now = _clock.GetUtcNow();
         ReportPeriod period = ReportPeriod.LastDays(DateOnly.FromDateTime(now.ToLocalTime().DateTime), PeriodDays);
-        Kpis = ReportProjection.Kpis(null, null, period, now, [], _text)
+        _placeholders = ReportProjection.Kpis(null, null, period, now, [], _text)
             .Select(kpi => kpi with { IsPlaceholder = true }).ToArray();
+        Kpis = _placeholders;
     }
 
     [ObservableProperty] public partial int PeriodDays { get; set; } = 30;
@@ -89,7 +91,11 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         _ = LoadAsync();
     }
 
-    partial void OnPeriodDaysChanged(int value) => _ = LoadAsync();
+    partial void OnPeriodDaysChanged(int value)
+    {
+        ClearContent();
+        _ = LoadAsync();
+    }
     partial void OnSectionChanged(ReportSection value) => OnPropertyChanged(nameof(VisibleKpis));
     partial void OnGroupingChanged(ReportGrouping value) => UpdateRows();
     partial void OnPacesChanged(IReadOnlyList<ReportPace> value) => OnPropertyChanged(nameof(HasPaces));
@@ -178,8 +184,7 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {
             if (version != _loadVersion) return;
-            if (Kpis.Any(kpi => kpi.IsPlaceholder))
-                Kpis = Kpis.Select(kpi => kpi with { IsPlaceholder = false }).ToArray();
+            ClearContent();
             ErrorText = _text("ReportLoadFailed");
         }
         finally
@@ -196,6 +201,21 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
         ++_loadVersion;
         _loadCancellation?.Cancel();
         GC.SuppressFinalize(this);
+    }
+
+    private void ClearContent()
+    {
+        IsContentReady = false;
+        _current = _previous = null;
+        Subtitle = "";
+        HasComparison = false;
+        NoUsageText = null;
+        Daily = null;
+        Paces = [];
+        Steps = [];
+        Resets = [];
+        Rows = [];
+        Kpis = _placeholders;
     }
 
     private void UpdateRows()

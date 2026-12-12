@@ -160,6 +160,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageHintText))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageTooltip))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderPeriodText))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCostCaption))]
     public partial DashboardProviderOption? SelectedProvider { get; set; }
 
     [ObservableProperty]
@@ -174,12 +175,14 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     [NotifyPropertyChangedFor(nameof(SelectedProviderCostText))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderTokensText))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderPeriodText))]
+    [NotifyPropertyChangedFor(nameof(SelectedProviderCostCaption))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasData))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderIsPartial))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderHasUnpricedData))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageGlyph))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageHintText))]
     [NotifyPropertyChangedFor(nameof(SelectedProviderCoverageTooltip))]
+    [NotifyPropertyChangedFor(nameof(UnpricedCaption))]
     public partial IReadOnlyList<DashboardProviderSummary> PeriodProviderSummaries { get; private set; } = [];
 
     /// <summary>Why the selected period shows zero while older usage exists, or empty.</summary>
@@ -467,6 +470,14 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
     });
 
     public string SelectedProviderPeriodText => CompactPeriodText;
+
+    public string SelectedProviderCostCaption => SelectedProviderSummary is { UnpricedTokens: > 0 } summary
+        ? FormatUnpriced(summary.UnpricedTokens) : CompactPeriodText;
+
+    public string UnpricedCaption => FormatUnpriced(PeriodProviderSummaries.Sum(summary => summary.UnpricedTokens));
+
+    private string FormatUnpriced(long count) => count > 0
+        ? Format("CompactUnpricedFormat", UsageValueFormatter.CompactTokens(count)) : string.Empty;
 
     public bool AreAllProvidersHidden => _personalization.AreAllProvidersHidden;
 
@@ -1307,6 +1318,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         OnPropertyChanged(nameof(SelectedProviderSummary));
         OnPropertyChanged(nameof(SelectedProviderName));
         OnPropertyChanged(nameof(SelectedProviderCostText));
+        OnPropertyChanged(nameof(SelectedProviderCostCaption));
         OnPropertyChanged(nameof(SelectedProviderTokensText));
         OnPropertyChanged(nameof(SelectedProviderHasData));
         OnPropertyChanged(nameof(SelectedProviderIsPartial));

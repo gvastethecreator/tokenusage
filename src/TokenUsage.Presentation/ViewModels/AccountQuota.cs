@@ -10,6 +10,8 @@ namespace TokenUsage.App.ViewModels;
 public sealed record AccountQuota(string ProviderId, string Key, string Title, string Plan, QuotaReading Reading,
     IReadOnlyList<QuotaWindow> Windows)
 {
+    public string ProfileLabel { get; init; } = Title;
+    public string ActiveSuffix { get; init; } = string.Empty;
     public string ProviderName => ProviderId == "claude" ? "Claude" : "Codex";
     public string AutomationId => "AccountQuota." + Key;
 
@@ -40,7 +42,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
     };
 
     public bool HasSameContent(AccountQuota other) => ProviderId == other.ProviderId && Key == other.Key
-        && Title == other.Title && Plan == other.Plan && Reading == other.Reading && Number == other.Number
+        && Title == other.Title && ActiveSuffix == other.ActiveSuffix
+        && Plan == other.Plan && Reading == other.Reading && Number == other.Number
         && DisplayStyle == other.DisplayStyle && HasHiddenWindows == other.HasHiddenWindows && Windows.SequenceEqual(other.Windows)
         && WindowChoices.SequenceEqual(other.WindowChoices);
 
@@ -54,7 +57,8 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
         string name = account.Alias ?? (hasMultipleProfiles
             ? string.Format(CultureInfo.CurrentCulture, text("CodexAccountProfileFormat"), account.Number)
             : providerName);
-        string title = name + (hasMultipleProfiles && account.IsActive ? " · " + text("CodexAccountActive") : "");
+        string activeSuffix = hasMultipleProfiles && account.IsActive ? " · " + text("CodexAccountActive") : "";
+        string title = name + activeSuffix;
         bool stale = snapshot is not null && (isClaude
             ? SnapshotFreshness.IsStale(snapshot, clock, ClaudeDashboardProjector.StaleAfter)
             : SnapshotFreshness.IsStale(snapshot, clock));
@@ -89,17 +93,24 @@ public sealed record AccountQuota(string ProviderId, string Key, string Title, s
                     .Where(window => !isClaude
                         || window.ResetAtUtc is not DateTimeOffset reset || reset > clock.GetUtcNow())
                     .ToArray(),
-                appearance, clock.GetUtcNow(), text)
-            .Select((window, index) => window with { AutomationName = TextParts.Sentences(providerName, title, card.PlanLabel, window.AutomationName, index == 0 ? bankedText : null),
-                ProviderId = providerId, ProfileLabel = title, TooltipProfilePlan = card.PlanLabel, Reading = reading, BankedResetsText = index == 0 ? bankedText : "",
-                PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "" }).ToArray();
+                appearance, clock.GetUtcNow(), text);
         AccountWindowOption[] choices = windows.Where(window => window.LayoutMetricId.Length > 0)
             .Select(window => new AccountWindowOption(window.LayoutMetricId, window.Title, !hiddenWindows.Contains(window.LayoutMetricId)))
             .ToArray();
-        QuotaWindow[] visible = hiddenWindows.Count == 0 ? windows
-            : windows.Where(window => window.LayoutMetricId.Length == 0 || !hiddenWindows.Contains(window.LayoutMetricId)).ToArray();
-        return new(providerId, account.InstanceKey.AccountKey!, title, card?.PlanLabel ?? "", reading, visible)
+        string plan = card?.PlanLabel ?? "";
+        QuotaWindow[] visible = windows
+            .Where(window => window.LayoutMetricId.Length == 0 || !hiddenWindows.Contains(window.LayoutMetricId))
+            .Select((window, index) => window with
+            {
+                AutomationName = TextParts.Sentences(providerName, title, plan, window.AutomationName, index == 0 ? bankedText : null),
+                ProviderId = providerId, ProfileLabel = name, ActiveSuffix = activeSuffix, TooltipProfilePlan = plan,
+                Reading = reading, BankedResetsText = index == 0 ? bankedText : "",
+                PaceAutomationId = $"Account.{account.InstanceKey.AccountKey}.{window.LayoutMetricId}", UsedText = "",
+            }).ToArray();
+        return new(providerId, account.InstanceKey.AccountKey!, title, plan, reading, visible)
         {
+            ProfileLabel = name,
+            ActiveSuffix = activeSuffix,
             DisplayStyle = appearance.QuotaDisplay,
             Number = account.Number,
             WindowChoices = choices,

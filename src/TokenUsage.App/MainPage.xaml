@@ -113,7 +113,7 @@
                         AutomationProperties.AutomationId="HeaderShareButton"
                         Click="OnShareCaptureClick"
                         Style="{StaticResource TokenUsageIconButtonStyle}">
-                        <controls:TablerIcon Kind="share" />
+                        <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="share" />
                     </Button>
                     <Button
                         x:Name="UsageReportButton"
@@ -121,7 +121,7 @@
                         AutomationProperties.AutomationId="UsageReportButton"
                         Click="OnUsageReportButtonClick"
                         Style="{StaticResource TokenUsageIconButtonStyle}">
-                        <controls:TablerIcon Kind="file-analytics" />
+                        <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="file-analytics" />
                     </Button>
                     <Button
                         x:Name="HeaderVisualizationButton"
@@ -130,7 +130,7 @@
                         Click="OnVisualizationToggleClick"
                         Style="{StaticResource TokenUsageIconButtonStyle}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.Dashboard.VisualizationToggleText, Mode=OneWay}">
-                        <controls:TablerIcon Kind="{x:Bind ViewModel.Dashboard.VisualizationToggleIcon, Mode=OneWay}" />
+                        <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="{x:Bind ViewModel.Dashboard.VisualizationToggleIcon, Mode=OneWay}" />
                     </Button>
                     <Button
                         x:Name="HeaderRefreshButton"
@@ -142,7 +142,7 @@
                             <ToolTip x:Name="HeaderRefreshToolTip" Opened="OnRefreshToolTipOpened" />
                         </ToolTipService.ToolTip>
                         <Grid>
-                            <controls:TablerIcon Kind="refresh"
+                            <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="refresh"
                                 Visibility="{x:Bind local:MainPage.CollapsedWhen(ViewModel.IsRefreshing), Mode=OneWay}" />
                             <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsRefreshing, Mode=OneWay}"
                                 AutomationProperties.AccessibilityView="Raw" />
@@ -154,7 +154,7 @@
                         AutomationProperties.AutomationId="HeaderOptionsButton"
                         Command="{x:Bind ViewModel.OpenOptionsCommand}"
                         Style="{StaticResource TokenUsageIconButtonStyle}">
-                        <controls:TablerIcon Kind="settings" />
+                        <controls:TablerIcon Foreground="{ThemeResource TextFillColorSecondaryBrush}" Kind="settings" />
                     </Button>
                 </StackPanel>
 

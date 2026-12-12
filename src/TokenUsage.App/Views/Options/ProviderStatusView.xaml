@@ -43,7 +43,7 @@
                         <TextBlock
                             Style="{StaticResource OptionsRowTitleStyle}"
                             Text="{x:Bind Name, Mode=OneTime}"
-                            TextTrimming="CharacterEllipsis" />
+                            TextWrapping="Wrap" />
                         <!-- The signed-in address stays masked until the user clicks it. -->
                         <HyperlinkButton
                             x:Uid="ProviderIdentityButton"
@@ -152,7 +152,7 @@
                 </Grid>
                 <!-- claude-swap and code-swap accounts. What shows on the dashboard is chosen in Advanced › Dashboard layout. -->
                 <ItemsControl
-                    Margin="32,6,38,2"
+                    Margin="32,6,0,2"
                     ItemsSource="{x:Bind Accounts, Mode=OneTime}"
                     Visibility="{x:Bind HasAccounts, Mode=OneTime}">
                     <ItemsControl.ItemTemplate>
@@ -165,10 +165,13 @@
                                 Opacity="{x:Bind ListOpacity, Mode=OneWay}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <Border
                                     Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                     BorderBrush="{ThemeResource TokenUsageStrokeBrush}"
@@ -184,9 +187,14 @@
                                         Text="{x:Bind NumberText}"
                                         VerticalAlignment="Center" />
                                 </Border>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock FontSize="13" Text="{x:Bind Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <Border
+                                <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnSpacing="6" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock FontSize="13" Text="{x:Bind Label}" controls:TrimmedText.ShowToolTip="True"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Border Grid.Column="1"
                                         Background="{ThemeResource AccentFillColorDefaultBrush}"
                                         CornerRadius="4"
                                         Padding="5,0,5,1"
@@ -197,10 +205,10 @@
                                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                             Text="{x:Bind ActiveText}" />
                                     </Border>
-                                </StackPanel>
+                                </Grid>
                                 <HyperlinkButton
                                     x:Uid="ProviderIdentityButton"
-                                    Grid.Column="2"
+                                    Grid.Row="1" Grid.Column="1"
                                     Command="{x:Bind Identity.ToggleCommand}"
                                     Content="{x:Bind Identity.Text, Mode=OneWay, FallbackValue=''}"
                                     FontSize="12"
@@ -211,17 +219,11 @@
                                     VerticalAlignment="Center"
                                     Visibility="{x:Bind HasIdentity}" />
                                 <TextBlock
-                                    Grid.Column="3"
+                                    Grid.Row="1" Grid.Column="2" Margin="0,0,0,4"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    MaxWidth="180"
+                                    MaxWidth="150"
                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind Status}"
-                                    TextTrimming="CharacterEllipsis"
-                                    VerticalAlignment="Center">
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind Status}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
+                                    Text="{x:Bind Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

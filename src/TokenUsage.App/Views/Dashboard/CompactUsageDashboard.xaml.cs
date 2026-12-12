@@ -32,11 +32,14 @@ public sealed partial class CompactUsageDashboard : UserControl
     private bool _suppressProviderLimitsPropertyTransition;
     private bool _suppressVisualizationPropertyTransition;
     private object? _regularProviderRowTemplate;
+    private bool _largeText;
+    private bool? _stackedLayout;
 
     public CompactUsageDashboard()
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        SizeChanged += (_, _) => UpdateResponsiveLayout();
         Unloaded += OnUnloaded;
     }
 
@@ -80,14 +83,23 @@ public sealed partial class CompactUsageDashboard : UserControl
         ProviderDetailStack.Spacing = isCompact ? 8 : 10;
     }
 
-    /// <summary>Switches to the stacked layouts that keep a large Windows text size readable.</summary>
     public void ApplyTextScale(bool isLargeText)
     {
+        _largeText = isLargeText;
+        UpdateResponsiveLayout();
+    }
+
+    private void UpdateResponsiveLayout()
+    {
+        // The inline chart and two numeric columns leave too little space for names below 400 DIPs.
+        bool stacked = _largeText || ActualWidth is > 0 and < 400;
+        if (_stackedLayout == stacked) return;
+        _stackedLayout = stacked;
         _regularProviderRowTemplate ??= ProviderListRepeater.ItemTemplate;
-        ProviderListRepeater.ItemTemplate = isLargeText
+        ProviderListRepeater.ItemTemplate = stacked
             ? (DataTemplate)Resources["CompactProviderRowLargeTemplate"]
             : _regularProviderRowTemplate;
-        _ = VisualStateManager.GoToState(this, isLargeText ? "LargeText" : "RegularText", useTransitions: false);
+        _ = VisualStateManager.GoToState(this, stacked ? "LargeText" : "RegularText", useTransitions: false);
     }
 
     // The live session can publish before this view receives its view model. Throwing here

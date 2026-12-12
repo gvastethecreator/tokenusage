@@ -50,7 +50,8 @@
   <data name="CompactEmptyTodayFormat" xml:space="preserve"><value>No usage yet today · last activity {0}</value></data>
   <data name="CompactEmpty7DaysFormat" xml:space="preserve"><value>No usage in the last 7 days · last activity {0}</value></data>
   <data name="CompactEmpty30DaysFormat" xml:space="preserve"><value>No usage in the last 30 days · last activity {0}</value></data>
-  <data name="CompactGlobalFooterFormat" xml:space="preserve"><value>Global · {0} · {1} providers</value></data>
+  <data name="CompactGlobalFooterFormat" xml:space="preserve"><value>Global · {0}</value></data>
+  <data name="CompactUnpricedFormat" xml:space="preserve"><value>{0} unpriced tokens</value></data>
   <data name="CompactGlobalCostBreakdownFormat" xml:space="preserve"><value>{0} reported · {1} estimated at API list</value></data>
   <data name="CompactWeekdayMonday.Text" xml:space="preserve"><value>M</value></data>
   <data name="CompactWeekdayTuesday.Text" xml:space="preserve"><value>T</value></data>
@@ -60,7 +61,7 @@
   <data name="CompactWeekdaySaturday.Text" xml:space="preserve"><value>S</value></data>
   <data name="CompactWeekdaySunday.Text" xml:space="preserve"><value>S</value></data>
   <data name="CompactGlobalSummaryLabel" xml:space="preserve"><value>Observed cost</value></data>
-  <data name="CompactWeeklyBarsLabel.Text" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="CompactWeeklyBarsLabel.Text" xml:space="preserve"><value>7-day trend</value></data>
   <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>Local Usage</value></data>
   <data name="CompactShareLabel.Text" xml:space="preserve"><value>Share by Provider</value></data>
   <data name="CompactLiveQuotasLabel.Text" xml:space="preserve"><value>Live Quotas</value></data>
@@ -192,9 +193,9 @@
   <data name="LocalUsageClaudeNotice" xml:space="preserve"><value>Saved sessions on this device only. Estimated cost uses API list prices and does not represent your plan charge.</value></data>
   <data name="LocalUsageClaudePartialNotice" xml:space="preserve"><value>Partial read: some files could not be processed. Visible totals may be lower.</value></data>
   <data name="LocalUsageClaudeNoDataNotice" xml:space="preserve"><value>No new Claude sessions were found. The last local total may remain.</value></data>
-  <data name="LocalUsageAgentsNotice" xml:space="preserve"><value>Observed local usage. Official account totals are separate. Estimated API value is not your subscription charge. Grok quota is unavailable.</value></data>
-  <data name="LocalUsageAgentsPartialNotice" xml:space="preserve"><value>Partial read: valid local data is kept. Official account totals are separate; estimates are not subscription charges. Grok quota is unavailable.</value></data>
-  <data name="LocalUsageAgentsNoDataNotice" xml:space="preserve"><value>No new sessions; the last local total is kept. Cost uses API rates and can differ from your plan charge. Grok quota is unavailable.</value></data>
+  <data name="LocalUsageAgentsNotice" xml:space="preserve"><value>Local usage may differ from your account totals. Estimates use API prices.</value></data>
+  <data name="LocalUsageAgentsPartialNotice" xml:space="preserve"><value>Some sessions could not be read. Totals include only the available data.</value></data>
+  <data name="LocalUsageAgentsNoDataNotice" xml:space="preserve"><value>No new sessions. Showing the last local total.</value></data>
   <data name="LocalUsageUnavailable" xml:space="preserve"><value>Local usage could not be read.</value></data>
   <data name="LocalUsageReportedCost" xml:space="preserve"><value>Reported cost</value></data>
   <data name="LocalUsageEstimatedCost" xml:space="preserve"><value>Estimated cost</value></data>
@@ -440,7 +441,7 @@
   <data name="UsageReportChartAutomationName" xml:space="preserve"><value>Daily usage chart by provider</value></data>
   <data name="UsageReportChartTotal" xml:space="preserve"><value>Total</value></data>
   <data name="UsageReportChartUnobserved" xml:space="preserve"><value>No measured data</value></data>
-  <data name="UsageReportChartUnobservedLegend" xml:space="preserve"><value>Dimmed connections, or dashed in high contrast, are days without measured data. They are not tokens or cost.</value></data>
+  <data name="UsageReportChartUnobservedLegend" xml:space="preserve"><value>Faint or dashed lines connect days with missing data.</value></data>
   <data name="UsageReportUnpricedLabel" xml:space="preserve"><value>Unpriced</value></data>
   <data name="UsageReportCoveragePartial" xml:space="preserve"><value>Partial read</value></data>
   <data name="UsageReportCoverageUnpriced" xml:space="preserve"><value>Unpriced usage</value></data>
@@ -448,7 +449,7 @@
   <data name="PreviousProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Previous provider</value></data>
   <data name="NextProviderTabButton.AutomationProperties.Name" xml:space="preserve"><value>Next provider</value></data>
   <data name="NextProviderTabButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next provider</value></data>
-  <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Daily totals are official; model mix and cost are estimated. Cost can differ from your plan charge.</value></data>
+  <data name="CompactProviderCodexCoverageHint" xml:space="preserve"><value>Local sessions show token usage by model. Cost uses API prices and may differ from your plan charge.</value></data>
   <data name="CompactProviderCopilotCoverageHint" xml:space="preserve"><value>VS Code chat requests only. Output tokens and Copilot credits are measured; input is a lower bound unless per-model totals exist. Cost is the credit value before your plan allowance, not the net charge. Monthly limits come from GitHub through the GitHub CLI sign-in.</value></data>
   <data name="CompactProviderCursorCoverageHint" xml:space="preserve"><value>Uses real local per-turn counters when available. Older conversations retain a partial context estimate. Cost is estimated API value, not the plan charge.</value></data>
   <data name="GrokQuotaHeading" xml:space="preserve"><value>Grok Build</value></data>
@@ -458,7 +459,7 @@
   <data name="GrokQuotaWaitingForReading" xml:space="preserve"><value>Waiting for a new quota reading</value></data>
   <data name="GrokQuotaPayAsYouGoLabel.Text" xml:space="preserve"><value>Pay-as-you-go this period</value></data>
   <data name="GrokQuotaAttention" xml:space="preserve"><value>Open Grok Build and run /usage, then refresh.</value></data>
-  <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Usage is read from local logs. Official quota is unavailable.</value></data>
+  <data name="CompactProviderGrokCoverageHint" xml:space="preserve"><value>Token counts come from local logs.</value></data>
   <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
   <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices. Limits come from the Antigravity CLI (agy usage).</value></data>
   <data name="CompactProviderClaudeCoverageHint" xml:space="preserve"><value>Tokens come from local logs. Provider-reported cost wins when present; otherwise known API prices provide an estimate.</value></data>
@@ -584,13 +585,13 @@
   <data name="UpdateInitializationFailed" xml:space="preserve"><value>Update settings or recovery files could not be read. Check access to the app data folder.</value></data>
   <data name="UpdateRestartFailed" xml:space="preserve"><value>TokenUsage could not finish closing for the update. Try again when active work has finished.</value></data>
   <data name="UpdateLastCheckFormat" xml:space="preserve"><value>Last check: {0}</value></data>
-  <data name="UsageReportChartAverageFormat" xml:space="preserve"><value>{0} avg/day</value></data>
+  <data name="UsageReportChartAverageFormat" xml:space="preserve"><value>{0} per active day</value></data>
   <data name="UsageReportChartNoDataFormat" xml:space="preserve"><value>No data: {0}</value></data>
   <data name="CodexAccountProfileFormat" xml:space="preserve"><value>Profile {0}</value></data>
   <data name="CodexAccountBankedResetOne" xml:space="preserve"><value>1 banked reset</value></data>
   <data name="CodexAccountBankedResetsFormat" xml:space="preserve"><value>{0:N0} banked resets</value></data>
   <data name="CodexAccountActive" xml:space="preserve"><value>Active</value></data>
-  <data name="CodexAccountLoginRequired" xml:space="preserve"><value>Sign in again with code-swap or claude-swap</value></data>
+  <data name="CodexAccountLoginRequired" xml:space="preserve"><value>Sign in again</value></data>
   <data name="ClaudeAccountSavedQuota" xml:space="preserve"><value>Saved by claude-swap · couldn't refresh</value></data>
   <data name="CodexAccountIdentityChanged" xml:space="preserve"><value>Identity changed · reading not accepted</value></data>
   <data name="CodexAccountUnavailable" xml:space="preserve"><value>Account unavailable · last reading kept</value></data>
@@ -671,6 +672,7 @@
   <data name="ReportKpiTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="ReportVsPreviousFormat" xml:space="preserve"><value>{0} vs previous period</value></data>
   <data name="ReportKpiCost" xml:space="preserve"><value>Approximate spend</value></data>
+  <data name="ReportCostComparisonIncomplete" xml:space="preserve"><value>Missing prices prevent comparison</value></data>
   <data name="ReportCostDetailFormat" xml:space="preserve"><value>{0} · API list price, not an invoice</value></data>
   <data name="ReportKpiDaily" xml:space="preserve"><value>Daily average</value></data>
   <data name="ReportKpiPeakTokens" xml:space="preserve"><value>Peak token day</value></data>
