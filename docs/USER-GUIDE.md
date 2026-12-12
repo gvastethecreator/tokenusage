@@ -6,11 +6,13 @@ the [provider matrix](PROVIDER-MATRIX.md).
 ## Tray view
 
 Click the TokenUsage icon in the tray. The view shows tokens for today, 7 days,
-and 30 days. Each tool row shows its tokens, its known cost, and seven daily
-bars. A tool with tokens but no known price stays in the list.
+and 30 days. It starts on the last 7 days. Change this in **Options › Appearance ›
+Default period**. Selecting another period in the tray updates tool totals,
+known costs, the spending donut and each tool’s detail chart. The 7-day and
+30-day lists show a bar per day. A tool with unpriced tokens stays in the list.
 
-The donut shows the spending share of each tool. The activity map shows token
-activity across days, including usage with no known price.
+The calendar always shows the last 30 days. Each active day shows its token
+count, including unpriced usage. Hover or focus a day for exact figures.
 
 Hover over the tray icon for a short quota summary. It opens after 0.4 seconds;
 choose another delay in **Options › Appearance**. The tray icon follows the

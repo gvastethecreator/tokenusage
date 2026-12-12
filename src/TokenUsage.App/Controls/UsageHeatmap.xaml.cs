@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Composition;
 using System.Numerics;
 using System.Globalization;
+using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Sample;
 using Windows.UI.ViewManagement;
 
@@ -185,72 +186,57 @@ public sealed partial class UsageHeatmap : UserControl
         for (int index = 0; index < Data.Cells.Count; index++)
         {
             UsageHeatmapCell cell = Data.Cells[index];
-            bool providerColor = !highContrast && cell.DominantProviderId is not null;
+            bool today = index == Data.Cells.Count - 1;
+            var thickness = new Thickness(today ? 1.5 : highContrast ? 1 : 0);
+            Brush background = EmptyBrushProxy.Background;
+            if (cell.HasActivity)
+            {
+                background = highContrast ? ActiveBrushProxy.Background
+                    : IntensityBrushProxy.Background is SolidColorBrush intensity
+                        ? new SolidColorBrush(intensity.Color) { Opacity = 0.22 * cell.Level }
+                        : IntensityBrushProxy.Background;
+            }
+
             var swatch = new Border
             {
                 Width = stretch ? double.NaN : Math.Max(6, CellWidth - 4),
                 Height = Math.Max(6, CellHeight - 4),
-                CornerRadius = new CornerRadius(5),
-                Background = cell.HasActivity
-                    ? ActiveBrushProxy.Background
-                    : CreateInactiveBrush(),
-                BorderBrush = StrokeBrushProxy.Background,
-                BorderThickness = new Thickness(highContrast ? 1 : 0.5),
-                IsHitTestVisible = true,
+                CornerRadius = new CornerRadius(6),
+                Background = background,
+                BorderBrush = ActiveBrushProxy.Background,
+                BorderThickness = thickness,
             };
-            if (providerColor)
-            {
-                var color = ProviderColorPalette.Parse(ProviderColorPalette.GetEffectiveHex(cell.DominantProviderId!, null));
-                color.A = (byte)Math.Round(255 * (0.12 + cell.Level * 0.12));
-                swatch.Background = new SolidColorBrush(color);
-            }
-            else if (!highContrast && cell.HasActivity && IntensityBrushProxy.Background is SolidColorBrush intensity)
-            {
-                swatch.Background = new SolidColorBrush(intensity.Color) { Opacity = 0.16 + 0.16 * cell.Level };
-            }
             if (ShowDayLabels)
             {
-                var content = new Grid();
+                bool dark = ActualTheme == ElementTheme.Dark;
+                bool invert = cell.HasActivity && (highContrast || cell.Level >= (dark ? 3 : 4));
+                Brush foreground = invert ? ActiveTextBrushProxy.Background : EmptyTextBrushProxy.Background;
+                var content = new StackPanel
+                {
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
                 content.Children.Add(new TextBlock
                 {
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(6, 4, 4, 3),
-                    FontSize = 11,
-                    TextTrimming = TextTrimming.Clip,
-                    TextWrapping = TextWrapping.NoWrap,
-                    Foreground = cell.HasActivity && highContrast
-                        ? ActiveTextBrushProxy.Background
-                        : EmptyTextBrushProxy.Background,
-                    Text = cell.Date.Day == 1
-                        ? cell.Date.ToString("d MMM", CultureInfo.CurrentCulture)
-                        : cell.Date.Day.ToString(CultureInfo.CurrentCulture),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    FontSize = 12,
+                    FontWeight = today ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.SemiBold,
+                    Foreground = foreground,
+                    Opacity = cell.HasActivity || highContrast || today ? 1 : 0.58,
+                    Text = cell.Date.ToString(cell.Date.Day == 1 ? "d MMM" : "%d", CultureInfo.CurrentCulture),
                 });
-
-                if (cell.ActiveProviderIds.Count > 0)
+                if (cell.HasActivity)
                 {
-                    var providers = new StackPanel
+                    content.Children.Add(new TextBlock
                     {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 3,
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Bottom,
-                        Margin = new Thickness(6, 0, 4, 5),
-                    };
-                    foreach (string providerId in cell.ActiveProviderIds.Take(4))
-                    {
-                        providers.Children.Add(new ProviderColorSwatch
-                        {
-                            Width = 5,
-                            Height = 5,
-                            ProviderId = providerId,
-                        });
-                    }
-
-                    content.Children.Add(providers);
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        FontSize = 10.5,
+                        Foreground = foreground,
+                        Text = UsageValueFormatter.CompactTokens(cell.TotalTokens),
+                    });
                 }
 
-                swatch.Child = content;
+                swatch.Child = new Viewbox { Child = content, StretchDirection = StretchDirection.DownOnly };
             }
             var element = new Button
             {
@@ -300,7 +286,7 @@ public sealed partial class UsageHeatmap : UserControl
                     _openToolTip = null;
                 }
 
-                swatch.BorderThickness = new Thickness(highContrast ? 1 : 0.5);
+                swatch.BorderThickness = thickness;
             }
 
             element.PointerEntered += (_, _) =>
@@ -342,32 +328,4 @@ public sealed partial class UsageHeatmap : UserControl
         _openToolTip.IsOpen = false;
         _openToolTip = null;
     }
-
-    private Brush CreateInactiveBrush()
-    {
-        if (EmptyBrushProxy.Background is not SolidColorBrush empty
-            || StrokeBrushProxy.Background is not SolidColorBrush stroke)
-        {
-            return EmptyBrushProxy.Background;
-        }
-
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Windows.Foundation.Point(0, 0),
-            EndPoint = new Windows.Foundation.Point(1, 1),
-        };
-        for (int stripe = 0; stripe < 5; stripe++)
-        {
-            double start = stripe / 5d;
-            double lineEnd = Math.Min(1d, start + 0.035d);
-            double fillEnd = Math.Min(1d, start + 0.2d);
-            brush.GradientStops.Add(new GradientStop { Color = stroke.Color, Offset = start });
-            brush.GradientStops.Add(new GradientStop { Color = stroke.Color, Offset = lineEnd });
-            brush.GradientStops.Add(new GradientStop { Color = empty.Color, Offset = lineEnd });
-            brush.GradientStops.Add(new GradientStop { Color = empty.Color, Offset = fillEnd });
-        }
-
-        return brush;
-    }
-
 }

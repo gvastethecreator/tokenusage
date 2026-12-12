@@ -73,6 +73,9 @@ public sealed class SessionModuleTests
             option.Value == AppDensityMode.Compact);
         surface.SelectedDashboardVisualization = surface.DashboardVisualizationOptions.Single(
             option => option.Value == DashboardVisualizationMode.Heatmap);
+        Assert.Equal(7, surface.SelectedDashboardPeriod.Value);
+        surface.SelectedDashboardPeriod = surface.DashboardPeriodOptions.Single(option => option.Value == 30);
+        Assert.Equal(30, surface.Settings.DashboardPeriodDays);
         surface.SelectedQuotaDisplay = surface.QuotaDisplayOptions.Single(option => option.Value == QuotaDisplayStyle.Numbers);
         surface.SelectedBackdropType = surface.BackdropOptions.Single(option => option.Value == BackdropType.MicaAlt);
         surface.SelectedTintSource = surface.TintSourceOptions.Single(option => option.Value == SurfaceTintSource.Custom);
@@ -101,6 +104,7 @@ public sealed class SessionModuleTests
             new AppearanceSettingsStore(path, TimeProvider.System));
         await reloaded.InitializeAsync();
         Assert.Equal(QuotaDisplayStyle.Numbers, reloaded.Settings.QuotaDisplay);
+        Assert.Equal(30, reloaded.Settings.DashboardPeriodDays);
         Assert.Equal(BackdropType.MicaAlt, reloaded.Settings.BackdropType);
         Assert.Equal(new SurfaceTintSettings(SurfaceTintSource.Custom, 55, 0x304060), reloaded.Settings.SurfaceTint);
         Assert.Equal(70, reloaded.Settings.TransparencyAmount);

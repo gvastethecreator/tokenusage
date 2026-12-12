@@ -133,7 +133,8 @@
                       Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasError), Mode=OneWay}"
                       VerticalContentAlignment="Top">
             <StackPanel x:Name="ReportCaptureRoot" Padding="28,4,28,28" Spacing="14">
-                <ItemsRepeater x:Name="ReportKpis" ItemsSource="{x:Bind ViewModel.VisibleKpis, Mode=OneWay}" AutomationProperties.AutomationId="ReportKpis">
+                <ItemsRepeater x:Name="ReportKpis" ItemsSource="{x:Bind ViewModel.VisibleKpis, Mode=OneWay}" AutomationProperties.AutomationId="ReportKpis"
+                               Visibility="{x:Bind views:ReportPage.ShowKpis(ViewModel.Section, ViewModel.HasPaces), Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout x:Name="ReportKpiLayout" MaximumRowsOrColumns="2"
                                            MinItemWidth="176" MinColumnSpacing="14" MinRowSpacing="14" ItemsStretch="Fill" />
@@ -215,7 +216,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowTokens(ViewModel.Section), Mode=OneWay}">
+                <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowOverview(ViewModel.Section, ViewModel.Daily), Mode=OneWay}">
                     <StackPanel Spacing="12">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -224,14 +225,8 @@
                                        controls:TrimmedText.ShowToolTip="True"
                                        Style="{StaticResource ReportCardSubtitleStyle}" />
                         </Grid>
-                        <Grid>
-                            <controls:CumulativeTokensChart x:Name="OverviewChart" Height="186" Data="{x:Bind views:ReportPage.TokenChartData(ViewModel.Daily, ViewModel.Section), Mode=OneWay}"
-                                                           AutomationProperties.AutomationId="ReportOverviewChart" />
-                            <TextBlock Text="{x:Bind MissingChartText(ViewModel.NoUsageText, ViewModel.IsLoading), Mode=OneWay}"
-                                       Visibility="{x:Bind views:ReportPage.ShowNoTokens(ViewModel.Daily), Mode=OneWay}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Grid>
+                        <controls:CumulativeTokensChart x:Name="OverviewChart" Height="186" Data="{x:Bind views:ReportPage.TokenChartData(ViewModel.Daily, ViewModel.Section), Mode=OneWay}"
+                                                       AutomationProperties.AutomationId="ReportOverviewChart" />
                     </StackPanel>
                 </Border>
 
@@ -282,7 +277,7 @@
                             </StackPanel>
                             </Border>
                         </Grid>
-                        <Grid ColumnSpacing="12" Padding="10,4,10,2">
+                        <Grid ColumnSpacing="12" Padding="10,4,10,2" Visibility="{x:Bind ViewModel.HasRows, Mode=OneWay}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
@@ -339,7 +334,8 @@
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <TextBlock Text="{x:Bind CostHistoryTitle(ViewModel.Daily), Mode=OneWay}" Style="{StaticResource ReportCardTitleStyle}" />
-                            <TextBlock Grid.Column="1" x:Uid="ReportCostLegend" Style="{StaticResource ReportCardSubtitleStyle}" />
+                            <TextBlock Grid.Column="1" x:Uid="ReportCostLegend" Style="{StaticResource ReportCardSubtitleStyle}"
+                                       controls:TrimmedText.ShowToolTip="True" />
                         </Grid>
                         <Grid>
                             <controls:DailyCostChart x:Name="CostChart" Height="230"
@@ -375,7 +371,8 @@
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <TextBlock x:Uid="ReportPaceTitle" Style="{StaticResource ReportCardTitleStyle}" />
-                            <TextBlock Grid.Column="1" x:Uid="ReportPaceLegend" Style="{StaticResource ReportCardSubtitleStyle}" />
+                            <TextBlock Grid.Column="1" x:Uid="ReportPaceLegend" Style="{StaticResource ReportCardSubtitleStyle}"
+                                       Visibility="{x:Bind ViewModel.HasPaces, Mode=OneWay}" controls:TrimmedText.ShowToolTip="True" />
                         </Grid>
                         <TextBlock Text="{x:Bind MissingChartText(NoLimitsText, ViewModel.IsLoading), Mode=OneWay}"
                                    Visibility="{x:Bind views:ReportPage.ShowWhenEmpty(ViewModel.HasPaces), Mode=OneWay}"
@@ -406,7 +403,7 @@
                 <Border Style="{StaticResource ReportCardStyle}" Visibility="{x:Bind views:ReportPage.ShowLimits(ViewModel.Section), Mode=OneWay}">
                     <StackPanel Spacing="6">
                         <TextBlock x:Uid="ReportResetsTitle" Style="{StaticResource ReportCardTitleStyle}" />
-                        <Grid ColumnSpacing="12" Padding="10,4,10,2">
+                        <Grid ColumnSpacing="12" Padding="10,4,10,2" Visibility="{x:Bind ViewModel.HasResets, Mode=OneWay}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*" /><ColumnDefinition Width="1.4*" /><ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
@@ -442,7 +439,8 @@
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
-                        <TextBlock x:Uid="ReportResetsNote" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Uid="ReportResetsNote" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Visibility="{x:Bind ViewModel.HasResets, Mode=OneWay}" />
                     </StackPanel>
                 </Border>
 

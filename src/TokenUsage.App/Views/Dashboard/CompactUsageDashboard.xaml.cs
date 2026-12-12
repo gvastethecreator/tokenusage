@@ -33,7 +33,8 @@ public sealed partial class CompactUsageDashboard : UserControl
     private bool _suppressVisualizationPropertyTransition;
     private object? _regularProviderRowTemplate;
     private bool _largeText;
-    private bool? _stackedLayout;
+    private bool? _stackedProviders;
+    private bool? _stackedTotals;
 
     public CompactUsageDashboard()
     {
@@ -91,15 +92,22 @@ public sealed partial class CompactUsageDashboard : UserControl
 
     private void UpdateResponsiveLayout()
     {
-        // The inline chart and two numeric columns leave too little space for names below 400 DIPs.
-        bool stacked = _largeText || ActualWidth is > 0 and < 400;
-        if (_stackedLayout == stacked) return;
-        _stackedLayout = stacked;
+        // Totals fit side by side long after the provider name, chart and amounts stop fitting.
+        bool stackTotals = _largeText || ActualWidth is > 0 and < 300;
+        if (_stackedTotals != stackTotals)
+        {
+            _stackedTotals = stackTotals;
+            _ = VisualStateManager.GoToState(this, stackTotals ? "StackedTotals" : "InlineTotals", useTransitions: false);
+        }
+
+        bool stackProviders = _largeText || ActualWidth is > 0 and < 436;
+        if (_stackedProviders == stackProviders) return;
+        _stackedProviders = stackProviders;
         _regularProviderRowTemplate ??= ProviderListRepeater.ItemTemplate;
-        ProviderListRepeater.ItemTemplate = stacked
-            ? (DataTemplate)Resources["CompactProviderRowLargeTemplate"]
+        ProviderListRepeater.ItemTemplate = stackProviders
+            ? (DataTemplate)Resources["CompactProviderRowStackedTemplate"]
             : _regularProviderRowTemplate;
-        _ = VisualStateManager.GoToState(this, stacked ? "LargeText" : "RegularText", useTransitions: false);
+        _ = VisualStateManager.GoToState(this, stackProviders ? "StackedProviders" : "InlineProviders", useTransitions: false);
     }
 
     // The live session can publish before this view receives its view model. Throwing here
@@ -207,6 +215,15 @@ public sealed partial class CompactUsageDashboard : UserControl
         object? sender,
         PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(DashboardSurfaceViewModel.CompactPeriodDays))
+        {
+            int index = IndexOfPeriod(ViewModel.CompactPeriodDays);
+            if (index >= 0 && PeriodRepeater.TryGetElement(index) is RadioButton button)
+            {
+                button.IsChecked = true;
+            }
+        }
+
         if (string.Equals(e.PropertyName, nameof(DashboardSurfaceViewModel.Scope), StringComparison.Ordinal))
         {
             // The global view collapses as a whole; its rows must not fade over the provider view.

@@ -67,14 +67,14 @@ public sealed record DashboardProviderSummary(
     bool HasUnpricedData = false)
 {
     public long UnpricedTokens { get; init; }
-    public IReadOnlyList<long?> WeekTokens { get; init; } = [];
-    public string? WeekDetail { get; init; }
+    public IReadOnlyList<long?> DailyTokens { get; init; } = [];
+    public string? TrendDetail { get; init; }
 
     /// <summary>Tokens, cost and share for the row; the cost column shows it on hover.</summary>
     public TooltipContent Tooltip { get; init; } = new(Name);
 
-    /// <summary>One line per day under the weekly bars.</summary>
-    public TooltipContent? WeekTooltip { get; init; }
+    /// <summary>Date ranges and token counts for the selected period.</summary>
+    public TooltipContent? TrendTooltip { get; init; }
 }
 
 public sealed record DashboardProviderOption(
@@ -103,6 +103,8 @@ public sealed record UsageHeatmapModel(
     public static UsageHeatmapModel Empty { get; } = new("", "", "", "", []);
 
     public bool HasData => Cells.Count > 0;
+
+    public string TotalTokensText => UsageValueFormatter.CompactTokens(Cells.Sum(cell => cell.TotalTokens));
 
     public string DateRangeText
     {

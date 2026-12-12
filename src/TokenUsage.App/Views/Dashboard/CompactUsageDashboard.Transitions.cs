@@ -218,6 +218,7 @@ public sealed partial class CompactUsageDashboard
         UpdateActivitySummaryClip(
             ActivitySummaryTransitionHost.ActualWidth,
             ActivitySummaryTransitionHost.ActualHeight);
+        LayoutAnimationProgressed?.Invoke(this, EventArgs.Empty);
     }
 
     private void CommitVisualization(DashboardVisualizationMode mode)
@@ -251,8 +252,14 @@ public sealed partial class CompactUsageDashboard
         CompleteVisualizationTransition(ViewModel.Visualization);
     }
 
-    private void OnVisualizationTransitionHostSizeChanged(object sender, SizeChangedEventArgs e) =>
+    private void OnVisualizationTransitionHostSizeChanged(object sender, SizeChangedEventArgs e)
+    {
         UpdateVisualizationClip(e.NewSize.Width, e.NewSize.Height);
+        if (_visualizationTransitionStoryboard is not null)
+        {
+            LayoutAnimationProgressed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     private void UpdateVisualizationClip(double width, double height) =>
         VisualizationTransitionClip.Rect = new Windows.Foundation.Rect(

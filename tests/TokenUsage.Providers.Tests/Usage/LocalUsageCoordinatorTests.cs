@@ -183,10 +183,10 @@ public sealed class LocalUsageCoordinatorTests
     }
 
     [Fact]
-    public void HeatmapBuildsWeekAlignedCalendarAndCombinesDailyAgents()
+    public void HeatmapShowsExactlyThirtyDaysAndCombinesDailyAgents()
     {
         DateOnly today = new(2026, 7, 22);
-        DateOnly firstDay = new(2026, 6, 22);
+        DateOnly firstDay = new(2026, 6, 23);
         LocalUsageCard card = LocalUsageCardProjector.Create(
             [
                 Rollup(firstDay, "claude", "oldest", 100, null, null, 100),
@@ -197,8 +197,8 @@ public sealed class LocalUsageCoordinatorTests
             today,
             Strings);
 
-        Assert.Equal(DayOfWeek.Monday, firstDay.DayOfWeek);
-        Assert.Equal(31, card.Heatmap.Cells.Count);
+        Assert.Equal(DayOfWeek.Tuesday, card.Heatmap.Cells[0].Date.DayOfWeek);
+        Assert.Equal(30, card.Heatmap.Cells.Count);
         Assert.Equal(firstDay, card.Heatmap.Cells[0].Date);
         Assert.Equal(today, card.Heatmap.Cells[^1].Date);
         Assert.Contains("2026", card.Heatmap.DateRangeText, StringComparison.Ordinal);

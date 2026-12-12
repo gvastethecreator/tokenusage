@@ -47,16 +47,17 @@
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <!-- Large Windows text: two-line rows keep names readable and move the weekly bars below the cost. -->
-        <DataTemplate x:Key="CompactProviderRowLargeTemplate" x:DataType="dashboard:DashboardProviderSummary">
+        <!-- Two lines preserve names at narrow widths and grow with Windows text size. -->
+        <DataTemplate x:Key="CompactProviderRowStackedTemplate" x:DataType="dashboard:DashboardProviderSummary">
             <Button
                 AutomationProperties.AutomationId="{x:Bind AutomationId}"
                 AutomationProperties.Name="{x:Bind AccessibleName}"
-                Padding="10,9"
+                MinHeight="42"
+                Padding="10,3"
                 Style="{StaticResource TokenUsageRowButtonStyle}"
                 Tag="{x:Bind ProviderId}"
                 Click="OnProviderClick">
-                <Grid ColumnSpacing="12" RowSpacing="3">
+                <Grid ColumnSpacing="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -82,7 +83,7 @@
                     <TextBlock Grid.Row="1" Grid.Column="1" FontFamily="Consolas" FontSize="12.5"
                                Foreground="{ThemeResource TokenUsageTextMutedBrush}"
                                Text="{x:Bind TokensText}" TextTrimming="CharacterEllipsis" />
-                    <controls:WeeklyUsageBars Grid.Row="1" Grid.Column="2" Data="{x:Bind}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <controls:DailyUsageBars Grid.Row="1" Grid.Column="2" Data="{x:Bind}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     <FontIcon Grid.RowSpan="2" Grid.Column="3" FontSize="11" Foreground="{ThemeResource TokenUsageTextMutedBrush}" Glyph="&#xE76C;"
                               VerticalAlignment="Center" />
                 </Grid>
@@ -92,16 +93,22 @@
 
     <Grid x:Name="ScopeTransitionRoot">
         <VisualStateManager.VisualStateGroups>
-            <!-- Windows text size: the flyout widens with it, and past 120% the tightest rows stack. -->
-            <VisualStateGroup x:Name="TextScaleStates">
-                <VisualState x:Name="RegularText" />
-                <VisualState x:Name="LargeText">
+            <VisualStateGroup x:Name="TotalsLayout">
+                <VisualState x:Name="InlineTotals" />
+                <VisualState x:Name="StackedTotals">
                     <VisualState.Setters>
                         <Setter Target="HeroCostText.(Grid.Column)" Value="0" />
                         <Setter Target="HeroCostText.(Grid.Row)" Value="1" />
                         <Setter Target="HeroCostText.Margin" Value="0,2,0,0" />
                         <Setter Target="HeroCostText.HorizontalAlignment" Value="Left" />
                         <Setter Target="UnpricedCaption.HorizontalAlignment" Value="Left" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="ProviderLayout">
+                <VisualState x:Name="InlineProviders" />
+                <VisualState x:Name="StackedProviders">
+                    <VisualState.Setters>
                         <Setter Target="DonutLayoutGrid.Padding" Value="0" />
                         <Setter Target="DonutLayoutGrid.RowSpacing" Value="12" />
                         <Setter Target="DonutLayoutGrid.ColumnSpacing" Value="0" />
@@ -131,7 +138,7 @@
                 </Grid.Clip>
                 <StackPanel Spacing="14" Padding="0,0,0,2">
                     <Border x:Name="PeriodSelectorHost" Style="{StaticResource TokenUsageSegmentHostStyle}">
-                        <ItemsRepeater ElementPrepared="OnPeriodPrepared" ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
+                        <ItemsRepeater x:Name="PeriodRepeater" ElementPrepared="OnPeriodPrepared" ItemsSource="{x:Bind ViewModel.GlobalActivity, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout MaximumRowsOrColumns="3" MinItemWidth="82" ItemsStretch="Fill" MinColumnSpacing="4" Orientation="Horizontal" />
                             </ItemsRepeater.Layout>
@@ -207,7 +214,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="CompactLocalUsageLabel" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                             <TextBlock
-                                x:Uid="CompactWeeklyBarsLabel"
+                                Text="{x:Bind ViewModel.CompactPeriodText, Mode=OneWay}"
                                 Grid.Column="1"
                                 HorizontalAlignment="Right"
                                 Style="{StaticResource CompactCaptionStyle}"
@@ -229,19 +236,19 @@
                                         Style="{StaticResource TokenUsageRowButtonStyle}"
                                         Tag="{x:Bind ProviderId}"
                                         Click="OnProviderClick">
-                                        <Grid ColumnSpacing="10">
+                                        <Grid ColumnSpacing="8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="26" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" MinWidth="52" />
+                                                <ColumnDefinition Width="Auto" MinWidth="44" />
                                                 <ColumnDefinition Width="Auto" MinWidth="70" />
                                                 <ColumnDefinition Width="12" />
                                             </Grid.ColumnDefinitions>
                                             <controls:ProviderMarkImage Height="26" ProviderId="{x:Bind ProviderId}" Width="26" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" FontSize="14.5" FontWeight="Medium" Text="{x:Bind Name}"
                                                        controls:TrimmedText.ShowToolTip="True" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <controls:WeeklyUsageBars Grid.Column="2" Data="{x:Bind}" VerticalAlignment="Center" />
+                                            <controls:DailyUsageBars Grid.Column="2" Data="{x:Bind}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="3" FontFamily="Consolas" FontSize="13.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                        Text="{x:Bind views:CompactUsageDashboard.LeadingValue(TokensText)}" TextAlignment="Right" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="4" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold"
@@ -350,20 +357,17 @@
                     Padding="14,0,14,14"
                     Visibility="Collapsed">
                     <StackPanel Spacing="8">
-                        <Grid Style="{StaticResource CompactCardHeaderStyle}" Padding="2,12,2,0">
+                        <Grid Margin="2,12,2,2" ColumnSpacing="6">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource TokenUsageSectionLabelStyle}"
-                                       Text="{x:Bind ViewModel.GlobalHeatmap.Title, Mode=OneWay}" />
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Right"
-                                FontSize="12.5"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="{x:Bind ViewModel.GlobalHeatmap.DateRangeText, Mode=OneWay}"
-                                VerticalAlignment="Center" />
+                            <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" Text="{x:Bind ViewModel.GlobalHeatmap.DateRangeText, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind ViewModel.GlobalHeatmap.TotalTokensText, Mode=OneWay}" />
+                                <TextBlock x:Uid="CompactHeatmapTokens" Style="{StaticResource CompactCaptionStyle}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Grid>
                         <Grid Margin="2,0" ColumnSpacing="4">
                             <Grid.ColumnDefinitions>
@@ -385,32 +389,27 @@
                         </Grid>
                         <controls:UsageHeatmap
                             AutomationProperties.AutomationId="CompactUsageHeatmap"
-                            CellHeight="38"
+                            CellHeight="44"
                             CellWidth="NaN"
                             Margin="2,0"
                             Data="{x:Bind ViewModel.GlobalHeatmap, Mode=OneWay}"
                             DayInvoked="OnHeatmapDayInvoked"
                             ShowDayLabels="True" />
-                        <Grid ColumnSpacing="10" Margin="0,4,0,0">
+                        <Grid Margin="2,2,2,0" ColumnSpacing="6">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="CompactHeatmapLegendLow" Style="{StaticResource CompactCaptionStyle}" />
-                            <Grid Grid.Column="1" ColumnSpacing="5" AutomationProperties.AccessibilityView="Raw">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Height="5" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2.5" Opacity="0.32" />
-                                <Border Grid.Column="1" Height="5" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2.5" Opacity="0.48" />
-                                <Border Grid.Column="2" Height="5" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2.5" Opacity="0.64" />
-                                <Border Grid.Column="3" Height="5" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="2.5" Opacity="0.80" />
-                            </Grid>
-                            <TextBlock x:Uid="CompactHeatmapLegendHigh" Grid.Column="2" Style="{StaticResource CompactCaptionStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.GlobalHeatmap.Summary, Mode=OneWay}"
+                                       Style="{StaticResource CompactCaptionStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <TextBlock x:Uid="CompactHeatmapLegendLow" Style="{StaticResource CompactCaptionStyle}" />
+                                <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.22" />
+                                <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.44" />
+                                <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.66" />
+                                <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.88" />
+                                <TextBlock x:Uid="CompactHeatmapLegendHigh" Style="{StaticResource CompactCaptionStyle}" />
+                            </StackPanel>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -632,10 +631,8 @@
                     </Grid>
 
                     <StackPanel x:Name="ProviderTrendContent" Spacing="6">
-                        <TextBlock x:Name="ProviderTrendTitle" x:Uid="CompactProviderTrendTitle" Style="{StaticResource TokenUsageSectionLabelStyle}" />
                         <controls:UsageTrendChart
                             AutomationProperties.AutomationId="CompactProviderTrend"
-                            AutomationProperties.LabeledBy="{Binding ElementName=ProviderTrendTitle}"
                             Data="{x:Bind ViewModel.SelectedProviderTrend, Mode=OneWay}"
                             HorizontalAlignment="Stretch"
                             PlotHeight="120"

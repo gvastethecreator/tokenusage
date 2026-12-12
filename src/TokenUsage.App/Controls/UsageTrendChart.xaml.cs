@@ -63,6 +63,7 @@ public sealed partial class UsageTrendChart : UserControl
     public UsageTrendChart()
     {
         InitializeComponent();
+        AutomationProperties.SetLabeledBy(this, ProviderTrendTitle);
         Loaded += OnLoaded;
         ActualThemeChanged += OnActualThemeChanged;
         GotFocus += OnGotFocus;
@@ -183,6 +184,7 @@ public sealed partial class UsageTrendChart : UserControl
         }
 
         FinishEntrance();
+        AverageLabel.Text = string.Empty;
         PlotCanvas.Children.Clear();
         YAxisCanvas.Children.Clear();
         PlotCanvas.Clip = new RectangleGeometry

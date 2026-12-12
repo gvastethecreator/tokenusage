@@ -183,7 +183,7 @@ internal static partial class DataReveal
             case QuotaMeter meter:
                 meter.PlayReveal(delay);
                 return;
-            case WeeklyUsageBars bars:
+            case DailyUsageBars bars:
                 bars.PlayGrow(delay);
                 return;
             case UsageTrendChart chart:
@@ -218,7 +218,7 @@ internal static partial class DataReveal
             case QuotaMeter meter:
                 meter.Settle();
                 return;
-            case WeeklyUsageBars bars:
+            case DailyUsageBars bars:
                 bars.FinishGrow();
                 return;
             case UsageTrendChart chart:

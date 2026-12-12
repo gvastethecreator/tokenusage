@@ -12,9 +12,19 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Canvas.ZIndex="1" x:Name="PlotRegion" Height="{x:Bind PlotHeight, Mode=OneWay}">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="ProviderTrendTitle" x:Uid="CompactProviderTrendTitle" Style="{StaticResource TokenUsageSectionLabelStyle}" />
+            <TextBlock x:Name="AverageLabel" Grid.Column="1" HorizontalAlignment="Right" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+        </Grid>
+        <Grid Grid.Row="1" Canvas.ZIndex="1" x:Name="PlotRegion" Height="{x:Bind PlotHeight, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{x:Bind YAxisWidth, Mode=OneWay}" />
                 <ColumnDefinition Width="{x:Bind YAxisGap, Mode=OneWay}" />
@@ -60,7 +70,7 @@
             </Border>
         </Grid>
 
-        <Grid x:Name="DateLabels" Grid.Row="1">
+        <Grid x:Name="DateLabels" Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{x:Bind YAxisWidth, Mode=OneWay}" />
                 <ColumnDefinition Width="{x:Bind YAxisGap, Mode=OneWay}" />
@@ -85,21 +95,21 @@
             </Grid>
         </Grid>
 
-        <ItemsRepeater x:Name="LegendContent" Grid.Row="2" Margin="0,6,0,0" Visibility="Collapsed">
+        <ItemsRepeater x:Name="LegendContent" Grid.Row="3" Margin="0,6,0,0" Visibility="Collapsed">
             <ItemsRepeater.Layout>
                 <UniformGridLayout Orientation="Horizontal" MinItemWidth="220" MinItemHeight="28"
                     MinColumnSpacing="16" MinRowSpacing="4" />
             </ItemsRepeater.Layout>
         </ItemsRepeater>
 
-        <ItemsRepeater x:Name="ResetLegend" Grid.Row="3" Margin="62,2,0,0" Visibility="Collapsed">
+        <ItemsRepeater x:Name="ResetLegend" Grid.Row="4" Margin="62,2,0,0" Visibility="Collapsed">
             <ItemsRepeater.Layout>
                 <UniformGridLayout Orientation="Horizontal" MinItemWidth="154" MinItemHeight="24" MinColumnSpacing="12" MinRowSpacing="4" />
             </ItemsRepeater.Layout>
         </ItemsRepeater>
 
         <!-- One full-width line explains dimmed spans instead of squeezing into a legend cell. -->
-        <TextBlock x:Name="SpanNote" Grid.Row="4" Margin="0,2,0,0" FontSize="11" TextWrapping="WrapWholeWords"
+        <TextBlock x:Name="SpanNote" Grid.Row="5" Margin="0,2,0,0" FontSize="11" TextWrapping="WrapWholeWords"
             Foreground="{ThemeResource TextFillColorTertiaryBrush}" Visibility="Collapsed" />
 
         <Border x:Name="WeeklyResetBrushProxy" Background="{ThemeResource ReportWeeklyResetBrush}" Visibility="Collapsed" />
@@ -112,7 +122,6 @@
             x:Name="GridBrushProxy"
             Background="{ThemeResource DividerStrokeColorDefaultBrush}"
             Visibility="Collapsed" />
-        <Border x:Name="MarkLabelBrushProxy" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" Visibility="Collapsed" />
         <Border
             x:Name="TextBrushProxy"
             Background="{ThemeResource TextFillColorSecondaryBrush}"

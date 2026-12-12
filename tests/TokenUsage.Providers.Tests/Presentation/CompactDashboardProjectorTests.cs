@@ -57,7 +57,7 @@ public sealed class CompactDashboardProjectorTests
     [InlineData(1, 100, 1)]
     [InlineData(7, 300, 3)]
     [InlineData(30, 700, 7)]
-    public void CompactPeriodFiltersTotalsAndSpendWhileKeepingRecentBarsAndHistory(int days, int tokens, int cost)
+    public void CompactPeriodFiltersTotalsSpendAndTrendsWhileKeepingHistory(int days, int tokens, int cost)
     {
         var today = new DateOnly(2026, 8, 13);
         DailyUsageRollup[] rollups =
@@ -74,10 +74,21 @@ public sealed class CompactDashboardProjectorTests
         Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalCostText);
         Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalDonutCenterText);
         Assert.Equal((double)cost, projection.GlobalSpendSlices.Sum(slice => slice.Amount));
+        UsageReportTrendDataset trend = projection.SelectedProviderTrend;
+        Assert.Equal(days, trend.Days.Count);
+        Assert.Equal(today.AddDays(1 - days), trend.Days[0].Date);
+        Assert.Equal(today, trend.Days[^1].Date);
+        UsageReportTrendSeries series = Assert.Single(trend.Series);
+        Assert.Equal(days, series.Values.Count);
+        Assert.Equal(days == 1 ? 100d : 300d, series.Values.Sum());
         DashboardProviderSummary[] shown = projection.PeriodProviderSummaries.Where(item => item.HasData).ToArray();
         Assert.Equal(tokens, shown.Sum(item => item.TotalTokens));
         Assert.Equal((decimal)cost, shown.Sum(item => item.CostUsd));
-        Assert.Equal(200L, shown.Single(item => item.ProviderId == "codex").WeekTokens[0]);
+        var bars = shown.Single(item => item.ProviderId == "codex").DailyTokens;
+        Assert.Equal(days, bars.Count);
+        Assert.Equal(100L, bars[^1]);
+        if (days >= 7) Assert.Equal(200L, bars[^7]);
+        Assert.Equal((long)tokens, shown.Sum(item => item.DailyTokens.Sum()));
         Assert.Equal(400, projection.ProviderSummaries.Single(item => item.ProviderId == "claude").TotalTokens);
         Assert.Contains(projection.GlobalHeatmap.Cells, cell => cell.Date == today.AddDays(-7) && cell.TotalTokens == 400);
     }
@@ -154,7 +165,7 @@ public sealed class CompactDashboardProjectorTests
         Assert.True(codex.HasCostData);
         Assert.False(codex.HasUnpricedData);
         Assert.Equal(1.50m, codex.CostUsd);
-        Assert.Equal(new long?[] { null, null, null, null, null, 0, 1_000 }, codex.WeekTokens);
+        Assert.Equal(new long?[] { null, null, null, null, null, 0, 1_000 }, codex.DailyTokens.TakeLast(7));
         Assert.True(claude.HasCostData);
         Assert.Equal(0.40m, claude.CostUsd);
         Assert.True(grok.HasData);

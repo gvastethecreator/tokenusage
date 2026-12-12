@@ -1,3 +1,5 @@
+using TokenUsage.Core.Usage;
+
 namespace TokenUsage.Core.Appearance;
 
 /// <summary>
@@ -60,6 +62,8 @@ public enum QuotaDisplayStyle
 /// </summary>
 public sealed record AppearanceSettings
 {
+    public const int DefaultDashboardPeriodDays = 7;
+
     /// <summary>Transparency amount that turns the see-through panel off.</summary>
     public const int MinTransparencyAmount = 0;
 
@@ -94,7 +98,8 @@ public sealed record AppearanceSettings
         TrayPopoverSettings? trayPopover = null,
         QuotaDisplayStyle quotaDisplay = QuotaDisplayStyle.Rings,
         BackdropType backdropType = BackdropType.Acrylic,
-        SurfaceTintSettings? surfaceTint = null)
+        SurfaceTintSettings? surfaceTint = null,
+        int dashboardPeriodDays = DefaultDashboardPeriodDays)
     {
         if (!Enum.IsDefined(theme))
         {
@@ -129,6 +134,9 @@ public sealed record AppearanceSettings
                 null);
         }
 
+        if (dashboardPeriodDays is not (1 or 7 or UsagePeriodPolicy.RollingDisplayDays))
+            throw new ArgumentOutOfRangeException(nameof(dashboardPeriodDays));
+
         if (!Enum.IsDefined(quotaDisplay))
             throw new ArgumentOutOfRangeException(nameof(quotaDisplay));
 
@@ -142,6 +150,7 @@ public sealed record AppearanceSettings
         UsageDisplay = usageDisplay;
         ResetTimeDisplay = resetTimeDisplay;
         DashboardVisualization = dashboardVisualization;
+        DashboardPeriodDays = dashboardPeriodDays;
         TrayPopover = trayPopover ?? TrayPopoverSettings.Default;
     }
 
@@ -157,6 +166,8 @@ public sealed record AppearanceSettings
     public ResetTimeDisplayMode ResetTimeDisplay { get; }
 
     public DashboardVisualizationMode DashboardVisualization { get; }
+
+    public int DashboardPeriodDays { get; }
 
     public TrayPopoverSettings TrayPopover { get; }
 

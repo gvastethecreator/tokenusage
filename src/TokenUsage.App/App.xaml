@@ -369,7 +369,7 @@
                     <SolidColorBrush x:Key="TokenUsageCardHoverBrush" Color="{StaticResource TokenUsageCardHoverSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsagePillBrush" Color="{StaticResource TokenUsagePillSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsageSubtleBrush" Color="{StaticResource TokenUsageSubtleSolidColor}" />
-                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#4A83A7" />
+                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#9A420B" />
                     <SolidColorBrush x:Key="TokenUsageStrokeBrush" Color="#0F000000" />
                     <SolidColorBrush x:Key="TokenUsageTrackBrush" Color="#12000000" />
                     <SolidColorBrush x:Key="TokenUsageTextMutedBrush" Color="#FF71717A" />
@@ -443,7 +443,7 @@
                     <SolidColorBrush x:Key="TokenUsageCardHoverBrush" Color="{StaticResource TokenUsageCardHoverSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsagePillBrush" Color="{StaticResource TokenUsagePillSolidColor}" />
                     <SolidColorBrush x:Key="TokenUsageSubtleBrush" Color="{StaticResource TokenUsageSubtleSolidColor}" />
-                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#457FA2" />
+                    <SolidColorBrush x:Key="TokenUsageHeatmapBrush" Color="#FFB55C" />
                     <SolidColorBrush x:Key="TokenUsageStrokeBrush" Color="#0CFFFFFF" />
                     <SolidColorBrush x:Key="TokenUsageTrackBrush" Color="#14FFFFFF" />
                     <SolidColorBrush x:Key="TokenUsageTextMutedBrush" Color="#FF8A8A93" />

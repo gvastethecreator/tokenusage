@@ -31,7 +31,7 @@ It runs on Windows 10 version 1809 or later and includes .NET. The preview is un
 
 ## What you get
 
-- **Tray view**: tokens and cost for today, 7 days, and 30 days, with seven daily bars per tool.
+- **Tray view**: tokens and cost for today, 7 days, and 30 days, with daily bars for the selected range. The default is 7 days.
 - **Live quota**: remaining quota and reset times, as bars, rings, numbers, or icons.
 - **Report**: Tokens, Cost, and Limits tabs for 7, 30, or 90 days, or all history.
 - **Several accounts**: separate quotas for code-swap (Codex) and claude-swap (Claude) profiles.

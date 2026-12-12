@@ -10,11 +10,8 @@ namespace TokenUsage.App.ViewModels;
 
 public static class UsageHeatmapProjector
 {
-    private const int PreviousWeeks = 4;
-
-    /// <summary>Monday four weeks before the current week, so the Monday-first calendar keeps five whole rows.</summary>
     public static DateOnly FirstCalendarDay(DateOnly today) =>
-        today.AddDays(-(((int)today.DayOfWeek + 6) % 7) - PreviousWeeks * 7);
+        UsagePeriodPolicy.RollingDisplayStart(today);
 
     public static UsageHeatmapModel Create(
         IReadOnlyList<DailyUsageRollup> rollups,
@@ -102,6 +99,9 @@ public static class UsageHeatmapProjector
                 ? new TooltipContent(longDate) { Summary = getString("UsageHeatmapNoActivity") }
                 : new TooltipContent(longDate)
                 {
+                    Summary = TextParts.Join(" · ", activity.ProviderIds.Select(id =>
+                        TokenUsage.Providers.Catalog.ProviderPresentationCatalog.DisplayNameResourceKey(id) is { } key
+                            ? getString(key) : id).ToArray()),
                     Rows =
                     [
                         new(getString("UsageHeatmapTooltipTokensLabel"), totalTokensText),

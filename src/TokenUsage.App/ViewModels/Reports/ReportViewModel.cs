@@ -143,15 +143,18 @@ public sealed partial class ReportViewModel : ObservableObject, IDisposable
             {
                 _readGate.Release();
             }
-            (UsageReport current, UsageReport? previous) = (usage.Current, usage.Previous);
+            UsageReport current = usage.Current;
+            UsageReport? previous = usage.Previous is { Days.Count: > 0 } ? usage.Previous : null;
             if (version != _loadVersion || token.IsCancellationRequested) return;
 
             if (period.IsAllHistory) period = period with { From = usage.FirstRecordedDate ?? today };
             ReportPace[] paces = quotas.Select(quota => ReportProjection.Pace(quota, now, _text))
                 .OfType<ReportPace>().ToArray();
-            string subtitle = period.Previous is { } comparison
+            string subtitle = previous is not null && period.Previous is { } comparison
                 ? string.Format(CultureInfo.CurrentCulture, _text("ReportSubtitleFormat"), Range(period), Range(comparison))
-                : string.Format(CultureInfo.CurrentCulture, _text("ReportHistorySubtitleFormat"), Range(period));
+                : period.IsAllHistory
+                    ? string.Format(CultureInfo.CurrentCulture, _text("ReportHistorySubtitleFormat"), Range(period))
+                    : Range(period);
             ReportDaily daily = ReportProjection.Daily(current, previous, period);
             IReadOnlyList<ReportKpi> kpis = ReportProjection.Kpis(usage.IsRecorded ? current : null,
                 previous, period, now, paces, _text);
