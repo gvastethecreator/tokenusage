@@ -4,6 +4,17 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+## 0.0.1 Preview 10 — Unsigned portable
+
+Released 2026-12-11.
+
+- The tray starts on the last 7 days. Set the default in **Options › Appearance**. Provider totals, daily bars, spending shares and detail charts follow the selected range.
+- The compact layout fits more providers and gives long names more room. The calendar shows daily token counts and active days over the last 30 days.
+- Reports label short or sparse charts and hide comparisons without earlier data. The dashboard identifies unpriced usage.
+- Added GPT-6.3 Astra pricing. Codex rechecks retained counters after catalog changes to update previously unpriced history.
+
+Read the [Preview 10 release notes](docs/releases/0.0.1-preview.10.md).
+
 ## 0.0.1 Preview 9 — Unsigned portable
 
 Released 2026-12-09.
