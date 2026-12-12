@@ -126,6 +126,19 @@ isolated app build with a fixture folder that holds `IsolatedProof.targets`. Kee
 the fixture in `.scratch/<task>/`. Before you delete `-Out`, remove its `.dotnet`
 junction with `[IO.Directory]::Delete`, so a recursive delete cannot reach the .NET install.
 
+## Offscreen WinUI previews
+
+With the shared `winui-ui-testing` skill installed, run this from the repository root in PowerShell 7.4 or later.
+
+```powershell
+.\.agents\skills\winui-ui-testing\scripts\Capture-WinUI.ps1 `
+    -Project src/TokenUsage.App/TokenUsage.App.csproj `
+    -Fixture scripts/ui-capture/TokenUsage.targets `
+    -Scenario list -Width 440 -Theme dark -Output .scratch/proof/list.png
+```
+
+Choose `list`, `spending` or `calendar` and a light or dark theme. The fixture uses sample data and disables provider hook setup in the preview build. The calendar sample has no daily history. Inspect the PNG for layout and clipping. Use packaged proof for activation, input and tray behavior.
+
 ## Pull request report
 
 List commands with exact results:

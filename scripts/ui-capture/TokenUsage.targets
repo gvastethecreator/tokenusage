@@ -1,0 +1,9 @@
+<Project>
+  <!-- AppComposition only creates the synthetic sample coordinator in DEBUG. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)TokenUsage.cs" />
+  </ItemGroup>
+</Project>
