@@ -41,7 +41,7 @@ public partial class FlyoutViewModel
                         checkpointPath: Path.Combine(dataDirectory, "scanner", "claude-usage.v1.json"));
                     var service = new ClaudeHistoryRecoveryService(repository, source);
                     var numericProgress = new Progress<ClaudeHistoryRecoveryProgress>(value => progress.Report(
-                        string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString("ClaudeRecoveryProgressFormat"),
+                        string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString(dryRun ? "ClaudePreviewProgressFormat" : "ClaudeRecoveryProgressFormat"),
                             value.Added, value.Existing, value.Excluded, value.BytesRead / (1024 * 1024), value.PendingFiles)));
                     var result = await service.RecoverAsync(dryRun, numericProgress, token);
                     var reasons = result.Exclusions;
@@ -49,7 +49,7 @@ public partial class FlyoutViewModel
                         GetString("ClaudeRecoveryExclusionsFormat"), reasons.OutsideRetention, reasons.RetiredDetails,
                         reasons.Tombstones, reasons.ConflictingIdentity, reasons.ConflictingPriceEvidence,
                         reasons.Future, reasons.UnreadableRecords);
-                    return new ClaudeRecoveryResult(string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString("ClaudeRecoveryResultFormat"),
+                    return new ClaudeRecoveryResult(string.Format(System.Globalization.CultureInfo.CurrentCulture, GetString(dryRun ? "ClaudePreviewResultFormat" : "ClaudeRecoveryResultFormat"),
                         GetString(dryRun ? "ClaudeRecoveryPreviewLabel" : result.Completed ? "ClaudeRecoveryComplete" : "ClaudeRecoveryIncomplete"),
                         result.Added, result.Existing, result.Excluded, result.BytesRead / (1024 * 1024),
                         exclusions + " " + (result.Blocker ?? string.Empty)), result.Added, result.Completed);

@@ -66,6 +66,7 @@ public sealed partial class GeneralOptionsViewModel : ObservableObject
     /// is the source of truth, so the switch reads it back instead of keeping its own copy.
     /// </summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RetryClaudeLimitsCommand))]
     public partial bool IsClaudeLimitsEnabled { get; set; }
 
     [ObservableProperty]

@@ -205,6 +205,7 @@ public sealed partial class CompactUsageDashboard
         }
 
         VisualizationTransitionHost.Height = double.NaN;
+        GlobalSpendBar.Visibility = mode == DashboardVisualizationMode.List ? Visibility.Visible : Visibility.Collapsed;
         bool shouldShowActivity = mode != DashboardVisualizationMode.Heatmap;
         ActivitySummaryTransitionHost.Height = shouldShowActivity ? double.NaN : 0;
         ActivitySummaryTransitionHost.Opacity = shouldShowActivity ? 1 : 0;
@@ -314,7 +315,7 @@ public sealed partial class CompactUsageDashboard
         {
             if (includeChrome) yield return PeriodSelectorHost;
             yield return HeroTotalsGrid;
-            yield return GlobalSpendBar;
+            if (GlobalSpendBar.Visibility == Visibility.Visible) yield return GlobalSpendBar;
         }
 
         foreach (UIElement item in GetVisualizationRevealRoots()) yield return item;

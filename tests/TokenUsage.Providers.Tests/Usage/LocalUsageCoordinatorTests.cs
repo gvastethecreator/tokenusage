@@ -206,6 +206,8 @@ public sealed class LocalUsageCoordinatorTests
         Assert.Equal(1_500, card.Heatmap.Cells[^1].TotalTokens);
         Assert.Equal(2, card.Heatmap.Cells[^1].EventCount);
         Assert.Equal(4, card.Heatmap.Cells[^1].Level);
+        Assert.Equal("Tono 4 · 844–1500", card.Heatmap.Cells[^1].Tooltip?.Note);
+        Assert.Contains("Tono 2 · 94–375", card.Heatmap.Cells[0].AccessibleName, StringComparison.Ordinal);
         Assert.Equal(3m, card.Heatmap.Cells[^1].TotalCostUsd);
         Assert.Equal(1_500, card.Heatmap.Cells[^1].UncachedInputTokens);
         Assert.Equal(0, card.Heatmap.Cells[^1].CachedInputTokens);
@@ -763,6 +765,7 @@ public sealed class LocalUsageCoordinatorTests
         "LocalUsageBreakdownAccessibleFormat" => "Total {0}. {1}",
         "UsageHeatmapTitle" => "Actividad diaria",
         "UsageHeatmapSummaryFormat" => "{0} días activos · últimos {1}",
+        "UsageHeatmapBandFormat" => "Tono {0} · {1}–{2}",
         "UsageHeatmapEmptyDayFormat" => "{0}: sin actividad",
         "UsageHeatmapDayFormat" => "{0}: {1} tokens en {2} eventos; {3}",
         "UsageHeatmapDayDetailFormat" => "{0}: {1} tokens · {2} · {3} eventos · caché {4} · entrada {5} · salida {6}",

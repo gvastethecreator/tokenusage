@@ -65,11 +65,11 @@
     },
     {
       "id": "winui-capture-review-2026-12-12",
-      "status": "open",
+      "status": "in_review",
       "title": "Clarify quota and report values and fit long provider names",
-      "result": "Reviewed 23 existing WinUI scenarios. See docs/UI_REVIEW_PLAN.md for evidence, priorities and acceptance criteria.",
-      "nextAction": "Start with T1–T3, then address label fit and the remaining items in order. Share enlarged-text checks with claude-history-reports-2026-10-05.",
-      "limit": "Planning only. Verify capture-specific risks before changing product behavior. Use synthetic data and preserve the compact panel height.",
+      "result": "Implemented T1–T12 from docs/UI_REVIEW_PLAN.md. T10 was a missing profile binding in the synthetic tray fixture. Compared 23 offscreen scenarios.",
+      "nextAction": "Share the enlarged-text pass with claude-history-reports-2026-10-05. Check keyboard navigation, Narrator and the empty state outside sample mode in an isolated session.",
+      "limit": "Dark-theme captures use synthetic data at 125% display scale. They cannot verify native focus, live accounts or installed behavior.",
       "reviewedOn": "2026-12-12"
     },
     {

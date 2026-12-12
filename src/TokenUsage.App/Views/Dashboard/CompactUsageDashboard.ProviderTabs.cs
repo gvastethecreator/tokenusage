@@ -344,7 +344,17 @@ public sealed partial class CompactUsageDashboard
             return false;
         }
 
-        int nextPageSize = ProviderTabCarouselLayout.PageSize(providerCount, carouselWidth);
+        // Measure every page at the current text scale so paging never changes the tab count.
+        double minimumWidth = ProviderTabCarouselLayout.MinimumItemWidth;
+        foreach (var provider in ViewModel.ProviderSummaries)
+        {
+            _tabLabelProbe.Text = TabLabel(provider.ProviderId, provider.Name);
+            _tabLabelProbe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            // Mark, column gap, horizontal padding and layout rounding.
+            minimumWidth = Math.Max(minimumWidth, Math.Ceiling(_tabLabelProbe.DesiredSize.Width) + 24 + 3 + 2 + 2);
+        }
+
+        int nextPageSize = ProviderTabCarouselLayout.PageSize(providerCount, carouselWidth, minimumItemWidth: minimumWidth);
         if (nextPageSize == _providerTabPageSize)
         {
             return false;
@@ -353,6 +363,8 @@ public sealed partial class CompactUsageDashboard
         _providerTabPageSize = nextPageSize;
         return true;
     }
+
+    private readonly TextBlock _tabLabelProbe = new() { FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
 
     private void UpdateProviderTabLayout()
     {

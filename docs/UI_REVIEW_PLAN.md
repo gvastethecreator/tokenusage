@@ -1,14 +1,14 @@
 # TokenUsage UI review plan
 
-12 December 2026 · Baseline `4e2c4b6` · [Open task](../tasks.json) `winui-capture-review-2026-12-12`
+12 December 2026 · Baseline `4e2c4b6` · [In review](../tasks.json) `winui-capture-review-2026-12-12`
 
-Start with misleading readings and actions (P1). Then fix names, chart interpretation and navigation (P2). Finish with repeated labels and secondary controls (P3). Keep the flyout compact. Use the existing space before adding height.
+T1–T12 are implemented. The findings below describe the baseline and the acceptance criteria. Compare the original captures with the local results in `.scratch/review12/` using `comparar.html`. T10 only required a fixture change. The live account projection already supplies names and provider marks. The sample empty state explains how to reload sample data. The normal empty state opens Providers.
 
 ## Scope
 
 The review covers the 18 [flyout and tray scenarios](../scripts/ui-capture/views.psd1), five [report scenarios](../scripts/ui-capture/reports.psd1) and the existing spending video summary. File names refer to local evidence under `.scratch/ui-capture/` in `views/`, `reports/` and `review-spending.jpg`. The images show English, dark theme, a 440 DIP panel and 1220 DIP reports at 125% display scale. Text scale is unknown.
 
-Source references below start at [the app](../src/TokenUsage.App/) or [the presentation view models](../src/TokenUsage.Presentation/ViewModels/). The proposed checks belong to future implementation work.
+Source references below start at [the app](../src/TokenUsage.App/) or [the presentation view models](../src/TokenUsage.Presentation/ViewModels/). The offscreen pass covers layout and visible text. Interactive checks remain separate.
 
 ## P1 · Prevent misreading a value or action
 

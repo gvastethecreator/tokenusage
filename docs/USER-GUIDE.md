@@ -93,13 +93,18 @@ follows the Windows animation setting.
 
 ## Refresh
 
-While the app is open, TokenUsage refreshes at the **Refresh interval** set in
-**Options › General**. A background refresh skips local sources that have not
+While the app is open, **Scheduled refresh** in **Options › General** controls
+the timer. Turning it off leaves **Collect after each task** unchanged.
+A background refresh skips local sources that have not
 changed and keeps their last complete reading.
 
 **Refresh** reads every source again and reloads live quotas, also during
 startup. Claude quota requests wait at least 30 seconds between them and follow
 the server's retry limit. A failed request keeps the last good reading.
+
+To review missing Claude usage first, choose **Options › Advanced › Preview recovery**.
+The preview reads up to 400 days of local history. **Add missing usage to history**
+appears only after a complete preview finds missing records.
 
 **Fix issues** in **Options › Providers** refreshes incomplete providers,
 recovers missing Claude history, installs missing refresh hooks when background

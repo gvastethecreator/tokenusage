@@ -51,7 +51,7 @@ public sealed record ReportModelSelection(ReportDaily Daily, IReadOnlyList<int> 
 public sealed record ReportStep(string Label, string Detail, long Tokens, bool IsTotal);
 
 public sealed record ReportRow(string Name, string? ProviderId, string Tokens, string Delta, ReportTone DeltaTone,
-    string Share, string ActiveDays);
+    string Share, string ActiveDays, double SharePercent);
 
 public enum ReportGrouping { Agent, Model, Day }
 
@@ -292,12 +292,12 @@ public static class ReportProjection
         Func<string, string> text)
     {
         long total = Math.Max(1, current.Totals.Tokens.Total);
-        ReportRow Row(string name, string? providerId, UsageReportMetrics metrics, long previousTokens, int activeDays) =>
+        ReportRow Row(string name, string? providerId, UsageReportMetrics metrics, long previousTokens, int? activeDays) =>
             new(name, providerId, UsageValueFormatter.CompactTokens(metrics.Tokens.Total),
-                previous is null ? "" : previousTokens == 0 ? text("ReportNew") : Change(metrics.Tokens.Total, previousTokens),
-                Tone(metrics.Tokens.Total, previousTokens),
+                activeDays is null || previous is null ? "" : previousTokens == 0 ? text("ReportNew") : Change(metrics.Tokens.Total, previousTokens),
+                activeDays is null ? ReportTone.Neutral : Tone(metrics.Tokens.Total, previousTokens),
                 UsageValueFormatter.PercentText(metrics.Tokens.Total * 100m / total),
-                activeDays.ToString(CultureInfo.CurrentCulture));
+                activeDays?.ToString(CultureInfo.CurrentCulture) ?? "", metrics.Tokens.Total * 100d / total);
         return grouping switch
         {
             ReportGrouping.Agent => current.Agents.OrderByDescending(agent => agent.Metrics.Tokens.Total).Select(agent => Row(
@@ -310,7 +310,7 @@ public static class ReportProjection
                 current.ModelDays.Count(day => day.AgentId == model.AgentId && day.ModelId == model.ModelId && day.Metrics.Tokens.Total > 0))).ToArray(),
             _ => current.Days.OrderByDescending(day => day.Date).Select(day => Row(
                 day.Date.ToString(previous is null ? "ddd d MMM yyyy" : "ddd d MMM", CultureInfo.CurrentCulture),
-                null, day.Metrics, 0, 1) with { Delta = "", DeltaTone = ReportTone.Neutral }).ToArray(),
+                null, day.Metrics, 0, null)).ToArray(),
         };
     }
 
@@ -346,7 +346,7 @@ public static class ReportProjection
         ReportCurve[] previous = quota.Cycles.Where(cycle => !cycle.IsCurrent).OrderByDescending(cycle => cycle.FromUtc)
             .Take(3).Select(Curve).ToArray();
         ReportCurve currentCurve = new(Curve(current).Points.Append(new ReportPoint(fraction, used)).ToArray());
-        return new ReportPace(quota.Title, quota.ProviderId, UsageValueFormatter.PercentText(current.UsedPercent),
+        return new ReportPace(quota.Title, quota.ProviderId, Format(text("ReportUsedFormat"), UsageValueFormatter.PercentText(current.UsedPercent)),
             verdict, tone, currentCurve, previous, projected)
         {
             Start = start,
@@ -402,8 +402,17 @@ public static class ReportProjection
     public static string AgentName(string agentId) =>
         ProviderModuleCatalog.Entries.FirstOrDefault(entry => entry.Id.Value == agentId)?.DisplayName ?? agentId;
 
-    private static string Change(decimal value, decimal previous) =>
-        previous == 0m ? "—" : ((value / previous - 1m) * 100m).ToString("+0'%';-0'%';0'%'", CultureInfo.CurrentCulture);
+    private static string Change(decimal value, decimal previous)
+    {
+        if (previous == 0m) return "—";
+        if (value == previous) return "0%";
+
+        decimal percent = (value / previous - 1m) * 100m;
+        if (Math.Abs(percent) < 0.1m)
+            return (value > previous ? "↑ <" : "↓ <") + 0.1m.ToString("0.0", CultureInfo.CurrentCulture) + "%";
+
+        return percent.ToString(Math.Abs(percent) < 1m ? "+0.0'%';-0.0'%'" : "+0'%';-0'%'", CultureInfo.CurrentCulture);
+    }
 
     private static ReportTone Tone(decimal value, decimal previous) =>
         previous == 0m || value == previous ? ReportTone.Neutral : value > previous ? ReportTone.Up : ReportTone.Down;

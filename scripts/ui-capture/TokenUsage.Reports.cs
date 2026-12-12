@@ -68,6 +68,7 @@ namespace WinUIProof
             Set(nameof(dashboard.ObservedProviders), data.PeriodProviderSummaries);
             Set(nameof(dashboard.SpendProviders), data.PeriodProviderSummaries);
             Set(nameof(dashboard.GlobalSpendSlices), data.GlobalSpendSlices);
+            Set(nameof(dashboard.GlobalDonutCenterText), data.GlobalDonutCenterText);
             Set(nameof(dashboard.GlobalTokensText), data.GlobalTokensText);
             Set(nameof(dashboard.GlobalActivity), data.GlobalActivity);
             Set(nameof(dashboard.GlobalHeatmap), data.GlobalHeatmap);
@@ -95,7 +96,13 @@ namespace WinUIProof
                     dashboard.ProviderSummaries, Limits, resources.GetString);
                 var accounts = cards.Select((card, i) => new AccountQuota(card.ProviderId, card.ProviderId,
                     card.Name, card.PlanLabel, QuotaReading.Create("Sample", "Current", "12:00", false, resources.GetString),
-                    card.Windows) { Number = i + 1 }).ToArray();
+                    // AccountQuota.Create decorates each live window with its profile.
+                    card.Windows.Select(window => window with
+                    {
+                        ProviderId = card.ProviderId,
+                        ProfileLabel = card.Name,
+                        AutomationName = TextParts.Sentences(card.Name, window.AutomationName)
+                    }).ToArray()) { Number = i + 1 }).ToArray();
                 if (items.Count == 0 || accounts.Length == 0) throw new InvalidOperationException("Empty tray sample.");
                 var tray = new TraySummaryView { Background = background };
                 tray.Apply(items, AppearanceSettings.Default, accounts);

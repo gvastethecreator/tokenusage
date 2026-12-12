@@ -48,6 +48,7 @@ public partial class FlyoutViewModel
                 StringComparison.Ordinal))
         {
             OnPropertyChanged(nameof(IsSampleModeEnabled));
+            OnPropertyChanged(nameof(CanInspectProviders));
             OnPropertyChanged(nameof(IsSampleContext));
             OnPropertyChanged(nameof(IsLiveLoading));
             OnPropertyChanged(nameof(IsSampleLoading));

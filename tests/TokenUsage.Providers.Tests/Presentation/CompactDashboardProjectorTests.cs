@@ -68,11 +68,17 @@ public sealed class CompactDashboardProjectorTests
         ];
         CompactDashboardProjection projection = CompactDashboardProjector.Create(
             today, rollups, ["codex", "claude"], false, null, EmptyLocalUsage(), "codex",
-            key => key == "LocalUsageUsdFormat" ? "{0:0}" : key, _ => [], periodDays: days);
+            key => key switch
+            {
+                "LocalUsageUsdFormat" => "{0:0}",
+                "CompactSpendProvider" => "{0} provider",
+                "CompactSpendProviders" => "{0} providers",
+                _ => key,
+            }, _ => [], periodDays: days);
 
         Assert.Equal($"{tokens} CompactActivityTokens", projection.GlobalTokensText);
         Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalCostText);
-        Assert.Equal(cost.ToString(CultureInfo.CurrentCulture), projection.GlobalDonutCenterText);
+        Assert.Equal(days == 30 ? "2 providers" : "1 provider", projection.GlobalDonutCenterText);
         Assert.Equal((double)cost, projection.GlobalSpendSlices.Sum(slice => slice.Amount));
         UsageReportTrendDataset trend = projection.SelectedProviderTrend;
         Assert.Equal(days, trend.Days.Count);

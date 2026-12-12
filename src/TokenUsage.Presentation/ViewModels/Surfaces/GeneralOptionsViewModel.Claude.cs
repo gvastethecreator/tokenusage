@@ -21,6 +21,10 @@ public sealed partial class GeneralOptionsViewModel
     [ObservableProperty]
     public partial string ClaudeRecoveryStatus { get; private set; } = string.Empty;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RecoverClaudeHistoryCommand))]
+    public partial bool HasClaudeRecoveryPreview { get; private set; }
+
     public bool CanRecoverClaudeHistory => _recoverClaudeHistory is not null && !IsRecoveringClaudeHistory;
 
     public void BindClaudeActions(Action open, Func<Task> retry,
@@ -41,16 +45,16 @@ public sealed partial class GeneralOptionsViewModel
         { ClaudeLimitsStatus = _getString("ClaudeOpenFailed"); }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsClaudeLimitsEnabled))]
     private async Task RetryClaudeLimitsAsync()
     {
-        if (_retryClaudeLimits is not null) await _retryClaudeLimits();
+        if (IsClaudeLimitsEnabled && _retryClaudeLimits is not null) await _retryClaudeLimits();
     }
 
     [RelayCommand(CanExecute = nameof(CanRecoverClaudeHistory))]
     private async Task PreviewClaudeRecoveryAsync() => await RunClaudeRecoveryAsync(true);
 
-    [RelayCommand(CanExecute = nameof(CanRecoverClaudeHistory))]
+    [RelayCommand(CanExecute = nameof(HasClaudeRecoveryPreview))]
     private async Task RecoverClaudeHistoryAsync() => await RunClaudeRecoveryAsync(false);
 
     [RelayCommand]
@@ -62,7 +66,8 @@ public sealed partial class GeneralOptionsViewModel
     /// </summary>
     public async Task<ClaudeRecoveryResult?> RunClaudeRecoveryAsync(bool dryRun)
     {
-        if (_recoverClaudeHistory is null || IsRecoveringClaudeHistory) return null;
+        if (_recoverClaudeHistory is null || IsRecoveringClaudeHistory || (!dryRun && !HasClaudeRecoveryPreview)) return null;
+        HasClaudeRecoveryPreview = false;
         using var cancellation = new CancellationTokenSource();
         _claudeRecoveryCancellation = cancellation;
         IsRecoveringClaudeHistory = true;
@@ -76,12 +81,13 @@ public sealed partial class GeneralOptionsViewModel
                         ClaudeRecoveryStatus = value;
                 }), cancellation.Token);
             ClaudeRecoveryStatus = result.Status;
+            HasClaudeRecoveryPreview = dryRun && result.Completed && result.Added > 0 && !cancellation.IsCancellationRequested;
             return result;
         }
-        catch (OperationCanceledException) { ClaudeRecoveryStatus = _getString("ClaudeRecoveryIncomplete"); }
+        catch (OperationCanceledException) { ClaudeRecoveryStatus = _getString(dryRun ? "ClaudePreviewStopped" : "ClaudeRecoveryIncomplete"); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
             or InvalidOperationException or System.Text.Json.JsonException)
-        { ClaudeRecoveryStatus = _getString("ClaudeRecoveryFailed"); }
+        { ClaudeRecoveryStatus = _getString(dryRun ? "ClaudePreviewStopped" : "ClaudeRecoveryFailed"); }
         finally
         {
             _claudeRecoveryCancellation = null;

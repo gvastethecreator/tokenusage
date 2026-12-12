@@ -20,6 +20,7 @@ public sealed partial class NotificationsOptionsViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AreAlertControlsEnabled))]
+    [NotifyPropertyChangedFor(nameof(AreAlertsPaused))]
     public partial bool AreAlertsEnabled { get; set; }
     [ObservableProperty]
     public partial double QuotaAlertThresholdPercent { get; set; } = AlertSettings.Default.QuotaThresholdPercent;
@@ -34,6 +35,7 @@ public sealed partial class NotificationsOptionsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasSaveError { get; private set; }
     public bool AreAlertControlsEnabled => AreAlertsEnabled;
+    public bool AreAlertsPaused => !AreAlertsEnabled;
 
     private async Task InitializeAsync()
     {

@@ -25,7 +25,12 @@
             </Border>
 
             <Border Style="{StaticResource OptionsGroupHeaderStyle}">
-                <TextBlock x:Uid="OptionsGroupAlertTypes" Style="{StaticResource TokenUsageSectionLabelStyle}" />
+                <Grid>
+                    <TextBlock x:Uid="OptionsGroupAlertTypes" Style="{StaticResource TokenUsageSectionLabelStyle}"
+                        Visibility="{x:Bind ViewModel.AreAlertsEnabled, Mode=OneWay}" />
+                    <TextBlock x:Uid="OptionsGroupAlertsPaused" Style="{StaticResource TokenUsageSectionLabelStyle}"
+                        Visibility="{x:Bind ViewModel.AreAlertsPaused, Mode=OneWay}" />
+                </Grid>
             </Border>
             <Border Style="{StaticResource OptionsRowStyle}">
                 <controls:OptionRowPanel>

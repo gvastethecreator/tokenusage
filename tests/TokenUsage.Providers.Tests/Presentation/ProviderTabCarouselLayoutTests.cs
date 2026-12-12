@@ -5,12 +5,14 @@ namespace TokenUsage.Architecture.Tests;
 public sealed class ProviderTabCarouselLayoutTests
 {
     [Fact]
-    public void CompactFlyoutKeepsFourTabsWhenFiveProvidersNeedNavigation()
+    public void CompactFlyoutFitsTheWidestLabelAlongsideNavigation()
     {
         Assert.Equal(4, ProviderTabCarouselLayout.MaximumPageSize);
         Assert.Equal(4, ProviderTabCarouselLayout.PageSize(5, 448));
         Assert.Equal(4, ProviderTabCarouselLayout.PageSize(5, 436));
         Assert.Equal(4, ProviderTabCarouselLayout.PageSize(5, 400));
+        Assert.Equal(3, ProviderTabCarouselLayout.PageSize(5, 400, minimumItemWidth: 92));
+        Assert.Equal(2, ProviderTabCarouselLayout.PageSize(5, 400, minimumItemWidth: 130));
     }
 
     [Fact]

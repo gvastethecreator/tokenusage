@@ -228,6 +228,13 @@
                                     TextWrapping="WrapWholeWords" />
                                 <TextBlock
                                     x:Uid="EmptyBody"
+                                    Visibility="{x:Bind ViewModel.CanInspectProviders, Mode=OneWay}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    TextWrapping="WrapWholeWords" />
+                                <TextBlock
+                                    x:Uid="SampleEmptyBody"
+                                    Visibility="{x:Bind ViewModel.IsSampleModeEnabled, Mode=OneWay}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     TextWrapping="WrapWholeWords" />
@@ -235,7 +242,8 @@
                                     x:Name="EmptyOpenOptionsButton"
                                     x:Uid="EmptyOpenOptionsButton"
                                     AutomationProperties.AutomationId="EmptyOpenOptionsButton"
-                                    Command="{x:Bind ViewModel.OpenOptionsCommand}"
+                                    Visibility="{x:Bind ViewModel.CanInspectProviders, Mode=OneWay}"
+                                    Click="OnEmptyProvidersClicked"
                                     HorizontalAlignment="Left"
                                     Margin="0,4,0,0"
                                     Style="{StaticResource AccentButtonStyle}" />

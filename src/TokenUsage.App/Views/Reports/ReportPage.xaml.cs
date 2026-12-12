@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 using Microsoft.Windows.ApplicationModel.Resources;
 using TokenUsage.App.Controls;
 using TokenUsage.App.Services;
@@ -93,14 +94,17 @@ public sealed partial class ReportPage : Page
         if (sender is Panel row) row.Background = RowRestBrush;
     }
 
-    /// <summary>Width of the share mini bar for a "42%"-style share text; unknown text draws nothing.</summary>
-    public static double ShareBarWidth(string? share, double trackWidth)
-    {
-        string digits = new((share ?? "").Where(c => char.IsDigit(c) || c == '.' || c == ',').ToArray());
-        return double.TryParse(digits, NumberStyles.Float, CultureInfo.CurrentCulture, out double percent)
-            ? Math.Clamp(percent, 0, 100) / 100 * trackWidth
-            : 0;
-    }
+    /// <summary>Daily rows already represent a single date and have no per-row comparison.</summary>
+    public static Visibility HasActiveDays(ReportGrouping grouping) => VisibleWhen(grouping != ReportGrouping.Day);
+    public static Visibility HasDelta(ReportGrouping grouping, bool comparison) => VisibleWhen(comparison && grouping != ReportGrouping.Day);
+    private string DateHeader(ReportGrouping grouping) => grouping == ReportGrouping.Day ? _resources.GetString("ReportColumnDate") : "";
+
+    private static GridLength OptionalColumn(Visibility visibility) =>
+        visibility == Visibility.Visible ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+
+    public static GridLength ValueWidth(string value) => OptionalColumn(Show(value));
+    public static GridLength DeltaWidth(ReportGrouping grouping, bool comparison) => OptionalColumn(HasDelta(grouping, comparison));
+    public static GridLength ActiveDaysWidth(ReportGrouping grouping) => OptionalColumn(HasActiveDays(grouping));
 
     public static Visibility Show(string? value) => string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -336,5 +340,44 @@ public sealed partial class ReportPage : Page
             _capturing = false;
             ViewModel.EndCapture();
         }
+    }
+}
+
+/// <summary>Measure each legend or quota verdict instead of assuming the first item is the tallest.</summary>
+public sealed partial class ReportWrapPanel : Panel
+{
+    public bool PairCharts { get; set; }
+
+    protected override Size MeasureOverride(Size availableSize) => LayoutItems(availableSize.Width, false);
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        LayoutItems(finalSize.Width, true);
+        return finalSize;
+    }
+
+    private Size LayoutItems(double width, bool arrange)
+    {
+        double gap = PairCharts ? 24 : 8;
+        double limit = PairCharts && width >= 560 + gap ? (width - gap) / 2 : width;
+        double x = 0, y = 0, rowHeight = 0, widest = 0;
+        foreach (UIElement child in Children)
+        {
+            if (!arrange) child.Measure(new Size(limit, double.PositiveInfinity));
+            double itemWidth = PairCharts && double.IsFinite(limit) ? limit : child.DesiredSize.Width;
+            if (x > 0 && x + itemWidth > width)
+            {
+                y += rowHeight + gap;
+                x = 0;
+                rowHeight = 0;
+            }
+            double height = child.DesiredSize.Height;
+            if (arrange) child.Arrange(new Rect(x, y, itemWidth, height));
+            rowHeight = Math.Max(rowHeight, height);
+            widest = Math.Max(widest, x + itemWidth);
+            x += itemWidth + gap;
+        }
+
+        return new Size(widest, y + rowHeight);
     }
 }

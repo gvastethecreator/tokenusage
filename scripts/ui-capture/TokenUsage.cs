@@ -189,7 +189,16 @@ namespace TokenUsage.App.Views.Options
 
     public sealed partial class PersonalizationOptionsView
     {
-        internal void ExpandLayout() => DashboardLayoutExpander.IsExpanded = true;
+        internal void ExpandLayout()
+        {
+            DashboardLayoutExpander.IsExpanded = true;
+            DashboardLayoutExpander.UpdateLayout();
+            // The unactivated host can capture the slide at its first keyframe.
+            var root = (FrameworkElement)VisualTreeHelper.GetChild(DashboardLayoutExpander, 0);
+            foreach (var group in VisualStateManager.GetVisualStateGroups(root))
+                if (group.CurrentState?.Name == "ExpandDown")
+                    group.CurrentState.Storyboard?.SkipToFill();
+        }
         internal void IsolateProof() => Loaded -= OnLoaded;
     }
 }

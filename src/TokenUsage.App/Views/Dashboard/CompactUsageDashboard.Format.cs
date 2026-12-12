@@ -6,6 +6,7 @@ public sealed partial class CompactUsageDashboard
 {
     public static string TabLabel(string providerId, string name) => providerId switch
     {
+        "antigravity" => "Antigravity",
         "cursor" => "Cursor",
         "copilot" => "Copilot",
         "grok" => "Grok",
