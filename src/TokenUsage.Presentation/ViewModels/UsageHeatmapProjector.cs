@@ -58,7 +58,14 @@ public static class UsageHeatmapProjector
             DateOnly date = firstDay.AddDays(index);
             activityByDay.TryGetValue(date, out DailyActivity? activity);
             activity ??= DailyActivity.Empty;
-            int level = GetLevel(activity, maximumTokens);
+            int level = activity.EventCount == 0 ? 0 : 1;
+            while (level is > 0 and < 4 && activity.TotalTokens > BandEnd(level, maximumTokens))
+            {
+                level++;
+            }
+            string band = level == 0 || maximumTokens == 0 ? string.Empty : string.Format(
+                CultureInfo.CurrentCulture, getString("UsageHeatmapBandFormat"), level,
+                level == 1 ? 0 : BandEnd(level - 1, maximumTokens) + 1, BandEnd(level, maximumTokens));
             if (level > 0)
             {
                 activeDays++;
@@ -93,12 +100,14 @@ public static class UsageHeatmapProjector
                     cachedInputText,
                     uncachedInputText,
                     outputText);
+            if (band.Length > 0) accessibleName = TextParts.Sentences(accessibleName, band);
             string longDate = date.ToString("D", CultureInfo.CurrentCulture);
             // The first three rows summarize the day; the token breakdown follows a divider.
             TooltipContent tooltip = level == 0
                 ? new TooltipContent(longDate) { Summary = getString("UsageHeatmapNoActivity") }
                 : new TooltipContent(longDate)
                 {
+                    Note = band,
                     Summary = TextParts.Join(" · ", activity.ProviderIds.Select(id =>
                         TokenUsage.Providers.Catalog.ProviderPresentationCatalog.DisplayNameResourceKey(id) is { } key
                             ? getString(key) : id).ToArray()),
@@ -215,21 +224,8 @@ public static class UsageHeatmapProjector
         return new UsageHeatmapModel(title, metric, $"{title}: {metric}", "ReportHeatmap", cells);
     }
 
-    private static int GetLevel(DailyActivity activity, long maximumTokens)
-    {
-        if (activity.EventCount == 0)
-        {
-            return 0;
-        }
-
-        if (maximumTokens <= 0 || activity.TotalTokens <= 0)
-        {
-            return 1;
-        }
-
-        double ratio = Math.Sqrt((double)activity.TotalTokens / maximumTokens);
-        return Math.Clamp((int)Math.Ceiling(ratio * 4), 1, 4);
-    }
+    // Invert the four-step square-root scale so the tooltip and shade use identical boundaries.
+    private static long BandEnd(int level, long peak) => (long)((decimal)peak * level * level / 16);
 
     private static string FormatCost(
         DailyActivity activity,

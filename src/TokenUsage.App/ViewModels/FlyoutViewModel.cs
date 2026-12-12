@@ -232,6 +232,8 @@ public partial class FlyoutViewModel : ObservableObject, IDisposable
 
     public bool IsEmpty => SurfaceState == FlyoutSurfaceState.Empty;
 
+    public bool CanInspectProviders => !IsSampleModeEnabled;
+
     public bool IsOptions => SurfaceState == FlyoutSurfaceState.Options;
 
     public bool IsSample => SurfaceState == FlyoutSurfaceState.Sample;

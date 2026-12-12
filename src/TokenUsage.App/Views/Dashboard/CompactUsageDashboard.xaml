@@ -335,7 +335,7 @@
                                                     <TextBlock Grid.Column="2" FontFamily="Consolas" FontSize="13.5" FontWeight="SemiBold" Text="{x:Bind DetailText}" TextAlignment="Right" />
                                                     <TextBlock Grid.Row="1" Grid.Column="1" FontFamily="Consolas" FontSize="11.5"
                                                                Foreground="{ThemeResource TokenUsageTextMutedBrush}"
-                                                               Text="{x:Bind views:CompactUsageDashboard.LeadingValue(TokensText)}" TextTrimming="CharacterEllipsis" />
+                                                               Text="{x:Bind TokensText}" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Grid.Row="1" Grid.Column="2" FontFamily="Consolas" FontSize="11.5"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                Text="{x:Bind views:CompactUsageDashboard.CostAmount(CostText)}" TextAlignment="Right" />
@@ -403,12 +403,12 @@
                             <TextBlock Text="{x:Bind ViewModel.GlobalHeatmap.Summary, Mode=OneWay}"
                                        Style="{StaticResource CompactCaptionStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <TextBlock x:Uid="CompactHeatmapLegendLow" Style="{StaticResource CompactCaptionStyle}" />
                                 <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.22" />
                                 <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.44" />
                                 <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.66" />
                                 <Border Width="11" Height="11" Background="{ThemeResource TokenUsageHeatmapBrush}" CornerRadius="3" Opacity="0.88" />
-                                <TextBlock x:Uid="CompactHeatmapLegendHigh" Style="{StaticResource CompactCaptionStyle}" />
+                                <TextBlock x:Uid="CompactHeatmapPeak" Style="{StaticResource CompactCaptionStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.GlobalHeatmap.PeakTokensText, Mode=OneWay}" Style="{StaticResource CompactCaptionStyle}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>

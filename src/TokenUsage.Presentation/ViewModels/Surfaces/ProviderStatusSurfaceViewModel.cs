@@ -315,7 +315,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                 FixStatus = _getString("ProviderFixHistoryChecking");
                 ClaudeRecoveryResult? preview = await general.RunClaudeRecoveryAsync(dryRun: true);
                 ClaudeRecoveryResult? recovery = null;
-                if (preview is { Added: > 0 })
+                if (preview is { Completed: true, Added: > 0 })
                 {
                     FixStatus = _getString("ProviderFixHistoryRunning");
                     recovery = await general.RunClaudeRecoveryAsync(dryRun: false);
@@ -325,7 +325,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
                 {
                     done.Add(Format("ProviderFixHistoryFormat", recovery.Added));
                 }
-                else if (preview is null || (preview.Added > 0 && recovery is not { Completed: true }))
+                else if (preview is not { Completed: true } || (preview.Added > 0 && recovery is not { Completed: true }))
                 {
                     needsYou.Add(_getString("ProviderFixHistoryIncomplete"));
                 }

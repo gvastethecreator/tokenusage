@@ -62,11 +62,11 @@
   <data name="CompactWeekdaySunday.Text" xml:space="preserve"><value>Sun</value></data>
   <data name="CompactGlobalSummaryLabel" xml:space="preserve"><value>Observed cost</value></data>
   <data name="CompactLocalUsageLabel.Text" xml:space="preserve"><value>Local Usage</value></data>
-  <data name="CompactShareLabel.Text" xml:space="preserve"><value>Share by Provider</value></data>
+  <data name="CompactShareLabel.Text" xml:space="preserve"><value>Share of spend</value></data>
   <data name="CompactLiveQuotasLabel.Text" xml:space="preserve"><value>Live Quotas</value></data>
   <data name="CompactHeatmapTokens.Text" xml:space="preserve"><value>tokens</value></data>
-  <data name="CompactHeatmapLegendLow.Text" xml:space="preserve"><value>Low</value></data>
-  <data name="CompactHeatmapLegendHigh.Text" xml:space="preserve"><value>High</value></data>
+  <data name="CompactHeatmapPeak.Text" xml:space="preserve"><value>Daily peak</value></data>
+  <data name="UsageHeatmapBandFormat" xml:space="preserve"><value>Shade {0} of 4 · {1:N0}–{2:N0} tokens</value></data>
   <data name="CompactProviderCardLimitsTitle.Text" xml:space="preserve"><value>Official Limits</value></data>
   <data name="HeaderRefreshButton.AutomationProperties.Name" xml:space="preserve"><value>Refresh usage</value></data>
   <data name="HeaderOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Options</value></data>
@@ -89,9 +89,9 @@
   <data name="RefreshToolTipDateFormat" xml:space="preserve"><value>Updated {0}</value></data>
   <data name="SampleLoadingLabel.Text" xml:space="preserve"><value>Refreshing sample data…</value></data>
   <data name="EmptyTitle.Text" xml:space="preserve"><value>No providers yet</value></data>
-  <data name="EmptyBody.Text" xml:space="preserve"><value>Quota and spend will appear here when a supported local tool is available. This build has no data source connected.</value></data>
-  <data name="EmptyOpenOptionsButton.Content" xml:space="preserve"><value>Open options</value></data>
-  <data name="EmptyOpenOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Open options</value></data>
+  <data name="EmptyBody.Text" xml:space="preserve"><value>Check which local tools TokenUsage detects and what they need to report usage.</value></data>
+  <data name="EmptyOpenOptionsButton.Content" xml:space="preserve"><value>Check providers</value></data>
+  <data name="EmptyOpenOptionsButton.AutomationProperties.Name" xml:space="preserve"><value>Check providers</value></data>
   <data name="CloseWhenInactiveLabel.Text" xml:space="preserve"><value>Hide when inactive</value></data>
   <data name="CloseWhenInactiveToggle.AutomationProperties.Name" xml:space="preserve"><value>Hide when inactive</value></data>
   <data name="SampleBadge.Text" xml:space="preserve"><value>Sample</value></data>
@@ -492,9 +492,9 @@
   <data name="ClaudeQuotaUsedTokensFormat" xml:space="preserve"><value>{0} observed Claude tokens in this time range; pool attribution unknown</value></data>
   <data name="ProviderStatusClaudeQuotaSetup" xml:space="preserve"><value>Turn on Claude limits in Settings</value></data>
   <data name="DataCollectionBackgroundToggle.AutomationProperties.Name" xml:space="preserve"><value>Collect usage after each task</value></data>
-  <data name="DataCollectionRefreshLabel.Text" xml:space="preserve"><value>Refresh interval</value></data>
+  <data name="DataCollectionRefreshLabel.Text" xml:space="preserve"><value>Scheduled refresh</value></data>
   <data name="DataCollectionRefreshLabel.AutomationProperties.Name" xml:space="preserve"><value>Refresh interval while the app is open</value></data>
-  <data name="DataCollectionRefreshManual" xml:space="preserve"><value>Manual only</value></data>
+  <data name="DataCollectionRefreshManual" xml:space="preserve"><value>Off</value></data>
   <data name="DataCollectionRefresh15Minutes" xml:space="preserve"><value>Every 15 minutes</value></data>
   <data name="DataCollectionRefresh30Minutes" xml:space="preserve"><value>Every 30 minutes</value></data>
   <data name="DataCollectionRefresh60Minutes" xml:space="preserve"><value>Every hour</value></data>
@@ -612,9 +612,9 @@
   <data name="ClaudeOpenButton.Content" xml:space="preserve"><value>Open Claude</value></data>
   <data name="ClaudeRetryButton.Content" xml:space="preserve"><value>Retry limits</value></data>
   <data name="ClaudeRecoveryTitle.Text" xml:space="preserve"><value>Claude history</value></data>
-  <data name="ClaudeRecoveryDescription" xml:space="preserve"><value>Recover missing local usage from the last 400 days.</value></data>
+  <data name="ClaudeRecoveryDescription" xml:space="preserve"><value>Scan local Claude records without changing your history.</value></data>
   <data name="ClaudeRecoveryPreview.Content" xml:space="preserve"><value>Preview recovery</value></data>
-  <data name="ClaudeRecoveryStart.Content" xml:space="preserve"><value>Recover Claude history</value></data>
+  <data name="ClaudeRecoveryStart.Content" xml:space="preserve"><value>Add missing usage to history</value></data>
   <data name="ClaudeRecoveryCancel.Content" xml:space="preserve"><value>Cancel</value></data>
   <data name="ClaudeRecoveryProgressFormat" xml:space="preserve"><value>{0:N0} added · {1:N0} existing · {2:N0} excluded · {3:N0} MiB read · {4:N0} files pending</value></data>
   <data name="ClaudeRecoveryResultFormat" xml:space="preserve"><value>{0}: {1:N0} added · {2:N0} existing · {3:N0} excluded · {4:N0} MiB read. {5}</value></data>
@@ -675,7 +675,7 @@
   <data name="ReportVsPreviousFormat" xml:space="preserve"><value>{0} vs previous period</value></data>
   <data name="ReportKpiCost" xml:space="preserve"><value>Approximate spend</value></data>
   <data name="ReportCostComparisonIncomplete" xml:space="preserve"><value>Missing prices prevent comparison</value></data>
-  <data name="ReportCostDetailFormat" xml:space="preserve"><value>{0} · API list price, not an invoice</value></data>
+  <data name="ReportCostDetailFormat" xml:space="preserve"><value>{0} vs previous period · API list price, not an invoice</value></data>
   <data name="ReportKpiDaily" xml:space="preserve"><value>Daily average</value></data>
   <data name="ReportKpiPeakTokens" xml:space="preserve"><value>Peak token day</value></data>
   <data name="ReportKpiProviders" xml:space="preserve"><value>Active providers</value></data>
@@ -705,12 +705,12 @@
   <data name="ReportDailyTokensTitle" xml:space="preserve"><value>Tokens per day</value></data>
   <data name="ReportBucketedTokensTitle" xml:space="preserve"><value>Tokens by interval</value></data>
   <data name="ReportDailyComparisonLegend" xml:space="preserve"><value>Markers show the previous period</value></data>
-  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>Colors identify providers</value></data>
+  <data name="ReportModelHistoryLegend" xml:space="preserve"><value>Shades distinguish models from the same provider</value></data>
   <data name="ReportLeadingModels" xml:space="preserve"><value>Top 6 models by tokens</value></data>
   <data name="ReportModelFocus.AutomationProperties.Name" xml:space="preserve"><value>Model to display</value></data>
-  <data name="ReportModelLines.OnContent" xml:space="preserve"><value>By model</value></data>
-  <data name="ReportModelLines.OffContent" xml:space="preserve"><value>By provider</value></data>
-  <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Group bars by model</value></data>
+  <data name="ReportModelLines.OnContent" xml:space="preserve"><value>Chart by model</value></data>
+  <data name="ReportModelLines.OffContent" xml:space="preserve"><value>Chart by provider</value></data>
+  <data name="ReportModelLines.AutomationProperties.Name" xml:space="preserve"><value>Group chart by model instead of provider</value></data>
   <data name="ReportSectionTokens.Content" xml:space="preserve"><value>Tokens</value></data>
   <data name="ReportSectionCost.Content" xml:space="preserve"><value>Cost</value></data>
   <data name="ReportSectionLimits.Content" xml:space="preserve"><value>Limits</value></data>
@@ -728,29 +728,29 @@
   <data name="ReportInspectChart" xml:space="preserve"><value>Usage chart date details</value></data>
   <data name="ReportInspectChartHelp" xml:space="preserve"><value>Use the left and right arrow keys to inspect a date or interval.</value></data>
   <data name="ReportWhyTitle.Text" xml:space="preserve"><value>What drove the change in tokens?</value></data>
-  <data name="ReportWhyNote.Text" xml:space="preserve"><value>Largest token changes by agent and model</value></data>
+  <data name="ReportWhyNote.Text" xml:space="preserve"><value>Largest token changes by provider and model</value></data>
   <data name="ReportChangeSummaryFormat" xml:space="preserve"><value>{0}: {1} · {2}: {3} · Net change: {4} tokens</value></data>
-  <data name="ReportNoMovers" xml:space="preserve"><value>No change by agent or model.</value></data>
+  <data name="ReportNoMovers" xml:space="preserve"><value>No change by provider or model.</value></data>
   <data name="ReportPreviousPeriod" xml:space="preserve"><value>Previous</value></data>
   <data name="ReportThisPeriod" xml:space="preserve"><value>Current</value></data>
   <data name="ReportOther" xml:space="preserve"><value>Other</value></data>
-  <data name="ReportResetsTitle.Text" xml:space="preserve"><value>Recent resets</value></data>
+  <data name="ReportResetsTitle.Text" xml:space="preserve"><value>Current and previous cycles</value></data>
   <data name="ReportColumnQuota.Text" xml:space="preserve"><value>Quota</value></data>
   <data name="ReportColumnCycle.Text" xml:space="preserve"><value>Cycle</value></data>
-  <data name="ReportColumnEndUsed.Text" xml:space="preserve"><value>Used at close</value></data>
+  <data name="ReportColumnEndUsed.Text" xml:space="preserve"><value>Used</value></data>
   <data name="ReportColumnCycleTokens.Text" xml:space="preserve"><value>Cycle tokens</value></data>
   <data name="ReportColumnPerPoint.Text" xml:space="preserve"><value>Tokens per 1%</value></data>
   <data name="ReportColumnChange.Text" xml:space="preserve"><value>vs previous cycle</value></data>
-  <data name="ReportResetsNote.Text" xml:space="preserve"><value>Tokens per 1% falls when each quota point covers less work: a pricier model, more context, or a tighter provider limit. Local tokens cannot be assigned to one account, so account quotas show no tokens.</value></data>
+  <data name="ReportResetsNote.Text" xml:space="preserve"><value>Tokens per 1% shows how much work each quota point covered. “Shared” means local usage cannot be attributed to one account.</value></data>
   <data name="ReportCycleCurrentFormat" xml:space="preserve"><value>{0} – now</value></data>
   <data name="ReportCycleRangeFormat" xml:space="preserve"><value>{0} – {1}</value></data>
-  <data name="ReportNotAttributable" xml:space="preserve"><value>shared</value></data>
+  <data name="ReportNotAttributable" xml:space="preserve"><value>Shared</value></data>
   <data name="ReportPointsFormat" xml:space="preserve"><value>{0} pts</value></data>
   <data name="ReportWindowWeekly" xml:space="preserve"><value>weekly</value></data>
   <data name="ReportWindowWeeklyScoped" xml:space="preserve"><value>weekly · model</value></data>
   <data name="ReportWindowDaysFormat" xml:space="preserve"><value>{0} days</value></data>
-  <data name="ReportDetailTitle.Text" xml:space="preserve"><value>Detail</value></data>
-  <data name="ReportGroupAgent.Content" xml:space="preserve"><value>Agent</value></data>
+  <data name="ReportDetailTitle.Text" xml:space="preserve"><value>Token breakdown</value></data>
+  <data name="ReportGroupAgent.Content" xml:space="preserve"><value>Provider</value></data>
   <data name="ReportGroupModel.Content" xml:space="preserve"><value>Model</value></data>
   <data name="ReportGroupDay.Content" xml:space="preserve"><value>Day</value></data>
   <data name="ReportColumnName.Text" xml:space="preserve"><value>Name</value></data>
@@ -780,4 +780,17 @@
   <data name="DashboardAccountWindowVisibilityButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide this bar for this account</value></data>
   <data name="DashboardAccountVisibilityAutomationNameFormat" xml:space="preserve"><value>Show or hide {0}</value></data>
   <data name="DashboardAccountsAutomationNameFormat" xml:space="preserve"><value>Accounts for {0}</value></data>
+  <data name="CompactSpendProvider" xml:space="preserve"><value>{0} provider</value></data>
+  <data name="CompactSpendProviders" xml:space="preserve"><value>{0} providers</value></data>
+  <data name="SampleEmptyBody.Text" xml:space="preserve"><value>This sample has no providers. Refresh to reload the sample data.</value></data>
+  <data name="ClaudeRecoveryScope.Text" xml:space="preserve"><value>Preview missing usage from the last 400 days before adding it to local history.</value></data>
+  <data name="ClaudePreviewStopped" xml:space="preserve"><value>Preview stopped. No history was changed.</value></data>
+  <data name="ClaudePreviewProgressFormat" xml:space="preserve"><value>Preview · {0:N0} missing · {1:N0} existing · {2:N0} excluded · {3:N0} MiB read · {4:N0} files pending</value></data>
+  <data name="ClaudePreviewResultFormat" xml:space="preserve"><value>{0}: {1:N0} missing · {2:N0} existing · {3:N0} excluded · {4:N0} MiB read. No changes made. {5}</value></data>
+  <data name="OptionsGroupAlertsPaused.Text" xml:space="preserve"><value>Alerts paused · choices retained</value></data>
+  <data name="ShareCaptureFolderResetButton.AutomationProperties.Name" xml:space="preserve"><value>Reset screenshot folder</value></data>
+  <data name="ShareCaptureFolderResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restore the default screenshot folder</value></data>
+  <data name="ClaudeRetryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Refresh Claude quota readings. Requires account limits.</value></data>
+  <data name="ReportUsedFormat" xml:space="preserve"><value>{0} used</value></data>
+  <data name="ReportColumnDate" xml:space="preserve"><value>Date</value></data>
 </root>

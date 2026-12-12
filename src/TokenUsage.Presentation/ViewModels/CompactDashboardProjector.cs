@@ -198,9 +198,8 @@ public static class CompactDashboardProjector
             GetLimitsOnce("claude"),
             OtherLimitProviderIds.SelectMany(GetLimitsOnce).ToArray(),
             globalCostText,
-            hasCostData || lastActivity is not null || (isSampleMode && activeSample is not null)
-                ? globalCostText.Replace(" USD", "\nUSD", StringComparison.Ordinal)
-                : "—",
+            spendSlices.Length == 0 ? "—" : string.Format(CultureInfo.CurrentCulture,
+                getString(spendSlices.Length == 1 ? "CompactSpendProvider" : "CompactSpendProviders"), spendSlices.Length),
             string.Format(
                 CultureInfo.CurrentCulture,
                 getString("CompactGlobalFooterFormat"),

@@ -258,7 +258,7 @@ public sealed partial class MainPage : Page, IDisposable
             FlyoutSurfaceState.Loading => HeaderRefreshButton,
             FlyoutSurfaceState.Sample => HeaderRefreshButton,
             FlyoutSurfaceState.SampleUnavailable => SampleRetryButton,
-            _ => EmptyOpenOptionsButton,
+            _ => ViewModel.CanInspectProviders ? EmptyOpenOptionsButton : HeaderRefreshButton,
         };
 
         if (!target.Focus(FocusState.Programmatic) && remainingAttempts > 0)
@@ -266,6 +266,13 @@ public sealed partial class MainPage : Page, IDisposable
             _ = DispatcherQueue.TryEnqueue(
                 () => FocusPrimaryAction(remainingAttempts - 1, animatePanel: false));
         }
+    }
+
+    private void OnEmptyProvidersClicked(object sender, RoutedEventArgs e)
+    {
+        // Select the top-level tab directly so Back returns to the empty dashboard in one step.
+        OptionsSurfaceView.GetPrimaryAction(OptionsSection.Providers);
+        ViewModel.OpenOptionsCommand.Execute(null);
     }
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)

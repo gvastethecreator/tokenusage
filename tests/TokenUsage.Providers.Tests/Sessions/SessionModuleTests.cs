@@ -139,12 +139,16 @@ public sealed class SessionModuleTests
     {
         var surface = new GeneralOptionsViewModel(key => key);
         var context = new QueuedProgressContext();
+        int writes = 0;
         surface.BindClaudeActions(() => { }, () => Task.CompletedTask, (dryRun, progress, token) =>
         {
-            Assert.True(dryRun);
+            if (!dryRun) writes++;
             progress.Report("2 added");
-            return Task.FromResult(new ClaudeRecoveryResult("Preview: 2 added", 2, Completed: true));
+            return Task.FromResult(new ClaudeRecoveryResult(dryRun ? "Preview: 2 missing" : "2 added", 2, Completed: true));
         });
+        Assert.False(surface.RecoverClaudeHistoryCommand.CanExecute(null));
+        await surface.RecoverClaudeHistoryCommand.ExecuteAsync(null);
+        Assert.Equal(0, writes);
         SynchronizationContext? previous = SynchronizationContext.Current;
         Task command;
         try
@@ -156,7 +160,12 @@ public sealed class SessionModuleTests
         await command;
         context.Drain();
         Assert.False(surface.IsRecoveringClaudeHistory);
-        Assert.Equal("Preview: 2 added", surface.ClaudeRecoveryStatus);
+        Assert.Equal("Preview: 2 missing", surface.ClaudeRecoveryStatus);
+        Assert.Equal(0, writes);
+        Assert.True(surface.RecoverClaudeHistoryCommand.CanExecute(null));
+        await surface.RecoverClaudeHistoryCommand.ExecuteAsync(null);
+        Assert.Equal(1, writes);
+        Assert.False(surface.RecoverClaudeHistoryCommand.CanExecute(null));
     }
 
     [Fact]

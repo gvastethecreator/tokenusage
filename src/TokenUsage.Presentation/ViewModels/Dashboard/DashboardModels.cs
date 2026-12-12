@@ -105,6 +105,7 @@ public sealed record UsageHeatmapModel(
     public bool HasData => Cells.Count > 0;
 
     public string TotalTokensText => UsageValueFormatter.CompactTokens(Cells.Sum(cell => cell.TotalTokens));
+    public string PeakTokensText => UsageValueFormatter.CompactTokens(Cells.Count == 0 ? 0 : Cells.Max(cell => cell.TotalTokens));
 
     public string DateRangeText
     {

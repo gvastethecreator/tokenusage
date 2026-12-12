@@ -30,6 +30,13 @@ public sealed class ReportProjectionTests
         Assert.Equal(150, steps[^1].Tokens);
         Assert.Equal([40L, 20L, -10L], steps.Skip(1).SkipLast(1).Select(step => step.Tokens));
         Assert.Equal("gpt-a", steps[1].Detail);
+
+        UsageReport baseline = Report(("codex", "gpt-a", 10_000), ("claude", "opus", 10_000));
+        UsageReport close = Report(("codex", "gpt-a", 9_980), ("claude", "opus", 10_001));
+        var changes = ReportProjection.Rows(close, baseline, ReportGrouping.Agent, key => key);
+        Assert.Equal($"↑ <{0.1m:0.0}%", changes[0].Delta);
+        Assert.Equal($"-{0.2m:0.0}%", changes[1].Delta);
+        Assert.Equal(ReportTone.Down, changes[1].DeltaTone);
     }
 
     [Theory]

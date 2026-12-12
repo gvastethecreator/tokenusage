@@ -1,9 +1,7 @@
 namespace TokenUsage.App.ViewModels;
 
 /// <summary>
-/// Sizes provider carousels. The compact flyout is 480 DIPs, so a page of four
-/// equal tabs plus the two nav buttons is the layout that fits. Reports use
-/// the same four-tab page so the fifth provider always exposes navigation.
+/// Fits up to four equal tabs, reserving navigation when a page overflows.
 /// </summary>
 public static class ProviderTabCarouselLayout
 {
@@ -17,7 +15,8 @@ public static class ProviderTabCarouselLayout
     public static int PageSize(
         int providerCount,
         double carouselWidth,
-        int maximumPageSize = MaximumPageSize)
+        int maximumPageSize = MaximumPageSize,
+        double minimumItemWidth = MinimumItemWidth)
     {
         if (providerCount <= 0)
         {
@@ -38,12 +37,12 @@ public static class ProviderTabCarouselLayout
         for (int candidate = nextPageSize; candidate >= 1; candidate--)
         {
             bool needsNavigation = providerCount > candidate;
-            double availableWidth = carouselWidth
+            double availableWidth = carouselWidth - ViewportInset * 2
                 - (needsNavigation ? NavigationWidth : 0);
             double itemWidth = (
                 availableWidth - (candidate - 1) * Spacing)
                 / candidate;
-            if (itemWidth >= MinimumItemWidth || candidate == 1)
+            if (itemWidth >= minimumItemWidth || candidate == 1)
             {
                 return candidate;
             }
