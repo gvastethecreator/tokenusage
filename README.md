@@ -19,15 +19,29 @@ A Windows tray app that shows the tokens, cost, and quota of your AI coding tool
 
 It runs on Windows 10 version 1809 or later and includes .NET. The preview is unsigned, so Windows may show a publisher warning. Read the [Preview 10 release notes](docs/releases/0.0.1-preview.10.md).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/tray-overview.webp" />
-  <img src="docs/assets/screenshots/tray-overview-light.webp" alt="Tray view with token totals, daily bars, cost, and quota bars" width="520" />
-</picture>
+## Preview 10 in pictures
+
+The tray opens on the last 7 days. Switch to **Today** or **30 days** to update each provider’s totals and bars. Set your preferred range in **Options › Appearance › Default period**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/tray-overview.webp" />
+    <img src="docs/assets/screenshots/tray-overview-light.webp" alt="Seven-day tray dashboard showing 11.8M tokens across five coding tools" width="46%" align="middle" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/calendar.webp" />
+    <img src="docs/assets/screenshots/calendar-light.webp" alt="30-day calendar with daily token counts, 26 active days and a highlight for today" width="51%" align="middle" />
+  </picture>
+</p>
+
+The **30-day calendar** shows which days were busiest. In this example, December 10 peaked at 3.9M tokens. Open the report to see which tools contributed and how the week compares with the previous one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/report-overview.webp" />
-  <img src="docs/assets/screenshots/report-overview-light.webp" alt="Report with stacked token bars, cumulative usage, and tabs for Cost and Limits" />
+  <img src="docs/assets/screenshots/report-overview-light.webp" alt="Weekly report with daily totals by provider and markers for the previous week" />
 </picture>
+
+*Screenshots use sample data.* [Explore the cost and model reports](https://tokenusage.gvaste.dev/#screens).
 
 ## What you get
 

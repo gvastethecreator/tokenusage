@@ -3,167 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2eee6">
-  <meta name="description" content="TokenUsage is a Windows tray app that shows the tokens, cost, and quota of your AI coding tools. Your data stays on your computer.">
-  <title>TokenUsage — AI coding usage in your Windows tray</title>
-  <link rel="icon" href="assets/icon-light.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" href="assets/icon-dark.png" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Track tokens, costs and quota resets across 12 AI coding tools from your Windows tray. TokenUsage keeps usage history on your PC.">
+  <title>TokenUsage — AI tokens and costs in your Windows tray</title>
+  <link rel="canonical" href="https://tokenusage.gvaste.dev/">
+  <link rel="icon" href="assets/icon-dark.png">
   <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 1 1 11 3.1 8 8 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  </svg>
 
-  <header class="masthead">
-    <a class="brand" href="#top" aria-label="TokenUsage home">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/app-icon-dark.webp">
-        <img src="assets/app-icon-light.webp" alt="" width="34" height="34" decoding="async">
-      </picture>
-      <span>TokenUsage</span>
-    </a>
-    <nav aria-label="Primary navigation">
-      <a href="#tour">Tour</a>
+  <header>
+    <a class="brand" href="#top"><img src="assets/icon-dark.png" alt="" width="38" height="38">TokenUsage</a>
+    <nav aria-label="Main navigation">
+      <a href="#tour">Reports</a>
       <a href="#providers">Providers</a>
       <a href="#build">Build</a>
-      <a class="nav-strong" href="https://github.com/gvastethecreator/tokenusage">GitHub</a>
+      <a href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/README.md">Docs</a>
+      <a class="source" href="https://github.com/gvastethecreator/tokenusage">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true">●</span> Windows tray app · Preview 10</p>
-        <h1>Every local signal.<br><em>One honest reading.</em></h1>
-        <p class="hero-lead">See the tokens, cost, and quota of your AI coding tools from the Windows tray. No account. Your data stays on your computer.</p>
+    <section class="hero">
+      <div class="intro">
+        <a class="release" href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/releases/0.0.1-preview.10.md">
+          <span class="squares" aria-hidden="true"></span> New in Preview 10 <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <h1>AI tokens &amp; costs<br><em>in your Windows tray.</em></h1>
+        <p>Track usage across 12 AI coding tools. Check spending and quota resets at a glance. Your history stays on your PC.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/gvastethecreator/tokenusage/releases">Download Preview 10</a>
-          <a class="button" href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/README.md">Read the docs</a>
+          <a class="download" href="https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.10">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download Preview 10
+          </a>
+          <a class="link" href="#tour">Explore reports <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
         </div>
+        <p class="requirements">Windows 10 (1809) or later · x64 · Unsigned portable ZIP</p>
       </div>
-      <div class="signal-card" aria-label="TokenUsage product summary">
-        <div class="signal-head"><span>READOUT / 30 DAYS</span><strong>LOCAL</strong></div>
-        <p class="signal-value">$48.12 <small>USD</small></p>
-        <div class="signal-strip" aria-hidden="true">
-          <i class="codex"></i><i class="claude"></i><i class="grok"></i><i class="open"></i><i class="anti"></i>
+
+      <figure class="tray" aria-label="Tray screenshots with sample data">
+        <div class="stage">
+          <svg class="activity" aria-hidden="true" viewBox="0 0 800 700">
+            <defs>
+              <pattern id="cells" width="24" height="24" patternUnits="userSpaceOnUse">
+                <rect width="19" height="19" rx="4" fill="white"/>
+              </pattern>
+              <mask id="grid"><rect width="100%" height="100%" fill="url(#cells)"/></mask>
+              <pattern id="heat" width="240" height="192" patternUnits="userSpaceOnUse">
+                <rect width="100%" height="100%" opacity=".1"/>
+                <path opacity=".18" d="M0 0h24v72H0zm72 24h48v24H72zm72-24h24v24h-24zm72 24h24v48h-24zM24 96h48v24H24zm72-24h24v24H96zm0 72h48v24H96zm48-72h48v48h-48zm48 72h24v48h-24zM0 168h24v24H0z"/>
+                <path opacity=".41" d="M48 0h24v24H48zm96 24h24v24h-24zm48 48h24v24h-24zM72 96h24v48H72zm72 48h24v24h-24zM0 120h24v24H0z"/>
+                <path opacity=".65" d="M24 48h24v24H24zm168-24h24v24h-24zm-72 96h24v24h-24zm96 0h24v24h-24zM48 168h24v24H48z"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#heat)" mask="url(#grid)"/>
+          </svg>
+          <a class="shot" href="assets/screenshots/tray-overview.webp" aria-label="Enlarge tray screenshot">
+            <img src="assets/screenshots/tray-overview.webp" alt="Tray overview with seven-day token and cost totals and daily activity by tool" width="550" height="608" fetchpriority="high">
+          </a>
         </div>
-        <ul class="signal-list">
-          <li><span><b class="dot codex"></b>Codex</span><strong>25.6%</strong></li>
-          <li><span><b class="dot claude"></b>Claude</span><strong>46.6%</strong></li>
-          <li><span><b class="dot grok"></b>Grok Build</span><strong>14.8%</strong></li>
-          <li><span><b class="dot open"></b>OpenCode</span><strong>12.3%</strong></li>
-        </ul>
-        <p class="signal-note">Sample data · no account details</p>
-      </div>
+        <div class="controls" hidden>
+          <div class="switcher" role="group" aria-label="Tray view">
+            <button data-shot="tray-overview" aria-pressed="true">Overview</button>
+            <button data-shot="calendar" aria-pressed="false" data-caption="See daily token counts for the last 30 days." data-alt="30-day calendar showing daily token counts, total tokens and active days">Calendar</button>
+            <button data-shot="spend-distribution" aria-pressed="false" data-caption="Compare each tool’s share of spending." data-alt="Spending by tool with each tool’s share of the total cost">Spending</button>
+          </div>
+          <button class="theme" aria-label="Switch screenshots to light mode" title="Switch screenshots to light mode"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+          <button class="expand" aria-label="Enlarge tray screenshot" title="Enlarge tray screenshot"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+        <figcaption aria-live="polite">Sample data · <span>Set the tray to Today, 7 days or 30 days.</span></figcaption>
+      </figure>
     </section>
 
-    <section class="measurements" aria-label="Project facts">
-      <article><strong>3</strong><span>live quota sources</span></article>
-      <article><strong>12</strong><span>local readers</span></article>
-      <article><strong>0</strong><span>TokenUsage accounts</span></article>
-      <article><strong>4</strong><span>quota displays</span></article>
+    <section class="reports" id="tour">
+      <div class="heading">
+        <div>
+          <p class="eyebrow">Reports</p>
+          <h2>Where did the tokens go?</h2>
+        </div>
+        <p>Compare usage and spending by tool or model over 7, 30 or 90 days, or your full history.</p>
+      </div>
+      <figure aria-label="Report screenshots with sample data">
+        <div class="controls" hidden>
+          <div class="switcher" role="group" aria-label="Report view">
+            <button data-shot="report-overview" aria-pressed="true">Tokens</button>
+            <button data-shot="report-cost" aria-pressed="false" data-alt="Cost report with daily spending and costs by tool">Cost</button>
+            <button data-shot="report-models" aria-pressed="false" data-alt="Report showing usage by AI model">Models</button>
+          </div>
+          <button class="theme" aria-label="Switch screenshots to light mode" title="Switch screenshots to light mode"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+          <button class="expand" aria-label="Enlarge report screenshot" title="Enlarge report screenshot"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+        <a class="shot" href="assets/screenshots/report-overview.webp" aria-label="Enlarge report screenshot">
+          <img src="assets/screenshots/report-overview.webp" alt="Daily token counts by provider with markers for the previous period" width="1584" height="752" loading="lazy">
+        </a>
+        <figcaption>Sample data · Costs may exclude tokens without a known price. <a href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/PRICING.md">How pricing works</a></figcaption>
+      </figure>
     </section>
 
-    <section class="section tour" id="tour">
-      <div class="section-heading">
-        <p class="eyebrow">01 / Product tour</p>
-        <h2>Quick enough for the tray.<br>Deep enough for a report.</h2>
-        <p>Captures from a Windows x64 build with synthetic data.</p>
-      </div>
-      <div class="capture-grid">
-        <figure class="capture">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/tray-overview.webp">
-            <img src="assets/screenshots/tray-overview-light.webp" alt="Tray view with token totals, daily bars, cost, and quota bars" width="520" decoding="async">
-          </picture>
-          <figcaption><b>A</b><span>Tray view</span><small>Tokens, cost, quota</small></figcaption>
-        </figure>
-        <figure class="capture">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/spend-distribution.webp">
-            <img src="assets/screenshots/spend-distribution-light.webp" alt="Spend donut with token counts, cost, and share by provider" width="520" decoding="async">
-          </picture>
-          <figcaption><b>B</b><span>Distribution</span><small>Cost share by tool</small></figcaption>
-        </figure>
-        <figure class="capture">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/appearance-settings.webp">
-            <img src="assets/screenshots/appearance-settings-light.webp" alt="Appearance options for theme, backdrop, intensity, surface tint, and compact limits" width="520" decoding="async">
-          </picture>
-          <figcaption><b>C</b><span>Appearance</span><small>Backdrop, tint, quota display</small></figcaption>
-        </figure>
-        <figure class="capture">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/provider-coverage.webp">
-            <img src="assets/screenshots/provider-coverage-light.webp" alt="Data sources with provider status and a refresh button in the header" width="520" decoding="async">
-          </picture>
-          <figcaption><b>D</b><span>Provider coverage</span><small>Status and Fix issues</small></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section principles" id="providers">
-      <div class="section-heading">
-        <p class="eyebrow">02 / Data contract</p>
-        <h2>Missing data stays missing.</h2>
-        <p>Reported, estimated, stale, partial, and missing values stay separate. TokenUsage never invents activity.</p>
-      </div>
-      <div class="principle-grid">
-        <article>
-          <span class="index">A</span>
-          <h3>Bounded readers</h3>
-          <p>Each reader uses the smallest local or official source. Prompts, conversations, commands, and credentials stay out.</p>
-        </article>
-        <article>
-          <span class="index">B</span>
-          <h3>Independent signals</h3>
-          <p>Quota, usage, cost, freshness, and reset times stay apart. No single score hides the details.</p>
-        </article>
-        <article>
-          <span class="index">C</span>
-          <h3>Local by default</h3>
-          <p>No TokenUsage account. Claude quota, updates, and telemetry stay off until you turn them on.</p>
-        </article>
-      </div>
-      <div class="provider-line" aria-label="Active local providers">
-        <span>Active readers</span>
-        <ul>
-          <li>Codex</li><li>Claude Code</li><li>Cursor</li><li>Grok Build</li><li>GitHub Copilot</li><li>OpenCode</li><li>ZCode</li><li>Antigravity</li><li>Amp</li><li>Mux</li><li>Goose</li><li>Hermes</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section build" id="build">
+    <section class="details" id="providers">
       <div>
-        <p class="eyebrow">03 / Build</p>
-        <h2>Native Windows.<br>No web shell.</h2>
-        <p>C#, WinUI 3, and the Windows App SDK, with a CLI that prints text or versioned JSON.</p>
+        <p class="eyebrow">Providers</p>
+        <h2>12 tools, one history.</h2>
+        <p>Each tool shares different details. TokenUsage labels estimates and leaves gaps when data is missing.</p>
+        <a class="link" href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/PROVIDER-MATRIX.md">Compare provider coverage <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <div class="terminal" aria-label="PowerShell build commands">
-        <div class="terminal-head"><span>POWERSHELL</span><span>X64 · RELEASE</span></div>
-        <pre><code><span>PS&gt;</span> .\BuildAndRun.ps1 `
-  src\TokenUsage.App\TokenUsage.App.csproj `
+      <ul>
+        <li>Codex</li><li>Claude Code</li><li>GitHub Copilot</li>
+        <li>OpenCode</li><li>Cursor</li><li>Grok Build CLI</li>
+        <li>Antigravity</li><li>Amp</li><li>Goose</li>
+        <li>Hermes</li><li>Mux / Xum</li><li>ZCode</li>
+      </ul>
+    </section>
+
+    <section class="details">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2>No account required.</h2>
+      </div>
+      <div>
+        <p>TokenUsage stores usage totals on your PC. It leaves prompts, responses, commands and account IDs out of your history.</p>
+        <p>Claude quota checks, automatic updates, local API access and telemetry are off until you enable them.</p>
+        <a class="link" href="https://github.com/gvastethecreator/tokenusage/blob/main/PRIVACY.md">Privacy policy <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section class="details" id="build">
+      <div>
+        <p class="eyebrow">Build</p>
+        <h2>Native to Windows.</h2>
+        <p>Built with C#, WinUI 3 and the Windows App SDK. The included CLI outputs text or versioned JSON.</p>
+        <a class="link" href="https://github.com/gvastethecreator/tokenusage/blob/main/CONTRIBUTING.md">Build from source <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="terminal">
+        <p>PowerShell <span>x64 · Release</span></p>
+        <pre><code>.\BuildAndRun.ps1 `
+  src\TokenUsage.App\<wbr>TokenUsage.App.csproj `
   -SkipRun /p:Platform=x64
 
-<span>PS&gt;</span> .\scripts\check.ps1 `
+.\scripts\check.ps1 `
   -Platform x64 -Configuration Release</code></pre>
       </div>
     </section>
   </main>
 
   <footer>
-    <div>
-      <strong>TokenUsage</strong>
-      <p>AI coding usage in your Windows tray.</p>
-    </div>
-    <div class="footer-links">
+    <a class="brand" href="#top"><img src="assets/icon-dark.png" alt="" width="32" height="32">TokenUsage</a>
+    <p>MIT · English UI</p>
+    <nav aria-label="Project links">
       <a href="https://github.com/gvastethecreator/tokenusage">Source</a>
       <a href="https://github.com/gvastethecreator/tokenusage/releases">Releases</a>
       <a href="https://github.com/gvastethecreator/tokenusage/blob/main/docs/README.md">Docs</a>
       <a href="https://github.com/gvastethecreator/tokenusage/issues">Issues</a>
       <a href="https://github.com/sponsors/gvastethecreator">Sponsor</a>
       <a href="https://ko-fi.com/gvaste">Ko-fi</a>
-    </div>
-    <p class="license">MIT · English UI · Local-first</p>
+    </nav>
   </footer>
+
+  <dialog aria-label="Enlarged screenshot">
+    <form method="dialog">
+      <a class="link" target="_blank" rel="noopener">Open full size <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button autofocus>Close <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </form>
+    <img alt="">
+  </dialog>
 </body>
 </html>
