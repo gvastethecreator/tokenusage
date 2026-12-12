@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-11",
+  "updatedOn": "2026-12-12",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "Commit tagged v0.0.1-preview.10",
@@ -62,6 +62,15 @@
       "result": "Existing automated checks pass for source failures, missing data, retained history, account cache isolation, and exhausted quota semantics. No retention code change was needed.",
       "nextAction": "Observe a failed Codex refresh and an exhausted quota in the running app, including the freshness state and the next successful refresh.",
       "limit": "Automated checks do not establish native runtime acceptance."
+    },
+    {
+      "id": "winui-capture-review-2026-12-12",
+      "status": "open",
+      "title": "Clarify quota and report values and fit long provider names",
+      "result": "Reviewed 23 existing WinUI scenarios. See docs/UI_REVIEW_PLAN.md for evidence, priorities and acceptance criteria.",
+      "nextAction": "Start with T1–T3, then address label fit and the remaining items in order. Share enlarged-text checks with claude-history-reports-2026-10-05.",
+      "limit": "Planning only. Verify capture-specific risks before changing product behavior. Use synthetic data and preserve the compact panel height.",
+      "reviewedOn": "2026-12-12"
     },
     {
       "id": "stable-signed-release",
