@@ -21,11 +21,8 @@ commits, branches, remote writes, installation, and release. Previous entries in
    Identify which provider releases prompted the pass and preserve existing work.
 2. Use `TokenUsage.slnx` and the current provider catalog as the inventory. Do not
    copy a fixed list of providers or package versions into this skill.
-3. Read the relevant sections of the sources below. Before product edits, use
-   `docs/codemap/codemap.lock` and the affected map section to find callers,
-   dependencies, tests, and flows. Treat incomplete static analysis as incomplete.
-   If the required map is stale or cannot answer the impact question, use the
-   available `maintain-code-map` skill.
+3. Read the relevant sections of the sources below. Before product edits, search
+   the code to find callers, dependencies, tests, and flows.
 4. Reuse `tasks.json` and the related working record for a maintenance run that
    needs tracking. Keep evidence, decisions, valid checks, blockers, and the next
    action together. Do not create a second tracker or a report for a small edit.
@@ -153,8 +150,7 @@ do not use zero writes as the acceptance criterion.
   path, command, and formatting checks instead of product builds.
 - Update provider coverage, pricing, storage, or dependency docs only where the
   change affects their reader. Keep the existing tracker current for a full
-  pass. When architecture boundaries or major flows change, update
-  `codemap.json`, `codemap.md`, `codemap.html`, and `codemap.lock` together.
+  pass.
 - Inspect the final scope for missed files and scratch artifacts. Summarize
   provider/package versions changed, defects fixed, measured improvements,
   checks and results, deferred updates, and remaining risks. If nothing needs

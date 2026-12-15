@@ -1,8 +1,5 @@
 # Agent notes
 
-- Read `docs/codemap/codemap.md` first for modules, dependencies, and flows.
-  Refresh `docs/codemap/codemap.{json,md,html,lock}` together after structural
-  changes. Search skips the large generated files through `.ignore`.
 - `tasks.json` holds open and in-review work. Closed tasks are archived outside
   the repository.
 - The required gate is `.\scripts\check.ps1 -Platform x64 -Configuration Release`.

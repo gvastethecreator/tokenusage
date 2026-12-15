@@ -16,7 +16,6 @@ The [main README](../README.md) covers download, providers, and privacy in short
 - [Contributor testing guide](CONTRIBUTOR-TESTING.md): the evidence each kind of change needs.
 - [Release procedure](RELEASING.md): portable ZIP and signed MSIX publication, and automatic updates.
 - [Dependency maintenance](DEPENDENCY_UPDATES.md): package sources, update checks, and audit commands.
-- [Code map](codemap/codemap.md): generated source inventory and dependencies.
 - [App icon sources](design/icon/): master SVGs per size and the asset generator.
 - [Microsoft Store submission](store/README.md): Partner Center identity, listing copy, and certification notes.
 - [TokenUsage maintenance skill](../.agents/skills/tokenusage-maintenance/SKILL.md): `$tokenusage-maintenance` for provider releases, dependencies, and reviews.

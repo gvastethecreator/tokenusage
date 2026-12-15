@@ -38,12 +38,6 @@ __pycache__/
 *.user
 *.suo
 
-# Code map publication scratch; the four published artifacts stay tracked.
-docs/codemap/.staging/
-docs/codemap/.review/
-docs/codemap/.publication/
-docs/codemap/.publisher.lock
-
 # Windows SDK packages and generated files
 .winapp
 
