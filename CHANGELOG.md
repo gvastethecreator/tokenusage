@@ -2,14 +2,15 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
-## 0.0.1 Preview 12 — Unsigned portable
+## 0.0.1 Preview 13 — Unsigned portable
 
 Released 2026-12-17.
 
 - Read local Devin request usage from the Devin CLI/Desktop database. Count copied branch requests once and separate cache-read and cache-creation tokens. Cost stays unavailable because local records carry no USD price and Devin credits and ACU are not USD.
 - Keep the local usage source label accurate as more tools are added.
+- Show the dashboard even when every recorded request has tokens but no price.
 
-Read the [Preview 12 release notes](docs/releases/0.0.1-preview.12.md).
+Read the [Preview 13 release notes](docs/releases/0.0.1-preview.13.md).
 
 ## 0.0.1 Preview 11 — Unsigned portable
 

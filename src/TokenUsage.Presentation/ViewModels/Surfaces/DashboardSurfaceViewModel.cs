@@ -913,8 +913,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
             && session.GetQuota("claude").Snapshot is null
             && CliQuotaDashboardProjector.ProviderIds.All(id => session.GetQuota(id).Snapshot is null)
             && session.HasLocalUsage
-            && (session.RawLocalUsage is null
-                || session.RawLocalUsage.SpendBreakdown.AgentSlices.Count == 0))
+            && !HasLocalDashboardContent)
         {
             if (!session.HasPublished && _lastCodexOutcome is not null)
             {
@@ -940,6 +939,10 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         ArgumentNullException.ThrowIfNull(update);
         return _alertNotifications.DeliverAsync(update.Alerts);
     }
+
+    // An unpriced model has a usage row but no slice in the spending chart.
+    private bool HasLocalDashboardContent =>
+        _hasLocalUsage && _rawLocalUsage?.SpendBreakdown.HasContent == true;
 
     private bool PublishCombinedLiveDashboard(bool reveal)
     {
@@ -969,10 +972,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
                 providers.Add(CliQuotaDashboardProjector.Create(snapshot, _liveSession.Clock, _getString, quota.Outcome));
         }
 
-        IReadOnlyList<SpendSlice> spendSlices = _hasLocalUsage && _rawLocalUsage is not null
-            ? _rawLocalUsage.SpendBreakdown.AgentSlices
-            : [];
-        if (providers.Count == 0 && spendSlices.Count == 0 && AccountQuotas.Count == 0 && !HasGrokQuota)
+        if (providers.Count == 0 && !HasLocalDashboardContent && AccountQuotas.Count == 0 && !HasGrokQuota)
         {
             return false;
         }
@@ -1001,9 +1001,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         }
 
         _hasPublishedDashboard = false;
-        if (!IsSampleModeEnabled
-            && _hasLocalUsage
-            && _rawLocalUsage?.SpendBreakdown.AgentSlices.Count > 0)
+        if (!IsSampleModeEnabled && HasLocalDashboardContent)
         {
             _ = PublishCombinedLiveDashboard(reveal: true);
             return;

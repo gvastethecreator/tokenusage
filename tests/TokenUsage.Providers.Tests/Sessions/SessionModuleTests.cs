@@ -486,7 +486,7 @@ public sealed class SessionModuleTests
             new LocalUsageCoordinator(
                 Path.Combine(folder.Root, "usage.db"),
                 [
-                    new SingleCodexUsageSource(clock),
+                    new LocalUsageSource(clock),
                     new EmptyRootDetectingUsageSource("opencode", isRootAvailable: true),
                     new EmptyRootDetectingUsageSource("grok", isRootAvailable: false),
                 ],
@@ -554,8 +554,10 @@ public sealed class SessionModuleTests
         Assert.Contains("Unpriced usage", surface.SelectedProviderCoverageHintText);
     }
 
-    [Fact]
-    public async Task FirstInstallWithNoToolInstalledListsNoProviderAndSaysSo()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FirstInstallDistinguishesUnpricedUsageFromNoToolInstalled(bool hasDevin)
     {
         using var folder = new TemporaryFolder();
         var clock = new FixedTimeProvider(
@@ -580,7 +582,9 @@ public sealed class SessionModuleTests
             new LocalUsageCoordinator(
                 Path.Combine(folder.Root, "usage.db"),
                 [
-                    new EmptyRootDetectingUsageSource("codex", isRootAvailable: false),
+                    hasDevin
+                        ? new LocalUsageSource(clock, "devin", unpricedOnly: true)
+                        : new EmptyRootDetectingUsageSource("codex", isRootAvailable: false),
                     new EmptyRootDetectingUsageSource("opencode", isRootAvailable: false),
                 ],
                 clock));
@@ -600,6 +604,17 @@ public sealed class SessionModuleTests
         await surface.RefreshCommand.ExecuteAsync(null);
 
         Assert.True(surface.HasProviderDetection);
+        if (hasDevin)
+        {
+            Assert.Equal(FlyoutSurfaceState.Sample, surface.ResultSurface);
+            DashboardProviderSummary provider = Assert.Single(surface.ProviderSummaries);
+            Assert.Equal("devin", provider.ProviderId);
+            Assert.Equal(165, provider.TotalTokens);
+            Assert.True(provider.HasUnpricedData);
+            Assert.Empty(surface.GlobalSpendSlices);
+            return;
+        }
+
         Assert.True(surface.HasNoDetectedProviders);
         Assert.Empty(surface.ProviderSummaries);
         Assert.Equal("ProvidersUndetectedTitle", surface.UnavailableTitle);
@@ -632,7 +647,7 @@ public sealed class SessionModuleTests
             appSession,
             new LocalUsageCoordinator(
                 Path.Combine(folder.Root, "usage.db"),
-                new SingleCodexUsageSource(clock),
+                new LocalUsageSource(clock),
                 clock));
         using var surface = new DashboardSurfaceViewModel(
             new SampleDashboardSession(new SampleRefreshCoordinator(
@@ -729,7 +744,7 @@ public sealed class SessionModuleTests
             appSession,
             new LocalUsageCoordinator(
                 Path.Combine(folder.Root, "usage.db"),
-                new SingleCodexUsageSource(clock),
+                new LocalUsageSource(clock),
                 clock));
         using var surface = new DashboardSurfaceViewModel(
             new SampleDashboardSession(new SampleRefreshCoordinator(
@@ -897,9 +912,9 @@ public sealed class SessionModuleTests
                 UsageSourceReadStatus.NoData));
     }
 
-    private sealed class SingleCodexUsageSource(TimeProvider clock) : IUsageEventSource
+    private sealed class LocalUsageSource(TimeProvider clock, string agentId = "codex", bool unpricedOnly = false) : IUsageEventSource
     {
-        public AgentId AgentId { get; } = new("codex");
+        public AgentId AgentId { get; } = new(agentId);
 
         public SourceKind SourceKind => SourceKind.Synthetic;
 
@@ -914,9 +929,9 @@ public sealed class SessionModuleTests
                     clock.GetUtcNow(),
                     "UTC",
                     new TokenBreakdown(100, 10, 0, 0, 0),
-                    CostObservation.ProviderReported(1m),
+                    unpricedOnly ? CostObservation.Unavailable() : CostObservation.ProviderReported(1m),
                     "test-v1",
-                    CoverageKind.Partial),
+                    unpricedOnly ? CoverageKind.Unpriced : CoverageKind.Partial),
                 new UsageEvent(
                     new UsageEventKey(new string('b', 64)),
                     AgentId,
