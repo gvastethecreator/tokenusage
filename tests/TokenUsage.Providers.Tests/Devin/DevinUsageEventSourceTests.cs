@@ -15,6 +15,7 @@ public sealed class DevinUsageEventSourceTests
         using var folder = new TemporaryFolder();
         string databasePath = Path.Combine(folder.Path, "sessions.db");
         CreateDatabase(databasePath);
+        InsertMessage(databasePath, "session", "node-user", """{"role":"user"}""");
         InsertMessage(databasePath, "session-private-id", "node-1", AssistantMessage(
             "message-private-id",
             "request-private-id",
@@ -71,6 +72,11 @@ public sealed class DevinUsageEventSourceTests
         Assert.Equal(UsageComponentAvailability.Measured, usageEvent.DetailMetadata.CacheWrite);
         Assert.DoesNotContain("session-private-id", usageEvent.EventKey.Value, StringComparison.Ordinal);
         Assert.DoesNotContain("request-private-id", usageEvent.EventKey.Value, StringComparison.Ordinal);
+
+        var bounded = new DevinUsageEventSource("UTC", databasePathOverride: databasePath, maximumRows: 1);
+        UsageSourceReadResult truncated = await bounded.ReadAsync();
+        Assert.Empty(truncated.Events);
+        Assert.Equal(UsageSourceReadStatus.Partial, truncated.Status);
     }
 
     [Fact]
@@ -88,6 +94,9 @@ public sealed class DevinUsageEventSourceTests
         InsertMessage(databasePath, "session", "node-missing-context", AssistantMessage(
             "message-missing-context", "request-missing-context", "swe-2-medium", "stop", input: 10, output: 2, cacheRead: 0, contextInput: null));
         InsertMessage(databasePath, "session", "node-invalid-json", "{");
+        InsertMessage(databasePath, "session", "node-boolean", AssistantMessage(
+            "message-boolean", "request-boolean", "swe-2-medium", "stop", input: 1, output: 2, cacheRead: 0, contextInput: 1)
+            .Replace("\"input_tokens\":1", "\"input_tokens\":true", StringComparison.Ordinal));
 
         UsageSourceReadResult result = await new DevinUsageEventSource("UTC", databasePathOverride: databasePath).ReadAsync();
 
@@ -95,6 +104,7 @@ public sealed class DevinUsageEventSourceTests
         Assert.Equal(UsageSourceIssueKind.PartialScan, result.Issue);
         UsageEvent usageEvent = Assert.Single(result.Events);
         Assert.Equal(new TokenBreakdown(10, 2, 0, 5, 0), usageEvent.Tokens);
+        Assert.Equal(UsageComponentAvailability.Unavailable, usageEvent.DetailMetadata.CacheWrite);
         Assert.Equal("swe-2", usageEvent.ModelId.Value);
         Assert.Equal("medium", usageEvent.ReasoningEffort);
     }

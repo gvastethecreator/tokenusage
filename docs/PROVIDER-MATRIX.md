@@ -324,15 +324,18 @@ claude-swap and code-swap accounts show the email their switcher lists.
 
 ## Other local sources
 
-**Devin** reads `%APPDATA%\devin\cli\sessions.db` in read-only mode. The SQL
-query uses SQLite JSON extraction to project only request/message IDs,
-timestamps, model names, and numeric token counters from `message_nodes`.
+**Devin** (experimental) reads `%APPDATA%\devin\cli\sessions.db` in read-only
+mode. The reader combines accounts in that file without assigning usage to
+individual accounts. It checks up to 500,000 nodes, including non-assistant
+messages, and marks a truncated scan partial. The SQL query projects only
+request/message IDs, timestamps, model names, completion state, and token counters.
 Message text, tool calls, workspace paths, prompts, credentials, and session
 metadata are not selected. Devin copies the same assistant request across
 conversation branches; TokenUsage counts one copy by request or message ID,
 and a conflicting copy makes the scan partial. Rows without final input/output
 counters are treated as unfinished generations. Input excludes cache-read
-and cache-creation tokens when `context_input_tokens` confirms that split;
+and cache-creation tokens when `context_input_tokens` confirms that split.
+Missing cache counters are unavailable, not measured zeros;
 a missing or conflicting context total makes the row malformed. Reasoning
 tokens are not exposed by the checked format. Devin credits and
 ACU are not converted to USD. The reader accepts `schema_compat_version` 0

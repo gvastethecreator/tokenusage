@@ -153,6 +153,7 @@ public sealed class DevinUsageEventSource :
         {
             DataSource = _databasePath,
             Mode = SqliteOpenMode.ReadOnly,
+            DefaultTimeout = 1,
             Cache = SqliteCacheMode.Private,
             Pooling = false,
         };
@@ -175,28 +176,35 @@ public sealed class DevinUsageEventSource :
                 UsageSourceIssueKind.UnsupportedSchema);
         }
 
-        bool isPartial = CountInvalidJsonRows(connection, cancellationToken) > 0;
+        bool isPartial = false;
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = """
+            WITH bounded AS (
+              SELECT CASE WHEN NOT coalesce(json_valid(chat_message), 0) THEN '{}'
+                          WHEN json_extract(chat_message, '$.role') = 'assistant' THEN chat_message
+                     END AS chat_message,
+                     created_at
+              FROM message_nodes
+              ORDER BY rowid
+              LIMIT $limit
+            )
             SELECT
               json_type(chat_message, '$.metadata.metrics'),
               json_extract(chat_message, '$.message_id'),
               json_extract(chat_message, '$.metadata.request_id'),
               json_extract(chat_message, '$.metadata.created_at'),
               created_at,
-              json_extract(chat_message, '$.metadata.generation_model'),
+              CASE WHEN json_type(chat_message, '$.metadata.generation_model') = 'text'
+                   THEN json_extract(chat_message, '$.metadata.generation_model') END,
               json_extract(chat_message, '$.metadata.finish_reason'),
               json_extract(chat_message, '$.metadata.started_generation_at'),
-              json_extract(chat_message, '$.metadata.metrics.input_tokens'),
-              json_extract(chat_message, '$.metadata.metrics.output_tokens'),
-              json_extract(chat_message, '$.metadata.metrics.cache_read_tokens'),
-              json_extract(chat_message, '$.metadata.metrics.cache_creation_tokens'),
-              json_extract(chat_message, '$.metadata.metrics.context_input_tokens')
-            FROM message_nodes
-            WHERE json_valid(chat_message)
-              AND json_extract(chat_message, '$.role') = 'assistant'
-            ORDER BY rowid
-            LIMIT $limit
+              nullif(chat_message -> '$.metadata.metrics.input_tokens', 'null'),
+              nullif(chat_message -> '$.metadata.metrics.output_tokens', 'null'),
+              nullif(chat_message -> '$.metadata.metrics.cache_read_tokens', 'null'),
+              nullif(chat_message -> '$.metadata.metrics.cache_creation_tokens', 'null'),
+              nullif(chat_message -> '$.metadata.metrics.context_input_tokens', 'null'),
+              chat_message IS NULL AS skip_non_assistant
+            FROM bounded
             """;
         command.Parameters.AddWithValue("$limit", checked(_maximumRows + 1L));
         using CancellationTokenRegistration registration = cancellationToken.Register(command.Cancel);
@@ -210,6 +218,12 @@ public sealed class DevinUsageEventSource :
             {
                 isPartial = true;
                 break;
+            }
+
+            // Non-assistant nodes consume the scan budget. Invalid JSON has no metrics and fails validation.
+            if (reader.GetBoolean(13))
+            {
+                continue;
             }
 
             if (!TryReadEvent(reader, out UsageEvent? usageEvent))
@@ -277,19 +291,6 @@ public sealed class DevinUsageEventSource :
         };
     }
 
-    private static int CountInvalidJsonRows(SqliteConnection connection, CancellationToken cancellationToken)
-    {
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT COUNT(*)
-            FROM message_nodes
-            WHERE chat_message IS NULL OR json_valid(chat_message) = 0
-            """;
-        using CancellationTokenRegistration registration = cancellationToken.Register(command.Cancel);
-        object? value = command.ExecuteScalar();
-        return value is long count && count > 0 ? (int)Math.Min(count, int.MaxValue) : 0;
-    }
-
     private bool TryReadEvent(SqliteDataReader reader, out UsageEvent? usageEvent)
     {
         usageEvent = null;
@@ -321,18 +322,13 @@ public sealed class DevinUsageEventSource :
         if (!TryOptionalToken(reader, 8, out long input)
             || !TryOptionalToken(reader, 9, out long output)
             || !TryOptionalToken(reader, 10, out long cacheRead)
-            || !TryOptionalToken(reader, 11, out long cacheWrite)
-            || input > MaximumPlausibleTokens
-            || output > MaximumPlausibleTokens
-            || cacheRead > MaximumPlausibleTokens
-            || cacheWrite > MaximumPlausibleTokens)
+            || !TryOptionalToken(reader, 11, out long cacheWrite))
         {
             return false;
         }
 
         if (IsNull(reader.GetValue(12))
             || !TryOptionalToken(reader, 12, out long contextInput)
-            || contextInput > MaximumPlausibleTokens
             || contextInput != checked(input + cacheRead + cacheWrite))
         {
             return false;
@@ -361,8 +357,8 @@ public sealed class DevinUsageEventSource :
             input: UsageComponentAvailability.Measured,
             output: UsageComponentAvailability.Measured,
             reasoning: UsageComponentAvailability.Unavailable,
-            cacheRead: UsageComponentAvailability.Measured,
-            cacheWrite: UsageComponentAvailability.Measured);
+            cacheRead: reader.IsDBNull(10) ? UsageComponentAvailability.Unavailable : UsageComponentAvailability.Measured,
+            cacheWrite: reader.IsDBNull(11) ? UsageComponentAvailability.Unavailable : UsageComponentAvailability.Measured);
         usageEvent = new UsageEvent(
             new UsageEventKey(Hash($"devin\0message-metrics-v1\0{identity}")),
             AgentId,
@@ -412,23 +408,9 @@ public sealed class DevinUsageEventSource :
             return true;
         }
 
-        object raw = reader.GetValue(ordinal);
-        bool converted = raw switch
-        {
-            long number => Assign(number, out value),
-            int number => Assign(number, out value),
-            double number when double.IsInteger(number) && number <= long.MaxValue => Assign((long)number, out value),
-            string text when long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long number) =>
-                Assign(number, out value),
-            _ => false,
-        };
-        return converted && value >= 0;
-    }
-
-    private static bool Assign(long source, out long destination)
-    {
-        destination = source;
-        return true;
+        // SQLite -> preserves JSON types: true and "1" must not become one token.
+        return long.TryParse(reader.GetString(ordinal), NumberStyles.None, CultureInfo.InvariantCulture, out value)
+            && value <= MaximumPlausibleTokens;
     }
 
     private static bool IsNull(object value) => value is null or DBNull;
