@@ -4,7 +4,7 @@ TokenUsage separates observed local usage, account readings, and quota.
 Missing data stays missing; the app does not create sample activity.
 
 The [provider catalog](../src/TokenUsage.Providers/Catalog/ProviderModuleCatalog.cs)
-lists the twelve tools TokenUsage reads. Each one has a bounded local reader.
+lists the thirteen tools TokenUsage reads. Each one has a bounded local reader.
 A provider without a working reader is not listed.
 
 ## Compatibility review
@@ -91,6 +91,7 @@ display. These checks used published source and release notes.
 |---|---|---|---|
 | Codex | Official local `app-server` and bounded session logs | Reported or estimated; account-day totals remain separate | Official account limits for a suitable ChatGPT account |
 | Claude | Claude Code project logs | Reported or estimated; excludes sessions that were not saved | Opt-in account usage; private endpoint used by Claude Code |
+| Devin | Read-only numeric JSON projection from the CLI/Desktop `sessions.db` | Per-request tokens; local records carry no USD price, and credits/ACU are not USD | No common source |
 | Cursor (Grok Build desktop) | Read-only numeric projection from `state.vscdb` | Per-turn counters when present; context estimate otherwise | Unavailable through this local source |
 | GitHub Copilot | VS Code chat session snapshots and operation logs | Partial tokens and recorded credits before plan allowances | Experimental monthly quota from GitHub's Copilot user endpoint, signed in through the GitHub CLI |
 | Grok Build CLI | Unified log and session usage snapshots | Reported or estimated; source precedence prevents double counting | Experimental quota from `grok usage --json` |
@@ -322,6 +323,23 @@ values read along the way are dropped at once.
 claude-swap and code-swap accounts show the email their switcher lists.
 
 ## Other local sources
+
+**Devin** reads `%APPDATA%\devin\cli\sessions.db` in read-only mode. The SQL
+query uses SQLite JSON extraction to project only request/message IDs,
+timestamps, model names, and numeric token counters from `message_nodes`.
+Message text, tool calls, workspace paths, prompts, credentials, and session
+metadata are not selected. Devin copies the same assistant request across
+conversation branches; TokenUsage counts one copy by request or message ID,
+and a conflicting copy makes the scan partial. Rows without final input/output
+counters are treated as unfinished generations. Input excludes cache-read
+and cache-creation tokens when `context_input_tokens` confirms that split;
+a missing or conflicting context total makes the row malformed. Reasoning
+tokens are not exposed by the checked format. Devin credits and
+ACU are not converted to USD. The reader accepts `schema_compat_version` 0
+and reports a missing or newer compatibility version as an unsupported schema.
+Hidden sessions still count because hiding is not deletion. The December 17,
+2026 check used Devin CLI `3000.17.20` on Windows x64 with a copy of a real
+local database; only numeric totals were compared.
 
 **Grok Build (terminal)** reads `GROK_HOME/logs/unified.jsonl` first and session
 `updates.jsonl` snapshots when needed. A summary is optional if the snapshot

@@ -31,7 +31,7 @@ public sealed class ProviderDiagnosticsCliProcessTests
             Assert.Equal(
                 "tokenusage.doctor.v1",
                 document.RootElement.GetProperty("schemaVersion").GetString());
-            Assert.Equal(14, document.RootElement.GetProperty("checks").GetArrayLength());
+            Assert.Equal(15, document.RootElement.GetProperty("checks").GetArrayLength());
         }
         finally
         {

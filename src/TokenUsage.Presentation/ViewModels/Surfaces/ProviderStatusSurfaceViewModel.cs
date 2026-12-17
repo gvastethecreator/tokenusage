@@ -19,6 +19,7 @@ public sealed partial class ProviderStatusSurfaceViewModel : ObservableObject
         "antigravity",
         "cursor",
         "copilot",
+        "devin",
         "zcode",
     ];
 

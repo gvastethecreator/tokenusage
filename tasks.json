@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-12",
+  "updatedOn": "2026-12-17",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
     "publicHead": "Commit tagged v0.0.1-preview.10",
@@ -71,6 +71,16 @@
       "nextAction": "Share the enlarged-text pass with claude-history-reports-2026-10-05. Check keyboard navigation, Narrator and the empty state outside sample mode in an isolated session.",
       "limit": "Dark-theme captures use synthetic data at 125% display scale. They cannot verify native focus, live accounts or installed behavior.",
       "reviewedOn": "2026-12-12"
+    },
+    {
+      "id": "devin-local-usage-2026-12-17",
+      "status": "in_review",
+      "title": "Read local Devin request usage",
+      "result": "Added a bounded read-only sessions.db reader, catalog and UI integration, the provider mark, and documentation. Validated it with synthetic fixtures and a copied real database.",
+      "validation": "Release x64 gate passed with 1,300 tests and the MSIX build. The copied real database matched independent SQL: 2,395 events, 280,728,286 tokens, and four unfinished generations skipped. The provider mark rendered in headless Edge.",
+      "nextAction": "Exercise Devin in the installed app during the next native data refresh, then archive this task if totals match.",
+      "limit": "Cost and live quota remain unavailable. Copied-database validation compared numeric totals only; it did not exercise the installed WinUI app.",
+      "reviewedOn": "2026-12-17"
     },
     {
       "id": "stable-signed-release",

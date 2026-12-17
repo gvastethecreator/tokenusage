@@ -54,6 +54,7 @@ public static class ProviderColorPreference
         ["codex"] = "#8AB4F8",
         ["copilot"] = "#8B5CF6",
         ["cursor"] = "#D7D7D7",
+        ["devin"] = "#317CFF",
         ["grok"] = "#7C5CFC",
         ["goose"] = "#06B6D4",
         ["hermes"] = "#D97706",

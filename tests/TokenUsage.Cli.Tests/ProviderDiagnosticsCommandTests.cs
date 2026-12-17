@@ -44,6 +44,7 @@ public sealed class ProviderDiagnosticsCommandTests
             + "local-usage-claude: absent\n"
             + "local-usage-copilot: present\n"
             + "local-usage-cursor: absent\n"
+            + "local-usage-devin: present\n"
             + "local-usage-goose: absent\n"
             + "local-usage-grok: present\n"
             + "local-usage-hermes: absent\n"
@@ -164,6 +165,9 @@ public sealed class ProviderDiagnosticsCommandTests
             new("cursor", "Cursor",
                 [ProviderCapability.LocalUsage, ProviderCapability.Spend],
                 ProviderDetectionStatus.Detected, ProviderDataStatus.Absent),
+            new("devin", "Devin",
+                [ProviderCapability.LocalUsage],
+                ProviderDetectionStatus.Detected, ProviderDataStatus.Present),
             new("goose", "Goose",
                 [ProviderCapability.LocalUsage, ProviderCapability.Spend],
                 ProviderDetectionStatus.Missing, ProviderDataStatus.Absent),
@@ -184,6 +188,7 @@ public sealed class ProviderDiagnosticsCommandTests
             new("local-usage-claude", DoctorCheckStatus.Absent),
             new("local-usage-copilot", DoctorCheckStatus.Present),
             new("local-usage-cursor", DoctorCheckStatus.Absent),
+            new("local-usage-devin", DoctorCheckStatus.Present),
             new("local-usage-goose", DoctorCheckStatus.Absent),
             new("local-usage-opencode", DoctorCheckStatus.Unreadable),
             new("local-usage-grok", DoctorCheckStatus.Present),

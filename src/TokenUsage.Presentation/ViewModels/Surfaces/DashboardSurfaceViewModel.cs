@@ -423,6 +423,7 @@ public sealed partial class DashboardSurfaceViewModel : ObservableObject, IDispo
         "opencode" => _getString("CompactProviderOpenCodeCoverageHint"),
         "antigravity" => _getString("CompactProviderAntigravityCoverageHint"),
         "claude" => _getString("CompactProviderClaudeCoverageHint"),
+        "devin" => _getString("CompactProviderDevinCoverageHint"),
         "amp" => _getString("CompactProviderAmpCoverageHint"),
         "mux" => _getString("CompactProviderMuxCoverageHint"),
         "goose" => _getString("CompactProviderGooseCoverageHint"),

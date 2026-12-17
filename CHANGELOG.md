@@ -4,6 +4,9 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## Unreleased
 
+- Read local Devin request usage from the Devin CLI/Desktop database. Count copied branch requests once and separate cache-read and cache-creation tokens. Cost stays unavailable because local records carry no USD price and Devin credits and ACU are not USD.
+- Keep the local usage source label accurate as more tools are added.
+
 ## 0.0.1 Preview 10 — Unsigned portable
 
 Released 2026-12-11.

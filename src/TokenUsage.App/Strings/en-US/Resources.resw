@@ -187,7 +187,7 @@
   <data name="LocalUsageTitle" xml:space="preserve"><value>Local usage</value></data>
   <data name="LocalUsageSourceSynthetic" xml:space="preserve"><value>Synthetic fixture · Local SQLite</value></data>
   <data name="LocalUsageSourceClaude" xml:space="preserve"><value>Claude Code · Local logs</value></data>
-  <data name="LocalUsageSourceAgents" xml:space="preserve"><value>Codex + Grok Build + OpenCode + Antigravity + ZCode · Local data</value></data>
+  <data name="LocalUsageSourceAgents" xml:space="preserve"><value>AI coding tools · Local data</value></data>
   <data name="LocalUsagePeriod30Days" xml:space="preserve"><value>Last 30 days</value></data>
   <data name="LocalUsageNotice" xml:space="preserve"><value>Local test data</value></data>
   <data name="LocalUsageClaudeNotice" xml:space="preserve"><value>Saved sessions on this device only. Estimated cost uses API list prices and does not represent your plan charge.</value></data>
@@ -465,6 +465,7 @@
   <data name="CompactProviderOpenCodeCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices.</value></data>
   <data name="CompactProviderAntigravityCoverageHint" xml:space="preserve"><value>Usage is observed in local logs; cost is estimated from catalog prices. Limits come from the Antigravity CLI (agy usage).</value></data>
   <data name="CompactProviderClaudeCoverageHint" xml:space="preserve"><value>Tokens come from local logs. Provider-reported cost wins when present; otherwise known API prices provide an estimate.</value></data>
+  <data name="CompactProviderDevinCoverageHint" xml:space="preserve"><value>Per-request tokens come from the local Devin CLI database; branch copies of the same request count once. Devin credits are not treated as USD.</value></data>
   <data name="CompactProviderAmpCoverageHint" xml:space="preserve"><value>Numeric token counters come from ledger.jsonl. Amp credits are not treated as USD; known models can show estimated API value.</value></data>
   <data name="CompactProviderMuxCoverageHint" xml:space="preserve"><value>Aggregate tokens and cost come from session-usage.json. Transcripts are not read.</value></data>
   <data name="CompactProviderGooseCoverageHint" xml:space="preserve"><value>Aggregate tokens come from a numeric read-only sessions.db query. Known models can show estimated API value.</value></data>

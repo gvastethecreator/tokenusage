@@ -58,6 +58,7 @@ The **30-day calendar** shows which days were busiest. In this example, December
 |---|---|---|---|
 | Codex | Yes | Reported or estimated | Yes |
 | Claude Code | Yes | Reported or estimated | Yes, opt-in |
+| Devin | Yes | Unavailable; no USD price in local records | No |
 | Cursor (now Grok Build desktop) | Partial | Estimated | No |
 | Grok Build CLI | Yes | Reported or estimated | Experimental |
 | GitHub Copilot (VS Code) | Partial | Credits before plan allowance | Experimental, through the GitHub CLI sign-in |

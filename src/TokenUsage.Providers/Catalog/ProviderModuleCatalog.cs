@@ -52,7 +52,7 @@ public sealed record ProviderModuleDefinition
 }
 
 /// <summary>
-/// The twelve tools the app reads from disk. Every entry has a bounded local reader.
+/// The thirteen tools the app reads from disk. Every entry has a bounded local reader.
 /// </summary>
 public static class ProviderModuleCatalog
 {
@@ -69,11 +69,12 @@ public static class ProviderModuleCatalog
             new("grok", "Grok Build", [ProviderCapability.Limits, ProviderCapability.LocalUsage, ProviderCapability.Spend], ["grok-build"]) { Rank = 3, MarkFileName = "grok.svg" },
             new("opencode", "OpenCode", LocalSpend) { Rank = 1, MarkFileName = "opencode.svg" },
             new("copilot", "GitHub Copilot", [ProviderCapability.Limits, ProviderCapability.Usage, ProviderCapability.LocalUsage, ProviderCapability.Spend]) { Rank = 5, MarkFileName = "copilot.svg" },
-            new("amp", "Amp", LocalSpend) { Rank = 7, MarkFileName = "amp.svg" },
-            new("goose", "Goose", LocalSpend) { Rank = 9, MarkFileName = "goose.svg" },
-            new("hermes", "Hermes", LocalSpend) { Rank = 10, MarkFileName = "hermes.svg" },
-            new("mux", "Mux", LocalSpend) { Rank = 8, MarkFileName = "mux.svg" },
-            new("zcode", "ZCode", LocalSpend) { Rank = 11, MarkFileName = "zcode.svg" },
+            new("devin", "Devin", [ProviderCapability.LocalUsage]) { Rank = 7, MarkFileName = "devin.svg" },
+            new("amp", "Amp", LocalSpend) { Rank = 8, MarkFileName = "amp.svg" },
+            new("goose", "Goose", LocalSpend) { Rank = 10, MarkFileName = "goose.svg" },
+            new("hermes", "Hermes", LocalSpend) { Rank = 11, MarkFileName = "hermes.svg" },
+            new("mux", "Mux", LocalSpend) { Rank = 9, MarkFileName = "mux.svg" },
+            new("zcode", "ZCode", LocalSpend) { Rank = 12, MarkFileName = "zcode.svg" },
         ]);
 
     public static IReadOnlyList<ProviderModuleDefinition> Entries { get; } = Catalog;

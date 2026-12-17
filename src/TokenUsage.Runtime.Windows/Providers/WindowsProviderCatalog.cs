@@ -11,6 +11,7 @@ using TokenUsage.Providers.Copilot;
 using TokenUsage.Providers.CopilotVsCode;
 using TokenUsage.Providers.Cursor;
 using TokenUsage.Providers.Catalog;
+using TokenUsage.Providers.Devin;
 using TokenUsage.Providers.Grok;
 using TokenUsage.Providers.Goose;
 using TokenUsage.Providers.Hermes;
@@ -240,6 +241,13 @@ public static class WindowsProviderCatalog
                             "grok-usage.v1.json"),
                         clock: context.Clock)),
                 localUsageFactory: timeZoneId => new GrokUsageEventSource(timeZoneId)),
+            new(
+                ProviderModuleCatalog.Get("devin"),
+                cacheDirectoryName: null,
+                localUsageAgentId: "devin",
+                detectionCheckId: null,
+                dataCheckId: "local-usage-devin",
+                localUsageFactory: timeZoneId => new DevinUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("opencode"),
                 cacheDirectoryName: null,

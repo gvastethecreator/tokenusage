@@ -9,7 +9,7 @@ public sealed class WindowsProviderCatalogTests
 {
     // The tools read from disk, in catalog order. One list, so adding a provider changes one line.
     private static readonly string[] ActiveLocalProviders =
-        ["amp", "antigravity", "claude", "codex", "copilot", "cursor", "goose", "grok", "hermes", "mux", "opencode", "zcode"];
+        ["amp", "antigravity", "claude", "codex", "copilot", "cursor", "devin", "goose", "grok", "hermes", "mux", "opencode", "zcode"];
 
     [Fact]
     public void CatalogOwnsCanonicalProviderIdentityAndCapabilities()
@@ -50,7 +50,7 @@ public sealed class WindowsProviderCatalogTests
     {
         ProviderModuleDefinition[] entries = ProviderModuleCatalog.Entries.ToArray();
 
-        Assert.Equal(12, entries.Length);
+        Assert.Equal(13, entries.Length);
         Assert.Equal(entries.Length, entries.Select(entry => entry.Id.Value).Distinct().Count());
         Assert.All(entries, entry => Assert.NotEmpty(entry.Capabilities));
         Assert.Contains("claude-code", ProviderModuleCatalog.Get("claude").Aliases);

@@ -250,6 +250,7 @@ public sealed class ProviderPaletteTests
             "codex.svg",
             "copilot.svg",
             "cursor.svg",
+            "devin.svg",
             "goose.svg",
             "grok.svg",
             "hermes.svg",
