@@ -2,6 +2,8 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
+## 0.0.2 Unreleased
+
 ## 0.0.1 Preview 13 — Unsigned portable
 
 Released 2026-12-17.

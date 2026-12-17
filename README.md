@@ -9,15 +9,15 @@
 
 A Windows tray app that shows the tokens, cost, and quota of your AI coding tools. All data stays on your computer.
 
-[Download](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.10) · [Project site](https://tokenusage.gvaste.dev/) · [Providers](#providers) · [CLI](#command-line) · [Documentation](docs/README.md)
+[Download](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.13) · [Project site](https://tokenusage.gvaste.dev/) · [Providers](#providers) · [CLI](#command-line) · [Documentation](docs/README.md)
 
 ## Download
 
-1. Download the [Windows x64 portable ZIP (Preview 10)](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.10) and extract it.
+1. Download the [Windows x64 portable ZIP (Preview 13)](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.13) and extract it.
 2. Run `TokenUsage.App.exe`.
 3. Click the TokenUsage icon in the tray.
 
-It runs on Windows 10 version 1809 or later and includes .NET. The preview is unsigned, so Windows may show a publisher warning. Read the [Preview 10 release notes](docs/releases/0.0.1-preview.10.md).
+It runs on Windows 10 version 1809 or later and includes .NET. The preview is unsigned, so Windows may show a publisher warning. Read the [Preview 13 release notes](docs/releases/0.0.1-preview.13.md).
 
 ## Preview 10 in pictures
 
@@ -58,7 +58,7 @@ The **30-day calendar** shows which days were busiest. In this example, December
 |---|---|---|---|
 | Codex | Yes | Reported or estimated | Yes |
 | Claude Code | Yes | Reported or estimated | Yes, opt-in |
-| Devin | Yes | Unavailable; no USD price in local records | No |
+| Devin | Experimental | Unavailable; no USD price in local records | No |
 | Cursor (now Grok Build desktop) | Partial | Estimated | No |
 | Grok Build CLI | Yes | Reported or estimated | Experimental |
 | GitHub Copilot (VS Code) | Partial | Credits before plan allowance | Experimental, through the GitHub CLI sign-in |
