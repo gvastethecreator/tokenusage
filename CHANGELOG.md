@@ -4,6 +4,18 @@ User-facing changes for TokenUsage. Release notes include installation details a
 
 ## 0.0.2 Unreleased
 
+## 0.0.1 Preview 14 — Unsigned portable
+
+Released 2026-12-23.
+
+- Price Claude Opus 5.6 and Sonnet 5.6, GPT-6.2 Cyber, Gemini Helium, Kimi K3.2 Flash, GLM-5.4, and Muse Ember 1.1 in Cursor. GPT-6 Cyber requests with a long context and cache writes now get an estimate.
+- Price Claude usage that was recorded before its model had a rate. After a pricing update, one refresh adds the missing estimates. Costs already recorded do not change.
+- Keep Devin usage up to date when its local database is larger than 1 GB. The first refresh reads the whole database; later ones read only new requests.
+- Refresh faster with a long history. Saving new Claude or Codex usage no longer reads the whole stored history.
+- Show the current Codex plan names, including Pro (Max), Education Plus, and Academic Researchers. Codex now calls its two main tiers Pro and Pro (More).
+
+Read the [Preview 14 release notes](docs/releases/0.0.1-preview.14.md).
+
 ## 0.0.1 Preview 13 — Unsigned portable
 
 Released 2026-12-17.
