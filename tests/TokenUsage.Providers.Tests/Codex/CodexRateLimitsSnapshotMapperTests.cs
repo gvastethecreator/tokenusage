@@ -186,14 +186,18 @@ public sealed class CodexRateLimitsSnapshotMapperTests
         Assert.DoesNotContain(snapshot.Metrics, metric => metric.Id.Value == CodexRateLimitsSnapshotMapper.ResetCreditsNextExpiryMetricId);
     }
 
-    [Fact]
-    public void AUniqueAdditionalPlanSuppliesThePlanLabel()
+    [Theory]
+    [InlineData("enterprise", "Enterprise")]
+    [InlineData("ent26", "Enterprise")]
+    [InlineData("promax", "Pro (Max)")]
+    [InlineData("sci_plus", "Academic Researchers Plus")]
+    public void AUniqueAdditionalPlanSuppliesThePlanLabel(string planType, string expected)
     {
         var source = new CodexRateLimitsSnapshot(
             new CodexRateLimitBucket(null, null, null),
             new Dictionary<string, CodexRateLimitBucket>
             {
-                ["codex"] = new("enterprise", Window(10, null, null), null),
+                ["codex"] = new(planType, Window(10, null, null), null),
             });
 
         CodexSnapshotMappingResult result =
@@ -201,7 +205,7 @@ public sealed class CodexRateLimitsSnapshotMapperTests
 
         ProviderSnapshot snapshot =
             Assert.IsType<CodexSnapshotMappingResult.Available>(result).Snapshot;
-        Assert.Equal("Enterprise", snapshot.PlanLabel);
+        Assert.Equal(expected, snapshot.PlanLabel);
     }
 
     [Fact]
