@@ -9,15 +9,15 @@
 
 A Windows tray app that shows the tokens, cost, and quota of your AI coding tools. All data stays on your computer.
 
-[Download](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.13) · [Project site](https://tokenusage.gvaste.dev/) · [Providers](#providers) · [CLI](#command-line) · [Documentation](docs/README.md)
+[Download](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.14) · [Project site](https://tokenusage.gvaste.dev/) · [Providers](#providers) · [CLI](#command-line) · [Documentation](docs/README.md)
 
 ## Download
 
-1. Download the [Windows x64 portable ZIP (Preview 13)](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.13) and extract it.
+1. Download the [Windows x64 portable ZIP (Preview 14)](https://github.com/gvastethecreator/tokenusage/releases/tag/v0.0.1-preview.14) and extract it.
 2. Run `TokenUsage.App.exe`.
 3. Click the TokenUsage icon in the tray.
 
-It runs on Windows 10 version 1809 or later and includes .NET. The preview is unsigned, so Windows may show a publisher warning. Read the [Preview 13 release notes](docs/releases/0.0.1-preview.13.md).
+It runs on Windows 10 version 1809 or later and includes .NET. The preview is unsigned, so Windows may show a publisher warning. Read the [Preview 14 release notes](docs/releases/0.0.1-preview.14.md).
 
 ## Preview 10 in pictures
 

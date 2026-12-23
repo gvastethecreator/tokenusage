@@ -2,10 +2,10 @@
   "updatedOn": "2026-12-23",
   "objective": "Reduce refresh work, distribution size, and maintenance cost while preserving usage history and public contracts.",
   "baseline": {
-    "publicHead": "Commit tagged v0.0.1-preview.13",
-    "publishedRelease": "v0.0.1-preview.13",
+    "publicHead": "Commit tagged v0.0.1-preview.14",
+    "publishedRelease": "v0.0.1-preview.14",
     "releaseChannel": "Unsigned x64 portable prerelease",
-    "workingTree": "December 23 maintenance pass and Preview 14 preparation.",
+    "workingTree": "Post-Preview 14 documentation only.",
     "auditHead": "6b513873bbbcc944833aefe7917befaff92022f8",
     "releaseCheckedOn": "2026-12-23"
   },
