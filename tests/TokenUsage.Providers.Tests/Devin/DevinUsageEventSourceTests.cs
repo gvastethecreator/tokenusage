@@ -80,6 +80,47 @@ public sealed class DevinUsageEventSourceTests
     }
 
     [Fact]
+    public async Task ALaterRefreshAddsNewRowsAndGenerationsThatFinished()
+    {
+        using var folder = new TemporaryFolder();
+        string databasePath = Path.Combine(folder.Path, "sessions.db");
+        CreateDatabase(databasePath);
+        InsertMessage(databasePath, "session", "node-1", AssistantMessage(
+            "message-1", "request-1", "swe-2-medium", "stop", input: 10, output: 2, cacheRead: 5, contextInput: 15));
+        InsertMessage(databasePath, "session", "node-2", AssistantMessage(
+            "message-2", "request-2", "swe-2-medium", null, input: null, output: 0, cacheRead: null, contextInput: null));
+        // Each read uses a new source, as a later app or CLI process would.
+        DevinUsageEventSource CreateSource() => new("UTC", databasePathOverride: databasePath,
+            checkpointPath: Path.Combine(folder.Path, "devin-usage.v1.json"));
+        UsageSourceReadResult first = await CreateSource().ReadAsync();
+        Assert.Single(first.Events);
+        await first.Checkpoint!.PersistAsync(() => Task.FromResult(true));
+
+        using (var connection = Open(databasePath))
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            // An already read row is not read again, so this damage must not reach the result.
+            command.CommandText = """
+                UPDATE message_nodes SET chat_message = '{' WHERE node_id = 'node-1';
+                UPDATE message_nodes SET chat_message = $finished WHERE node_id = 'node-2';
+                """;
+            command.Parameters.AddWithValue("$finished", AssistantMessage(
+                "message-2", "request-2", "swe-2-medium", "stop", input: 20, output: 3, cacheRead: 0, contextInput: 20));
+            command.ExecuteNonQuery();
+        }
+        InsertMessage(databasePath, "session", "node-3", AssistantMessage(
+            "message-3", "request-3", "swe-2-medium", "stop", input: 30, output: 4, cacheRead: 0, contextInput: 30));
+
+        UsageSourceReadResult next = await CreateSource().ReadAsync();
+        Assert.Equal(UsageSourceReadStatus.Complete, next.Status);
+        Assert.Equal(UsageObservationMode.Delta, next.ObservationMode);
+        Assert.Equal([20L, 30L], next.Events.Select(row => row.Tokens.Input).Order());
+        Assert.Equal([10L, 20L, 30L], next.Progress!.SnapshotEvents().Select(row => row.Tokens.Input).Order());
+
+        Assert.Equal(UsageSourceReadStatus.Partial, (await CreateSource().ReadForRefreshAsync(forceRefresh: true)).Status);
+    }
+
+    [Fact]
     public async Task ConflictingCopiesAndMalformedRowsMakeTheReadPartial()
     {
         using var folder = new TemporaryFolder();

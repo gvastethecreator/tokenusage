@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TokenUsage.Core.Providers;
 using TokenUsage.Core.Usage;
@@ -21,7 +22,8 @@ public sealed class DevinUsageEventSource :
     IRootDetectingUsageEventSource
 {
     public const string ParserVersion = "devin-message-metrics/1";
-    private const long DefaultMaximumDatabaseBytes = 1024L * 1024 * 1024;
+    // The file also holds conversation text and a search index, so an active user passes several GB.
+    private const long DefaultMaximumDatabaseBytes = 64L * 1024 * 1024 * 1024;
     private const int DefaultMaximumRows = 500_000;
     private const long MaximumPlausibleTokens = 1L << 36;
 
@@ -29,15 +31,15 @@ public sealed class DevinUsageEventSource :
     private readonly string _groupingTimeZoneId;
     private readonly int _maximumRows;
     private readonly long _maximumDatabaseBytes;
-    private readonly Lock _refreshLock = new();
-    private readonly StampedSnapshotCache _snapshotCache = new();
+    private readonly DevinUsageCheckpointStore _checkpoints;
 
     public DevinUsageEventSource(
         string groupingTimeZoneId,
         string? roamingAppDataDirectory = null,
         string? databasePathOverride = null,
         int maximumRows = DefaultMaximumRows,
-        long maximumDatabaseBytes = DefaultMaximumDatabaseBytes)
+        long maximumDatabaseBytes = DefaultMaximumDatabaseBytes,
+        string? checkpointPath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupingTimeZoneId);
         _ = TimeZoneInfo.FindSystemTimeZoneById(groupingTimeZoneId);
@@ -59,6 +61,7 @@ public sealed class DevinUsageEventSource :
         _groupingTimeZoneId = groupingTimeZoneId;
         _maximumRows = maximumRows;
         _maximumDatabaseBytes = maximumDatabaseBytes;
+        _checkpoints = new DevinUsageCheckpointStore(checkpointPath);
     }
 
     public AgentId AgentId { get; } = new("devin");
@@ -72,35 +75,31 @@ public sealed class DevinUsageEventSource :
     public bool IsRootAvailable => File.Exists(_databasePath);
 
     public Task<UsageSourceReadResult> ReadAsync(CancellationToken cancellationToken = default) =>
-        Task.Run(() => ReadCore(cancellationToken), cancellationToken);
+        ReadForRefreshAsync(forceRefresh: false, cancellationToken);
 
-    public Task<UsageSourceReadResult> ReadForRefreshAsync(
+    public async Task<UsageSourceReadResult> ReadForRefreshAsync(
         bool forceRefresh,
-        CancellationToken cancellationToken = default) =>
-        Task.Run(() =>
+        CancellationToken cancellationToken = default)
+    {
+        try
         {
-            lock (_refreshLock)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                string cursorId = $"devin/{ParserVersion}/{_groupingTimeZoneId}";
-                string? before = CaptureStamp();
-                if (_snapshotCache.Reuse(before, cursorId, _groupingTimeZoneId, forceRefresh) is { } reused)
-                {
-                    return reused;
-                }
+            var prepared = await _checkpoints.PrepareAsync(
+                state => ReadCore(state, forceRefresh, cancellationToken), cancellationToken).ConfigureAwait(false);
+            return prepared.Result with { Checkpoint = prepared.Checkpoint, GroupingTimeZoneId = _groupingTimeZoneId };
+        }
+        catch (Exception exception) when (exception is SqliteException
+                                           or IOException
+                                           or UnauthorizedAccessException)
+        {
+            // The interrupted read is dropped with its checkpoint state, so the next one repeats it.
+            return new UsageSourceReadResult(
+                [],
+                UsageSourceReadStatus.NoData,
+                UsageSourceIssueKind.AccessBlocked);
+        }
+    }
 
-                UsageSourceReadResult read = ReadCore(cancellationToken);
-                string? after = CaptureStamp();
-                string? stamp = before is not null && string.Equals(before, after, StringComparison.Ordinal)
-                    ? before
-                    : null;
-                return _snapshotCache.Publish(stamp, read, cursorId, _groupingTimeZoneId, forceRefresh);
-            }
-        }, cancellationToken);
-
-    private string? CaptureStamp() => ScanStamp.TryCapture(stamp => stamp.AddDatabase(_databasePath));
-
-    private UsageSourceReadResult ReadCore(CancellationToken cancellationToken)
+    private UsageSourceReadResult ReadCore(DevinCheckpointState state, bool forceRefresh, CancellationToken cancellationToken)
     {
         if (!IsRootAvailable)
         {
@@ -110,44 +109,29 @@ public sealed class DevinUsageEventSource :
                 UsageSourceIssueKind.RootUnavailable);
         }
 
-        try
+        var info = new FileInfo(_databasePath);
+        long databaseBytes = info.Length;
+        var wal = new FileInfo(_databasePath + "-wal");
+        if (wal.Exists)
         {
-            var info = new FileInfo(_databasePath);
-            long databaseBytes = info.Length;
-            var wal = new FileInfo(_databasePath + "-wal");
-            if (wal.Exists)
-            {
-                databaseBytes = checked(databaseBytes + wal.Length);
-            }
-
-            if (info.Length <= 0
-                || databaseBytes > _maximumDatabaseBytes
-                || (info.Attributes & FileAttributes.ReparsePoint) != 0)
-            {
-                return new UsageSourceReadResult(
-                    [],
-                    UsageSourceReadStatus.NoData,
-                    UsageSourceIssueKind.AccessBlocked);
-            }
-
-            return ReadDatabase(cancellationToken);
+            databaseBytes = checked(databaseBytes + wal.Length);
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception) when (exception is SqliteException
-                                           or IOException
-                                           or UnauthorizedAccessException)
+
+        if (info.Length <= 0
+            || databaseBytes > _maximumDatabaseBytes
+            || (info.Attributes & FileAttributes.ReparsePoint) != 0)
         {
             return new UsageSourceReadResult(
                 [],
                 UsageSourceReadStatus.NoData,
                 UsageSourceIssueKind.AccessBlocked);
         }
+
+        return ReadDatabase(state, info.CreationTimeUtc.Ticks, forceRefresh, cancellationToken);
     }
 
-    private UsageSourceReadResult ReadDatabase(CancellationToken cancellationToken)
+    private UsageSourceReadResult ReadDatabase(DevinCheckpointState state, long databaseCreatedTicks,
+        bool forceRefresh, CancellationToken cancellationToken)
     {
         var builder = new SqliteConnectionStringBuilder
         {
@@ -163,7 +147,8 @@ public sealed class DevinUsageEventSource :
         LocalUsageSqlite.ExecuteControl(connection, "PRAGMA query_only=ON", cancellationToken);
         HashSet<string> columns = LocalUsageSqlite.GetColumns(connection, "message_nodes", cancellationToken);
         HashSet<string> stateColumns = LocalUsageSqlite.GetColumns(connection, "app_state", cancellationToken);
-        if (!columns.Contains("session_id")
+        if (!columns.Contains("row_id")
+            || !columns.Contains("session_id")
             || !columns.Contains("chat_message")
             || !columns.Contains("created_at")
             || !stateColumns.Contains("key")
@@ -176,16 +161,76 @@ public sealed class DevinUsageEventSource :
                 UsageSourceIssueKind.UnsupportedSchema);
         }
 
-        bool isPartial = false;
+        // Row IDs only grow, so a read starts after the last one and repeats the rows that were
+        // unfinished or unreadable before.
+        if (forceRefresh || databaseCreatedTicks != state.DatabaseCreatedTicks
+            || ReadLastRowId(connection, cancellationToken) < state.LastRowId)
+        {
+            state.Restart();
+            state.DatabaseCreatedTicks = databaseCreatedTicks;
+        }
+
+        long[] retryRows = [.. state.UnfinishedRows, .. state.UnreadableRows];
+        if (retryRows.Length > 0)
+        {
+            ReadRows(connection, state, "row_id IN (SELECT value FROM json_each($bound))",
+                JsonSerializer.Serialize(retryRows), cancellationToken);
+        }
+
+        bool isTruncated = ReadRows(connection, state, "row_id > $bound", state.LastRowId, cancellationToken);
+        bool isPartial = isTruncated || state.UnreadableRows.Count > 0;
+        if (state.Requests.Count == 0)
+        {
+            return new UsageSourceReadResult(
+                [],
+                isPartial ? UsageSourceReadStatus.Partial : UsageSourceReadStatus.NoData,
+                isPartial ? UsageSourceIssueKind.PartialScan : UsageSourceIssueKind.Empty);
+        }
+
+        if (state.Progress is null || state.Changed.Count > 0)
+        {
+            state.Progress = Guid.NewGuid().ToString("N");
+        }
+
+        UsageEvent[] changed = CreateEvents(state.Changed.Select(key => KeyValuePair.Create(key, state.Requests[key])));
+        return new UsageSourceReadResult(
+            changed,
+            isPartial ? UsageSourceReadStatus.Partial : UsageSourceReadStatus.Complete,
+            isPartial ? UsageSourceIssueKind.PartialScan : null)
+        {
+            ObservationMode = forceRefresh ? UsageObservationMode.Snapshot
+                : changed.Length > 0 ? UsageObservationMode.Delta : UsageObservationMode.Unchanged,
+            Progress = new UsageSourceProgress(
+                $"devin/{ParserVersion}/{_groupingTimeZoneId}",
+                state.PreviousProgress,
+                state.Progress,
+                () => CreateEvents(state.Requests)),
+        };
+    }
+
+    private static long ReadLastRowId(SqliteConnection connection, CancellationToken cancellationToken)
+    {
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = "SELECT coalesce(max(row_id), 0) FROM message_nodes";
+        using CancellationTokenRegistration registration = cancellationToken.Register(command.Cancel);
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Reads the selected rows into the checkpoint state. Returns true when the row budget ended the read early.</summary>
+    private bool ReadRows(SqliteConnection connection, DevinCheckpointState state, string filter, object bound,
+        CancellationToken cancellationToken)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = $$"""
             WITH bounded AS (
               SELECT CASE WHEN NOT coalesce(json_valid(chat_message), 0) THEN '{}'
                           WHEN json_extract(chat_message, '$.role') = 'assistant' THEN chat_message
                      END AS chat_message,
-                     created_at
+                     created_at,
+                     row_id
               FROM message_nodes
-              ORDER BY rowid
+              WHERE {{filter}}
+              ORDER BY row_id
               LIMIT $limit
             )
             SELECT
@@ -203,22 +248,27 @@ public sealed class DevinUsageEventSource :
               nullif(chat_message -> '$.metadata.metrics.cache_read_tokens', 'null'),
               nullif(chat_message -> '$.metadata.metrics.cache_creation_tokens', 'null'),
               nullif(chat_message -> '$.metadata.metrics.context_input_tokens', 'null'),
-              chat_message IS NULL AS skip_non_assistant
+              chat_message IS NULL AS skip_non_assistant,
+              row_id
             FROM bounded
             """;
+        command.Parameters.AddWithValue("$bound", bound);
         command.Parameters.AddWithValue("$limit", checked(_maximumRows + 1L));
         using CancellationTokenRegistration registration = cancellationToken.Register(command.Cancel);
         using SqliteDataReader reader = command.ExecuteReader();
-        var events = new Dictionary<string, UsageEvent>(StringComparer.Ordinal);
         int rowsRead = 0;
         while (reader.Read())
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (++rowsRead > _maximumRows)
             {
-                isPartial = true;
-                break;
+                return true;
             }
+
+            long rowId = reader.GetInt64(14);
+            bool wasUnfinished = state.UnfinishedRows.Remove(rowId);
+            state.UnreadableRows.Remove(rowId);
+            state.LastRowId = Math.Max(state.LastRowId, rowId);
 
             // Non-assistant nodes consume the scan budget. Invalid JSON has no metrics and fails validation.
             if (reader.GetBoolean(13))
@@ -226,46 +276,38 @@ public sealed class DevinUsageEventSource :
                 continue;
             }
 
-            if (!TryReadEvent(reader, out UsageEvent? usageEvent))
+            if (!TryReadRequest(reader, out string? identity, out DevinRequest? request))
             {
-                isPartial = true;
+                state.UnreadableRows.Add(rowId);
                 continue;
             }
 
-            if (usageEvent is null)
+            if (reader.IsDBNull(6))
+            {
+                state.UnfinishedRows.Add(rowId);
+            }
+
+            if (identity is null || request is null)
             {
                 continue;
             }
 
-            string key = usageEvent.EventKey.Value;
-            if (!events.TryGetValue(key, out UsageEvent? existing))
+            string key = Hash($"devin\0message-metrics-v1\0{identity}");
+            if (!state.Requests.TryGetValue(key, out DevinRequest? existing)
+                || (wasUnfinished && existing != request))
             {
-                events.Add(key, usageEvent);
+                state.Requests[key] = request;
+                state.Changed.Add(key);
             }
-            else if (!SameUsage(existing, usageEvent))
+            else if (!SameUsage(existing, request))
             {
                 // Branch copies are the same billable request. A numeric conflict has no
                 // authoritative resolution in the file, so keep the first copy and mark the scan.
-                isPartial = true;
+                state.UnreadableRows.Add(rowId);
             }
         }
 
-        UsageEvent[] ordered = events.Values
-            .OrderBy(item => item.OccurredAtUtc)
-            .ThenBy(item => item.EventKey.Value, StringComparer.Ordinal)
-            .ToArray();
-        if (ordered.Length == 0)
-        {
-            return new UsageSourceReadResult(
-                [],
-                isPartial ? UsageSourceReadStatus.Partial : UsageSourceReadStatus.NoData,
-                isPartial ? UsageSourceIssueKind.PartialScan : UsageSourceIssueKind.Empty);
-        }
-
-        return new UsageSourceReadResult(
-            ordered,
-            isPartial ? UsageSourceReadStatus.Partial : UsageSourceReadStatus.Complete,
-            isPartial ? UsageSourceIssueKind.PartialScan : null);
+        return false;
     }
 
     private static bool HasSupportedSchemaCompatibility(
@@ -291,9 +333,10 @@ public sealed class DevinUsageEventSource :
         };
     }
 
-    private bool TryReadEvent(SqliteDataReader reader, out UsageEvent? usageEvent)
+    private static bool TryReadRequest(SqliteDataReader reader, out string? identity, out DevinRequest? request)
     {
-        usageEvent = null;
+        identity = null;
+        request = null;
         if (!string.Equals(reader.GetValue(0) as string, "object", StringComparison.Ordinal))
         {
             return false;
@@ -350,44 +393,51 @@ public sealed class DevinUsageEventSource :
             && started <= occurredAtUtc
             ? started
             : null;
-        DevinModelIdentity modelIdentity = NormalizeModel(model);
-        string identity = requestId ?? messageId!;
+        identity = requestId ?? messageId!;
+        request = new DevinRequest(model, occurredAtUtc, startedAtUtc, tokens,
+            HasCacheRead: !reader.IsDBNull(10), HasCacheWrite: !reader.IsDBNull(11));
+        return true;
+    }
+
+    private UsageEvent[] CreateEvents(IEnumerable<KeyValuePair<string, DevinRequest>> requests) => requests
+        .Select(pair => CreateEvent(pair.Key, pair.Value))
+        .OrderBy(item => item.OccurredAtUtc)
+        .ThenBy(item => item.EventKey.Value, StringComparer.Ordinal)
+        .ToArray();
+
+    private UsageEvent CreateEvent(string key, DevinRequest request)
+    {
+        DevinModelIdentity modelIdentity = NormalizeModel(request.Model);
         var detail = new UsageDetailMetadata(
             recordKind: UsageRecordKind.RequestFinal,
             input: UsageComponentAvailability.Measured,
             output: UsageComponentAvailability.Measured,
             reasoning: UsageComponentAvailability.Unavailable,
-            cacheRead: reader.IsDBNull(10) ? UsageComponentAvailability.Unavailable : UsageComponentAvailability.Measured,
-            cacheWrite: reader.IsDBNull(11) ? UsageComponentAvailability.Unavailable : UsageComponentAvailability.Measured);
-        usageEvent = new UsageEvent(
-            new UsageEventKey(Hash($"devin\0message-metrics-v1\0{identity}")),
+            cacheRead: request.HasCacheRead ? UsageComponentAvailability.Measured : UsageComponentAvailability.Unavailable,
+            cacheWrite: request.HasCacheWrite ? UsageComponentAvailability.Measured : UsageComponentAvailability.Unavailable);
+        return new UsageEvent(
+            new UsageEventKey(key),
             AgentId,
             ResolveModelProvider(modelIdentity.Observed),
             new ModelId(modelIdentity.Canonical),
-            occurredAtUtc,
+            request.OccurredAtUtc,
             _groupingTimeZoneId,
-            tokens,
+            request.Tokens,
             CostObservation.Unavailable(),
             ParserVersion,
             CoverageKind.Unpriced,
-            timePrecision: startedAtUtc is null ? UsageTimePrecision.Timestamp : UsageTimePrecision.Interval,
-            intervalStartedAtUtc: startedAtUtc,
+            timePrecision: request.StartedAtUtc is null ? UsageTimePrecision.Timestamp : UsageTimePrecision.Interval,
+            intervalStartedAtUtc: request.StartedAtUtc,
             observedModelId: modelIdentity.Observed == modelIdentity.Canonical
                 ? null
                 : new ModelId(modelIdentity.Observed),
             reasoningEffort: modelIdentity.ReasoningEffort,
             serviceTier: modelIdentity.ServiceTier,
             detailMetadata: detail);
-        return true;
     }
 
-    private static bool SameUsage(UsageEvent first, UsageEvent second) =>
-        first.Tokens == second.Tokens
-        && first.ModelId == second.ModelId
-        && first.ObservedModelId == second.ObservedModelId
-        && first.ModelProviderId == second.ModelProviderId
-        && first.ReasoningEffort == second.ReasoningEffort
-        && first.ServiceTier == second.ServiceTier;
+    private static bool SameUsage(DevinRequest first, DevinRequest second) =>
+        first.Tokens == second.Tokens && NormalizeModel(first.Model) == NormalizeModel(second.Model);
 
     private static string? ReadIdentifier(SqliteDataReader reader, int ordinal, int maximumLength)
     {

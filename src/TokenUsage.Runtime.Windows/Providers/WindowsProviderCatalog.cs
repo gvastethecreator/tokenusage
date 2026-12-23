@@ -247,6 +247,10 @@ public static class WindowsProviderCatalog
                 localUsageAgentId: "devin",
                 detectionCheckId: null,
                 dataCheckId: "local-usage-devin",
+                compose: context => new ProviderBinding(
+                    LocalUsageSource: new DevinUsageEventSource(
+                        context.TimeZoneId,
+                        checkpointPath: Path.Combine(context.DataDirectory, "scanner", "devin-usage.v1.json"))),
                 localUsageFactory: timeZoneId => new DevinUsageEventSource(timeZoneId)),
             new(
                 ProviderModuleCatalog.Get("opencode"),

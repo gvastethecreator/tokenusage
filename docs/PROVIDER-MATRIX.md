@@ -85,6 +85,27 @@ match 0.23.2. The Goose 1.60.2 and Xum 0.32.4 usage writers match their previous
 releases. Claude Code 2.1.329 describes corrections to the usage credits
 display. These checks used published source and release notes.
 
+On 2026-12-23, published source and release notes were compared with the
+versions reviewed before. No reader needed a change:
+
+- [Codex 0.180.0](https://github.com/openai/codex/releases/tag/rust-v0.180.0): the
+  account usage schema and stored token counts match 0.175.0. The rate-limit
+  schema adds plan types, which TokenUsage now labels with the names Codex uses.
+- [Claude Code 2.1.357](https://github.com/anthropics/claude-code/releases/tag/v2.1.357):
+  2.1.354 fixes double counting in its own `/usage` view. TokenUsage already
+  counts each message ID once.
+- [OpenCode 2.6.7](https://github.com/anomalyco/opencode/releases/tag/v2.6.7): the
+  session changes only add tables that TokenUsage does not read.
+- [Hermes 1.0.8](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.8):
+  the usage tables match 1.0.0.
+- [Goose 1.64.0](https://github.com/aaif-goose/goose/releases/tag/v1.64.0) and
+  [Xum 0.32.5](https://github.com/coder/xum/releases/tag/v0.32.5): the stored usage
+  fields are unchanged.
+- [ZCode 4.0.0](https://github.com/zai-org/ZCode/releases/tag/v4.0.0): the schema
+  changes do not touch the token, usage, cost, or model columns.
+
+This review did not compare real usage totals for these versions.
+
 ## Local readers
 
 | Provider | Source | Cost and coverage | Quota |
@@ -327,7 +348,10 @@ claude-swap and code-swap accounts show the email their switcher lists.
 **Devin** (experimental) reads `%APPDATA%\devin\cli\sessions.db` in read-only
 mode. The reader combines accounts in that file without assigning usage to
 individual accounts. It checks up to 500,000 nodes, including non-assistant
-messages, and marks a truncated scan partial. The SQL query projects only
+messages, in one refresh, and marks a truncated scan partial. A checkpoint keeps
+the last row read and the numeric requests found, so later refreshes read only
+new rows and the rows that were unfinished or unreadable before. The reader accepts databases up to 64 GB; the previous 1 GB
+limit stopped updates for active users. The SQL query projects only
 request/message IDs, timestamps, model names, completion state, and token counters.
 Message text, tool calls, workspace paths, prompts, credentials, and session
 metadata are not selected. Devin copies the same assistant request across
