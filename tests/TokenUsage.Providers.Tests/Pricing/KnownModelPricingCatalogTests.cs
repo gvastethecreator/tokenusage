@@ -81,14 +81,14 @@ public sealed class KnownModelPricingCatalogTests
     }
 
     [Theory]
-    [InlineData("composer-2.5", "cursor-models-2026-11-19")]
-    [InlineData("claude-4.5-sonnet", "anthropic-api-2026-11-09")]
-    [InlineData("gpt-5.1-codex", "openai-api-2026-12-11")]
-    [InlineData("gemini-3.6-flash", "google-api-2026-11-19")]
-    [InlineData("gemini-3.8-flash", "google-api-2026-11-19")]
-    [InlineData("gemini-4-argon", "google-api-2026-11-19")]
-    [InlineData("glm-5.3-flash", "zai-api-2026-11-07")]
-    [InlineData("kimi-k3", "moonshot-api-2026-11-07")]
+    [InlineData("composer-2.5", "cursor-models-2026-12-23")]
+    [InlineData("claude-4.5-sonnet", "anthropic-api-2026-12-23")]
+    [InlineData("gpt-5.1-codex", "openai-api-2026-12-23")]
+    [InlineData("gemini-3.6-flash", "google-api-2026-12-23")]
+    [InlineData("gemini-3.8-flash", "google-api-2026-12-23")]
+    [InlineData("gemini-4-argon", "google-api-2026-12-23")]
+    [InlineData("glm-5.3-flash", "zai-api-2026-12-23")]
+    [InlineData("kimi-k3", "moonshot-api-2026-12-23")]
     public void UsesTheOfficialCatalogVersion(string model, string catalogVersion)
     {
         CostObservation cost = KnownModelPricingCatalog.Resolve(
@@ -460,6 +460,7 @@ public sealed class KnownModelPricingCatalogTests
     [InlineData("gpt-6.2-astra", "2026-11-17T00:00:00Z", 5.56, 9.120016)]
     [InlineData("gpt-6.2-sol", "2026-11-17T00:00:00Z", 1.390, 2.280004)]
     [InlineData("gpt-6.3-astra", "2026-12-11T00:00:00Z", 5.56, 9.120016)]
+    [InlineData("gpt-6.2-cyber", "2026-12-21T00:00:00Z", 27.8, 45.60008)]
     public void PricesGptSixFromLaunchAtStandardRequestRates(
         string model, string launchedAt, decimal shortCost, decimal longCost)
     {
@@ -665,6 +666,48 @@ public sealed class KnownModelPricingCatalogTests
             model, date, new TokenBreakdown(800_000, 100_000, 0, 100_000, 1)).Kind);
         Assert.Equal(CostKind.Unavailable, CursorPricingCatalog.Resolve(
             model, date, new TokenBreakdown(800_000, 100_000, 0, 100_000, 1)).Kind);
+    }
+
+    [Theory]
+    [InlineData("claude-opus-5.6", "2026-12-21T00:00:00Z", 6.06)]
+    [InlineData("claude-opus-5-6-fast", "2026-12-21T00:00:00Z", 12.12)]
+    [InlineData("claude-sonnet-5.6", "2026-12-21T00:00:00Z", 3.03)]
+    [InlineData("gemini-helium", "2026-12-18T00:00:00Z", 2.2725)]
+    public void DecemberModelsArePricedFromLaunchDirectlyAndInCursor(string model, string launchedAt, decimal expectedUsd)
+    {
+        var launch = DateTimeOffset.Parse(launchedAt, CultureInfo.InvariantCulture);
+        var tokens = new TokenBreakdown(1_000_000, 100_000, 0, 300_000, 0);
+
+        Assert.Equal(expectedUsd, KnownModelPricingCatalog.Resolve(model, launch, tokens).EstimatedCostUsd);
+        Assert.Equal(expectedUsd, CursorPricingCatalog.Resolve(model, launch, tokens).EstimatedCostUsd);
+        Assert.Equal(CostKind.Unavailable, KnownModelPricingCatalog.Resolve(model, launch.AddTicks(-1), tokens).Kind);
+        Assert.Equal(CostKind.Unavailable, CursorPricingCatalog.Resolve(model, launch.AddTicks(-1), tokens).Kind);
+    }
+
+    [Theory]
+    [InlineData("2026-12-15T23:59:59Z", 0)]
+    [InlineData("2026-12-16T00:00:00Z", 0.105)]
+    public void MuseEmberBillsAfterItsFreePeriodInCursor(string occurredAt, decimal expectedUsd)
+    {
+        CostObservation cost = CursorPricingCatalog.Resolve("muse-ember-1.1",
+            DateTimeOffset.Parse(occurredAt, CultureInfo.InvariantCulture), MillionInHundredKOut);
+
+        Assert.Equal(CostKind.CatalogEstimated, cost.Kind);
+        Assert.Equal(expectedUsd, cost.EstimatedCostUsd);
+    }
+
+    [Fact]
+    public void GeminiFourCacheWritesBillFromThePublishedDate()
+    {
+        DateTimeOffset billing = new(2027, 1, 12, 0, 0, 0, TimeSpan.Zero);
+        var tokens = new TokenBreakdown(0, 0, 0, 0, 1_000_000);
+
+        Assert.Equal(CostKind.Unavailable,
+            KnownModelPricingCatalog.Resolve("gemini-4-carbon", billing.AddTicks(-1), tokens).Kind);
+        Assert.Equal(5m, KnownModelPricingCatalog.Resolve("gemini-4-carbon", billing, tokens).EstimatedCostUsd);
+        Assert.Equal(CostKind.Unavailable, KnownModelPricingCatalog.Resolve("gemini-helium", billing, tokens).Kind);
+        Assert.Equal(CostKind.Unavailable, KnownModelPricingCatalog.Resolve("gemini-4-helium", billing, tokens).Kind);
+        Assert.Equal(CostKind.Unavailable, CursorPricingCatalog.Resolve("gemini-4-carbon", billing, tokens).Kind);
     }
 
     [Fact]

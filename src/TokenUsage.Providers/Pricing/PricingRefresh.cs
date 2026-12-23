@@ -59,7 +59,8 @@ public static class PricingRefreshManifest
             "anthropic-model-pricing.html",
             ["Claude Sonnet 5.5", "$2", "$2.50", "$10", "Claude Opus 5.5", "$4", "$0.20", "$20",
              "Claude Haiku 5.5", "100,000", "$0.10", "$0.50", "$0.125", "$0.625", "$0.01", "$0.05",
-             "Claude Fable 5.2", "Claude Mythos 5.2", "$8 / MTok", "$16 / MTok", "$40 / MTok", "$80 USD / MTok"]),
+             "Claude Fable 5.2", "Claude Mythos 5.2", "$8 / MTok", "$16 / MTok", "$40 / MTok", "$80 USD / MTok",
+             "Claude Opus 5.6", "Claude Sonnet 5.6", "$40 USD / MTok"]),
         Define(
             PricingOfficialSources.Cursor,
             "cursor-model-pricing.html",
@@ -82,6 +83,14 @@ public static class PricingRefreshManifest
             "cursor-gemini-4-hydrogen-pricing.html",
             ["Gemini 4 Hydrogen", "$<!-- -->1.5", "$<!-- -->0.075", "$<!-- -->7.5"]),
         Define(
+            PricingOfficialSources.CursorHelium,
+            "cursor-gemini-helium-pricing.html",
+            ["gemini-helium", "$<!-- -->1.5", "$<!-- -->0.075", "$<!-- -->7.5", "no cache-write charge"]),
+        Define(
+            PricingOfficialSources.CursorEmber,
+            "cursor-muse-ember-pricing.html",
+            ["muse-ember-1.1", "December 15, 2026", "$0.07 input", "$0.002 cache read", "$0.35 output"]),
+        Define(
             PricingOfficialSources.CursorWonder,
             "cursor-muse-wonder-pricing.html",
             ["muse-wonder-1.0", "$<!-- -->4", "$<!-- -->0.2", "$<!-- -->20", "no long-context multiplier", "no cache-write charge"]),
@@ -98,15 +107,16 @@ public static class PricingRefreshManifest
             "google-gemini-api-pricing.html",
             ["Gemini 3.6 Flash", "Gemini 3.8 Flash", "$0.75", "$0.075", "$3.75", "December 31, 2026",
              "$1.50 starting January 1, 2027", "$0.15 starting January 1, 2027", "$7.50 starting January 1, 2027",
-             "Gemini 4 Argon", "Gemini 4 Carbon", "$4.00", "$0.20", "$20.00",
-             "Gemini 4 Hydrogen", "$1.50", "$7.50", "Implicit caching only (explicit caching is not supported)",
-             "Gemini 4 Neon", "$3.00", "$0.15", "$15.00"]),
+             "gemini-4-carbon", "$4.00", "$0.20", "$20.00", "gemini-helium", "January 12, 2027", "1.25x",
+             "gemini-4-hydrogen", "$1.50", "$7.50", "Implicit caching only (explicit caching is not supported)",
+             "gemini-4-neon", "$3.00", "$0.15", "$15.00"]),
         Define(
             PricingOfficialSources.Moonshot,
             "moonshot-model-pricing.html",
             ["kimi-k3", "$3.00 / MTok", "$6.00 / MTok", "$0.30 / MTok", "$15.00 / MTok",
              "kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "$2.00 / MTok", "$4.00 / MTok",
-             "$0.20 / MTok", "$10.00 / MTok", "$20.00 / MTok", "$8.00 / MTok", "5m writes", "1h writes"]),
+             "$0.20 / MTok", "$10.00 / MTok", "$20.00 / MTok", "$8.00 / MTok",
+             "kimi-k3.2-flash", "$0.006 / MTok", "$1.20 / MTok", "5m writes", "1h writes"]),
         Define(
             PricingOfficialSources.OpenAi,
             "openai-model-pricing.html",
@@ -118,7 +128,11 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.OpenAiCyberSix,
             "openai-cyber-six-pricing.html",
-            ["gpt-6-cyber", "$20.00", "$2.00", "$25.00", "$100.00", "short-context", "272K", "$40", "$150"]),
+            ["gpt-6-cyber", "$20.00", "$2.00", "$25.00", "$100.00", "short-context", "272K", "$40", "$150", "$50"]),
+        Define(
+            PricingOfficialSources.OpenAiCyberSixTwo,
+            "openai-cyber-6-2-pricing.html",
+            ["gpt-6.2-cyber", "$40.00", "$2.00", "$50.00", "$200.00", "272,000", "$80", "$300", "$100"]),
         Define(
             PricingOfficialSources.OpenAiAstra,
             "openai-astra-pricing.html",
@@ -154,7 +168,7 @@ public static class PricingRefreshManifest
         Define(
             PricingOfficialSources.Zai,
             "zai-model-pricing.html",
-            ["GLM-5.3-Flash", "$0.15", "$0.03", "$0.50", "GLM-5.3-FlashX", "GLM-5.3-FlashX-Legal"]),
+            ["GLM-5.4", "$1.4", "$0.26", "$4.4", "GLM-5.3-Flash", "$0.15", "$0.03", "$0.50", "GLM-5.3-FlashX", "GLM-5.3-FlashX-Legal"]),
     ];
 
     private static PricingRefreshSourceDefinition Define(

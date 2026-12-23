@@ -8,8 +8,12 @@ namespace TokenUsage.Providers.Pricing;
 /// </summary>
 public static class GooglePricingCatalog
 {
-    public const string Version = "google-api-2026-11-19";
+    public const string Version = "google-api-2026-12-23";
     private const long LongContextThreshold = 200_000;
+
+    // Google bills Gemini 4 cache writes at 1.25 times the input rate from this date.
+    private static readonly DateTimeOffset CacheWriteBillingFromUtc =
+        new(2027, 1, 12, 0, 0, 0, TimeSpan.Zero);
 
     private static readonly Dictionary<string, DatedRates> ListRatesFromUtc =
         new(StringComparer.Ordinal)
@@ -78,6 +82,9 @@ public static class GooglePricingCatalog
             ["gemini-4-carbon"] = new("gemini-4-carbon", 2m, 0.1m, 10m),
             ["gemini-4-hydrogen"] = new("gemini-4-hydrogen", 1.5m, 0.075m, 7.5m),
             ["gemini-4-neon"] = new("gemini-4-neon", 3m, 0.15m, 15m),
+            ["gemini-helium"] = new("gemini-helium", 1.5m, 0.075m, 7.5m),
+            // Antigravity records Helium under the Gemini 4 family name.
+            ["gemini-4-helium"] = new("gemini-helium", 1.5m, 0.075m, 7.5m),
         };
 
     private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
@@ -100,9 +107,10 @@ public static class GooglePricingCatalog
             return CostObservation.Unavailable();
         }
 
-        // Gemini 4 publishes an implicit cache read rate.
+        // Helium has no published cache-write rate, and Gemini 4 has none before the billing date.
+        bool isGeminiFour = normalized.StartsWith("gemini-4-", StringComparison.Ordinal);
         if (tokens.CacheWrite > 0
-            && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
+            && (rates.PriceMatch == "gemini-helium" || isGeminiFour && occurredAtUtc < CacheWriteBillingFromUtc))
         {
             return CostObservation.Unavailable();
         }
@@ -123,7 +131,8 @@ public static class GooglePricingCatalog
         decimal outputRate = longContext ? tier!.Output : rates.Output;
 
         return CostObservation.CatalogEstimated(
-            LinearTokenPrice.Estimate(tokens, inputRate, cacheRate, outputRate),
+            LinearTokenPrice.Estimate(tokens, inputRate, cacheRate, outputRate,
+                cacheWrite: isGeminiFour ? inputRate * 1.25m : null),
             Version,
             rates.PriceMatch);
     }
@@ -172,7 +181,7 @@ public static class GooglePricingCatalog
                     Version,
                     priceMatch,
                     PricingOfficialSources.Google,
-                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null), rates));
+                    PricingOfficialSources.GeminiLaunchUtc(priceMatch)), rates));
             }
         }
 

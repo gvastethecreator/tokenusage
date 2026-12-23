@@ -705,7 +705,7 @@ public sealed class CursorUsageEventSource :
                 new ModelProviderId("google"),
             _ when normalized.Contains("grok", StringComparison.Ordinal) =>
                 new ModelProviderId("xai"),
-            _ when KnownModelPricingCatalog.Canonicalize(normalized) is "muse-spark-1.3" or "muse-wonder-1.0" =>
+            _ when KnownModelPricingCatalog.Canonicalize(normalized).StartsWith("muse-", StringComparison.Ordinal) =>
                 new ModelProviderId("meta"),
             _ when normalized.StartsWith("gpt-", StringComparison.Ordinal)
                 || normalized.StartsWith('o')

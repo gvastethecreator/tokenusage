@@ -89,6 +89,7 @@ public sealed class CursorUsageEventSourceTests
     [InlineData("grok-4.5", "xai", 0.444968)]
     [InlineData("muse-spark-1.3", "meta", 0.278105)]
     [InlineData("muse-wonder-1.0", "meta", 0.889936)]
+    [InlineData("muse-ember-1.1", "meta", 0)]
     [InlineData("gemini-4-argon", "google", 0.444968)]
     public async Task ReadsAllowlistedComposerEstimateAsCatalogPricedUsage(string model, string provider, decimal expectedUsd)
     {

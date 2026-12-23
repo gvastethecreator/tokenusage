@@ -5,10 +5,11 @@ namespace TokenUsage.Providers.Claude;
 
 public static class ClaudePricingCatalog
 {
-    public const string Version = "anthropic-api-2026-11-09";
+    public const string Version = "anthropic-api-2026-12-23";
     private const decimal TokensPerMillion = 1_000_000m;
     private static readonly DateTimeOffset Haiku55LaunchUtc = new(2026, 10, 7, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Fable52LaunchUtc = new(2026, 11, 9, 0, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Claude56LaunchUtc = new(2026, 12, 21, 0, 0, 0, TimeSpan.Zero);
 
     private static readonly Dictionary<string, Rates> RatesByModel =
         new Dictionary<string, Rates>(StringComparer.Ordinal)
@@ -33,12 +34,15 @@ public static class ClaudePricingCatalog
             ["claude-opus-5-fast"] = new(10m, 50m, 12.5m, 20m, 1m),
             ["claude-opus-5-5"] = new(4m, 20m, 5m, 8m, 0.2m),
             ["claude-opus-5-5-fast"] = new(8m, 40m, 10m, 16m, 0.4m),
+            ["claude-opus-5-6"] = new(4m, 20m, 5m, 8m, 0.2m),
+            ["claude-opus-5-6-fast"] = new(8m, 40m, 10m, 16m, 0.4m),
             ["claude-sonnet-4"] = new(3m, 15m, 3.75m, 6m, 0.3m),
             ["claude-sonnet-4-5"] = new(3m, 15m, 3.75m, 6m, 0.3m),
             ["claude-sonnet-4-5-20250929"] = new(3m, 15m, 3.75m, 6m, 0.3m),
             ["claude-sonnet-4-6"] = new(3m, 15m, 3.75m, 6m, 0.3m),
             ["claude-sonnet-5"] = new(2m, 10m, 2.5m, 4m, 0.2m),
             ["claude-sonnet-5-5"] = new(2m, 10m, 2.5m, 4m, 0.1m),
+            ["claude-sonnet-5-6"] = new(2m, 10m, 2.5m, 4m, 0.1m),
         };
 
     private static readonly PricingSchedule<Rates> Schedule = BuildSchedule();
@@ -150,6 +154,7 @@ public static class ClaudePricingCatalog
         "claude-haiku-5-5" => Haiku55LaunchUtc,
         "claude-fable-5-2" or "claude-fable-5-2-fast"
             or "claude-mythos-5-2" or "claude-mythos-5-2-fast" => Fable52LaunchUtc,
+        "claude-opus-5-6" or "claude-opus-5-6-fast" or "claude-sonnet-5-6" => Claude56LaunchUtc,
         _ => PricingEvidence.HistoricalStartUtc,
     };
 

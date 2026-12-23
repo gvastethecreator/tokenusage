@@ -16,6 +16,11 @@ public static class CursorPricingCatalog
         new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly Rates GeminiFourListRates = new(4m, 0.2m, 20m);
 
+    // Muse Ember is free through 4:00 PM PST on December 15, 2026.
+    private static readonly DateTimeOffset MuseEmberListEffectiveFromUtc =
+        new(2026, 12, 16, 0, 0, 0, TimeSpan.Zero);
+    private static readonly Rates MuseEmberListRates = new(0.07m, 0.002m, 0.35m);
+
     private static readonly Dictionary<string, Rates> FirstPartyRatesByModel =
         new(StringComparer.Ordinal)
         {
@@ -26,12 +31,14 @@ public static class CursorPricingCatalog
             ["gemini-4-carbon"] = new(2m, 0.1m, 10m),
             ["gemini-4-hydrogen"] = new(1.5m, 0.075m, 7.5m),
             ["gemini-4-neon"] = new(3m, 0.15m, 15m),
+            ["gemini-helium"] = new(1.5m, 0.075m, 7.5m, CacheWrite: 0m),
             ["grok-4.5"] = new(2m, 0.5m, 6m),
             ["grok-4.5-fast"] = new(4m, 1m, 18m),
             ["grok-4.6"] = new(2m, 0.5m, 6m),
             ["grok-4.6-fast"] = new(4m, 1m, 12m),
             ["grok-4.7"] = new(2m, 0.5m, 6m),
             ["grok-4.7-fast"] = new(4m, 1m, 12m),
+            ["muse-ember-1.1"] = new(0m, 0m, 0m),
             ["muse-spark-1.3"] = new(1.25m, 0.15m, 4.25m, CacheWrite: 0m),
             ["muse-wonder-1.0"] = new(4m, 0.2m, 20m, CacheWrite: 0m),
         };
@@ -61,7 +68,8 @@ public static class CursorPricingCatalog
 
         // Cursor leaves these cache-write rates unpublished.
         if (tokens.CacheWrite > 0
-            && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"))
+            && normalized is ("gemini-4-argon" or "gemini-4-carbon" or "gemini-4-hydrogen" or "gemini-4-neon"
+                or "muse-ember-1.1"))
         {
             return CostObservation.Unavailable();
         }
@@ -103,6 +111,14 @@ public static class CursorPricingCatalog
                 entries.Add((PricingEvidence.FollowOn(
                     Version, priceMatch, source, GeminiFourListEffectiveFromUtc), GeminiFourListRates));
             }
+            else if (priceMatch == "muse-ember-1.1")
+            {
+                entries.Add((PricingEvidence.Promotion(
+                    Version, priceMatch, PricingOfficialSources.CursorEmber, MuseEmberListEffectiveFromUtc), rates));
+                entries.Add((PricingEvidence.FollowOn(
+                    Version, priceMatch, PricingOfficialSources.CursorEmber, MuseEmberListEffectiveFromUtc),
+                    MuseEmberListRates));
+            }
             else
             {
                 entries.Add((PricingEvidence.Ongoing(
@@ -112,12 +128,13 @@ public static class CursorPricingCatalog
                     {
                         "gemini-3.8-flash" => PricingOfficialSources.CursorGemini,
                         "gemini-4-hydrogen" => PricingOfficialSources.CursorHydrogen,
+                        "gemini-helium" => PricingOfficialSources.CursorHelium,
                         "grok-4.7" or "grok-4.7-fast" => PricingOfficialSources.CursorGrok,
                         "muse-spark-1.3" => PricingOfficialSources.CursorMuse,
                         "muse-wonder-1.0" => PricingOfficialSources.CursorWonder,
                         _ => PricingOfficialSources.Cursor,
                     },
-                    priceMatch == "gemini-4-neon" ? PricingOfficialSources.GeminiNeonLaunchUtc : null), rates));
+                    PricingOfficialSources.GeminiLaunchUtc(priceMatch)), rates));
             }
         }
 

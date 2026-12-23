@@ -196,25 +196,25 @@ public static class PricingEvidence
 /// </summary>
 internal static class PricingCatalogVersions
 {
-    public const string CursorModels = "cursor-models-2026-11-19";
+    public const string CursorModels = "cursor-models-2026-12-23";
 }
 
 public static class PricingOfficialSources
 {
-    private static readonly DateOnly ReviewDate = new(2026, 10, 19);
-    private static readonly DateOnly CurrentReviewDate = new(2026, 11, 7);
-    private static readonly DateOnly NovemberMaintenanceReviewDate = new(2026, 11, 9);
-    private static readonly DateOnly GeminiHostReviewDate = new(2026, 12, 3);
-    private static readonly DateOnly HydrogenReviewDate = new(2026, 11, 13);
-    private static readonly DateOnly NeonReviewDate = new(2026, 11, 19);
+    /// <summary>Every source's current rows were compared with its catalog on this day.</summary>
+    private static readonly DateOnly ReviewDate = new(2026, 12, 23);
 
-    internal static DateTimeOffset GeminiNeonLaunchUtc { get; } =
-        new(2026, 11, 18, 0, 0, 0, TimeSpan.Zero);
+    internal static DateTimeOffset? GeminiLaunchUtc(string priceMatch) => priceMatch switch
+    {
+        "gemini-4-neon" => new DateTimeOffset(2026, 11, 18, 0, 0, 0, TimeSpan.Zero),
+        "gemini-helium" => new DateTimeOffset(2026, 12, 18, 0, 0, 0, TimeSpan.Zero),
+        _ => null,
+    };
 
     public static PricingSourceEvidence OpenAi { get; } = new(
         "openai-model-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-5.6-sol"),
-        CurrentReviewDate,
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiAstra { get; } = new(
@@ -226,25 +226,25 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence OpenAiFlagship { get; } = new(
         "openai-flagship-pricing",
         new Uri("https://developers.openai.com/api/docs/pricing"),
-        new DateOnly(2026, 12, 1),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiAstraSixTwo { get; } = new(
         "openai-astra-6-2-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-6.2-astra"),
-        new DateOnly(2026, 11, 17),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiSolSixTwo { get; } = new(
         "openai-sol-6-2-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-6.2-sol"),
-        new DateOnly(2026, 11, 17),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiAstraSixThree { get; } = new(
         "openai-astra-6-3-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-6.3-astra"),
-        new DateOnly(2026, 12, 11),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiCyber { get; } = new(
@@ -256,25 +256,31 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence OpenAiCyberSix { get; } = new(
         "openai-cyber-six-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-6-cyber"),
-        NovemberMaintenanceReviewDate,
+        ReviewDate,
+        PricingBillingScope.DirectProviderApi);
+
+    public static PricingSourceEvidence OpenAiCyberSixTwo { get; } = new(
+        "openai-cyber-6-2-pricing",
+        new Uri("https://developers.openai.com/api/docs/models/gpt-6.2-cyber"),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence OpenAiTerra { get; } = new(
         "openai-terra-pricing",
         new Uri("https://developers.openai.com/api/docs/models/gpt-6.1-terra"),
-        CurrentReviewDate,
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence Anthropic { get; } = new(
         "anthropic-model-pricing",
         new Uri("https://platform.claude.com/docs/en/about-claude/pricing.md"),
-        NovemberMaintenanceReviewDate,
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence Google { get; } = new(
         "google-gemini-api-pricing",
         new Uri("https://aistudio.google.com/docs/pricing"),
-        new DateOnly(2026, 12, 2),
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence Xai { get; } = new(
@@ -286,13 +292,13 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence GrokBuildFast { get; } = new(
         "xai-grok-build-fast-pricing",
         new Uri("https://docs.grok.com/developers/pricing"),
-        new DateOnly(2026, 11, 27),
+        ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence Cursor { get; } = new(
         "cursor-model-pricing",
         new Uri("https://docs.grok.com/build/agents-window/models-and-pricing"),
-        NeonReviewDate,
+        ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorGemini { get; } = new(
@@ -310,19 +316,31 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence CursorArgon { get; } = new(
         "cursor-gemini-4-argon-pricing",
         new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-argon"),
-        GeminiHostReviewDate,
+        ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorCarbon { get; } = new(
         "cursor-gemini-4-carbon-pricing",
         new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-carbon"),
-        GeminiHostReviewDate,
+        ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorHydrogen { get; } = new(
         "cursor-gemini-4-hydrogen-pricing",
         new Uri("https://docs.grok.com/build/agents-window/models/gemini-4-hydrogen"),
-        HydrogenReviewDate,
+        ReviewDate,
+        PricingBillingScope.HostSpecific);
+
+    public static PricingSourceEvidence CursorHelium { get; } = new(
+        "cursor-gemini-helium-pricing",
+        new Uri("https://docs.grok.com/build/agents-window/models/gemini-helium"),
+        ReviewDate,
+        PricingBillingScope.HostSpecific);
+
+    public static PricingSourceEvidence CursorEmber { get; } = new(
+        "cursor-muse-ember-pricing",
+        new Uri("https://docs.grok.com/build/agents-window/models/muse-ember-1-1"),
+        ReviewDate,
         PricingBillingScope.HostSpecific);
 
     public static PricingSourceEvidence CursorWonder { get; } = new(
@@ -340,13 +358,13 @@ public static class PricingOfficialSources
     public static PricingSourceEvidence Zai { get; } = new(
         "zai-model-pricing",
         new Uri("https://docs.z.ai/guides/overview/pricing"),
-        CurrentReviewDate,
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 
     public static PricingSourceEvidence Moonshot { get; } = new(
         "moonshot-model-pricing",
         new Uri("https://platform.kimi.ai/docs/pricing/chat"),
-        CurrentReviewDate,
+        ReviewDate,
         PricingBillingScope.DirectProviderApi);
 }
 

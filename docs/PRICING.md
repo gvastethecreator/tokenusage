@@ -1,5 +1,40 @@
 # Pricing evidence and refresh
 
+The 2026-12-23 review compared the current rows in all configured sources and
+added these models. Prices are USD per million tokens.
+
+| Model | Input | Cache read | Cache write | Output | Applies from (UTC) |
+|---|---:|---:|---:|---:|---|
+| [Claude Opus 5.6](https://platform.claude.com/docs/en/about-claude/pricing) | 4.00 | 0.20 | 5.00 (5 min), 8.00 (1 h) | 20.00 | December 21, 2026 |
+| Claude Opus 5.6 fast mode | 8.00 | 0.40 | 10.00 (5 min), 16.00 (1 h) | 40.00 | December 21, 2026 |
+| [Claude Sonnet 5.6](https://platform.claude.com/docs/en/about-claude/pricing) | 2.00 | 0.10 | 2.50 (5 min), 4.00 (1 h) | 10.00 | December 21, 2026 |
+| [GPT-6.2 Cyber](https://developers.openai.com/api/docs/models/gpt-6.2-cyber) | 40.00 | 2.00 | 50.00 | 200.00 | December 21, 2026 |
+| [Gemini Helium](https://aistudio.google.com/docs/pricing) | 1.50 | 0.075 | Not published | 7.50 | December 18, 2026 |
+| [Kimi K3.2 Flash](https://platform.kimi.ai/docs/pricing/chat) | 0.30 | 0.006 | Depends on retention | 1.20 | No start date recorded |
+| [GLM-5.4](https://docs.z.ai/guides/overview/pricing) | 1.40 | 0.26 | Not published | 4.40 | No start date recorded |
+| [Muse Ember 1.1 in Cursor](https://docs.grok.com/build/agents-window/models/muse-ember-1-1) | 0.07 | 0.002 | Not published | 0.35 | December 16, 2026; free before |
+
+Cursor lists [Gemini Helium](https://docs.grok.com/build/agents-window/models/gemini-helium)
+at Google's rates with no cache-write charge. GPT-6.2 Cyber uses the usual
+long-context rule above 272,000 input tokens. OpenAI now publishes the GPT-6
+Cyber long-context cache write at $50, so those requests get an estimate.
+
+Google bills cache writes on Gemini 4 models at 1.25 times the input rate from
+January 12, 2027. Direct API records with cache writes stay unpriced before
+that date. Cursor still publishes no cache-write rate for Gemini 4.
+
+The restricted GPT-6 configurations for law, healthcare, and life sciences
+remain unpriced. All other reviewed rates match the catalog. This is a
+documentation comparison, not a billing check.
+
+Antigravity records Helium as `gemini-4-helium`; the Google catalog resolves
+that ID to Gemini Helium.
+
+After a Claude catalog change, the next refresh reads again the stored messages
+on the days and models that still have unpriced usage. Messages recorded before
+their model had a rate then get an estimate. Prices already recorded do not
+change.
+
 The 2026-12-03 review confirmed that Grok Build lists Gemini 4 Argon and
 Carbon at $4 input, $0.20 cache reads, and $20 output per million tokens.
 The Argon page was updated on December 1, the date of Google's list-rate
@@ -65,8 +100,7 @@ date and keeps the previous models' rates unchanged.
 [GPT-6 Cyber](https://developers.openai.com/api/docs/models/gpt-6-cyber) now has
 published Standard rates above 272,000 prompt tokens: $40 input, $4 cached input,
 and $150 output per million tokens. `openai-api-2026-11-09` uses that tier when
-request counters identify it. Long-context cache writes remain unpriced because
-the source specifies their retention prices only for short context. Session
+request counters identify it. Session
 totals that cannot identify a request's tier also remain unpriced.
 
 The same review compared the relevant current rows and pricing conditions in
@@ -134,7 +168,7 @@ GPT-6 Astra uses the [official OpenAI rates](https://developers.openai.com/api/d
 reviewed on 2026-10-02: $10 input, $1 cached input, $12.50 cache writes, and
 $50 output per million tokens. Input and cache rates double above 272,000 prompt
 tokens. Output, including reasoning, then uses 1.5 times the standard rate.
-The current catalog version is `openai-api-2026-12-11`.
+The current catalog version is `openai-api-2026-12-23`.
 
 The 2026-12-11 review added GPT-6.3 Astra. Standard API rates apply from
 [OpenAI's release dates](https://developers.openai.com/api/docs/changelog)
@@ -234,8 +268,8 @@ unchanged.
 five-minute cache writes and $6 for one-hour writes. K3.1 Pro charges $2/$4,
 and Pro Highspeed charges $4/$8 for the same durations. Generic local events do
 not retain that duration, so K3-series events with cache writes stay unpriced
-unless the source reports a cost. Other Kimi rates are unchanged. The catalog
-version is `moonshot-api-2026-11-07`.
+unless the source reports a cost. Other Kimi rates are unchanged. The current
+catalog version is `moonshot-api-2026-12-23`.
 
 [GPT-5.6 Sol Standard API pricing](https://developers.openai.com/api/docs/pricing)
 is $5 input, $0.50 cache read, $6.25 for 30-minute cache writes, and $30 output
