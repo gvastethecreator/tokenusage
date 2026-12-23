@@ -1013,6 +1013,15 @@ public sealed class UsageRepositoryTests
         Assert.Equal(0.75m, saved.Cost.EstimatedCostUsd);
         Assert.Equal("original", saved.Cost.CatalogVersion);
 
+        UsageEvent unpriced = CreateEvent("unpriced", now.AddMinutes(-6), agentId: "claude",
+            cost: CostObservation.Unavailable());
+        await repository.IngestAsync([unpriced]);
+        CostObservation firstPrice = CostObservation.CatalogEstimated(2m, "new", "model-rate");
+        await repository.RecoverAgentEventsAsync(agent,
+            [CreateEvent("unpriced", now.AddMinutes(-6), agentId: "claude", cost: firstPrice)], now);
+        Assert.Equal(firstPrice, Assert.Single(await repository.QueryUsageEventsAsync(now.AddHours(-1), now),
+            row => row.EventKey == unpriced.EventKey).Cost);
+
         UsageEvent retired = CreateEvent("retired", now.AddDays(-2), agentId: "claude");
         await repository.IngestAsync([retired]);
         await repository.ApplyRetentionAsync(now, retentionDays: 1);

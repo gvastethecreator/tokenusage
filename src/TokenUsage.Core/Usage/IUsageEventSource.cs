@@ -18,7 +18,18 @@ public enum UsageObservationMode
 
 /// <summary>Durable source progress, matched against the destination's receipt before a delta is used.</summary>
 public sealed record UsageSourceProgress(string CursorId, string? PreviousCursor, string Cursor,
-    Func<IReadOnlyList<UsageEvent>> SnapshotEvents);
+    Func<IReadOnlyList<UsageEvent>> SnapshotEvents)
+{
+    /// <summary>Set by a source whose records can gain a price when its catalog changes.</summary>
+    public UsagePriceReplay? PriceReplay { get; init; }
+
+    /// <summary>The catalog this read already applied to the destination's unpriced rows.</summary>
+    internal string? AppliedPriceCatalog { get; init; }
+}
+
+/// <summary>Reads again only the records on the days and models that the destination holds without a price.</summary>
+public sealed record UsagePriceReplay(AgentId AgentId, string CatalogVersion,
+    Func<IReadOnlySet<(DateOnly Date, string ModelId)>, IReadOnlyList<UsageEvent>> EventsFor);
 
 public enum UsageSourceIssueKind
 {

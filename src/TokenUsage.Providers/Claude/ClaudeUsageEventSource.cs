@@ -173,6 +173,7 @@ public sealed class ClaudeUsageEventSource :
         List<UsageEvent> events = CreateEvents(changed.Values.OrderBy(candidate => candidate.OccurredAtUtc)
             .ThenBy(candidate => candidate.SourceOrdinal, StringComparer.Ordinal));
         bool partial = pending > 0 || readErrors;
+        TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(_groupingTimeZoneId);
         return new(events, partial ? UsageSourceReadStatus.Partial
             : events.Count == 0 && state.Messages.IsEmpty
                 ? UsageSourceReadStatus.NoData : UsageSourceReadStatus.Complete)
@@ -182,10 +183,17 @@ public sealed class ClaudeUsageEventSource :
             // receipt is keyed by that chain alone. A key per root set made two processes with
             // different CLAUDE_CONFIG_DIR values each see the other's receipt as stale and replay
             // every stored message on each alternation.
-            Progress = new UsageSourceProgress("claude/" + ParserVersion + "/" + _groupingTimeZoneId,
+            Progress = new UsageSourceProgress(
+                $"claude/{ParserVersion}/{_groupingTimeZoneId}",
                 state.PreviousProgress, state.Progress,
                 () => CreateEvents(state.Messages.Values.OrderBy(candidate => candidate.OccurredAtUtc)
-                    .ThenBy(candidate => candidate.SourceOrdinal, StringComparer.Ordinal))),
+                    .ThenBy(candidate => candidate.SourceOrdinal, StringComparer.Ordinal)))
+            {
+                PriceReplay = new(AgentId, ClaudePricingCatalog.Version, unpriced => CreateEvents(
+                    state.Messages.Values.Where(candidate => unpriced.Contains((
+                        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(candidate.OccurredAtUtc, zone).DateTime),
+                        ModelIdentity.ForStorage(candidate.Model)))))),
+            },
         };
     }
 

@@ -167,7 +167,7 @@ token counts or prices. Writer-version guards stop older builds from writing to
 the usage database; do not reuse an older copy as the live database to make an
 older build run.
 
-Codex and Claude collection use an incremental SQLite store at
+Codex, Claude, and Devin collection use an incremental SQLite store at
 `<checkpoint>.sqlite`. It keeps numeric observations, hashed file identities,
 offsets, and collection progress. v0.0.1-preview.6 imported the earlier JSON
 checkpoints into this store. A JSON checkpoint that was never imported stops that
@@ -188,6 +188,11 @@ otherwise differs from the checkpoint, collection replays the retained snapshot
 instead. A checkpoint alone cannot prove that a particular database received the
 records. This also permits replay after a crash between numeric persistence and
 checkpoint publication.
+
+For Claude, the database also stores the last pricing catalog applied to unpriced
+usage. When the catalog changes, collection reads again only the checkpoint
+messages on days and models that have unpriced records. A recorded price is never
+replaced.
 
 Unchanged reads update collection freshness without rewriting stored events or
 daily totals. Checkpoint transactions update changed file and observation records
@@ -230,7 +235,7 @@ retired key remains a no-op through its tombstone. A new key cannot establish th
 the old usage is distinct. Recent ranges with their records intact can still
 reconcile normally.
 
-Codex and Claude reads prepare checkpoint changes in memory. The collection
+Codex, Claude, and Devin reads prepare checkpoint changes in memory. The collection
 coordinator publishes those changes only after numeric persistence succeeds.
 Failed ingest or a withheld batch leaves observation progress unchanged so a
 fresh read can replay it. A generation stored inside the checkpoint database

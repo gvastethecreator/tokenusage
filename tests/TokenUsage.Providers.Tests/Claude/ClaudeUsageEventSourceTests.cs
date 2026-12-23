@@ -548,6 +548,37 @@ public sealed class ClaudeUsageEventSourceTests
     }
 
     [Fact]
+    public async Task CatalogChangePricesStoredMessagesOnceWithoutNewTranscriptData()
+    {
+        using var corpus = new ClaudeCorpus();
+        var start = new DateTimeOffset(2026, 12, 21, 0, 0, 0, TimeSpan.Zero);
+        var clock = new MutableClock(start.AddHours(12));
+        corpus.WriteLines(UsageLine("opus", "request", 1_000, 0, model: "claude-opus-5-6",
+            timestamp: "2026-12-21T09:00:00.000Z"));
+        var source = new ClaudeUsageEventSource("UTC", configDirectoryOverride: corpus.ConfigRoot,
+            checkpointPath: Path.Combine(corpus.ConfigRoot, "progress.json"), clock: clock);
+        UsageRepository repository = await UsageRepository.OpenAsync(Path.Combine(corpus.ConfigRoot, "usage.db"));
+        UsageSourceReadResult first = await source.ReadAsync();
+        UsageEvent row = Assert.Single(first.Events);
+        var unpriced = new UsageEvent(row.EventKey, row.AgentId, row.ModelProviderId, row.ModelId, row.OccurredAtUtc,
+            row.GroupingTimeZoneId, row.Tokens, CostObservation.Unavailable(), row.ParserVersion, CoverageKind.Unpriced,
+            row.TimePrecision, detailMetadata: row.DetailMetadata);
+        await first.Checkpoint!.PersistAsync(async () =>
+        {
+            await repository.RecoverAgentEventsAsync(source.AgentId, [unpriced], clock.GetUtcNow(), progress: first.Progress);
+            return true;
+        });
+
+        await new LocalUsageRefresh(repository.DatabasePath, source, clock).RefreshAsync();
+
+        UsageEvent stored = Assert.Single(await repository.QueryUsageEventsAsync(start, start.AddDays(1)));
+        Assert.Equal(0.004m, stored.Cost.EstimatedCostUsd);
+        Assert.Equal(CoverageKind.Partial, stored.Coverage);
+        UsageSourceReadResult next = await repository.ResolveSourceReadAsync(await source.ReadAsync());
+        Assert.Equal(UsageObservationMode.Unchanged, next.ObservationMode);
+    }
+
+    [Fact]
     public async Task AppendedTailCompletesWithoutDroppingItsRecordAndTruncationResetsOnlyThatFile()
     {
         using var corpus = new ClaudeCorpus();

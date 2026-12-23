@@ -82,7 +82,7 @@ public sealed partial class UsageRepository
                   AND r.event_count > (SELECT COUNT(*) FROM usage_event e
                     WHERE e.agent_id = r.agent_id AND e.civil_date = r.civil_date
                       AND e.grouping_time_zone_id = r.grouping_time_zone_id
-                      AND COALESCE(e.model_provider_id, '') = r.model_provider_id AND e.model_id = r.model_id)
+                      AND COALESCE(e.model_provider_id, '') = r.model_provider_id AND +e.model_id = r.model_id)
                 """ + dateFilter.Replace("civil_date", "r.civil_date", StringComparison.Ordinal) + ";";
             history.Parameters.AddWithValue("$agent", agentId.Value);
             history.Parameters.AddWithValue("$from", FormatDate(from));
@@ -154,6 +154,8 @@ public sealed partial class UsageRepository
     {
         await using SqliteCommand command = connection.CreateCommand();
         command.Transaction = transaction;
+        // The unary plus on model_id, here and in the matching queries, keeps SQLite on the day index;
+        // its model index reads every day of that model for each rollup.
         command.CommandText = """
             SELECT EXISTS(
                 SELECT 1 FROM daily_usage_rollup r
@@ -163,7 +165,7 @@ public sealed partial class UsageRepository
                     WHERE e.agent_id = r.agent_id AND e.civil_date = r.civil_date
                       AND e.grouping_time_zone_id = r.grouping_time_zone_id
                       AND COALESCE(e.model_provider_id, '') = r.model_provider_id
-                      AND e.model_id = r.model_id));
+                      AND +e.model_id = r.model_id));
             """;
         command.Parameters.AddWithValue("$agent", agentId.Value);
         command.Parameters.AddWithValue("$from", FormatDate(from));

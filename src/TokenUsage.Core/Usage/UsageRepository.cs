@@ -330,7 +330,7 @@ public sealed partial class UsageRepository
             transaction,
             """
             SELECT civil_date, grouping_time_zone_id, COALESCE(model_provider_id, ''), model_id, event_key
-            FROM usage_event WHERE agent_id = $agent AND event_key IN ({0});
+            FROM usage_event WHERE +agent_id = $agent AND event_key IN ({0});
             """,
             cancellationToken).ConfigureAwait(false);
         return groups;
@@ -353,7 +353,7 @@ public sealed partial class UsageRepository
                  WHERE e.agent_id = r.agent_id AND e.civil_date = r.civil_date
                    AND e.grouping_time_zone_id = r.grouping_time_zone_id
                    AND COALESCE(e.model_provider_id, '') = r.model_provider_id
-                   AND e.model_id = r.model_id)
+                   AND +e.model_id = r.model_id)
             FROM daily_usage_rollup r
             WHERE r.agent_id = $agent AND r.civil_date IN ({string.Join(", ", names)});
             """;
@@ -990,7 +990,8 @@ public sealed partial class UsageRepository
                 .ToArray();
             command.CommandText =
                 $"SELECT DISTINCT civil_date FROM usage_event "
-                + $"WHERE agent_id = $agentId AND event_key IN ({string.Join(", ", placeholders)});";
+                // The unary plus keeps SQLite on the event key; its agent index reads the whole history per chunk.
+                + $"WHERE +agent_id = $agentId AND event_key IN ({string.Join(", ", placeholders)});";
             command.Parameters.AddWithValue("$agentId", agentId.Value);
             for (int index = 0; index < chunk.Length; index++)
             {

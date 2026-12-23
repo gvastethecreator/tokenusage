@@ -81,7 +81,7 @@ public sealed partial class UsageRepository
                   AND r.event_count > (SELECT COUNT(*) FROM usage_event e
                     WHERE e.agent_id = r.agent_id AND e.civil_date = r.civil_date
                       AND e.grouping_time_zone_id = r.grouping_time_zone_id
-                      AND COALESCE(e.model_provider_id, '') = r.model_provider_id AND e.model_id = r.model_id);
+                      AND COALESCE(e.model_provider_id, '') = r.model_provider_id AND +e.model_id = r.model_id);
                 """;
             command.Parameters.AddWithValue("$agent", agentId.Value);
             command.Parameters.AddWithValue("$from", FormatDate(batch.Min(UsageRollupAggregator.CivilDate)));
@@ -129,7 +129,15 @@ public sealed partial class UsageRepository
                     Math.Max(previous.Tokens.CacheRead, row.Tokens.CacheRead),
                     Math.Max(previous.Tokens.CacheWrite, row.Tokens.CacheWrite));
                 CostObservation cost = previous.Cost;
-                if (tokens != previous.Tokens && previous.Cost.Kind == CostKind.ProviderReported
+                CoverageKind coverage = previous.Coverage;
+                // A row stored before its model had a rate carries no price to protect.
+                if (previous.Cost.Kind == CostKind.Unavailable && row.Cost.Kind != CostKind.Unavailable
+                    && previous.ModelId == row.ModelId && tokens == row.Tokens)
+                {
+                    cost = row.Cost;
+                    coverage = row.Coverage;
+                }
+                else if (tokens != previous.Tokens && previous.Cost.Kind == CostKind.ProviderReported
                     && row.Cost.Kind == CostKind.ProviderReported)
                     cost = CostObservation.ProviderReported(Math.Max(previous.Cost.ReportedCostUsd!.Value,
                         row.Cost.ReportedCostUsd!.Value));
@@ -156,7 +164,7 @@ public sealed partial class UsageRepository
                 // Equal counters retain their recorded price even when the catalog changes.
                 var merged = new UsageEvent(previous.EventKey, previous.AgentId, previous.ModelProviderId,
                     previous.ModelId, previous.OccurredAtUtc <= row.OccurredAtUtc ? previous.OccurredAtUtc : row.OccurredAtUtc,
-                    previous.GroupingTimeZoneId, tokens, cost, previous.ParserVersion, previous.Coverage,
+                    previous.GroupingTimeZoneId, tokens, cost, previous.ParserVersion, coverage,
                     previous.TimePrecision, previous.IntervalStartedAtUtc, previous.ObservedModelId,
                     previous.ReasoningEffort, previous.ServiceTier, detail);
                 if (merged != previous) admitted.Add(merged);
