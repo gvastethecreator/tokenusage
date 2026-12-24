@@ -4,11 +4,9 @@ using TokenUsage.App.ViewModels;
 using TokenUsage.App.ViewModels.Surfaces;
 using TokenUsage.Core.Appearance;
 using Microsoft.Windows.ApplicationModel.Resources;
-using Windows.ApplicationModel;
 using System.Reflection;
 using Microsoft.UI.Xaml.Media.Animation;
 using TokenUsage.App.Controls;
-using System.Runtime.InteropServices;
 
 namespace TokenUsage.App.Views.Options;
 
@@ -237,21 +235,9 @@ public sealed partial class OptionsView : UserControl
             : value;
     }
 
-    private static string GetProductVersion()
-    {
-        try
-        {
-            PackageVersion version = Package.Current.Id.Version;
-            return $"{version.Major}.{version.Minor}.{version.Build}";
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or COMException)
-        {
-            string? informationalVersion = typeof(OptionsView).Assembly
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                ?.InformationalVersion;
-            return informationalVersion?.Split('+', 2)[0]
-                ?? typeof(OptionsView).Assembly.GetName().Version?.ToString(3)
-                ?? "0.0.1";
-        }
-    }
+    // The assembly carries the product version. The package version differs for Store installs.
+    private static string GetProductVersion() =>
+        typeof(OptionsView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+', 2)[0]
+        ?? typeof(OptionsView).Assembly.GetName().Version!.ToString(3);
 }

@@ -119,12 +119,16 @@
                                 <TextBlock x:Uid="AboutProjectTitle" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource OptionsRowDescriptionStyle}" Margin="0" Text="{x:Bind VersionText, Mode=OneTime}" />
                             </StackPanel>
-                            <HyperlinkButton
-                                x:Uid="AboutGitHubLink"
-                                Grid.Column="2"
-                                AutomationProperties.AutomationId="AboutGitHubLink"
-                                NavigateUri="https://github.com/gvastethecreator"
-                                VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <HyperlinkButton
+                                    x:Uid="AboutPrivacyLink"
+                                    AutomationProperties.AutomationId="AboutPrivacyLink"
+                                    NavigateUri="https://github.com/gvastethecreator/tokenusage/blob/main/PRIVACY.md" />
+                                <HyperlinkButton
+                                    x:Uid="AboutGitHubLink"
+                                    AutomationProperties.AutomationId="AboutGitHubLink"
+                                    NavigateUri="https://github.com/gvastethecreator/tokenusage" />
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>
