@@ -120,6 +120,7 @@ $expectedPackageVersion = "$productVersion.0"
 if ($packageVersion -ne $expectedPackageVersion) {
     throw "Package version $packageVersion does not match product version $productVersion (expected $expectedPackageVersion)."
 }
+$storePackageVersion = & (Join-Path $PSScriptRoot 'Get-StorePackageVersion.ps1') -ProductVersion $productVersion
 
 $certificateState = $null
 $temporaryCertificate = $false
@@ -175,6 +176,7 @@ try {
         Platform = $Platform
         OutputDirectory = $OutputDirectory
         StoreUpload = $true
+        PackageVersion = $storePackageVersion
         PackageCertificateKeyFile = $certificateState.path
         PackageCertificatePassword = $certificateState.password
     }
@@ -205,7 +207,7 @@ try {
         generatedAt = [DateTimeOffset]::UtcNow.ToString('O')
         sourceCommit = $commit
         productVersion = $productVersion
-        packageVersion = $packageVersion
+        packageVersion = $storePackageVersion
         platform = $Platform
         configuration = $Configuration
         packageIdentityName = [string] $manifest.Package.Identity.Name

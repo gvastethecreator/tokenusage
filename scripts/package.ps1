@@ -9,6 +9,9 @@ param(
     [string] $PackageCertificatePassword,
     [string] $OutputDirectory,
     [switch] $StoreUpload,
+    # Overrides Identity/Version; the Store channel needs a nonzero major version.
+    [ValidatePattern('^[1-9]\d*(\.\d+){2}\.0$')]
+    [string] $PackageVersion,
     [switch] $EnableUiTestFixtures
 )
 
@@ -129,6 +132,7 @@ if (-not (Test-Path -LiteralPath $msbuild)) { throw "MSBuild was not found: $msb
 
 [xml] $manifest = Get-Content -LiteralPath (Join-Path $packageRoot 'Package.appxmanifest') -Raw
 $manifest.Package.Identity.SetAttribute('ProcessorArchitecture', $architecture)
+if ($PackageVersion) { $manifest.Package.Identity.SetAttribute('Version', $PackageVersion) }
 $version = $manifest.Package.Identity.Version
 $artifactName = "TokenUsage.Package_${version}_${architecture}"
 if ($Configuration -eq 'Debug') { $artifactName += '_Debug' }
