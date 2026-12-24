@@ -237,6 +237,8 @@ public sealed class LiveDashboardSession : IDisposable
         {
         }
         catch (Exception exception) when (exception is IOException
+            or InvalidDataException
+            or Microsoft.Data.Sqlite.SqliteException
             or UnauthorizedAccessException
             or TimeoutException)
         {
@@ -886,7 +888,11 @@ public sealed class LiveDashboardSession : IDisposable
             for (int index = 0; index < windows.Count; index++)
                 sums[windows[index].MetricId] = totals[index];
         }
+        // A locked or damaged store must not escape the refresh timer's async void handler.
         catch (Exception exception) when (exception is IOException
+            or InvalidDataException
+            or InvalidOperationException
+            or Microsoft.Data.Sqlite.SqliteException
             or UnauthorizedAccessException
             or TimeoutException)
         {

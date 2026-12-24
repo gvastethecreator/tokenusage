@@ -124,6 +124,12 @@ if ($null -ne $identityNode) {
         }
     }
     Add-Check -Name 'MSIX version' -Passed $validVersion -Details "'$versionText' must contain four numeric parts from 0 through 65535"
+
+    [xml] $buildProperties = Get-Content -LiteralPath (Join-Path $repoRoot 'Directory.Build.props') -Raw
+    $productVersion = [string] $buildProperties.Project.PropertyGroup.Version
+    Test-ExactText -Name 'Manifest version matches product version' -Actual $versionText -Expected "$productVersion.0"
+    $storeVersion = & (Join-Path $PSScriptRoot 'Get-StorePackageVersion.ps1') -ProductVersion $productVersion
+    Add-Check -Name 'Store package version' -Passed ($storeVersion -match '^[1-9]\d*\.\d+\.\d+\.0$') -Details "Partner Center needs a nonzero first part and a zero fourth part; Store upload uses '$storeVersion'"
 }
 
 Test-ExactText `
@@ -183,6 +189,16 @@ foreach ($relativeAsset in $requiredAssets) {
         -Name "Package asset $relativeAsset" `
         -Passed $assetExists `
         -Details "source asset: $assetSources"
+}
+
+foreach ($targetSize in 16, 24, 32, 48, 256) {
+    foreach ($form in '', '_altform-unplated', '_altform-lightunplated') {
+        $iconName = "Assets\Square44x44Logo.targetsize-$targetSize$form.png"
+        Add-Check `
+            -Name "Package asset $iconName" `
+            -Passed (Test-Path -LiteralPath (Join-Path $appProjectRoot $iconName) -PathType Leaf) `
+            -Details 'taskbar, Start and search icons need plated and unplated sizes'
+    }
 }
 
 Test-ExactText -Name 'Documented PFN' -Actual $storeIdentity.packageIdentity.packageFamilyName -Expected 'GVASTETHECREATOR.TokenUsage_h2dcbfhqhrgv8'

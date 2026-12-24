@@ -721,7 +721,12 @@ public sealed class OpenCodeUsageEventSource :
             try { timestamp = DateTimeOffset.FromUnixTimeMilliseconds(number); return true; }
             catch (ArgumentOutOfRangeException) { return false; }
         }
-        return value is string text && DateTimeOffset.TryParse(text, out timestamp) && (timestamp = timestamp.ToUniversalTime()).Offset == TimeSpan.Zero;
+        // SQLite CURRENT_TIMESTAMP text is UTC and carries no offset.
+        return value is string text && DateTimeOffset.TryParse(
+            text,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out timestamp);
     }
 
     private static bool TryNonNegative(SqliteDataReader reader, int ordinal, out long value)

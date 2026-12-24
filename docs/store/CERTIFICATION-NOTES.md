@@ -7,7 +7,7 @@ Copy and adapt this document in Partner Center immediately before submitting. Re
 **Notes date:** `[YYYY-MM-DD]`  
 **Product:** TokenUsage  
 **Store ID:** `9NWX6M53B36K`  
-**Package version:** `[MAJOR.MINOR.BUILD.REVISION]`  
+**Package version:** `[from store-build-manifest.json, for example 1.1.0.0 for product 0.1.0]`  
 **Submission commit:** `[GIT SHA]`
 
 TokenUsage is a local-first Windows tray application and command-line utility that summarizes quota, token usage, estimated or reported cost, activity, and reset-cycle data exposed by supported AI developer tools.
@@ -39,6 +39,10 @@ No TokenUsage account or test credentials are required.
 - Network-enabled provider connections are opt-in and remain disabled unless the user explicitly configures them. The one exception is the GitHub Copilot quota request, which runs only when the GitHub CLI is already signed in; see the privacy policy.
 - The application functions without network access, with the expected limitation that remote or opt-in data cannot refresh.
 
+### Hooks in other developer tools
+
+When TokenUsage detects Claude Code, Cursor, Grok, or ZCode, it adds a `Stop` hook to that tool's configuration so usage refreshes after each task. The setting **Collect after each task** in Options is on by default. Turning it off removes the hooks. Uninstalling the package does not remove them, so turn the setting off first. The privacy policy lists the files.
+
 ### Environment-dependent behavior
 
 The catalog lists tools with a local reader. Available metrics depend on which tools, source versions, and accounts are present on the certification machine. A supported reader does not guarantee that this machine has data for it. TokenUsage does not generate sample activity for missing providers.
@@ -53,9 +57,9 @@ This Store package relies on Microsoft Store for package updates. The portable G
 
 ### Support and privacy
 
-- Privacy policy: `[PUBLIC PRIVACY POLICY URL]`
-- Product website: `[PUBLIC PRODUCT URL]`
-- Support: `[PUBLIC SUPPORT URL OR EMAIL]`
+- Privacy policy: https://github.com/gvastethecreator/tokenusage/blob/main/PRIVACY.md
+- Product website: https://tokenusage.gvaste.dev/
+- Support: https://github.com/gvastethecreator/tokenusage/issues
 
 ## Restricted capability: `runFullTrust`
 

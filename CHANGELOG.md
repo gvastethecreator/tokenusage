@@ -2,7 +2,13 @@
 
 User-facing changes for TokenUsage. Release notes include installation details and known limits.
 
-## 0.0.2 Unreleased
+## 0.1.0 Unreleased
+
+- Keep the app running when the usage database is locked or damaged while quota windows refresh.
+- Read OpenCode timestamps that carry no offset as UTC instead of local time.
+- Link the privacy policy and the project page from Options › About.
+- Show the product version in About for every distribution.
+- Prepare the Microsoft Store package, which carries package version 1.1.0.0 for product version 0.1.0.
 
 ## 0.0.1 Preview 14 — Unsigned portable
 
