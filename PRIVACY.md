@@ -1,6 +1,6 @@
 # TokenUsage Privacy Policy
 
-**Effective date:** December 9, 2026
+**Effective date:** December 24, 2026
 **Publisher:** GVASTETHECREATOR
 
 TokenUsage is a local-first Windows application that summarizes quota, token usage, cost, activity, and reset-cycle information made available by supported AI developer tools.
@@ -65,6 +65,17 @@ The optional `install-statusline` command wraps Claude Code's `statusLine`. A pr
 Claude log checkpoints store offsets, file and event hashes, format identity, and numeric merge state. They do not store prompts, responses, commands, credentials, native message IDs, or full source paths. Recovery reads bounded batches and saves progress only after numeric persistence. It reports exclusions caused by retention, retired detail, or ambiguous evidence, and never reconstructs deleted detail from retained daily totals.
 
 TokenUsage data remains on the user's device unless the user explicitly enables a documented integration that communicates with an external service.
+
+### Changes to other tools' configuration
+
+To collect usage when a task ends, TokenUsage adds a `Stop` hook to the configuration of each supported tool it detects. This is on by default and runs when the app opens. The hook only starts `tokenusage hook stop`. The files are:
+
+- Claude Code: `settings.json` in the Claude configuration folder (by default `~/.claude`);
+- Cursor: `~/.cursor/hooks.json`;
+- Grok: `~/.grok/hooks/tokenusage.json`;
+- ZCode: `cli/config.json` in the ZCode home folder. TokenUsage also turns hooks on in that file.
+
+Turn off **Collect after each task** in Options to remove these hooks. Uninstalling TokenUsage does not remove them, so turn the option off before you uninstall.
 
 ## 4. Credentials
 
@@ -156,7 +167,7 @@ Repository: `gvastethecreator/tokenusage`
 
 # Política de Privacidad de TokenUsage
 
-**Fecha de vigencia:** 9 de diciembre de 2026  
+**Fecha de vigencia:** 24 de diciembre de 2026  
 **Publicador:** GVASTETHECREATOR
 
 TokenUsage es una aplicación local para Windows que resume información de cuota, uso de tokens, costos, actividad y ciclos de reinicio disponible en herramientas de desarrollo con IA compatibles.
@@ -215,6 +226,17 @@ Los registros locales pueden incluir:
 TokenUsage no registra sesiones, proyectos, herramientas, comandos ni archivos. Versiones anteriores ofrecían atribución opcional; al actualizar se eliminan los vínculos, registros de operaciones, comparaciones guardadas, consentimientos y alias. Se conservan el uso numérico, los totales diarios, los precios y las claves de evento.
 
 Los datos permanecen en el dispositivo salvo que el usuario habilite explícitamente una integración documentada que se comunique con un servicio externo.
+
+### Cambios en la configuración de otras herramientas
+
+Para recopilar el uso al terminar una tarea, TokenUsage agrega un hook `Stop` a la configuración de cada herramienta compatible que detecta. Está activado de forma predeterminada y se aplica al abrir la aplicación. El hook solo inicia `tokenusage hook stop`. Los archivos son:
+
+- Claude Code: `settings.json` en la carpeta de configuración de Claude (por defecto `~/.claude`);
+- Cursor: `~/.cursor/hooks.json`;
+- Grok: `~/.grok/hooks/tokenusage.json`;
+- ZCode: `cli/config.json` en la carpeta principal de ZCode. TokenUsage también activa los hooks en ese archivo.
+
+Desactiva **Collect after each task** en Options para quitar estos hooks. Desinstalar TokenUsage no los quita, así que desactiva la opción antes de desinstalar.
 
 ## 4. Credenciales
 

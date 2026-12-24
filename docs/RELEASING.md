@@ -10,7 +10,7 @@ The portable ZIP contains the WinUI app, the CLI, .NET, and the Windows App SDK 
 2. Run the release command from the repository root.
 
 ```powershell
-.\scripts\release.ps1 -Platform x64 -Version 0.0.1
+.\scripts\release.ps1 -Platform x64 -Version 0.1.0
 ```
 
 The command runs all tests and builds the MSIX package. Then it publishes the portable app and CLI.
@@ -33,7 +33,7 @@ preview has been explicitly approved. Do not include an unsigned MSIX or change
 Windows trust settings. A preview is not a signed or fully qualified release.
 
 ```powershell
-.\scripts\release.ps1 -Platform x64 -Version 0.0.1 -UnsignedPreview
+.\scripts\release.ps1 -Platform x64 -Version 0.1.0 -UnsignedPreview
 ```
 
 The full test and package gate still runs. Only the portable ZIP, provenance
@@ -41,7 +41,7 @@ manifest, and checksums go into `artifacts/release`. The ZIP name ends in
 `-portable-unsigned-preview.zip`; its readme states that it is unsigned.
 The provenance manifest records `channel: unsigned-preview`.
 
-Use a tag such as `v0.0.1-preview.1`. The workflow skips certificate loading only
+Use a tag such as `v0.1.0-preview.1`. The workflow skips certificate loading only
 for this channel and creates a draft with `prerelease: true`. Verify the extracted
 ZIP outside the checkout, CLI, native startup, source commit, and remote asset
 digests before publication. Record missing clean-machine and lifecycle checks.
@@ -65,7 +65,7 @@ Set these environment variables before you run the release command:
 ```powershell
 $env:TOKENUSAGE_CERTIFICATE_PATH = 'C:\secure\TokenUsage-release.pfx'
 $env:TOKENUSAGE_CERTIFICATE_PASSWORD = '<certificate-password>'
-.\scripts\release.ps1 -Platform x64 -Version 0.0.1
+.\scripts\release.ps1 -Platform x64 -Version 0.1.0
 ```
 
 The certificate subject must match the publisher in `Package.appxmanifest`. Do not publish an asset with the `-unsigned` suffix.
@@ -79,8 +79,8 @@ Do not change the package identity or publisher for an update. Windows must acce
 3. Create and push the version tag.
 
 ```powershell
-git tag v0.0.1
-git push origin v0.0.1
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
 Stable `vMAJOR.MINOR.PATCH` tags require a valid signed package. Tags ending in

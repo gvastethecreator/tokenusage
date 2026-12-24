@@ -34,6 +34,7 @@ The catalog lists tools with a local reader. Available data depends on the insta
 - Packaged `tokenusage` command-line utility with human-readable and versioned JSON output
 - Export-friendly report surfaces
 - Diagnostics that explain missing or unsupported provider data
+- Optional refresh after each task through a hook added to Claude Code, Cursor, Grok, or ZCode. It is on by default; turn off **Collect after each task** in Options to remove the hooks, and do so before uninstalling
 
 ### What's new
 
@@ -98,6 +99,7 @@ El catálogo incluye herramientas con un lector local. Los datos disponibles dep
 - Utilidad `tokenusage` para terminal con texto legible y JSON versionado
 - Reportes preparados para exportación y captura
 - Diagnósticos que explican datos faltantes o proveedores no compatibles
+- Actualización opcional después de cada tarea mediante un hook agregado a Claude Code, Cursor, Grok o ZCode. Está activada de forma predeterminada; desactiva **Collect after each task** en Options para quitar los hooks, y hazlo antes de desinstalar
 
 ### Novedades
 

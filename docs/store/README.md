@@ -81,7 +81,7 @@ Recommended initial values:
 
 - Primary category: Developer tools.
 - Website: the public project or product website.
-- Privacy policy URL: a stable public rendering of [`../../PRIVACY.md`](../../PRIVACY.md).
+- Privacy policy URL: https://github.com/gvastethecreator/tokenusage/blob/main/PRIVACY.md (a public rendering of [`../../PRIVACY.md`](../../PRIVACY.md)). Website: https://tokenusage.gvaste.dev/. Support: https://github.com/gvastethecreator/tokenusage/issues.
 - Contact details: complete the company-account fields in Partner Center.
 - Display mode: leave immersive/XR options disabled.
 - System requirements: Windows 10 version 1809 or later; x64 for the first Store package unless ARM64 is validated and included.
@@ -155,16 +155,22 @@ The capability is not used to bypass Windows security boundaries, copy another p
 
 ## Versioning
 
-Source/product version uses `major.minor.patch`. MSIX identity uses four numeric components:
+Source/product version uses `major.minor.patch`. MSIX identity uses four numeric components. Partner Center rejects a package whose first component is `0` and reserves the fourth, so the Store package adds one to the major component:
 
 ```text
-0.0.1 -> 0.0.1.0
+product 0.1.0
+  direct channel manifest -> 0.1.0.0
+  Store upload            -> 1.1.0.0
+product 1.0.0
+  Store upload            -> 2.0.0.0
 ```
+
+`scripts/store/Get-StorePackageVersion.ps1` owns this mapping. Keep it for every later submission: a Store version can never go down. Windows shows the Store package version in Settings, while the app shows the product version.
 
 Release rules:
 
 1. `Directory.Build.props` is the product-version source of truth.
-2. The manifest version must be the corresponding four-part MSIX version.
+2. The committed manifest version is `major.minor.patch.0`. Only `Build-StoreUpload.ps1` applies the Store version.
 3. Every submitted package applicable to the same users must have a greater version than the previous submission.
 4. Pre-release suffixes such as `-rc.1` must not be placed in `Identity.Version`.
 5. Store and direct artifacts built from the same commit must record the same product version even when their file names or signing identities differ.
