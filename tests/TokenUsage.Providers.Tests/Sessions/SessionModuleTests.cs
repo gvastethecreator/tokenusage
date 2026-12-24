@@ -713,6 +713,12 @@ public sealed class SessionModuleTests
             Assert.True(window.HasAttention);
             Assert.Equal("CodexAccountStale", window.Reading!.Status);
         });
+
+        // The refresh timer is async void: a damaged store must not throw out of it.
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.WriteAllText(Path.Combine(folder.Root, "usage.db"), new string('x', 4096));
+        await surface.RefreshLocalQuotaAsync();
+        Assert.NotEmpty(surface.GetProviderLimits("claude"));
     }
 
     [Fact]

@@ -171,6 +171,26 @@ public sealed class OpenCodeUsageEventSourceTests
     }
 
     [Fact]
+    public async Task ReadsOffsetlessTextTimestampsAsUtc()
+    {
+        using var corpus = new OpenCodeCorpus();
+        corpus.CreateCurrentDatabase(("session-a", RecentMs, "openai/gpt-5", 0.1m, 100L, 20L, 0L, 0L, 0L));
+        DateTime expected = DateTime.UtcNow.Date.AddDays(-1).AddHours(12);
+        using (var connection = new SqliteConnection($"Data Source={Path.Combine(corpus.Root, "opencode.db")};Pooling=False"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "UPDATE session SET time_updated = $time";
+            command.Parameters.AddWithValue("$time", expected.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+            command.ExecuteNonQuery();
+        }
+
+        UsageEvent usageEvent = Assert.Single((await corpus.CreateSource().ReadAsync()).Events);
+
+        Assert.Equal(new DateTimeOffset(expected, TimeSpan.Zero), usageEvent.OccurredAtUtc);
+    }
+
+    [Fact]
     public async Task LegacyDatabaseMessagesWinOverLegacyJson()
     {
         using var corpus = new OpenCodeCorpus();
