@@ -18,7 +18,6 @@ The [main README](../README.md) covers download, providers, and privacy in short
 - [Dependency maintenance](DEPENDENCY_UPDATES.md): package sources, update checks, and audit commands.
 - [App icon sources](design/icon/): master SVGs per size and the asset generator.
 - [Microsoft Store submission](store/README.md): Partner Center identity, listing copy, and certification notes.
-- [TokenUsage maintenance skill](../.agents/skills/tokenusage-maintenance/SKILL.md): `$tokenusage-maintenance` for provider releases, dependencies, and reviews.
 
 ## Repository layout
 
